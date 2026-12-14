@@ -19,6 +19,11 @@ equal by a test, which also requires a CHANGELOG entry.
   every format rule measured on the data and pinned by a test (RESEARCH_NOTES F3, F5). Sector shares follow a
   fixed precedence (decision D-008). All 2,909 cached projects normalise without error.
 - `scripts/profile_worldbank.py`: reproduces every number the documents cite about the World Bank data.
+- IATI normaliser (`kglab.normalise.iati`): typed activity records from the cached XML of ADB, AfDB, EBRD and
+  GCF, streamed element by element, with a DOCTYPE refused before parsing. It decodes text escaped twice, adds
+  the shares of a repeated DAC5 code, keeps the ADB project number, and never reads contact details
+  (RESEARCH_NOTES F6). All 5,562 cached activities normalise without error; 889 are in scope.
+- `scripts/profile_iati.py`: reproduces every number the documents cite about the IATI data.
 - SHACL cases: one generated per property, from the ontology's `rdfs:domain`, so every domain-shape target is
   tested on its own; cases for the provenance nodes the store and rules engine write; datatype cases.
 

@@ -151,11 +151,15 @@ category (d) questions need.
 | Source | In-scope projects | Basis |
 |---|---|---|
 | World Bank | **515** | measured: all 2,909 projects in the 13 countries, filtered (not dropped, approved 2000 or later, LX/PX/WX/TX), with sector codes as set in D-008 (`scripts/profile_worldbank.py`) |
-| ADB | ≈ 500–550 | estimate: 1,057 activities in the 8 Asian countries × ~50% three-sector share (Nepal sample: 64/129) |
-| AfDB | ≈ 180–280 | estimate: 554 activities in the 5 countries × ~50% sector share (Kenya sample: 49/99), fewer after the date filter |
-| EBRD | **135** | measured: full file, 4 Central Asian countries × 3 sectors |
-| GCF | ≈ 70 (85 country links) | measured: full file |
-| **Total** | **≈ 1,400–1,550 projects** | plus an estimated 1,000–1,500 organisation mentions resolving to a few hundred canonical organisations |
+| ADB | **557** activities (**388** ADB projects) | measured: ADB publishes one activity per loan or grant; the ADB project number in the identifier groups them (`scripts/profile_iati.py`) |
+| AfDB | **158** | measured: 840 multinational activities name only a region (Africa), never a country, and fall out of scope |
+| EBRD | **134** | measured: 4 Central Asian countries × 3 sectors |
+| GCF | **40** | measured: 13 countries × 3 sectors (38 energy, 9 transport; one activity can be in both) |
+| **Total** | **1,404 project records** (1,235 if ADB loans are grouped) | plus an estimated 1,000–1,500 organisation mentions resolving to a few hundred canonical organisations |
+
+The Phase 0 estimates for the IATI sources (ADB ≈ 500–550, AfDB ≈ 180–280, EBRD 135, GCF ≈ 70) came from quick
+probes. They are replaced above by the counts of the normaliser and the scope filter, run over every cached
+activity; the scope itself (`config/scope.toml`) is unchanged.
 
 To enlarge the corpus beyond about 1,500 projects, the cheapest lever is to drop the year filter for the World Bank
 (+330 projects, older and sparser records) or to add agriculture/irrigation as a fourth sector (+~600).

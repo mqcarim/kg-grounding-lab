@@ -195,7 +195,14 @@ the 13 study countries (2,909 projects):
 - no project gives one theme code two different percentages, so exact de-duplication loses no information.
 The raw pages are kept as fetched (the cache is checksummed and never rewritten); the normaliser de-duplicates.
 
-**F5. World Bank field formats.** Measured on the same 2,909 cached projects; every rule is enforced by the
+**F4. OWL 2 DL profile.** ROBOT 1.9.8 `validate-profile --profile DL` passes on ontology 0.2.0; 0.1.0 had 41
+profile violations. The ROBOT `report` gives 0 errors, 96 `missing_definition` warnings (an OBO convention,
+`IAO:0000115`; this ontology defines terms with `rdfs:comment`) and 4 `missing_superclass` notes, for the n-ary
+relation classes `Participation`, `Financing`, `Classification` and `Milestone`, which have no standard
+superclass. CI runs both checks.
+
+
+**F5. World Bank field formats.** Measured on the 2,909 cached World Bank projects; every rule is enforced by the
 normaliser (`src/kglab/normalise/worldbank.py`) and pinned by a test. `scripts/profile_worldbank.py` reproduces
 the counts:
 - dates come in two forms: `boardapprovaldate` is ISO 8601 at UTC midnight, `closingdate` is US
@@ -211,8 +218,27 @@ the counts:
   as published.
 All 2,909 records normalise without error.
 
-**F4. OWL 2 DL profile.** ROBOT 1.9.8 `validate-profile --profile DL` passes on ontology 0.2.0; 0.1.0 had 41
-profile violations. The ROBOT `report` gives 0 errors, 96 `missing_definition` warnings (an OBO convention,
-`IAO:0000115`; this ontology defines terms with `rdfs:comment`) and 4 `missing_superclass` notes, for the n-ary
-relation classes `Participation`, `Financing`, `Classification` and `Milestone`, which have no standard
-superclass. CI runs both checks.
+**F6. IATI activity formats.** Measured on every cached activity of the four IATI publishers (5,562 activities,
+IATI 2.01 and 2.03); every rule is enforced by the normaliser (`src/kglab/normalise/iati.py`) and pinned by a
+test. `scripts/profile_iati.py` reproduces the counts:
+- **ADB publishes one activity per loan or grant** (`XM-DAC-46004-35242-013-LN2188`), so one ADB project has
+  several activities: the 557 in-scope activities belong to 388 ADB projects. The normaliser keeps the project
+  number so they can be grouped;
+- **text is escaped twice** by three publishers: titles and descriptions carry `&amp;amp;` (EBRD 116 activities,
+  GCF 15) or `&amp;apos;` (ADB 909). Narratives are decoded once more, for an allow-list of entities only, so
+  "R&DD;" in an ADB title stays as written;
+- **a DAC5 sector code can repeat** within one activity (39 ADB activities: `43060` at 33% and at 34%), because
+  ADB maps its own finer sectors to DAC codes. Repeated shares are added; after that, the sector shares of every
+  activity sum to 100. A single sector without a percentage (all of AfDB's, 897 of ADB's) has the whole activity;
+- **currencies differ by publisher**: AfDB reports transactions in XDR (Special Drawing Rights), EBRD in EUR,
+  ADB and GCF in USD, with 134 ADB transactions in KZT. ADB has negative transaction values (171 in scope:
+  reversals), which the normaliser keeps; the ontology nets them per flow type;
+- **AfDB multinational activities name only a region** (`298`, Africa) and no country: 840 of 1,702, all out of
+  scope, since no study country can be read from them;
+- **policy markers**: of the in-scope activities, only GCF's carry an OECD Rio marker (vocabulary 1, code 6 or 7)
+  as significant or principal, and all 40 do. ADB's markers are free text under vocabulary 99 and are not
+  mapped. Climate questions therefore rest on World Bank themes and GCF markers;
+- **contact details appear in all four publishers' data** (`contact-info`, 5,510 activities). The normaliser never
+  reads `contact-info`, `location` or `result`; a test checks that no text from them survives normalisation;
+- AfDB titles are bilingual (1,484 activities, English and French); English is taken.
+All 5,562 activities normalise without error; 889 are in scope.

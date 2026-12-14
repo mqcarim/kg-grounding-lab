@@ -47,6 +47,7 @@ HTTP = "src/kglab/fetch/http.py"
 CACHE = "src/kglab/fetch/cache.py"
 DIST = "scripts/check_dist.py"
 WB = "src/kglab/normalise/worldbank.py"
+IATI = "src/kglab/normalise/iati.py"
 T_WB = "tests/normalise"
 T_SHACL = "tests/test_shacl.py"
 T_MAT = "tests/test_materialise.py"
@@ -149,6 +150,41 @@ MUTANTS = [
     Mutant(WB, "sorted(by_code, key=int)", "sorted(by_code)", (T_WB,)),
     Mutant(WB, "if not _AMOUNT.fullmatch(text):", "if False:", (T_WB,)),
     Mutant(WB, "if value not in _FLAGS:", "if False:", (T_WB,)),
+    # ---------------------------------------------------------------- IATI normaliser
+    Mutant(IATI, "return _ENTITY.sub(one, text)", "return _ENTITY.sub(one, _ENTITY.sub(one, text))", (T_WB,)),
+    Mutant(IATI, "if not 0 < point <= 0x10FFFF or 0xD800 <= point <= 0xDFFF:", "if False:", (T_WB,)),
+    Mutant(IATI, 'if activity_lang in (None, "en"):', "if True:", (T_WB,)),
+    Mutant(IATI, "elif any(p is None for p in pcts):", "elif False:", (T_WB,)),
+    Mutant(IATI, "Decimal(100) if pct is None else pct", "pct or Decimal(100)", (T_WB,)),
+    Mutant(IATI, "if total > Decimal(100) + _PERCENT_TOLERANCE:", "if total > Decimal(100):", (T_WB,)),
+    Mutant(IATI, "if not Decimal(0) <= value <= Decimal(100):", "if not Decimal(0) <= value:", (T_WB,)),
+    Mutant(
+        IATI,
+        'currency = self.currency(value_el.get("currency"), "transaction/value") or default_currency',
+        'currency = default_currency or self.currency(value_el.get("currency"), "transaction/value")',
+        (T_WB,),
+    ),
+    Mutant(IATI, "if _DOCTYPE.search(head):", "if False:", (T_WB,)),
+    Mutant(IATI, "            root.remove(element)\n", "", (T_WB,)),
+    Mutant(
+        IATI,
+        "if start.year < scope.approved_from_year:",
+        "if start.year <= scope.approved_from_year:",
+        (T_WB,),
+    ),
+    Mutant(
+        IATI,
+        "return self.actual_start or self.planned_start",
+        "return self.planned_start or self.actual_start",
+        (T_WB,),
+    ),
+    Mutant(IATI, "if found[name] is not None and found[name] != value:", "if False:", (T_WB,)),
+    Mutant(
+        IATI,
+        '_ADB_PROJECT = re.compile(r"XM-DAC-46004-(\\d{5}-\\d{3})-")',
+        '_ADB_PROJECT = re.compile(r".*?(\\d{5}-\\d{3})-")',
+        (T_WB,),
+    ),
     # ---------------------------------------------------------------- distribution check
     Mutant(
         DIST,
@@ -204,9 +240,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--list", action="store_true", help="list the mutants and exit")
     parser.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) // 2))
-    parser.add_argument("--only", default="", help="run only the mutants whose snippet contains TEXT")
+    parser.add_argument("--only", default="", help="run only the mutants whose snippet or file path contains TEXT")
     args = parser.parse_args()
-    mutants = [m for m in MUTANTS if args.only in m.old]
+    mutants = [m for m in MUTANTS if args.only in m.old or args.only in m.path]
     if args.list:
         for m in mutants:
             print(f"{m.path}: {m.old.strip()[:70]!r}")

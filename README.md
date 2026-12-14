@@ -71,7 +71,7 @@ Every pull request and every push to `main` runs these in CI ([`.github/workflow
 | Tests | Ubuntu and Windows; branch coverage of at least 95% |
 | Ontology | OWL 2 DL profile and the ROBOT quality report |
 | Shape mutation | Every SHACL constraint, deleted, weakened or inverted, is caught by a test case |
-| Logic mutation | Hand-written mutants of the validator, materialiser, store, command line, path resolution, fetcher, raw cache, normaliser and distribution check are all caught |
+| Logic mutation | Hand-written mutants of the validator, materialiser, store, command line, path resolution, fetcher, raw cache, normalisers and distribution check are all caught |
 | Package | The wheel carries the ontology and validates without a checkout; the source distribution holds nothing private |
 | Secrets | gitleaks over the full history |
 
@@ -82,7 +82,7 @@ Every pull request and every push to `main` runs these in CI ([`.github/workflow
 | [`ontology/`](ontology/) | The OWL ontology, SKOS vocabularies, SHACL shapes and materialisation rules |
 | [`src/kglab/`](src/kglab/) | The `kglab` package: fetcher, normalisers, store, materialiser, validator, command line |
 | [`tests/`](tests/) | The test suite; [`tests/cq/`](tests/cq/) holds the competency questions |
-| [`scripts/`](scripts/) | Mutation checks, the distribution check and the data profile |
+| [`scripts/`](scripts/) | Mutation checks, the distribution check and the data profiles |
 | [`config/`](config/) | The study scope: regions, countries, sectors and sources |
 | [`docs/`](docs/) | Decision log, ontology, research notes, evaluation design |
 
