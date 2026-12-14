@@ -33,6 +33,8 @@ Documentation = "https://github.com/mqcarim/kg-grounding-lab/tree/main/docs"
 Changelog = "https://github.com/mqcarim/kg-grounding-lab/blob/main/CHANGELOG.md"
 
 [dependency-groups]
+# Entity resolution training only: `kglab all` reads the committed clusters (decision D-007).
+er = ["splink==5.0.0"]
 dev = [
     "pytest>=8.3",
     "hypothesis>=6.120",
@@ -59,6 +61,7 @@ include = [
     "src", "ontology", "config", "tests", "scripts", "README.md", "DATA_SOURCES.md", "CHANGELOG.md", "LICENSE",
     "CITATION.cff",
     "docs/DECISIONS.md", "docs/ONTOLOGY.md", "docs/RESEARCH_NOTES.md", "docs/EVAL_DESIGN.md",
+    "docs/LABELLING_GUIDE.md", "tools",
 ]
 
 [tool.ruff]

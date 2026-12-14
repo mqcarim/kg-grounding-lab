@@ -12,7 +12,7 @@ from pathlib import Path
 
 import rdflib
 
-from kglab import __version__, paths, pipeline, serve, shacl, tables
+from kglab import __version__, er, organisations, paths, pipeline, serve, shacl, tables
 from kglab.config import load_scope
 from kglab.fetch import codelists, iati, worldbank
 from kglab.fetch.cache import RawCache
@@ -181,6 +181,27 @@ def _serve(args: argparse.Namespace) -> int:
     return 0
 
 
+def _er(args: argparse.Namespace) -> int:
+    if not pipeline.STORE_DIR.is_dir():
+        print("error: no store; run `kglab all --offline` first", file=sys.stderr)
+        return 2
+    try:
+        import splink  # noqa: F401, PLC0415 - only to report a missing optional dependency clearly
+    except ImportError:
+        print("error: entity resolution needs Splink: run `uv sync --group er`", file=sys.stderr)
+        return 2
+    store = serve.open_read_only(pipeline.STORE_DIR)
+    try:
+        mode: er.SampleMode = "again" if args.resample else "new" if args.sample else "none"
+        summary = er.run(store, organisations.load_registry(), sample=mode)
+    except er.FrozenSampleError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    for key, value in summary.items():
+        print(f"{key}: {value}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="kglab", description=__doc__)
     parser.add_argument("--version", action="version", version=f"kglab {__version__}")
@@ -226,6 +247,12 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--host", default="127.0.0.1")
     s.add_argument("--port", type=int, default=7878)
     s.set_defaults(func=_serve)
+    e = sub.add_parser("er", help="organisation entity resolution: Splink model, clusters, gold candidates")
+    e.add_argument(
+        "--sample", action="store_true", help="also draw the gold-set candidates (frozen once drawn)"
+    )
+    e.add_argument("--resample", action="store_true", help="draw them again (refused once labels exist)")
+    e.set_defaults(func=_er)
     return parser
 
 

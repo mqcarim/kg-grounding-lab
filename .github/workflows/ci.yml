@@ -54,7 +54,7 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: ${{ env.UV_VERSION }}
-      - run: uv sync --locked
+      - run: uv sync --locked --all-groups  # the er group too, so the Splink training test runs
       - name: pytest (with branch coverage)
         run: uv run pytest -n auto --cov --cov-report=term --cov-fail-under=95
       - name: validate the fixture through the command line
