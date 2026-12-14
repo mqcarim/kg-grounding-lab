@@ -6,13 +6,14 @@ Each command is a thin wrapper: parsing and printing here, policy in pure functi
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
 import rdflib
 
-from kglab import __version__, er, organisations, paths, pipeline, serve, shacl, tables
+from kglab import __version__, er, er_eval, organisations, paths, pipeline, serve, shacl, tables
 from kglab.config import load_scope
 from kglab.fetch import codelists, iati, worldbank
 from kglab.fetch.cache import RawCache
@@ -181,7 +182,35 @@ def _serve(args: argparse.Namespace) -> int:
     return 0
 
 
+def _er_evaluate() -> int:
+    gold = er.ER_DIR / er.GOLD_DIR
+    if not (gold / er.LABELS).is_file():
+        print(f"error: no labels at {gold / er.LABELS}: label the sample first (docs/LABELLING_GUIDE.md)",
+              file=sys.stderr)  # fmt: skip
+        return 2
+    try:
+        report = er_eval.evaluate(er.read_jsonl(gold / er.DESIGN), er.read_jsonl(gold / er.LABELS))
+    except er_eval.LabelError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    (gold / er_eval.REPORT).write_text(
+        json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n"
+    )
+    head = report["headline_without_exact_names"]
+    for metric in ("precision", "recall", "f1"):
+        value, ci = head[metric], head["ci95"][metric]
+        shown = "n/a" if value is None else f"{value:.3f}"
+        print(f"{metric}: {shown}" + ("" if ci is None else f" (95% CI {ci[0]:.3f}-{ci[1]:.3f})"))
+    print(f"intra-rater kappa: {report['intra_rater']['kappa']}")
+    if report["topup_due"]:
+        enough = f"{er_eval.ENOUGH_SAME} same or {er_eval.ENOUGH_DIFFERENT} different"
+        print(f"top-up due: fewer than {enough} labels; run `kglab er --topup`")
+    return 0
+
+
 def _er(args: argparse.Namespace) -> int:
+    if args.evaluate:
+        return _er_evaluate()
     if not pipeline.STORE_DIR.is_dir():
         print("error: no store; run `kglab all --offline` first", file=sys.stderr)
         return 2
@@ -192,7 +221,9 @@ def _er(args: argparse.Namespace) -> int:
         return 2
     store = serve.open_read_only(pipeline.STORE_DIR)
     try:
-        mode: er.SampleMode = "again" if args.resample else "new" if args.sample else "none"
+        mode: er.SampleMode = (
+            "again" if args.resample else "new" if args.sample else "topup" if args.topup else "none"
+        )
         summary = er.run(store, organisations.load_registry(), sample=mode)
     except er.FrozenSampleError as exc:
         print(f"error: {exc}", file=sys.stderr)
@@ -248,10 +279,15 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--port", type=int, default=7878)
     s.set_defaults(func=_serve)
     e = sub.add_parser("er", help="organisation entity resolution: Splink model, clusters, gold candidates")
-    e.add_argument(
+    how = e.add_mutually_exclusive_group()
+    how.add_argument(
         "--sample", action="store_true", help="also draw the gold-set candidates (frozen once drawn)"
     )
-    e.add_argument("--resample", action="store_true", help="draw them again (refused once labels exist)")
+    how.add_argument("--resample", action="store_true", help="draw them again (refused once labels exist)")
+    how.add_argument("--topup", action="store_true", help="add more pairs to a labelled sample (D-010)")
+    how.add_argument(
+        "--evaluate", action="store_true", help="score the clusters against the gold labels (no retraining)"
+    )
     e.set_defaults(func=_er)
     return parser
 

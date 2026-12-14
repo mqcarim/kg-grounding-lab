@@ -1,8 +1,25 @@
 {
   "cluster_threshold": 0.95,
-  "clusters": 776,
+  "clusters": 753,
+  "exact_name_pairs": 265,
+  "frame": {
+    "exact-name": 265,
+    "unscored-cannot-link": 1052,
+    "unscored-other": 67632,
+    "unscored-similar": 344,
+    "w-5..0": 55,
+    "w0..t": 5,
+    "w<-5": 2250,
+    "wt..10": 154
+  },
+  "gold_sample": {
+    "draws": 1,
+    "pairs": 225,
+    "sample_id": "er-gold-20261214",
+    "shown": 255
+  },
   "mentions": 2080,
   "records": 953,
-  "records_in_clusters_of_two_or_more": 273,
-  "scored_pairs": 2666
+  "records_in_clusters_of_two_or_more": 307,
+  "scored_pairs": 2464
 }

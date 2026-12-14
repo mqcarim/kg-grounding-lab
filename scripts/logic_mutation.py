@@ -58,6 +58,10 @@ T_BUILD = ("tests/test_build.py",)
 T_ORGS = ("tests/test_organisations.py", "tests/test_build.py")
 T_PIPE = ("tests/test_pipeline.py",)
 T_SERVE = ("tests/test_serve.py", "tests/test_pipeline.py")
+ER = "src/kglab/er.py"
+EVAL = "src/kglab/er_eval.py"
+T_ER = ("tests/test_er.py",)
+T_EVAL = ("tests/test_er_eval.py",)
 T_WB = "tests/normalise"
 T_SHACL = "tests/test_shacl.py"
 T_MAT = "tests/test_materialise.py"
@@ -270,6 +274,54 @@ MUTANTS = [
     Mutant(
         SERVE, "if not (declared.isascii() and declared.isdigit()):", "if not declared.isdigit():", T_SERVE
     ),
+    # ---------------------------------------------------------------- entity resolution (D-010)
+    Mutant(ER, ' and a["country"] != b["country"]', "", T_ER),
+    Mutant(ER, 'return not (a["source"] == REGISTRY and b["source"] == REGISTRY)', "return True", T_ER),
+    Mutant(ER, 'return a["name_norm"] is not None and a["name_norm"]', 'return a["name_norm"]', T_ER),
+    Mutant(ER, 'if set(a["abbrevs"]) & set(b["abbrevs"]):', "if False:", T_ER),
+    Mutant(ER, "and blocked(a, b) and not same_name(a, b)", "and blocked(a, b)", T_ER),
+    Mutant(ER, 'if lv["m_probability"] < MIN_M:', "if False:", T_ER),
+    Mutant(ER, "if factors[0] <= 1 or against is None:", "if against is None:", T_ER),
+    Mutant(ER, "if factors[0] <= 1 or against is None:", "if factors[0] <= 1:", T_ER),
+    Mutant(ER, "if any(b >= a for a, b in", "if any(b > a for a, b in", T_ER),
+    Mutant(ER, "f >= 1 for f in factors[against:]", "f > 1 for f in factors[against:]", T_ER),
+    Mutant(ER, "if a == b or len(orgs[a] | orgs[b]) > 1 or", "if a == b or", T_ER),
+    Mutant(ER, " or len(countries[a] | countries[b]) > 1:", ":", T_ER),
+    Mutant(ER, "continue  # a list of bodies", "pass  # a list of bodies", T_ER),
+    Mutant(
+        ER, "key=lambda p: (-p.match_probability, p.left", "key=lambda p: (p.match_probability, p.left", T_ER
+    ),
+    Mutant(ER, "if p.match_probability >= threshold]", "if p.match_probability > threshold]", T_ER),
+    Mutant(ER, 'part in re.split(r"[,;]", flat)) >= 2', 'part in re.split(r"[,;]", flat)) >= 1', T_ER),
+    Mutant(
+        ER, "    if words & STATE_WORDS:\n        return False", "    if False:\n        return False", T_ER
+    ),
+    Mutant(ER, "    if not rest:\n        return False", "    if False:\n        return False", T_ER),
+    Mutant(ER, "if rest & BODY_WORDS or words & LEGAL_FORMS:", "if rest & BODY_WORDS:", T_ER),
+    Mutant(ER, ' or set(fa["tokens"]).isdisjoint(fb["tokens"]):', ":", T_ER),
+    Mutant(ER, 'fb["tokens"]) >= SIMILAR_JACCARD', 'fb["tokens"]) > SIMILAR_JACCARD', T_ER),
+    Mutant(ER, "name, len(members), w)", "name, len(eligible), w)", T_ER),
+    Mutant(ER, "enumerate(rows[: max(0, n - REPEAT_GAP)])", "enumerate(rows)", T_ER),
+    Mutant(ER, '"a": rows[i]["b"], "b": rows[i]["a"]}', '"a": rows[i]["a"], "b": rows[i]["b"]}', T_ER),
+    Mutant(ER, "rng.uniform(i + REPEAT_GAP, n)", "rng.uniform(i, n)", T_ER),
+    Mutant(ER, 'if sample == "again" and (gold / LABELS).exists():', "if False:", T_ER),
+    Mutant(ER, '"same_cluster": found[c.left] == found[c.right]}', '"same_cluster": True}', T_ER),
+    Mutant(ER, 'draw = max(int(d["draw"]) for d in design) + 1', "draw = 1", T_ER),
+    Mutant(ER, 'exclude=frozenset(d["pair_id"] for d in design),', "exclude=frozenset(),", T_ER),
+    Mutant(EVAL, 'if row.get("sample_id") != sample_id:', "if False:", T_EVAL),
+    Mutant(EVAL, 'if row.get("label") not in LABELS:', "if False:", T_EVAL),
+    Mutant(EVAL, "if key in seen:", "if False:", T_EVAL),
+    Mutant(EVAL, 'return None if unsure == "drop" else unsure', "return None", T_EVAL),
+    Mutant(EVAL, "weight = members[0][0].stratum_size / len(members)", "weight = 1.0", T_EVAL),
+    Mutant(EVAL, 'fn += weight * (not said and label == "same")', 'fn += weight * (label == "same")', T_EVAL),
+    Mutant(EVAL, "k=len(strata[name])", "k=1", T_EVAL),
+    Mutant(EVAL, "if not any(not m.predicted_same for m in members):", "if False:", T_EVAL),
+    Mutant(EVAL, "min(1.0, 3 / len(members))", "3 / len(members)", T_EVAL),
+    Mutant(EVAL, "/ (n * n)", "/ n", T_EVAL),
+    Mutant(EVAL, "if it.stratum == er.EXACT_STRATUM:", "if False:", T_EVAL),
+    Mutant(EVAL, "return stratum != er.EXACT_STRATUM", "return True", T_EVAL),
+    Mutant(EVAL, "return stratum not in er.UNSCORED", "return True", T_EVAL),
+    Mutant(EVAL, ' or counts["different"] < ENOUGH_DIFFERENT', "", T_EVAL),
     Mutant(DIST, ' or fnmatch("/" + name, p)', "", ("tests/test_check_dist.py",)),
     Mutant(DIST, "if not any(fnmatch(n, g) for n in names)", "if False", ("tests/test_check_dist.py",)),
 ]
