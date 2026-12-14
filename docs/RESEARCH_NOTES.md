@@ -242,6 +242,10 @@ test. `scripts/profile_iati.py` reproduces the counts:
 - **policy markers**: of the in-scope activities, only GCF's carry an OECD Rio marker (vocabulary 1, code 6 or 7)
   as significant or principal, and all 40 do. ADB's markers are free text under vocabulary 99 and are not
   mapped. Climate questions therefore rest on World Bank themes and GCF markers;
+- **ADB names no funding organisation** (all 557 in-scope activities). It names itself as accountable (role 2)
+  and as the `provider-org` of every commitment transaction (530 activities; the other 27 have no commitment).
+  The builder takes the funder from the commitment providers where no funding organisation is named (D-009);
+  AfDB, EBRD and GCF always name one;
 - **contact details appear in all four publishers' data** (`contact-info`, 5,510 activities). The normaliser never
   reads `contact-info`, `location` or `result`; a test checks that no text from them survives normalisation;
 - AfDB titles are bilingual (1,484 activities, English and French); English is taken.

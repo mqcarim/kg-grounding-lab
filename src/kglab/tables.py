@@ -30,7 +30,7 @@ from kglab.normalise import iati, worldbank
 from kglab.normalise.errors import NormaliseError
 
 TABLES_DIR = paths.REPO / "data" / "normalised"
-TABLES_VERSION = 1  # bump when a row's shape changes
+TABLES_VERSION = 3  # bump when a row's shape changes
 
 # ------------------------------------------------------------------------------------------------ codec
 
@@ -311,9 +311,6 @@ def write_tables(
         msg = f"{len(errors)} records failed to normalise (threshold {max_errors}); first: {errors[0]}"
         raise ValueError(msg)
     codes = _code_rows(cache, wb_rows, iati_rows)
-    _write_jsonl(directory / "worldbank.jsonl", tuple(wb_rows))
-    _write_jsonl(directory / "iati.jsonl", tuple(iati_rows))
-    _write_jsonl(directory / "codes.jsonl", tuple(codes))
     in_scope = Counter(r.activity.source for r in iati_rows)
     summary = NormaliseSummary(
         records={"worldbank": wb_total, **dict(sorted(iati_totals.items()))},
@@ -322,16 +319,31 @@ def write_tables(
         | {k: dict(v.most_common()) for k, v in sorted(iati_excluded.items())},
         errors=tuple(errors),
     )
+    t = Tables(tuple(wb_rows), tuple(iati_rows), tuple(codes), scope.sha256)
+    save_tables(
+        t,
+        directory,
+        {
+            "records": summary.records,
+            "in_scope": summary.in_scope,
+            "excluded": summary.excluded,
+            "normalise_errors": len(errors),
+        },
+    )
+    return summary
+
+
+def save_tables(t: Tables, directory: Path, summary: dict[str, Any] | None = None) -> None:
+    """Write tables (and their metadata, with an optional run summary) so :func:`read_tables` reads them."""
+    _write_jsonl(directory / "worldbank.jsonl", t.worldbank)
+    _write_jsonl(directory / "iati.jsonl", t.iati)
+    _write_jsonl(directory / "codes.jsonl", t.codes)
     meta = {
         "version": TABLES_VERSION,
-        "scope_sha256": scope.sha256,
-        "records": summary.records,
-        "in_scope": summary.in_scope,
-        "excluded": summary.excluded,
-        "normalise_errors": len(errors),
-        "codes": dict(sorted(Counter(c.list for c in codes).items())),
+        "scope_sha256": t.scope_sha256,
+        "codes": dict(sorted(Counter(c.list for c in t.codes).items())),
+        **(summary or {}),
     }
     (directory / "tables.json").write_text(
         json.dumps(meta, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n"
     )
-    return summary

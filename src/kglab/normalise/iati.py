@@ -14,6 +14,10 @@ Every format rule here was measured on the cached files of the four IATI publish
   free-text policy markers, vocabulary ``99``) are skipped, not mapped;
 * transaction values are in the transaction's own currency, else the activity's default currency (AfDB
   reports in XDR, EBRD in EUR); ADB has negative values (reversals), which are kept;
+* ADB names no funding organisation: it names itself as accountable (role 2) and as the ``provider-org`` of
+  every commitment transaction. The distinct providers of commitments are kept
+  (:attr:`IatiActivity.commitment_providers`), so the funder can be taken from them where an activity names
+  no funding organisation (decision D-009);
 * AfDB multinational activities name only a region (``298``, Africa), never a country, so they cannot be
   placed in a study country and fall out of scope (:func:`scope_exclusion`).
 
@@ -47,6 +51,7 @@ TransactionKind = Literal["commitment", "disbursement"]
 
 _ROLES: dict[str, OrgRole] = {"1": "funding", "2": "accountable", "3": "extending", "4": "implementing"}
 _TRANSACTIONS: dict[str, TransactionKind] = {"2": "commitment", "3": "disbursement"}
+_COMMITMENT = "2"  # IATI TransactionType
 _DATE_FIELDS = {"1": "planned_start", "2": "actual_start", "3": "planned_end", "4": "actual_end"}
 _DAC_VOCABULARY = "1"  # the IATI default for sector and policy-marker vocabularies
 _PERCENT_TOLERANCE = Decimal("0.5")  # rounding in published shares (three thirds published as 33.33)
@@ -124,23 +129,35 @@ def parse_percent(text: str) -> Decimal:
     return value
 
 
-def narrative(element: ET.Element | None, activity_lang: str | None) -> str | None:
-    """The English narrative of an element: ``xml:lang="en"``, else unmarked text of an English activity.
+def narrative_with_lang(
+    element: ET.Element | None, activity_lang: str | None
+) -> tuple[str, str | None] | None:
+    """The English narrative of an element and its language: ``xml:lang="en"``, else unmarked text of an
+    English activity, else the first narrative with text (so a French-only title is still a title).
 
-    Falls back to the first narrative with text, so a French-only title is still a title.
+    The language is the narrative's own, else the activity's; None when neither says.
     """
     if element is None:
         return None
     texts = [(n.get(XML_LANG), clean_text(n.text)) for n in element.findall("narrative")]
-    texts = [(lang, text) for lang, text in texts if text]
-    for lang, text in texts:
+    found = [(lang, text) for lang, text in texts if text]
+    for lang, text in found:
         if lang == "en":
-            return text
+            return text, "en"
     if activity_lang in (None, "en"):
-        for lang, text in texts:
+        for lang, text in found:
             if lang is None:
-                return text
-    return texts[0][1] if texts else None
+                return text, activity_lang
+    if not found:
+        return None
+    lang, text = found[0]
+    return text, lang or activity_lang
+
+
+def narrative(element: ET.Element | None, activity_lang: str | None) -> str | None:
+    """The text of :func:`narrative_with_lang`."""
+    picked = narrative_with_lang(element, activity_lang)
+    return picked[0] if picked else None
 
 
 # ------------------------------------------------------------------------------------------------ records
@@ -199,6 +216,7 @@ class IatiActivity:
     reporting_org: str
     parent_project: str | None  # ADB project number; None for other publishers
     title: str | None
+    title_lang: str | None  # BCP 47 tag of the title: the narrative's xml:lang, else the activity's
     descriptions: tuple[tuple[str, str], ...]  # (IATI DescriptionType, text), in document order
     status: str | None  # IATI ActivityStatus code
     planned_start: date | None
@@ -212,6 +230,7 @@ class IatiActivity:
     sectors: tuple[Dac5Share, ...]
     policy_markers: tuple[PolicyMarker, ...]
     transactions: tuple[Transaction, ...]
+    commitment_providers: tuple[OrgMention, ...]  # provider-org of commitments, as published (role "funding")
     documents: tuple[DocumentLink, ...]
     last_updated: str | None
 
@@ -296,20 +315,39 @@ class _Reader:
             found[name] = value
         return found
 
+    def org(self, el: ET.Element, role: OrgRole, where: str) -> OrgMention | None:
+        """An organisation element as a mention; None if it names only a person (personal data, not kept)."""
+        name, dropped = drop_named_people(narrative(el, self.lang))
+        ref = clean_text(el.get("ref"))
+        if name is None and ref is None and dropped:
+            return None
+        if name is None and ref is None:
+            raise self.fail(where, f"a {role} organisation with neither name nor ref")
+        return OrgMention(role=role, name=name, ref=ref, type=clean_text(el.get("type")))
+
     def orgs(self) -> tuple[OrgMention, ...]:
         out: list[OrgMention] = []
         for p in self.el.findall("participating-org"):
             role = _ROLES.get(p.get("role") or "")
             if role is None:
                 raise self.fail("participating-org", f"not an OrganisationRole code: {p.get('role')!r}")
-            name, dropped = drop_named_people(narrative(p, self.lang))
-            ref = clean_text(p.get("ref"))
-            if name is None and ref is None and dropped:
-                continue  # a person named as an organisation, with no reference: personal data, not kept
-            if name is None and ref is None:
-                raise self.fail("participating-org", f"a {role} organisation with neither name nor ref")
-            mention = OrgMention(role=role, name=name, ref=ref, type=clean_text(p.get("type")))
-            if mention not in out:
+            mention = self.org(p, role, "participating-org")
+            if mention is not None and mention not in out:
+                out.append(mention)
+        return tuple(out)
+
+    def commitment_providers(self) -> tuple[OrgMention, ...]:
+        """The distinct provider organisations of commitment transactions; unnamed providers are skipped."""
+        out: list[OrgMention] = []
+        for t in self.el.findall("transaction"):
+            kind_el = t.find("transaction-type")
+            provider = t.find("provider-org")
+            if kind_el is None or kind_el.get("code") != _COMMITMENT or provider is None:
+                continue
+            if clean_text(provider.get("ref")) is None and narrative(provider, self.lang) is None:
+                continue  # an empty provider element names nobody
+            mention = self.org(provider, "funding", "transaction/provider-org")
+            if mention is not None and mention not in out:
                 out.append(mention)
         return tuple(out)
 
@@ -448,12 +486,15 @@ def normalise_activity(element: ET.Element, source: str) -> IatiActivity:
     default_currency = r.currency(element.get("default-currency"), "default-currency")
     dates = r.dates()
     project = _ADB_PROJECT.match(r.id)
+    picked = narrative_with_lang(element.find("title"), r.lang)
+    title, title_lang = (drop_named_people(picked[0])[0], picked[1]) if picked else (None, None)
     return IatiActivity(
         source=source,
         identifier=r.id,
         reporting_org=r.reporting_org(),
         parent_project=project.group(1) if project else None,
-        title=drop_named_people(narrative(element.find("title"), r.lang))[0],
+        title=title,
+        title_lang=title_lang if title is not None else None,
         descriptions=r.descriptions(),
         status=r.status(),
         planned_start=dates["planned_start"],
@@ -467,6 +508,7 @@ def normalise_activity(element: ET.Element, source: str) -> IatiActivity:
         sectors=r.sectors(),
         policy_markers=r.policy_markers(),
         transactions=r.transactions(default_currency),
+        commitment_providers=r.commitment_providers(),
         documents=r.documents(),
         last_updated=clean_text(element.get("last-updated-datetime")),
     )

@@ -105,6 +105,32 @@ def test_narrative_takes_unmarked_text_of_an_english_activity() -> None:
     assert iati.narrative(el, "fr") == "Projet"
 
 
+@pytest.mark.parametrize(
+    ("xml", "activity_lang", "expected"),
+    [
+        (
+            '<t><narrative xml:lang="fr">Projet</narrative><narrative xml:lang="en">Project</narrative></t>',
+            "fr",
+            ("Project", "en"),
+        ),
+        ("<t><narrative>Project</narrative></t>", "en", ("Project", "en")),
+        ("<t><narrative>Project</narrative></t>", None, ("Project", None)),
+        ('<t><narrative xml:lang="fr">Projet</narrative></t>', "en", ("Projet", "fr")),
+        ("<t><narrative>Projet</narrative></t>", "fr", ("Projet", "fr")),
+        ("<t/>", "en", None),
+    ],
+)
+def test_narrative_language(
+    xml: str, activity_lang: str | None, expected: tuple[str, str | None] | None
+) -> None:
+    assert iati.narrative_with_lang(ET.fromstring(xml), activity_lang) == expected
+
+
+def test_a_french_only_title_is_tagged_french() -> None:
+    a = norm('<title><narrative xml:lang="fr">Projet routier</narrative></title>')
+    assert (a.title, a.title_lang) == ("Projet routier", "fr")
+
+
 def test_narrative_falls_back_to_the_first_with_text() -> None:
     el = ET.fromstring(
         '<title><narrative xml:lang="fr"> </narrative><narrative xml:lang="fr">Projet</narrative></title>'
@@ -658,3 +684,46 @@ def test_sentences_naming_people_are_dropped_from_text() -> None:
     assert a.descriptions == (("1", "A solar plant. It sells power."),)
     assert a.orgs == (iati.OrgMention("implementing", None, "XI-1", None),)
     assert "Quill" not in repr(a) and "Tamsin" not in repr(a)
+
+
+# ------------------------------------------------------------------------------------------------ providers
+
+
+def provided(kind: str, provider: str) -> str:
+    return (
+        f'<transaction><transaction-type code="{kind}"/><transaction-date iso-date="2018-01-01"/>'
+        f"<value>10</value>{provider}</transaction>"
+    )
+
+
+ADB_PROVIDER = (
+    '<provider-org ref="XM-DAC-46004" type="40"><narrative>Asian Development Bank</narrative></provider-org>'
+)
+
+
+def test_commitment_providers_are_kept_once_each() -> None:
+    a = norm(provided("2", ADB_PROVIDER) * 3 + provided("2", '<provider-org ref="XI-2"/>'))
+    assert a.commitment_providers == (
+        iati.OrgMention("funding", "Asian Development Bank", "XM-DAC-46004", "40"),
+        iati.OrgMention("funding", None, "XI-2", None),
+    )
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        provided("3", ADB_PROVIDER),  # the provider of a disbursement is not read as a funder
+        provided("2", ""),
+        provided("2", '<provider-org type="40"/>'),  # names nobody
+        provided("2", '<provider-org ref=" "><narrative> </narrative></provider-org>'),
+        provided("2", "<provider-org><narrative>Mr. Alder Quill</narrative></provider-org>"),  # a person
+        '<transaction><value>10</value><provider-org ref="XI-3"/></transaction>',  # no type at all
+    ],
+)
+def test_providers_that_are_not_kept(body: str) -> None:
+    assert norm(body).commitment_providers == ()
+
+
+def test_a_person_named_beside_a_provider_reference_is_dropped() -> None:
+    a = norm(provided("2", '<provider-org ref="XI-4"><narrative>Ms. Bree Tamsin</narrative></provider-org>'))
+    assert a.commitment_providers == (iati.OrgMention("funding", None, "XI-4", None),)

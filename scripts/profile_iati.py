@@ -95,6 +95,11 @@ def census_source(source: IatiSource, raw_dir: Path, scope: Scope) -> dict[str, 
             quirks["in scope: commitments"] += sum(t.kind == "commitment" for t in activity.transactions)
             quirks["in scope: disbursements"] += sum(t.kind == "disbursement" for t in activity.transactions)
             quirks["in scope: negative transaction values"] += sum(t.value < 0 for t in activity.transactions)
+            named_funder = any(o.role == "funding" for o in activity.orgs)
+            quirks["in scope: no funding organisation named"] += not named_funder
+            quirks["in scope: no funding organisation, commitment providers named (D-009)"] += bool(
+                not named_funder and activity.commitment_providers
+            )
             if activity.parent_project:
                 projects.add(activity.parent_project)
     result: dict[str, Any] = {
