@@ -1,0 +1,27 @@
+# made by 100x verify mutate
+# command: uv run pytest -q -p no:cacheprovider -p no:randomly tests/test_cli.py tests/test_site.py tests/test_er.py tests/test_er_eval.py -k cli
+# defect: src/kglab/cli.py:32 edit: an empty dataset passes validation
+# exit: 1
+# digest: 8431ee682eda4a7e
+FAIL  cli-exits. a planted defect made the check fail at src/kglab/cli.py:32: edit: an empty dataset passes validation (exit 1)
+....F...............s.                                                   [100%]
+================================== FAILURES ===================================
+_________________________ test_an_empty_dataset_fails _________________________
+
+tmp_path = WindowsPath('<tmp>/pytest-of-qasim/pytest-835/test_an_empty_dataset_fails0')
+capsys = <_pytest.capture.CaptureFixture object at 0x000001D9A429F140>
+
+    def test_an_empty_dataset_fails(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+>       assert cli.main(["validate", str(_write(tmp_path, ""))]) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = <function main at 0x000001D9A3D9BD80>(['validate', 'C:\\Users\\qasim\\AppData\\Local\\Temp\\pytest-of-qasim\\pytest-835\\test_an_empty_dataset_fails0\\data.trig'])
+E        +    where <function main at 0x000001D9A3D9BD80> = cli.main
+
+tests\test_cli.py:72: AssertionError
+---------------------------- Captured stdout call -----------------------------
+0 violation(s), 0 warning(s)
+PASS
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_er.py:713: could not import 'splink': No module named 'splink'
+FAILED tests/test_cli.py::test_an_empty_dataset_fails - AssertionError: asser...
+1 failed, 20 passed, 1 skipped, 151 deselected in 3.63s

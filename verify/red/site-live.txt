@@ -1,0 +1,97 @@
+# made by 100x verify mutate
+# command: node site/tests/browser.mjs --dir _site --overlay site/src
+# defect: site/src/app.js:53 condition: kid !== null && kid !== undefined becomes true
+# exit: 1
+# digest: e77d0e1929135245
+FAIL  site-live. a planted defect made the check fail at site/src/app.js:53: condition: kid !== null && kid !== undefined becomes true (exit 1)
+{
+ "url": "http://127.0.0.1:61500/",
+ "profile": "desktop",
+ "ready_wall_ms": 1570,
+ "engine": {
+  "ready": true,
+  "quads": 124237,
+  "ms": {
+   "engine": 141.7000000178814,
+   "download": 192.90000000596046,
+   "load": 971.7999999821186,
+   "total": 1306.4000000059605
+  },
+  "wall": 1413.800000011921,
+  "heap": 313262080,
+  "bytes": 792127
+ },
+ "questions": [
+  {
+   "id": "cofinanciers-east-africa",
+   "rows_expected": 221,
+   "rows_shown": 221,
+   "badge": "✓ Same answer as the Python build"
+  },
+  {
+   "id": "commitments-bangladesh",
+   "rows_expected": 3,
+   "rows_shown": 3,
+   "badge": "✓ Same answer as the Python build"
+  },
+  {
+   "id": "climate-adaptation",
+   "rows_expected": 216,
+   "rows_shown": 216,
+   "badge": "✓ Same answer as the Python build"
+  },
+  {
+   "id": "renewable-energy",
+   "rows_expected": 93,
+   "rows_shown": 93,
+   "badge": "✓ Same answer as the Python build"
+  },
+  {
+   "id": "uganda-closing",
+   "rows_expected": 9,
+   "rows_shown": 9,
+   "badge": "✓ Same answer as the Python build"
+  },
+  {
+   "id": "nepal-implementers",
+   "rows_expected": 24,
+   "rows_shown": 24,
+   "badge": "✓ Same answer as the Python build"
+  }
+ ],
+ "trace": {
+  "file": "iati--afdb--afdb-ethiopia.xml",
+  "sha256": "4db70e5466a93d425a75a94ecd964b1d6b6babc59d27af72a322b86aab3bdbdd",
+  "licence": "CC BY 4.0",
+  "facts": 17
+ },
+ "aggregate": {
+  "id": "commitments-bangladesh",
+  "numbers": [
+   "15,031,731,691",
+   "131",
+   "13,853,080,000",
+   "60"
+  ],
+  "files": 2
+ },
+ "ask": "Yes: the pattern matches.",
+ "construct": {
+  "head": [
+   "subject",
+   "predicate",
+   "object"
+  ],
+  "rows": 3
+ },
+ "derived": "Kindkgl:DerivedGraphMade byhttps://mqcarim.github.io/kg-grounding-lab/id/activity/rules-6bb93a118b0f04a6",
+ "refused_service": "Federated queries (SERVICE) are not run: this graph is queried offline, in your browser, and a remote endpoint could not be traced to a source file.",
+ "refused_update": "Only queries run here (SELECT, ASK, CONSTRUCT, DESCRIBE). \"INSERT\" would change the graph, and this copy of it is read-only.",
+ "console_errors": [],
+ "failures": [
+  "the answer to PREFIX dct: <http://purl.org/dc/terms/> … shows null, undefined or NaN",
+  "the answer to PREFIX kgl: <https://mqcarim.github.io/k… shows null, undefined or NaN",
+  "the answer to SELECT ?x ?y WHERE { VALUES ?x { 1 } OPT… shows null, undefined or NaN"
+ ],
+ "ok": false
+}

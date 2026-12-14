@@ -1,0 +1,7 @@
+[
+ {"file": "src/kglab/site.py", "find": "    if digest != report.get(\"kg_nquads_sha256\"):", "replace": "    if False:", "why": "the graph hash is not compared"},
+ {"file": "src/kglab/site.py", "find": "    if quads != report.get(\"store_quads\"):", "replace": "    if False:", "why": "the quad count is not compared"},
+ {"file": "src/kglab/site.py", "find": "        if got != want:", "replace": "        if False:", "why": "the engine pins are not compared"},
+ {"file": "src/kglab/site.py", "find": "    kg_sha = check_graph(inputs.kg, report, store)\n", "replace": "    kg_sha = report.get(\"kg_nquads_sha256\")\n", "why": "the build skips the graph check"},
+ {"file": "src/kglab/site.py", "find": "    engine = check_vendor(inputs.vendor_module, pins)\n", "replace": "    engine = sorted(inputs.vendor_module.iterdir())\n", "why": "the build skips the engine check"}
+]

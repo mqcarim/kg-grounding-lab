@@ -1,0 +1,52 @@
+# made by 100x verify mutate
+# command: uv run pytest -q -p no:cacheprovider -p no:randomly tests/test_site.py tests/test_site_parity.py -k "canonical or answer or lines or quoted or json or digest or iri or term or cell"
+# defect: site/src/canon.js:11 condition: !cell becomes false
+# exit: 1
+# digest: 33283dc481b4308d
+FAIL  site-answers. a planted defect made the check fail at site/src/canon.js:11: condition: !cell becomes false (exit 1)
+.....................F                                                   [100%]
+================================== FAILURES ===================================
+_______ test_the_page_and_the_build_reduce_an_answer_to_the_same_lines ________
+
+js = <tests.test_site_parity.Bridge object at 0x00000272EB524770>
+
+    @given(
+>       variables=st.sampled_from([["a", "graphs"], ["g", "b"], ["graphs"], ["x", "y", "z"]]),
+                   ^^^^^
+        data=st.data(),
+    )
+
+tests\test_site_parity.py:309: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_site_parity.py:318: in test_the_page_and_the_build_reduce_an_answer_to_the_same_lines
+    assert js("canonicalLines", variables, page_rows) == want
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <tests.test_site_parity.Bridge object at 0x00000272EB524770>
+fn = 'canonicalLines', args = (['graphs'], [[None]])
+
+    def __call__(self, fn: str, *args: Any) -> Any:
+        assert self.proc.stdin is not None and self.proc.stdout is not None
+        self.proc.stdin.write(json.dumps({"fn": fn, "args": list(args)}) + "\n")
+        self.proc.stdin.flush()
+        reply = json.loads(self.proc.stdout.readline())
+        if "error" in reply:
+>           raise RuntimeError(reply["error"])
+E           RuntimeError: Cannot read properties of null (reading 'k')
+E           Failing test case: test_the_page_and_the_build_reduce_an_answer_to_the_same_lines(
+E               js=<tests.test_site_parity.Bridge object at 0x00000272EB524770>,
+E               variables=['graphs'],
+E               data=data(...),
+E           )
+E           Draw 1: [[None]]
+E           Explanation:
+E               These lines were always and only run by failing test cases:
+E                   <project>\src\kglab\site.py:124
+E                   <project>\tests\test_site_parity.py:54
+E                   <project>\tests\test_site_parity.py:283
+
+tests\test_site_parity.py:54: RuntimeError
+=========================== short test summary info ===========================
+FAILED tests/test_site_parity.py::test_the_page_and_the_build_reduce_an_answer_to_the_same_lines
+1 failed, 21 passed, 61 deselected in 2.13s

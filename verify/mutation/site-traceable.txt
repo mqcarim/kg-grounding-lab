@@ -1,0 +1,18 @@
+$ uv run pytest -q -p no:cacheprovider -p no:randomly tests/test_site.py -k "traceable or only_answerable"
+mutate site-traceable
+files site/questions/04-renewable-energy.rq, site/questions/01-cofinanciers-east-africa.rq, src/kglab/site.py
+planted 3 edits from the list you wrote.
+killed    3. The check failed on a planted defect.
+survived  0. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     3 of 3 caught of the defects that ran, 100%.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    site/questions/04-renewable-energy.rq:9  edit: an aggregate question drops its graphs column. exit 1
+  killed    site/questions/01-cofinanciers-east-africa.rq:7  edit: a row question drops ?g. exit 1
+  killed    src/kglab/site.py:137  edit: an ASK or CONSTRUCT question is published. exit 1

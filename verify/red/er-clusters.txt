@@ -1,0 +1,25 @@
+# made by 100x verify mutate
+# command: uv run pytest -q -p no:cacheprovider -p no:randomly tests/test_er.py -k "cluster or cannot or list or registry or domestic or chain"
+# defect: src/kglab/er.py:545 edit: two registry organisations may share a cluster
+# exit: 1
+# digest: 022c630f99fc851d
+FAIL  er-clusters. a planted defect made the check fail at src/kglab/er.py:545: edit: two registry organisations may share a cluster (exit 1)
+........................F...                                             [100%]
+================================== FAILURES ===================================
+____ test_registry_labels_start_together_and_two_organisations_never_merge ____
+
+    def test_registry_labels_start_together_and_two_organisations_never_merge() -> None:
+        afdb, afdb2 = registry("African Development Bank", "afdb"), registry("AfDB", "afdb")
+        adb = registry("Asian Development Bank", "adb")
+        x = record("African Development Bank (ADB)", roles=("cofinancier",))
+        found = er.clusters([afdb, afdb2, adb, x], [pair(x, afdb, 0.999), pair(x, adb, 0.99)])
+        assert together(found, afdb, afdb2, x)
+>       assert not together(found, x, adb)  # the weaker pair is refused, not the stronger
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert not True
+E        +  where True = together({'r-96b10bc94cf54ebe': 'r-96b10bc94cf54ebe', 'r-9d6c13fad1ff8c41': 'r-96b10bc94cf54ebe', 'r-b284835d4573b66a': 'r-96b10bc94cf54ebe', 'r-fadfbab8bcddca80': 'r-96b10bc94cf54ebe'}, NameRecord(record_id='r-96b10bc94cf54ebe', source='world-bank', name='African Development Bank (ADB)', ref=None, country='KEN', roles=('cofinancier',), mentions=1, titles=('A project',), organisation=None), NameRecord(record_id='r-9d6c13fad1ff8c41', source='registry', name='Asian Development Bank', ref=None, country='any', roles=(), mentions=1, titles=('A project',), organisation='adb'))
+
+tests\test_er.py:419: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_er.py::test_registry_labels_start_together_and_two_organisations_never_merge
+1 failed, 27 passed, 72 deselected in 1.01s

@@ -1,0 +1,25 @@
+# made by 100x verify mutate
+# command: uv run pytest -q -p no:cacheprovider -p no:randomly tests/test_site.py -k "whole or folder or dump or compression"
+# defect: src/kglab/site.py:177 edit: gzip stamps the time
+# exit: 1
+# digest: 7d0053d6c91b63c8
+FAIL  site-folder. a planted defect made the check fail at src/kglab/site.py:177: edit: gzip stamps the time (exit 1)
+..F..                                                                    [100%]
+================================== FAILURES ===================================
+_______________ test_compression_is_deterministic_and_lossless ________________
+
+    def test_compression_is_deterministic_and_lossless() -> None:
+        data = site.dump(make_store())
+        packed = site.compress(data)
+        assert packed == site.compress(data)
+>       assert packed[4:8] == b"\0\0\0\0"  # no timestamp
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert b'\x0cl k' == b'\x00\x00\x00\x00'
+E         
+E         At index 0 diff: b'\x0c' != b'\x00'
+E         Use -v to get more diff
+
+tests\test_site.py:277: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_site.py::test_compression_is_deterministic_and_lossless - A...
+1 failed, 4 passed, 25 deselected in 1.22s

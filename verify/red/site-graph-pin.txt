@@ -1,0 +1,44 @@
+# made by 100x verify mutate
+# command: uv run pytest -q -p no:cacheprovider -p no:randomly tests/test_site.py -k "graph or byte or engine or pinned"
+# defect: src/kglab/site.py:158 edit: the graph hash is not compared
+# exit: 1
+# digest: 00c6a868fa17264d
+FAIL  site-graph-pin. a planted defect made the check fail at src/kglab/site.py:158: edit: the graph hash is not compared (exit 1)
+..FF...                                                                  [100%]
+================================== FAILURES ===================================
+____________ test_the_graph_must_be_the_one_the_build_report_names ____________
+
+inputs = (<pyoxigraph.Store object at 0x000001C4399B5480>, Inputs(kg=WindowsPath('<tmp>/pytest-of-q...=WindowsPath('<tmp>/pytest-of-qasim/pytest-822/test_the_graph_must_be_the_one0/licences')))
+
+    def test_the_graph_must_be_the_one_the_build_report_names(inputs: tuple[ox.Store, site.Inputs]) -> None:
+        store, i = inputs
+        report = json.loads(i.report.read_text(encoding="utf-8"))
+        assert site.check_graph(i.kg, report, store) == report["kg_nquads_sha256"]
+>       with pytest.raises(site.SiteError, match="not to the build report"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SiteError
+
+tests\test_site.py:239: Failed
+____________ test_one_changed_byte_in_the_graph_refuses_the_build _____________
+
+inputs = (<pyoxigraph.Store object at 0x000001C439B69510>, Inputs(kg=WindowsPath('<tmp>/pytest-of-q...=WindowsPath('<tmp>/pytest-of-qasim/pytest-822/test_one_changed_byte_in_the_g0/licences')))
+tmp_path = WindowsPath('<tmp>/pytest-of-qasim/pytest-822/test_one_changed_byte_in_the_g0')
+
+    def test_one_changed_byte_in_the_graph_refuses_the_build(
+        inputs: tuple[ox.Store, site.Inputs], tmp_path: Path
+    ) -> None:
+        """The planted case: a graph file edited after the pipeline validated it is never published."""
+        store, i = inputs
+        data = bytearray(i.kg.read_bytes())
+        data[-3] ^= 1
+        i.kg.write_bytes(bytes(data))
+        out = tmp_path / "out"
+>       with pytest.raises(site.SiteError, match="hashes to"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE SiteError
+
+tests\test_site.py:256: Failed
+=========================== short test summary info ===========================
+FAILED tests/test_site.py::test_the_graph_must_be_the_one_the_build_report_names
+FAILED tests/test_site.py::test_one_changed_byte_in_the_graph_refuses_the_build
+2 failed, 5 passed, 23 deselected in 1.23s
