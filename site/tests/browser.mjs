@@ -92,10 +92,10 @@ const check = (ok, what) => {
 // ------------------------------------------------------------------ Chrome and the protocol
 
 const profile = mkdtempSync(join(tmpdir(), "kglab-chrome-"));
-const port = 9300 + Math.floor(Math.random() * 500);
+// Port 0: Chrome picks a free port and writes it to DevToolsActivePort, so two runs never collide.
 const proc = spawn(chrome, [
   "--headless=new",
-  `--remote-debugging-port=${port}`,
+  "--remote-debugging-port=0",
   `--user-data-dir=${profile}`,
   "--no-first-run",
   "--no-default-browser-check",
@@ -108,6 +108,7 @@ const proc = spawn(chrome, [
 async function endpoint() {
   for (let i = 0; i < 100; i++) {
     try {
+      const port = readFileSync(join(profile, "DevToolsActivePort"), "utf8").split("\n")[0].trim();
       const list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
       const page = list.find((t) => t.type === "page");
       if (page) return page.webSocketDebuggerUrl;
@@ -317,6 +318,13 @@ try {
   check(/SERVICE/.test(report.refused_service), "SERVICE was not refused");
   report.refused_update = await refuse("PREFIX ex: <http://example.org/> INSERT DATA { ex:a ex:b ex:c }");
   check(/INSERT/.test(report.refused_update), "an update was not refused");
+
+  // the limits are stated on the page, in the footer
+  report.limits = await js("[...document.querySelectorAll('.limits li strong')].map((e) => e.textContent)");
+  check(report.limits.length === 3, "the page does not state its three limits");
+  await js("document.querySelector('.limits').scrollIntoView({ block: 'center' })");
+  await shot(`${report.profile}-limits`);
+  await js("window.scrollTo(0, 0)");
 
   // the paper theme, kept across a reload
   await js("document.getElementById('theme').click()");

@@ -368,6 +368,35 @@ td.trace-cell { text-align: right; }
 
 /* ---------------------------------------------------------------- colophon */
 
+.limits {
+  max-width: 46rem;
+  margin-bottom: 1.2rem;
+  color: var(--mute);
+  font-size: 0.9rem;
+}
+
+.limits h2 {
+  margin: 0 0 0.5rem;
+  font: 600 0.72rem/1.4 var(--sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.limits ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.limits li + li {
+  margin-top: 0.4rem;
+}
+
+.limits strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
 .colophon {
   max-width: 72rem;
   margin: 2rem auto 0;
