@@ -30,7 +30,7 @@ from pathlib import Path
 
 import pyoxigraph as ox
 
-from kglab import ontology_page, paths, serve
+from kglab import er_page, ontology_page, paths, serve
 
 SITE_DIR = paths.REPO / "site"
 SRC_DIR = SITE_DIR / "src"
@@ -287,6 +287,7 @@ class Inputs:
     vendor_pins: Path = VENDOR_PINS
     vendor_licences: Path = VENDOR_LICENCES
     ontology: Path = paths.ONTOLOGY_FILE
+    er: Path = paths.REPO / "data" / "er"
 
 
 @dataclass(frozen=True)
@@ -304,6 +305,7 @@ def build_site(store: ox.Store, inputs: Inputs, out: Path = OUT_DIR) -> Built:
     pins = json.loads(inputs.vendor_pins.read_text(encoding="utf-8"))
     engine = check_vendor(inputs.vendor_module, pins)
     questions = read_questions(inputs.questions)
+    proposals = er_page.render(inputs.er)
     answers = {q.id: answer(store, q) for q in questions}
     nquads = dump(store)
     packed = compress(nquads)
@@ -355,6 +357,8 @@ def build_site(store: ox.Store, inputs: Inputs, out: Path = OUT_DIR) -> Built:
     ont.mkdir()
     (ont / "index.html").write_bytes(ontology_page.render(store, quads=len(store)).encode("utf-8"))
     shutil.copyfile(inputs.ontology, ont / "kgl.ttl")
+    (out / "er").mkdir()
+    (out / "er" / "index.html").write_bytes(proposals.encode("utf-8"))
     text = json.dumps(manifest, indent=1, ensure_ascii=False) + "\n"
     (out / "manifest.json").write_bytes(text.encode("utf-8"))
     return Built(len(store), files, len(packed), answers)

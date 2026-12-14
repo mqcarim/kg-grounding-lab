@@ -33,6 +33,7 @@ COPY = (
     "config",
     "scripts",
     "data/normalised",
+    "data/er",
     "pyproject.toml",
     "CHANGELOG.md",
     "site/src",
@@ -78,6 +79,8 @@ T_ER = ("tests/test_er.py",)
 T_EVAL = ("tests/test_er_eval.py",)
 SITE = "src/kglab/site.py"
 ONT_PAGE = "src/kglab/ontology_page.py"
+ER_PAGE = "src/kglab/er_page.py"
+T_ER_PAGE = ("tests/test_er_page.py",)
 JS_SPARQL = "site/src/sparql.js"
 JS_TERMS = "site/src/terms.js"
 JS_CANON = "site/src/canon.js"
@@ -123,6 +126,18 @@ MUTANTS = [
     Mutant(ONT_PAGE, '            terms[row["c"]].instances = int(row["n"])', "            pass", T_SITE),
     Mutant(ONT_PAGE, 'f"<p>{html.escape(t.comment)}</p>\\n"', 'f"<p>{t.comment}</p>\\n"', T_SITE),
     Mutant(ONT_PAGE, "    if iri.startswith(ONT):", "    if False:", T_SITE),
+    # ---------------------------------------------------------------- the proposed-merges page
+    Mutant(ER_PAGE, "if len(ms) > 1}", "if len(ms) >= 1}", T_ER_PAGE),
+    Mutant(ER_PAGE, 'float(str(pair["match_probability"])) >= threshold', "True", T_ER_PAGE),
+    Mutant(ER_PAGE, "where.get(right) == group.id", "True", T_ER_PAGE),
+    Mutant(ER_PAGE, "key=lambda n: (-counts[n], len(n), n)", "key=lambda n: (counts[n], n)", T_ER_PAGE),
+    Mutant(ER_PAGE, "key=lambda g: (-g.mentions, g.title, g.id)", "key=lambda g: (g.title, g.id)", T_ER_PAGE),
+    Mutant(ER_PAGE, "<strong>Proposals, not facts.</strong>", "<strong>Proposals.</strong>", T_ER_PAGE),
+    Mutant(ER_PAGE, '    name = html.escape(str(m["name"]))', '    name = str(m["name"])', T_ER_PAGE),
+    Mutant(ER_PAGE, '        if method == "exact-name-1":', "        if False:", T_ER_PAGE),
+    Mutant(ER_PAGE, 'm.get("source") == "registry") > 1:', 'm.get("source") == "registry") > 2:', T_ER_PAGE),
+    Mutant(ER_PAGE, "        if rid not in records:", "        if False:", T_ER_PAGE),
+    Mutant(ER_PAGE, '    reach = f" · reaches {_org_link(org)}" if org else ""', '    reach = ""', T_ER_PAGE),
     # ---------------------------------------------------------------- the explorer: the page's own logic
     Mutant(JS_SPARQL, r"(?<![${W}?$:.\-])service", r"(?<![${W}$:.\-])service", T_PARITY),
     Mutant(JS_SPARQL, r"String.raw`#[^\n\r]*`,", "", T_PARITY),

@@ -474,9 +474,38 @@ td.trace-cell { text-align: right; }
 .term code { font-size: 0.82rem; }
 
 @media (max-width: 52rem) {
-  .ont-layout { grid-template-columns: 1fr; padding: 1rem; }
+  .ont-layout { grid-template-columns: minmax(0, 1fr); padding: 1rem; }
   .ont-toc { position: static; max-height: none; }
 }
+
+/* ---------------------------------------------------------------- proposed merges */
+
+.proposal {
+  max-width: 46rem;
+  margin: 1rem 0 0;
+  padding: 0.8rem 1rem;
+  border-left: 3px solid var(--oxblood);
+  background: color-mix(in srgb, var(--oxblood) 18%, transparent);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  font-size: 0.92rem;
+}
+.proposal strong { color: var(--ink); }
+.ont-toc .group-toc li > a { font: 400 0.88rem/1.35 var(--serif); letter-spacing: 0; text-transform: none; color: var(--mute); }
+.ont-toc .group-toc li > a:hover { color: var(--accent); }
+.ont-toc .group-toc li { margin-bottom: 0.45rem; }
+.group h3 .anchor { font: 400 1.2rem/1.3 var(--serif); color: var(--ink); }
+.group h3 .anchor:hover { color: var(--accent); }
+.group-meta { color: var(--faint); font-size: 0.86rem; }
+.table-scroll { overflow-x: auto; }
+@media (max-width: 52rem) { .ont-toc:has(.group-toc) { display: none; } }
+.group-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-bottom: 0.6rem; }
+.group-table th { text-align: left; font: 600 0.7rem var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); padding: 0.3rem 0.5rem; border-bottom: 1px solid var(--line); }
+.group-table td { padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.group-table .num { text-align: right; }
+.group-table tr.registry td { color: var(--mute); font-style: italic; }
+.group details summary { cursor: pointer; color: var(--mute); font-size: 0.86rem; }
+.why { margin: 0.5rem 0 0; padding-left: 1.1rem; font-size: 0.86rem; color: var(--mute); }
+.why .method { color: var(--faint); }
 
 td a.term-link { color: inherit; text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent); }
 td a.term-link:hover { color: var(--accent); }

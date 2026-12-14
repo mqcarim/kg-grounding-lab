@@ -362,12 +362,23 @@ try {
   // the ontology's IRIs resolve to its page: every class and property has an anchor
   await send("Page.navigate", { url: new URL("ont/#Project", url).href });
   report.ontology = await until(
-    "(() => { const t = document.getElementById('Project'); return t && { terms: document.querySelectorAll('section.term').length, label: t.querySelector('h3').textContent } })()",
+    "(() => { const t = document.readyState === 'complete' && document.getElementById('Project'); return t && { terms: document.querySelectorAll('section.term').length, label: t.querySelector('h3').textContent } })()",
     20000,
   );
   check(report.ontology.terms >= 90 && /kgl:Project/.test(report.ontology.label), `ontology page: ${JSON.stringify(report.ontology)}`);
   await sleep(300);
   await shot(`${report.profile}-ontology`);
+
+  // the proposed merges: every group listed under the banner that says none is applied, and nothing wider than the screen
+  await send("Page.navigate", { url: new URL("er/", url).href });
+  report.merges = await until(
+    "(() => { const b = document.readyState === 'complete' && document.querySelector('.proposal'); return b && { groups: document.querySelectorAll('section.group').length, banner: b.textContent.trim().slice(0, 40), wide: document.documentElement.scrollWidth - document.documentElement.clientWidth } })()",
+    20000,
+  );
+  check(report.merges.groups >= 50 && /^Proposals, not facts/.test(report.merges.banner), `merges page: ${JSON.stringify(report.merges)}`);
+  check(report.merges.wide <= 0, `the merges page is ${report.merges.wide}px wider than the screen`);
+  await sleep(300);
+  await shot(`${report.profile}-merges`);
 
   const errors = events.filter(
     (e) =>

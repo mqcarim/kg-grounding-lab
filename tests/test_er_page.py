@@ -1,0 +1,120 @@
+"""The proposed-merges page: what it groups, what evidence it shows, and that it says nothing is applied."""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+from kglab import er_page
+
+
+def _record(
+    rid: str, name: str, *, source: str = "world-bank", mentions: int = 1, org: str | None = None
+) -> dict[str, object]:
+    return {
+        "country": "KEN" if org is None else "any",
+        "mentions": 0 if org else mentions,
+        "name": name,
+        "organisation": org,
+        "record_id": rid,
+        "ref": None,
+        "roles": [] if org else ["implementing"],
+        "source": "registry" if org else source,
+        "titles": [],
+    }
+
+
+RECORDS = [
+    _record("r-1", "Ministry of <Water>", mentions=5),
+    _record("r-2", "Ministry of Water & Sanitation", source="afdb", mentions=2),
+    _record("r-3", "Alone Agency", mentions=9),
+    _record("r-4", "IDA", org="world-bank"),
+    _record("r-5", "IBRD", org="world-bank"),
+    _record("r-6", "A World Bank Group", mentions=1),  # sorts first by name, last by mentions
+]
+CLUSTERS = {"r-1": "r-1", "r-2": "r-1", "r-3": "r-3", "r-4": "r-4", "r-5": "r-4", "r-6": "r-4"}
+PAIRS = [
+    {"left": "r-1", "right": "r-2", "match_probability": 0.991, "match_weight": 6.8, "method": "splink-1"},
+    {"left": "r-4", "right": "r-6", "match_probability": 1.0, "match_weight": None, "method": "exact-name-1"},
+    {"left": "r-5", "right": "r-6", "match_probability": 0.4, "match_weight": -1.0, "method": "splink-1"},
+    {"left": "r-1", "right": "r-3", "match_probability": 0.99, "match_weight": 6.0, "method": "splink-1"},
+]
+SUMMARY = {"cluster_threshold": 0.95, "records": len(RECORDS), "gold_sample": {"pairs": 225}}
+
+
+def _write(
+    folder: Path, records: list[dict[str, object]] = RECORDS, clusters: dict[str, str] = CLUSTERS
+) -> Path:
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "records.jsonl").write_text("".join(json.dumps(r) + "\n" for r in records), encoding="utf-8")
+    rows = [{"cluster": c, "record_id": r} for r, c in clusters.items()]
+    (folder / "clusters.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    (folder / "pairs.jsonl").write_text("".join(json.dumps(p) + "\n" for p in PAIRS), encoding="utf-8")
+    (folder / "summary.json").write_text(json.dumps(SUMMARY), encoding="utf-8")
+    return folder
+
+
+def test_only_groups_of_two_or_more_are_listed_largest_first(tmp_path: Path) -> None:
+    groups, _ = er_page.read_groups(_write(tmp_path))
+    assert [g.id for g in groups] == ["r-1", "r-4"]  # 7 mentions, then 1; the lone record is no group
+    assert groups[0].title == "Ministry of <Water>"  # the name most mentions use
+    assert groups[1].organisation == "world-bank"
+
+
+def test_a_group_keeps_only_the_links_inside_it_at_or_above_the_threshold(tmp_path: Path) -> None:
+    groups, _ = er_page.read_groups(_write(tmp_path))
+    links = {g.id: [(p["left"], p["right"]) for p in g.links] for g in groups}
+    # r-1/r-3 crosses groups; r-5/r-6 is below the threshold
+    assert links == {"r-1": [("r-1", "r-2")], "r-4": [("r-4", "r-6")]}
+
+
+def test_the_page_says_nothing_is_applied_before_any_group(tmp_path: Path) -> None:
+    page = er_page.render(_write(tmp_path))
+    banner = page.index("Proposals, not facts.")
+    assert banner < page.index('<section class="term group"')
+    assert "225 hand-labelled pairs" in page and "0.95 or more" in page
+    assert "<script" not in page and "script-src" not in page
+
+
+def test_the_page_shows_names_as_written_and_the_evidence(tmp_path: Path) -> None:
+    page = er_page.render(_write(tmp_path))
+    assert re.findall(r'<section class="term group" id="([^"]+)"', page) == ["r-1", "r-4"]
+    assert "<td>Ministry of &lt;Water&gt;</td>" in page
+    assert "<td>Ministry of Water &amp; Sanitation</td>" in page
+    assert "AfDB via IATI" in page
+    assert '<span class="num">0.991</span>' in page and "(splink-1)" in page
+    assert "the same name once normalised" in page
+    assert "The registry lists these labels as one organisation." in page
+    world_bank = "../#describe=" + "%2F".join(
+        ["https%3A", "", "mqcarim.github.io", "kg-grounding-lab", "id", "organisation", "world-bank"]
+    )
+    assert f'reaches <a href="{world_bank}">world-bank</a>' in page
+    assert "Alone Agency" not in page
+
+
+def test_missing_files_are_refused(tmp_path: Path) -> None:
+    folder = _write(tmp_path / "er")
+    (folder / "pairs.jsonl").unlink()
+    with pytest.raises(er_page.ErPageError, match=r"pairs\.jsonl is missing"):
+        er_page.render(folder)
+    with pytest.raises(er_page.ErPageError, match=r"summary\.json is missing"):
+        er_page.render(tmp_path / "nowhere")
+
+
+def test_a_cluster_of_an_unknown_record_is_refused(tmp_path: Path) -> None:
+    folder = _write(tmp_path, clusters={**CLUSTERS, "r-9": "r-1"})
+    with pytest.raises(er_page.ErPageError, match="r-9"):
+        er_page.read_groups(folder)
+
+
+def test_the_committed_resolver_output_renders() -> None:
+    """The page the site publishes, from data/er/ as committed: every group of the run is on it."""
+    folder = Path(__file__).resolve().parent.parent / "data" / "er"
+    summary = json.loads((folder / "summary.json").read_text(encoding="utf-8"))
+    page = er_page.render(folder)
+    groups, _ = er_page.read_groups(folder)
+    assert page.count('<section class="term group"') == len(groups)
+    assert sum(len(g.members) for g in groups) == summary["records_in_clusters_of_two_or_more"]

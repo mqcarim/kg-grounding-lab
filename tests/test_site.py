@@ -339,6 +339,7 @@ def test_the_site_is_written_whole_and_twice_the_same(
     assert names == [
         ".nojekyll",
         "404.html",
+        "er/index.html",
         "graph.nq.gz",
         "index.html",
         "manifest.json",
