@@ -1,0 +1,11 @@
+# Actions are pinned to commit SHAs; Dependabot proposes the updates. Python dependencies are pinned in uv.lock
+# and updated deliberately (a dependency change can change the measured results).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

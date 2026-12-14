@@ -1,0 +1,156 @@
+# Continuous integration. Every job is offline after dependency install: no job fetches source data,
+# calls an LLM or needs a secret. Actions are pinned to commit SHAs (Dependabot proposes updates) and
+# downloaded tools are pinned by version and SHA-256.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_VERSION: "0.11.8"
+  HYPOTHESIS_PROFILE: ci
+  PYTHONUTF8: "1"
+  FORCE_COLOR: "1"
+
+jobs:
+  lint:
+    name: lint and types
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+
+  test:
+    name: tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+      - run: uv sync --locked
+      - name: pytest (with branch coverage)
+        run: uv run pytest -n auto --cov --cov-report=term --cov-fail-under=95
+      - name: validate the fixture through the command line
+        run: uv run kglab validate tests/fixtures/mini.trig --report-json shacl-report.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: shacl-report-${{ matrix.os }}
+          path: shacl-report.json
+          if-no-files-found: ignore
+
+  ontology:
+    name: ontology (OWL 2 DL profile, ROBOT report)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      ROBOT_VERSION: "1.9.8"
+      ROBOT_SHA256: 6f518b0293d8146d8a5a168c53607a952effb66bcaf3c6539996d7ec5c5f05f8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: download ROBOT (pinned by SHA-256)
+        run: |
+          curl -fsSL -o robot.jar "https://github.com/ontodev/robot/releases/download/v${ROBOT_VERSION}/robot.jar"
+          echo "${ROBOT_SHA256}  robot.jar" | sha256sum -c -
+      - name: OWL 2 DL profile
+        run: java -jar robot.jar validate-profile --input ontology/kgl.ttl --profile DL
+      - name: ROBOT quality report (fails on ERROR)
+        run: java -jar robot.jar report --input ontology/kgl.ttl --fail-on ERROR --output robot-report.tsv
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: robot-report
+          path: robot-report.tsv
+          if-no-files-found: ignore
+
+  mutation:
+    name: mutation checks (SHACL shapes and core logic)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+      - run: uv sync --locked
+      - name: shape mutants (every constraint is load-bearing)
+        run: uv run python scripts/shape_mutation.py --jobs 4
+      - name: logic mutants (every guarded branch is tested)
+        run: uv run python scripts/logic_mutation.py --jobs 4
+
+  package:
+    name: package (self-contained wheel, clean sdist)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+      - run: uv build
+      - run: uv run --no-project --python 3.12 python scripts/check_dist.py dist
+      - name: the installed wheel validates without a checkout
+        run: |
+          uv venv --python 3.12 "$RUNNER_TEMP/wheel-env"
+          uv pip install --python "$RUNNER_TEMP/wheel-env" dist/*.whl
+          cp tests/fixtures/mini.trig "$RUNNER_TEMP/"
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/wheel-env/bin/kglab" --version
+          "$RUNNER_TEMP/wheel-env/bin/kglab" validate mini.trig
+
+  secrets:
+    name: secret scan (gitleaks, full history)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GITLEAKS_VERSION: "8.30.1"
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: download gitleaks (pinned by SHA-256)
+        run: |
+          curl -fsSL -o gitleaks.tar.gz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks
+      - run: ./gitleaks git . --config .gitleaks.toml --redact --no-banner

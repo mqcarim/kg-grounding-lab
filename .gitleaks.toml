@@ -1,0 +1,7 @@
+# gitleaks configuration: the full default rule set, with no allowlist.
+# Keys live only in a local, gitignored .env; anything gitleaks finds is a real problem to fix, not to allow.
+# Run before every push:  gitleaks git . --redact   (CI runs the same scan over the full history)
+title = "kg-grounding-lab"
+
+[extend]
+useDefault = true
