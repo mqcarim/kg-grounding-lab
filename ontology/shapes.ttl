@@ -1,0 +1,650 @@
+@prefix kgl:     <https://mqcarim.github.io/kg-grounding-lab/ont#> .
+@prefix kgv:     <https://mqcarim.github.io/kg-grounding-lab/vocab/> .
+@prefix kgs:     <https://mqcarim.github.io/kg-grounding-lab/shapes#> .
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix dcat:    <http://www.w3.org/ns/dcat#> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+
+# SHACL shapes for the kg-grounding-lab ontology.
+#
+# Severity convention:
+#   sh:Violation  the pipeline produced a malformed graph (a bug of ours). Counted against the run threshold.
+#   sh:Warning    the source data is internally inconsistent (sector shares summing over 100, an end date
+#                 before a start date). Reported as a data-quality finding; does not fail the run.
+# In SHACL a SPARQL-based constraint takes the severity of its shape, so warnings live on their own node
+# shapes.
+#
+# Three layers:
+#   1. Domain shapes (kgs:Domain-*) use sh:targetSubjectsOf, so a node that uses a property without being
+#      typed with the property's domain is caught. Without them an untyped node escapes every class-targeted
+#      shape.
+#   2. Class shapes (kgs:<Class>Shape) hold one property shape per property of the class, named
+#      kgs:<Class>-<property>, so the regression suite can assert exactly which constraint fired. A test
+#      checks that every property with a domain has a property shape on its domain's shape.
+#   3. SPARQL constraints for rules that span nodes (sums, uniqueness, the non-redistribution policy).
+
+kgs: a owl:Ontology ;
+    dcterms:title "kg-grounding-lab SHACL shapes"@en ;
+    owl:versionInfo "0.2.0" ;
+    owl:versionIRI <https://mqcarim.github.io/kg-grounding-lab/shapes/0.2.0> ;
+    owl:imports <https://mqcarim.github.io/kg-grounding-lab/ont> ;
+    dcterms:license <https://www.apache.org/licenses/LICENSE-2.0> ;
+    sh:declare [ sh:prefix "kgl" ; sh:namespace "https://mqcarim.github.io/kg-grounding-lab/ont#"^^xsd:anyURI ] ,
+               [ sh:prefix "kgv" ; sh:namespace "https://mqcarim.github.io/kg-grounding-lab/vocab/"^^xsd:anyURI ] ,
+               [ sh:prefix "skos" ; sh:namespace "http://www.w3.org/2004/02/skos/core#"^^xsd:anyURI ] .
+
+# ===================================================================================== 1. Domain shapes
+
+kgs:Domain-Project a sh:NodeShape ;
+    sh:targetSubjectsOf kgl:locatedIn , kgl:hasStatus , kgl:sourceStatus , kgl:hasSafeguardCategory ,
+        kgl:hasDocument , kgl:reportedBy , kgl:hasSector , kgl:hasTheme , kgl:financedBy , kgl:coFinancedBy ,
+        kgl:implementedBy , kgl:hasBorrower , kgl:accountableOrganisation , kgl:correspondsTo ,
+        kgl:approvalDate , kgl:plannedStartDate , kgl:actualStartDate , kgl:plannedEndDate , kgl:actualEndDate ,
+        kgl:closingDate , kgl:hasParticipation , kgl:hasClassification , kgl:hasFinancing , kgl:hasMilestone ;
+    sh:class kgl:Project ;
+    sh:message "rdfs:domain: only a kgl:Project may use this property." .
+
+kgs:Domain-Country a sh:NodeShape ;
+    sh:targetSubjectsOf kgl:inRegion , kgl:iso3166Alpha2 , kgl:iso3166Alpha3 ;
+    sh:class kgl:Country ;
+    sh:message "rdfs:domain: only a kgl:Country may use this property." .
+
+kgs:Domain-OrgMention a sh:NodeShape ;
+    sh:targetSubjectsOf kgl:resolvedTo , kgl:mentionName , kgl:mentionRef ;
+    sh:class kgl:OrgMention ;
+    sh:message "rdfs:domain: only a kgl:OrgMention may use this property." .
+
+kgs:Domain-Participation a sh:NodeShape ;
+    sh:targetSubjectsOf kgl:participationRole , kgl:orgMention ;
+    sh:class kgl:Participation ;
+    sh:message "rdfs:domain: only a kgl:Participation may use this property." .
+
+kgs:Domain-ProjectMatch a sh:NodeShape ;
+    sh:targetSubjectsOf kgl:matchDecision , kgl:matchedProject ;
+    sh:class kgl:ProjectMatch ;
+    sh:message "rdfs:domain: only a kgl:ProjectMatch may use this property." .
+
+kgs:Domain-Classification a sh:NodeShape ;
+    sh:targetSubjectsOf kgl:classifiedAs , kgl:sharePercent , kgl:significance ;
+    sh:class kgl:Classification ;
+    sh:message "rdfs:domain: only a kgl:Classification may use this property." .
+
+kgs:Domain-Financing a sh:NodeShape ;
+    sh:targetSubjectsOf kgl:amount , kgl:currency , kgl:instrument , kgl:flowType , kgl:provider , kgl:valueDate ;
+    sh:class kgl:Financing ;
+    sh:message "rdfs:domain: only a kgl:Financing may use this property." .
+
+kgs:Domain-Milestone a sh:NodeShape ;
+    sh:targetSubjectsOf kgl:milestoneType , kgl:milestoneDate ;
+    sh:class kgl:Milestone ;
+    sh:message "rdfs:domain: only a kgl:Milestone may use this property." .
+
+kgs:Domain-Document a sh:NodeShape ;
+    sh:targetSubjectsOf kgl:documentType , kgl:accessTier ;
+    sh:class kgl:Document ;
+    sh:message "rdfs:domain: only a kgl:Document may use this property." .
+
+kgs:Domain-Chunk a sh:NodeShape ;
+    sh:targetSubjectsOf kgl:chunkOf , kgl:charStart , kgl:charEnd , kgl:normaliserVersion , kgl:chunkerVersion ,
+        kgl:textSha256 , kgl:section , kgl:page , kgl:chunkText ;
+    sh:class kgl:Chunk ;
+    sh:message "rdfs:domain: only a kgl:Chunk may use this property." .
+
+kgs:Domain-RuleActivity a sh:NodeShape ;
+    sh:targetSubjectsOf kgl:rulesSha256 ;
+    sh:class kgl:RuleActivity ;
+    sh:message "rdfs:domain: only a kgl:RuleActivity may use this property." .
+
+# Properties used on several classes declare no rdfs:domain; their subjects are constrained here instead.
+kgs:Domain-visibility a sh:NodeShape ;
+    sh:targetSubjectsOf kgl:visibility ;
+    sh:or ( [ sh:class kgl:Project ] [ sh:class kgl:Document ] [ sh:class kgl:Chunk ] ) ;
+    sh:message "Only a project, document or chunk may carry a visibility label." .
+
+kgs:Domain-sha256 a sh:NodeShape ;
+    sh:targetSubjectsOf kgl:sha256 ;
+    sh:or ( [ sh:class kgl:Document ] [ sh:class kgl:SourceFile ] [ sh:class kgl:SchemaGraph ] ) ;
+    sh:message "Only a document, source file or schema graph may carry a SHA-256." .
+
+kgs:Domain-matchEvidence a sh:NodeShape ;
+    sh:targetSubjectsOf kgl:matchProbability , kgl:matchMethod ;
+    sh:or ( [ sh:class kgl:OrgMention ] [ sh:class kgl:ProjectMatch ] ) ;
+    sh:message "Only an organisation mention or a project match may carry match evidence." .
+
+# ===================================================================================== 2. Project
+
+kgs:ProjectShape a sh:NodeShape ;
+    sh:targetClass kgl:Project ;
+    sh:property kgs:Project-identifier , kgs:Project-title , kgs:Project-status , kgs:Project-sourceStatus ,
+        kgs:Project-location , kgs:Project-country , kgs:Project-reportedBy , kgs:Project-safeguard ,
+        kgs:Project-eaCategory , kgs:Project-esfRisk ,
+        kgs:Project-approvalDate , kgs:Project-plannedStartDate , kgs:Project-actualStartDate ,
+        kgs:Project-plannedEndDate , kgs:Project-actualEndDate , kgs:Project-closingDate ,
+        kgs:Project-document , kgs:Project-financing , kgs:Project-sector , kgs:Project-theme ,
+        kgs:Project-participation , kgs:Project-classification , kgs:Project-milestone ,
+        kgs:Project-correspondsTo , kgs:Project-financedBy , kgs:Project-coFinancedBy , kgs:Project-implementedBy ,
+        kgs:Project-hasBorrower , kgs:Project-accountableOrganisation , kgs:Project-visibility ;
+    sh:sparql kgs:Project-milestoneTypeUnique , kgs:Project-correspondsToSelf , kgs:Project-correspondsToBacked .
+
+kgs:Project-identifier a sh:PropertyShape ; sh:path dcterms:identifier ;
+    sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:minLength 1 ;
+    sh:message "A project has exactly one non-empty source identifier (xsd:string)." .
+
+kgs:Project-title a sh:PropertyShape ; sh:path dcterms:title ;
+    sh:minCount 1 ; sh:datatype rdf:langString ; sh:uniqueLang true ;
+    sh:message "A project has a language-tagged title, at most one per language." .
+
+kgs:Project-status a sh:PropertyShape ; sh:path kgl:hasStatus ;
+    sh:minCount 1 ; sh:maxCount 1 ;
+    sh:in ( kgv:status-1 kgv:status-2 kgv:status-3 kgv:status-4 kgv:status-5 kgv:status-6 ) ;
+    sh:message "A project has exactly one status, from the harmonised IATI ActivityStatus scheme." .
+
+kgs:Project-sourceStatus a sh:PropertyShape ; sh:path kgl:sourceStatus ;
+    sh:maxCount 1 ; sh:class kgl:Status ;
+    sh:message "A project has at most one source status, and it is a kgl:Status." .
+
+kgs:Project-location a sh:PropertyShape ; sh:path kgl:locatedIn ;
+    sh:or ( [ sh:class kgl:Country ] [ sh:class kgl:Region ] ) ;
+    sh:message "A project is located in countries or regions only." .
+
+kgs:Project-country a sh:PropertyShape ; sh:path kgl:locatedIn ;
+    sh:qualifiedValueShape [ sh:class kgl:Country ] ; sh:qualifiedMinCount 1 ;
+    sh:message "A project is located in at least one country (a region alone is out of scope)." .
+
+kgs:Project-reportedBy a sh:PropertyShape ; sh:path kgl:reportedBy ;
+    sh:minCount 1 ; sh:maxCount 1 ; sh:class kgl:Organisation ;
+    sh:message "A project has exactly one reporting organisation." .
+
+kgs:Project-safeguard a sh:PropertyShape ; sh:path kgl:hasSafeguardCategory ;
+    sh:class kgl:SafeguardOrRiskCategory ;
+    sh:message "A safeguard category is a kgl:SafeguardOrRiskCategory." .
+
+kgs:Project-eaCategory a sh:PropertyShape ; sh:path kgl:hasSafeguardCategory ;
+    sh:qualifiedValueShape [ sh:path skos:inScheme ; sh:hasValue kgv:wb-ea-category ] ; sh:qualifiedMaxCount 1 ;
+    sh:message "A project has at most one environmental assessment category." .
+
+kgs:Project-esfRisk a sh:PropertyShape ; sh:path kgl:hasSafeguardCategory ;
+    sh:qualifiedValueShape [ sh:path skos:inScheme ; sh:hasValue kgv:wb-esf-risk ] ; sh:qualifiedMaxCount 1 ;
+    sh:message "A project has at most one Environmental and Social Framework risk rating." .
+
+kgs:Project-approvalDate a sh:PropertyShape ; sh:path kgl:approvalDate ;
+    sh:maxCount 1 ; sh:datatype xsd:date ;
+    sh:message "A project has at most one approval date (xsd:date)." .
+kgs:Project-plannedStartDate a sh:PropertyShape ; sh:path kgl:plannedStartDate ;
+    sh:maxCount 1 ; sh:datatype xsd:date ;
+    sh:message "A project has at most one planned start date (xsd:date)." .
+kgs:Project-actualStartDate a sh:PropertyShape ; sh:path kgl:actualStartDate ;
+    sh:maxCount 1 ; sh:datatype xsd:date ;
+    sh:message "A project has at most one actual start date (xsd:date)." .
+kgs:Project-plannedEndDate a sh:PropertyShape ; sh:path kgl:plannedEndDate ;
+    sh:maxCount 1 ; sh:datatype xsd:date ;
+    sh:message "A project has at most one planned end date (xsd:date)." .
+kgs:Project-actualEndDate a sh:PropertyShape ; sh:path kgl:actualEndDate ;
+    sh:maxCount 1 ; sh:datatype xsd:date ;
+    sh:message "A project has at most one actual end date (xsd:date)." .
+kgs:Project-closingDate a sh:PropertyShape ; sh:path kgl:closingDate ;
+    sh:maxCount 1 ; sh:datatype xsd:date ;
+    sh:message "A project has at most one closing date (xsd:date)." .
+
+kgs:Project-document a sh:PropertyShape ; sh:path kgl:hasDocument ; sh:class kgl:Document ;
+    sh:message "kgl:hasDocument points to a kgl:Document." .
+kgs:Project-financing a sh:PropertyShape ; sh:path kgl:hasFinancing ; sh:class kgl:Financing ;
+    sh:message "kgl:hasFinancing points to a kgl:Financing." .
+kgs:Project-sector a sh:PropertyShape ; sh:path kgl:hasSector ; sh:class kgl:Sector ;
+    sh:message "kgl:hasSector points to a kgl:Sector." .
+kgs:Project-theme a sh:PropertyShape ; sh:path kgl:hasTheme ; sh:class kgl:Theme ;
+    sh:message "kgl:hasTheme points to a kgl:Theme." .
+kgs:Project-participation a sh:PropertyShape ; sh:path kgl:hasParticipation ; sh:class kgl:Participation ;
+    sh:message "kgl:hasParticipation points to a kgl:Participation." .
+kgs:Project-classification a sh:PropertyShape ; sh:path kgl:hasClassification ; sh:class kgl:Classification ;
+    sh:message "kgl:hasClassification points to a kgl:Classification." .
+kgs:Project-milestone a sh:PropertyShape ; sh:path kgl:hasMilestone ; sh:class kgl:Milestone ;
+    sh:message "kgl:hasMilestone points to a kgl:Milestone." .
+kgs:Project-correspondsTo a sh:PropertyShape ; sh:path kgl:correspondsTo ; sh:class kgl:Project ;
+    sh:disjoint owl:sameAs ;
+    sh:message "kgl:correspondsTo links two projects, never together with owl:sameAs." .
+kgs:Project-financedBy a sh:PropertyShape ; sh:path kgl:financedBy ; sh:class kgl:Organisation ;
+    sh:message "kgl:financedBy points to a kgl:Organisation." .
+kgs:Project-coFinancedBy a sh:PropertyShape ; sh:path kgl:coFinancedBy ; sh:class kgl:Organisation ;
+    sh:message "kgl:coFinancedBy points to a kgl:Organisation." .
+kgs:Project-implementedBy a sh:PropertyShape ; sh:path kgl:implementedBy ; sh:class kgl:Organisation ;
+    sh:message "kgl:implementedBy points to a kgl:Organisation." .
+kgs:Project-hasBorrower a sh:PropertyShape ; sh:path kgl:hasBorrower ; sh:class kgl:Organisation ;
+    sh:message "kgl:hasBorrower points to a kgl:Organisation." .
+kgs:Project-accountableOrganisation a sh:PropertyShape ; sh:path kgl:accountableOrganisation ;
+    sh:class kgl:Organisation ;
+    sh:message "kgl:accountableOrganisation points to a kgl:Organisation." .
+kgs:Project-visibility a sh:PropertyShape ; sh:path kgl:visibility ;
+    sh:maxCount 1 ; sh:in ( kgv:visibility-public kgv:visibility-embargoed ) ;
+    sh:message "A project has at most one visibility label." .
+
+kgs:Project-milestoneTypeUnique a sh:SPARQLConstraint ;
+    sh:message "A project has at most one milestone of each type (the normaliser merges duplicates)." ;
+    sh:prefixes kgs: ;
+    sh:select """
+        SELECT $this ?value
+        WHERE {
+            $this kgl:hasMilestone ?m1 , ?m2 .
+            ?m1 kgl:milestoneType ?value .
+            ?m2 kgl:milestoneType ?value .
+            FILTER (?m1 != ?m2)
+        }
+    """ .
+
+kgs:Project-correspondsToSelf a sh:SPARQLConstraint ;
+    sh:message "A project does not correspond to itself (kgl:correspondsTo is irreflexive)." ;
+    sh:prefixes kgs: ;
+    sh:select """
+        SELECT $this WHERE { $this kgl:correspondsTo $this }
+    """ .
+
+kgs:Project-correspondsToBacked a sh:SPARQLConstraint ;
+    sh:message "Every kgl:correspondsTo link is backed by an accepted kgl:ProjectMatch between the two projects." ;
+    sh:prefixes kgs: ;
+    sh:select """
+        SELECT $this ?value
+        WHERE {
+            $this kgl:correspondsTo ?value .
+            FILTER NOT EXISTS {
+                ?match kgl:matchedProject $this , ?value ; kgl:matchDecision kgv:match-accepted .
+            }
+        }
+    """ .
+
+# Source-data consistency checks (warnings).
+kgs:ProjectDataQualityShape a sh:NodeShape ;
+    sh:targetClass kgl:Project ;
+    sh:severity sh:Warning ;
+    sh:sparql kgs:Project-sectorShareSum .
+
+kgs:Project-sectorShareSum a sh:SPARQLConstraint ;
+    sh:message "Source data: sector shares in one scheme sum to more than 100 (+0.5 tolerance)." ;
+    sh:prefixes kgs: ;
+    sh:select """
+        SELECT $this (SUM(?pct) AS ?value)
+        WHERE {
+            $this kgl:hasClassification ?c .
+            ?c kgl:classifiedAs ?concept ; kgl:sharePercent ?pct .
+            ?concept a kgl:Sector ; skos:inScheme ?scheme .
+        }
+        GROUP BY $this ?scheme
+        HAVING (SUM(?pct) > 100.5)
+    """ .
+
+kgs:ProjectDateOrderShape a sh:NodeShape ;
+    sh:targetClass kgl:Project ;
+    sh:property kgs:Project-approvalBeforeClosing , kgs:Project-plannedStartBeforeEnd ,
+        kgs:Project-actualStartBeforeEnd .
+kgs:Project-approvalBeforeClosing a sh:PropertyShape ; sh:path kgl:approvalDate ;
+    sh:lessThanOrEquals kgl:closingDate ; sh:severity sh:Warning ;
+    sh:message "Source data: the approval date is after the closing date." .
+kgs:Project-plannedStartBeforeEnd a sh:PropertyShape ; sh:path kgl:plannedStartDate ;
+    sh:lessThanOrEquals kgl:plannedEndDate ; sh:severity sh:Warning ;
+    sh:message "Source data: the planned start date is after the planned end date." .
+kgs:Project-actualStartBeforeEnd a sh:PropertyShape ; sh:path kgl:actualStartDate ;
+    sh:lessThanOrEquals kgl:actualEndDate ; sh:severity sh:Warning ;
+    sh:message "Source data: the actual start date is after the actual end date." .
+
+# ===================================================================================== Entity resolution
+
+kgs:ProjectMatchShape a sh:NodeShape ;
+    sh:targetClass kgl:ProjectMatch ;
+    sh:property kgs:ProjectMatch-projects , kgs:ProjectMatch-probability , kgs:ProjectMatch-method ,
+        kgs:ProjectMatch-decision .
+kgs:ProjectMatch-projects a sh:PropertyShape ; sh:path kgl:matchedProject ;
+    sh:minCount 2 ; sh:maxCount 2 ; sh:class kgl:Project ;
+    sh:message "A project match is about exactly two distinct projects." .
+kgs:ProjectMatch-probability a sh:PropertyShape ; sh:path kgl:matchProbability ;
+    sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:decimal ; sh:minInclusive 0 ; sh:maxInclusive 1 ;
+    sh:message "A project match has exactly one probability, a decimal in [0, 1]." .
+kgs:ProjectMatch-method a sh:PropertyShape ; sh:path kgl:matchMethod ;
+    sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:minLength 1 ;
+    sh:message "A project match records exactly one method identifier." .
+kgs:ProjectMatch-decision a sh:PropertyShape ; sh:path kgl:matchDecision ;
+    sh:minCount 1 ; sh:maxCount 1 ; sh:in ( kgv:match-accepted kgv:match-rejected kgv:match-review ) ;
+    sh:message "A project match has exactly one decision." .
+
+kgs:OrganisationShape a sh:NodeShape ;
+    sh:targetClass kgl:Organisation ;
+    sh:property kgs:Organisation-prefLabel .
+kgs:Organisation-prefLabel a sh:PropertyShape ; sh:path skos:prefLabel ;
+    sh:minCount 1 ; sh:datatype rdf:langString ; sh:uniqueLang true ;
+    sh:message "A canonical organisation has a language-tagged preferred label, at most one per language." .
+
+kgs:OrgMentionShape a sh:NodeShape ;
+    sh:targetClass kgl:OrgMention ;
+    sh:property kgs:OrgMention-name , kgs:OrgMention-ref , kgs:OrgMention-resolvedTo , kgs:OrgMention-probability ,
+        kgs:OrgMention-method , kgs:OrgMention-participation ;
+    sh:sparql kgs:OrgMention-resolutionEvidence .
+
+# A mention carries a name, a reference, or both: IATI records may give either alone.
+kgs:OrgMentionIdentityShape a sh:NodeShape ;
+    sh:targetClass kgl:OrgMention ;
+    sh:or ( [ sh:path kgl:mentionName ; sh:minCount 1 ] [ sh:path kgl:mentionRef ; sh:minCount 1 ] ) ;
+    sh:message "An organisation mention has a name, a reference, or both." .
+
+kgs:OrgMention-name a sh:PropertyShape ; sh:path kgl:mentionName ;
+    sh:maxCount 1 ; sh:datatype xsd:string ; sh:minLength 1 ;
+    sh:message "A mention has at most one non-empty name (xsd:string)." .
+kgs:OrgMention-ref a sh:PropertyShape ; sh:path kgl:mentionRef ;
+    sh:maxCount 1 ; sh:datatype xsd:string ; sh:minLength 1 ;
+    sh:message "A mention has at most one non-empty reference (xsd:string)." .
+kgs:OrgMention-resolvedTo a sh:PropertyShape ; sh:path kgl:resolvedTo ;
+    sh:maxCount 1 ; sh:class kgl:Organisation ;
+    sh:message "A mention resolves to at most one canonical organisation." .
+kgs:OrgMention-probability a sh:PropertyShape ; sh:path kgl:matchProbability ;
+    sh:maxCount 1 ; sh:datatype xsd:decimal ; sh:minInclusive 0 ; sh:maxInclusive 1 ;
+    sh:message "A mention has at most one match probability, a decimal in [0, 1]." .
+kgs:OrgMention-method a sh:PropertyShape ; sh:path kgl:matchMethod ;
+    sh:maxCount 1 ; sh:datatype xsd:string ; sh:minLength 1 ;
+    sh:message "A mention has at most one match method identifier." .
+kgs:OrgMention-participation a sh:PropertyShape ; sh:path [ sh:inversePath kgl:orgMention ] ;
+    sh:minCount 1 ; sh:class kgl:Participation ;
+    sh:message "A mention is used by at least one participation (no orphan mentions)." .
+
+kgs:OrgMention-resolutionEvidence a sh:SPARQLConstraint ;
+    sh:message "A resolved mention records the probability and method of its resolution." ;
+    sh:prefixes kgs: ;
+    sh:select """
+        SELECT $this
+        WHERE {
+            $this kgl:resolvedTo ?org .
+            FILTER (NOT EXISTS { $this kgl:matchProbability ?p } || NOT EXISTS { $this kgl:matchMethod ?m })
+        }
+    """ .
+
+kgs:ParticipationShape a sh:NodeShape ;
+    sh:targetClass kgl:Participation ;
+    sh:property kgs:Participation-project , kgs:Participation-role , kgs:Participation-mention .
+kgs:Participation-project a sh:PropertyShape ; sh:path [ sh:inversePath kgl:hasParticipation ] ;
+    sh:minCount 1 ; sh:maxCount 1 ; sh:class kgl:Project ;
+    sh:message "A participation belongs to exactly one project." .
+kgs:Participation-role a sh:PropertyShape ; sh:path kgl:participationRole ;
+    sh:minCount 1 ; sh:maxCount 1 ;
+    sh:in ( kgv:role-lender kgv:role-cofinancier kgv:role-borrower kgv:role-implementing kgv:role-accountable ) ;
+    sh:message "A participation has exactly one role, from the lab's organisation-role scheme." .
+kgs:Participation-mention a sh:PropertyShape ; sh:path kgl:orgMention ;
+    sh:minCount 1 ; sh:maxCount 1 ; sh:class kgl:OrgMention ;
+    sh:message "A participation names exactly one organisation mention." .
+
+# ===================================================================================== Financing
+
+kgs:FinancingShape a sh:NodeShape ;
+    sh:targetClass kgl:Financing ;
+    sh:property kgs:Financing-project , kgs:Financing-amount , kgs:Financing-currency , kgs:Financing-flowType ,
+        kgs:Financing-instrument , kgs:Financing-provider , kgs:Financing-valueDate .
+kgs:Financing-project a sh:PropertyShape ; sh:path [ sh:inversePath kgl:hasFinancing ] ;
+    sh:minCount 1 ; sh:maxCount 1 ; sh:class kgl:Project ;
+    sh:message "A financing belongs to exactly one project." .
+kgs:Financing-amount a sh:PropertyShape ; sh:path kgl:amount ;
+    sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:decimal ; sh:minInclusive 0 ;
+    sh:message "A financing has exactly one non-negative decimal amount (negative net flows are reported, not stored)." .
+kgs:Financing-currency a sh:PropertyShape ; sh:path kgl:currency ;
+    sh:minCount 1 ; sh:maxCount 1 ; sh:class kgl:Currency ;
+    sh:message "A financing has exactly one currency." .
+kgs:Financing-flowType a sh:PropertyShape ; sh:path kgl:flowType ;
+    sh:minCount 1 ; sh:maxCount 1 ; sh:in ( kgv:flow-commitment kgv:flow-disbursement ) ;
+    sh:message "A financing has exactly one flow type: commitment or disbursement." .
+kgs:Financing-instrument a sh:PropertyShape ; sh:path kgl:instrument ;
+    sh:maxCount 1 ; sh:class kgl:FinancingInstrument ;
+    sh:message "A financing has at most one instrument." .
+kgs:Financing-provider a sh:PropertyShape ; sh:path kgl:provider ;
+    sh:maxCount 1 ; sh:class kgl:Organisation ;
+    sh:message "A financing has at most one provider, a canonical organisation." .
+kgs:Financing-valueDate a sh:PropertyShape ; sh:path kgl:valueDate ;
+    sh:maxCount 1 ; sh:datatype xsd:date ;
+    sh:message "A financing has at most one value date (xsd:date)." .
+
+kgs:CurrencyShape a sh:NodeShape ;
+    sh:targetClass kgl:Currency ;
+    sh:property kgs:Currency-code .
+kgs:Currency-code a sh:PropertyShape ; sh:path skos:notation ;
+    sh:minCount 1 ; sh:maxCount 1 ; sh:pattern "^[A-Z]{3}$" ;
+    sh:message "A currency has exactly one ISO 4217 alphabetic code." .
+
+# ===================================================================================== Classification and milestones
+
+kgs:ClassificationShape a sh:NodeShape ;
+    sh:targetClass kgl:Classification ;
+    sh:property kgs:Classification-project , kgs:Classification-concept , kgs:Classification-share ,
+        kgs:Classification-significance .
+kgs:Classification-project a sh:PropertyShape ; sh:path [ sh:inversePath kgl:hasClassification ] ;
+    sh:minCount 1 ; sh:maxCount 1 ; sh:class kgl:Project ;
+    sh:message "A classification belongs to exactly one project." .
+kgs:Classification-concept a sh:PropertyShape ; sh:path kgl:classifiedAs ;
+    sh:minCount 1 ; sh:maxCount 1 ; sh:or ( [ sh:class kgl:Sector ] [ sh:class kgl:Theme ] ) ;
+    sh:message "A classification has exactly one concept, a sector or a theme." .
+kgs:Classification-share a sh:PropertyShape ; sh:path kgl:sharePercent ;
+    sh:maxCount 1 ; sh:datatype xsd:decimal ; sh:minInclusive 0 ; sh:maxInclusive 100 ;
+    sh:message "A classification has at most one share, a decimal percentage in [0, 100]." .
+kgs:Classification-significance a sh:PropertyShape ; sh:path kgl:significance ;
+    sh:maxCount 1 ; sh:class kgl:PolicySignificance ;
+    sh:message "A classification has at most one policy significance." .
+
+kgs:MilestoneShape a sh:NodeShape ;
+    sh:targetClass kgl:Milestone ;
+    sh:property kgs:Milestone-project , kgs:Milestone-type , kgs:Milestone-date .
+kgs:Milestone-project a sh:PropertyShape ; sh:path [ sh:inversePath kgl:hasMilestone ] ;
+    sh:minCount 1 ; sh:maxCount 1 ; sh:class kgl:Project ;
+    sh:message "A milestone belongs to exactly one project." .
+kgs:Milestone-type a sh:PropertyShape ; sh:path kgl:milestoneType ;
+    sh:minCount 1 ; sh:maxCount 1 ;
+    sh:in ( kgv:milestone-approval kgv:milestone-start-planned kgv:milestone-start-actual
+            kgv:milestone-end-planned kgv:milestone-end-actual kgv:milestone-closing ) ;
+    sh:message "A milestone has exactly one type, from the milestone-type scheme." .
+kgs:Milestone-date a sh:PropertyShape ; sh:path kgl:milestoneDate ;
+    sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:date ;
+    sh:message "A milestone has exactly one date (xsd:date)." .
+
+# ===================================================================================== Geography and concepts
+
+kgs:CountryShape a sh:NodeShape ;
+    sh:targetClass kgl:Country ;
+    sh:property kgs:Country-alpha2 , kgs:Country-alpha3 , kgs:Country-region .
+kgs:Country-alpha2 a sh:PropertyShape ; sh:path kgl:iso3166Alpha2 ;
+    sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:pattern "^[A-Z]{2}$" ;
+    sh:message "A country has exactly one upper-case ISO 3166-1 alpha-2 code." .
+kgs:Country-alpha3 a sh:PropertyShape ; sh:path kgl:iso3166Alpha3 ;
+    sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:pattern "^[A-Z]{3}$" ;
+    sh:message "A country has exactly one upper-case ISO 3166-1 alpha-3 code." .
+kgs:Country-region a sh:PropertyShape ; sh:path kgl:inRegion ; sh:class kgl:Region ;
+    sh:message "kgl:inRegion points to a kgl:Region." .
+
+kgs:ConceptShape a sh:NodeShape ;
+    sh:targetClass skos:Concept ;
+    sh:property kgs:Concept-scheme , kgs:Concept-prefLabel , kgs:Concept-broader .
+kgs:Concept-scheme a sh:PropertyShape ; sh:path skos:inScheme ;
+    sh:minCount 1 ; sh:class skos:ConceptScheme ;
+    sh:message "A concept belongs to at least one concept scheme." .
+kgs:Concept-prefLabel a sh:PropertyShape ; sh:path skos:prefLabel ;
+    sh:minCount 1 ; sh:datatype rdf:langString ; sh:uniqueLang true ;
+    sh:message "A concept has a language-tagged preferred label, at most one per language (SKOS S14)." .
+kgs:Concept-broader a sh:PropertyShape ; sh:path skos:broader ; sh:class skos:Concept ;
+    sh:message "skos:broader points to a concept." .
+
+kgs:ConceptSchemeShape a sh:NodeShape ;
+    sh:targetClass skos:ConceptScheme ;
+    sh:property kgs:ConceptScheme-prefLabel .
+kgs:ConceptScheme-prefLabel a sh:PropertyShape ; sh:path skos:prefLabel ;
+    sh:minCount 1 ; sh:datatype rdf:langString ; sh:uniqueLang true ;
+    sh:message "A concept scheme has a language-tagged preferred label, at most one per language." .
+
+# ===================================================================================== Documents and chunks
+
+kgs:DocumentShape a sh:NodeShape ;
+    sh:targetClass kgl:Document ;
+    sh:property kgs:Document-project , kgs:Document-title , kgs:Document-source , kgs:Document-license ,
+        kgs:Document-tier , kgs:Document-sha256 , kgs:Document-type , kgs:Document-visibility ;
+    sh:sparql kgs:Document-fetchedHasChecksum .
+
+kgs:Document-project a sh:PropertyShape ; sh:path [ sh:inversePath kgl:hasDocument ] ;
+    sh:minCount 1 ; sh:class kgl:Project ;
+    sh:message "A document is linked to at least one project." .
+kgs:Document-title a sh:PropertyShape ; sh:path dcterms:title ;
+    sh:datatype rdf:langString ; sh:uniqueLang true ;
+    sh:message "A document's titles are language-tagged, at most one per language." .
+kgs:Document-source a sh:PropertyShape ; sh:path dcterms:source ;
+    sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ;
+    sh:message "A document has exactly one source URL (an IRI)." .
+kgs:Document-license a sh:PropertyShape ; sh:path dcterms:license ;
+    sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ;
+    sh:message "A document has exactly one licence or terms-of-use IRI." .
+kgs:Document-tier a sh:PropertyShape ; sh:path kgl:accessTier ;
+    sh:minCount 1 ; sh:maxCount 1 ; sh:in ( kgv:tier-open kgv:tier-local-use kgv:tier-link-only ) ;
+    sh:message "A document has exactly one access tier." .
+kgs:Document-sha256 a sh:PropertyShape ; sh:path kgl:sha256 ;
+    sh:maxCount 1 ; sh:datatype xsd:string ; sh:pattern "^[0-9a-f]{64}$" ;
+    sh:message "A document has at most one SHA-256, 64 lower-case hex digits." .
+kgs:Document-type a sh:PropertyShape ; sh:path kgl:documentType ;
+    sh:maxCount 1 ; sh:class kgl:DocumentType ;
+    sh:message "A document has at most one document type." .
+kgs:Document-visibility a sh:PropertyShape ; sh:path kgl:visibility ;
+    sh:maxCount 1 ; sh:in ( kgv:visibility-public kgv:visibility-embargoed ) ;
+    sh:message "A document has at most one visibility label." .
+
+kgs:Document-fetchedHasChecksum a sh:SPARQLConstraint ;
+    sh:message "A fetched (open or local-use) document records the SHA-256 of its bytes." ;
+    sh:prefixes kgs: ;
+    sh:select """
+        SELECT $this
+        WHERE {
+            $this kgl:accessTier ?tier .
+            FILTER (?tier IN (kgv:tier-open, kgv:tier-local-use))
+            FILTER NOT EXISTS { $this kgl:sha256 ?h }
+        }
+    """ .
+
+kgs:ChunkShape a sh:NodeShape ;
+    sh:targetClass kgl:Chunk ;
+    sh:property kgs:Chunk-document , kgs:Chunk-start , kgs:Chunk-end , kgs:Chunk-order , kgs:Chunk-normaliser ,
+        kgs:Chunk-chunker , kgs:Chunk-textSha256 , kgs:Chunk-section , kgs:Chunk-page , kgs:Chunk-text ,
+        kgs:Chunk-visibility ;
+    sh:sparql kgs:Chunk-noTextUnlessOpen , kgs:Chunk-minimumSpan .
+
+kgs:ChunkLocatorShape a sh:NodeShape ;
+    sh:targetClass kgl:Chunk ;
+    sh:or ( [ sh:path kgl:section ; sh:minCount 1 ] [ sh:path kgl:page ; sh:minCount 1 ] ) ;
+    sh:message "A chunk records where it is in its document: a section, a page, or both." .
+
+kgs:Chunk-document a sh:PropertyShape ; sh:path kgl:chunkOf ;
+    sh:minCount 1 ; sh:maxCount 1 ; sh:class kgl:Document ;
+    sh:message "A chunk belongs to exactly one document (which carries its URL, licence and tier)." .
+kgs:Chunk-start a sh:PropertyShape ; sh:path kgl:charStart ;
+    sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 0 ;
+    sh:message "A chunk has exactly one start offset, a non-negative xsd:integer." .
+kgs:Chunk-end a sh:PropertyShape ; sh:path kgl:charEnd ;
+    sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 1 ;
+    sh:message "A chunk has exactly one end offset, a positive xsd:integer." .
+kgs:Chunk-order a sh:PropertyShape ; sh:path kgl:charStart ;
+    sh:lessThan kgl:charEnd ;
+    sh:message "A chunk's start offset is before its end offset." .
+kgs:Chunk-normaliser a sh:PropertyShape ; sh:path kgl:normaliserVersion ;
+    sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:minLength 1 ;
+    sh:message "A chunk records exactly one normaliser version." .
+kgs:Chunk-chunker a sh:PropertyShape ; sh:path kgl:chunkerVersion ;
+    sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:minLength 1 ;
+    sh:message "A chunk records exactly one chunker version." .
+kgs:Chunk-textSha256 a sh:PropertyShape ; sh:path kgl:textSha256 ;
+    sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:pattern "^[0-9a-f]{64}$" ;
+    sh:message "A chunk has exactly one text SHA-256, 64 lower-case hex digits." .
+kgs:Chunk-section a sh:PropertyShape ; sh:path kgl:section ;
+    sh:maxCount 1 ; sh:datatype xsd:string ; sh:minLength 1 ;
+    sh:message "A chunk has at most one non-empty section path." .
+kgs:Chunk-page a sh:PropertyShape ; sh:path kgl:page ;
+    sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 1 ;
+    sh:message "A chunk has at most one page, a positive xsd:integer." .
+kgs:Chunk-text a sh:PropertyShape ; sh:path kgl:chunkText ;
+    sh:maxCount 1 ; sh:datatype xsd:string ;
+    sh:message "A chunk has at most one text (xsd:string)." .
+kgs:Chunk-visibility a sh:PropertyShape ; sh:path kgl:visibility ;
+    sh:maxCount 1 ; sh:in ( kgv:visibility-public kgv:visibility-embargoed ) ;
+    sh:message "A chunk has at most one visibility label." .
+
+kgs:Chunk-noTextUnlessOpen a sh:SPARQLConstraint ;
+    sh:message "Non-redistribution policy: a chunk of a document that is not open-tier carries no text." ;
+    sh:prefixes kgs: ;
+    sh:select """
+        SELECT $this ?value
+        WHERE {
+            $this kgl:chunkText ?value ; kgl:chunkOf ?doc .
+            FILTER NOT EXISTS { ?doc kgl:accessTier kgv:tier-open }
+        }
+    """ .
+
+# A published SHA-256 of a very short span could be matched against guessed text, which would reveal it.
+# A minimum span keeps the hashes of local-use chunks uninformative (DATA_SOURCES.md section 2a).
+kgs:Chunk-minimumSpan a sh:SPARQLConstraint ;
+    sh:message "Non-redistribution policy: a chunk of a document that is not open-tier spans at least 200 characters." ;
+    sh:prefixes kgs: ;
+    sh:select """
+        SELECT $this ?value
+        WHERE {
+            $this kgl:chunkOf ?doc ; kgl:charStart ?start ; kgl:charEnd ?end .
+            FILTER NOT EXISTS { ?doc kgl:accessTier kgv:tier-open }
+            BIND (?end - ?start AS ?value)
+            FILTER (?value < 200)
+        }
+    """ .
+
+# ===================================================================================== Provenance
+
+kgs:SourceFileShape a sh:NodeShape ;
+    sh:targetClass kgl:SourceFile ;
+    sh:property kgs:SourceFile-url , kgs:SourceFile-license , kgs:SourceFile-sha256 , kgs:SourceFile-generatedAt ,
+        kgs:SourceFile-byteSize .
+kgs:SourceFile-url a sh:PropertyShape ; sh:path dcat:downloadURL ;
+    sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ;
+    sh:message "A source file has exactly one download URL (an IRI)." .
+kgs:SourceFile-license a sh:PropertyShape ; sh:path dcterms:license ;
+    sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ;
+    sh:message "A source file has exactly one licence IRI." .
+kgs:SourceFile-sha256 a sh:PropertyShape ; sh:path kgl:sha256 ;
+    sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:pattern "^[0-9a-f]{64}$" ;
+    sh:message "A source file has exactly one SHA-256, 64 lower-case hex digits." .
+kgs:SourceFile-generatedAt a sh:PropertyShape ; sh:path prov:generatedAtTime ;
+    sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:dateTime ;
+    sh:message "A source file records exactly one retrieval time (xsd:dateTime)." .
+kgs:SourceFile-byteSize a sh:PropertyShape ; sh:path dcat:byteSize ;
+    sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 0 ;
+    sh:message "A source file records exactly one size in bytes, a non-negative xsd:integer (Oxigraph stores derived integer types as xsd:integer, so the bound is checked instead)." .
+
+kgs:AssertionGraphShape a sh:NodeShape ;
+    sh:targetClass kgl:AssertionGraph ;
+    sh:property kgs:AssertionGraph-derivedFrom , kgs:AssertionGraph-generatedBy .
+kgs:AssertionGraph-derivedFrom a sh:PropertyShape ; sh:path prov:wasDerivedFrom ;
+    sh:minCount 1 ; sh:maxCount 1 ; sh:class kgl:SourceFile ;
+    sh:message "An assertion graph is derived from exactly one source file." .
+kgs:AssertionGraph-generatedBy a sh:PropertyShape ; sh:path prov:wasGeneratedBy ;
+    sh:minCount 1 ; sh:maxCount 1 ; sh:class kgl:IngestActivity ;
+    sh:message "An assertion graph is generated by exactly one ingest activity." .
+
+kgs:DerivedGraphShape a sh:NodeShape ;
+    sh:targetClass kgl:DerivedGraph ;
+    sh:property kgs:DerivedGraph-generatedBy .
+kgs:DerivedGraph-generatedBy a sh:PropertyShape ; sh:path prov:wasGeneratedBy ;
+    sh:minCount 1 ; sh:maxCount 1 ;
+    sh:or ( [ sh:class kgl:RuleActivity ] [ sh:class kgl:EntityResolutionActivity ] ) ;
+    sh:message "A derived graph is generated by exactly one rule or entity-resolution activity." .
+
+kgs:SchemaGraphShape a sh:NodeShape ;
+    sh:targetClass kgl:SchemaGraph ;
+    sh:property kgs:SchemaGraph-derivedFrom , kgs:SchemaGraph-sha256 .
+kgs:SchemaGraph-derivedFrom a sh:PropertyShape ; sh:path prov:wasDerivedFrom ;
+    sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ;
+    sh:message "A schema graph is derived from exactly one ontology or vocabulary IRI." .
+kgs:SchemaGraph-sha256 a sh:PropertyShape ; sh:path kgl:sha256 ;
+    sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:pattern "^[0-9a-f]{64}$" ;
+    sh:message "A schema graph records exactly one SHA-256 of the file it was loaded from." .
+
+kgs:RuleActivityShape a sh:NodeShape ;
+    sh:targetClass kgl:RuleActivity ;
+    sh:property kgs:RuleActivity-rulesSha256 .
+kgs:RuleActivity-rulesSha256 a sh:PropertyShape ; sh:path kgl:rulesSha256 ;
+    sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:pattern "^[0-9a-f]{64}$" ;
+    sh:message "A rule activity records exactly one SHA-256 of its rule set." .

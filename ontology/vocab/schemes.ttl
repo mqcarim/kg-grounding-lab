@@ -1,0 +1,256 @@
+@prefix kgl:     <https://mqcarim.github.io/kg-grounding-lab/ont#> .
+@prefix kgv:     <https://mqcarim.github.io/kg-grounding-lab/vocab/> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+
+# Controlled vocabularies maintained by this lab: small and hand-curated. The large source code lists
+# (IATI Sector, Currency, PolicyMarker, Country; World Bank sectors and themes) are generated into SKOS
+# by the ingestion pipeline and are not written by hand.
+#
+# Every concept is typed skos:Concept explicitly as well as with its kgl class, so the file is plain SKOS
+# for tools that do no RDFS reasoning. Every concept with no skos:broader in its scheme is a top concept.
+
+<https://mqcarim.github.io/kg-grounding-lab/vocab/schemes>
+    a owl:Ontology ;
+    dcterms:title "kg-grounding-lab controlled vocabularies"@en ;
+    dcterms:description "Concept schemes for organisation roles, project status, flow types, milestone types, policy significance, safeguard categories, document access tiers, simulated visibility labels and entity-resolution decisions."@en ;
+    owl:versionInfo "0.2.0" ;
+    dcterms:license <https://www.apache.org/licenses/LICENSE-2.0> .
+
+# Concepts and schemes marked with dcterms:source reuse codes and names from the IATI Standard code lists.
+# The code lists are published by the IATI Secretariat under CC BY 4.0 (attribution recorded per scheme).
+
+# ---------------------------------------------------------------------------------------- Organisation roles
+
+kgv:org-role a skos:ConceptScheme ;
+    skos:prefLabel "Organisation roles"@en ;
+    skos:definition "Roles an organisation can take in a project. Finer than IATI OrganisationRole, which has no separate lender, co-financier or borrower roles; IATI roles are mapped with SKOS mapping properties. The publisher of a record is not a role: it is kgl:reportedBy."@en ;
+    skos:hasTopConcept kgv:role-lender , kgv:role-cofinancier , kgv:role-borrower , kgv:role-implementing ,
+        kgv:role-accountable .
+
+kgv:role-lender a skos:Concept , kgl:OrganisationRole ;
+    skos:inScheme kgv:org-role ; skos:topConceptOf kgv:org-role ;
+    skos:prefLabel "Lender"@en ; skos:altLabel "Lead financier"@en ; skos:notation "lender" ;
+    skos:definition "The organisation whose operation this is and which provides its main financing (the reporting development bank, for a bank's own project record)."@en ;
+    skos:broadMatch kgv:iati-org-role-1 ;
+    kgl:shortcutProperty kgl:financedBy .
+
+kgv:role-cofinancier a skos:Concept , kgl:OrganisationRole ;
+    skos:inScheme kgv:org-role ; skos:topConceptOf kgv:org-role ;
+    skos:prefLabel "Co-financier"@en ; skos:altLabel "Co-funder"@en ; skos:notation "cofinancier" ;
+    skos:definition "An organisation other than the lender that provides financing to the same operation."@en ;
+    skos:broadMatch kgv:iati-org-role-1 ;
+    kgl:shortcutProperty kgl:coFinancedBy .
+
+kgv:role-borrower a skos:Concept , kgl:OrganisationRole ;
+    skos:inScheme kgv:org-role ; skos:topConceptOf kgv:org-role ;
+    skos:prefLabel "Borrower or recipient"@en ; skos:altLabel "Borrower"@en , "Recipient"@en ; skos:notation "borrower" ;
+    skos:definition "The organisation (usually a government) that receives the loan, credit or grant."@en ;
+    kgl:shortcutProperty kgl:hasBorrower .
+
+kgv:role-implementing a skos:Concept , kgl:OrganisationRole ;
+    skos:inScheme kgv:org-role ; skos:topConceptOf kgv:org-role ;
+    skos:prefLabel "Implementing agency"@en ; skos:altLabel "Implementer"@en ; skos:notation "implementing" ;
+    skos:definition "The organisation that carries out the project."@en ;
+    skos:closeMatch kgv:iati-org-role-4 ;
+    kgl:shortcutProperty kgl:implementedBy .
+
+kgv:role-accountable a skos:Concept , kgl:OrganisationRole ;
+    skos:inScheme kgv:org-role ; skos:topConceptOf kgv:org-role ;
+    skos:prefLabel "Accountable organisation"@en ; skos:altLabel "Accredited entity"@en ; skos:notation "accountable" ;
+    skos:definition "The organisation accountable for the use of funds (for example, a GCF accredited entity)."@en ;
+    skos:closeMatch kgv:iati-org-role-2 ;
+    kgl:shortcutProperty kgl:accountableOrganisation .
+
+kgv:iati-org-role a skos:ConceptScheme ;
+    skos:prefLabel "IATI OrganisationRole"@en ;
+    dcterms:source <https://iatistandard.org/en/iati-standard/203/codelists/organisationrole/> ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dcterms:rightsHolder "IATI Secretariat" ;
+    skos:hasTopConcept kgv:iati-org-role-1 , kgv:iati-org-role-2 , kgv:iati-org-role-3 , kgv:iati-org-role-4 .
+kgv:iati-org-role-1 a skos:Concept , kgl:OrganisationRole ; skos:inScheme kgv:iati-org-role ;
+    skos:topConceptOf kgv:iati-org-role ; skos:notation "1" ; skos:prefLabel "Funding"@en .
+kgv:iati-org-role-2 a skos:Concept , kgl:OrganisationRole ; skos:inScheme kgv:iati-org-role ;
+    skos:topConceptOf kgv:iati-org-role ; skos:notation "2" ; skos:prefLabel "Accountable"@en .
+kgv:iati-org-role-3 a skos:Concept , kgl:OrganisationRole ; skos:inScheme kgv:iati-org-role ;
+    skos:topConceptOf kgv:iati-org-role ; skos:notation "3" ; skos:prefLabel "Extending"@en .
+kgv:iati-org-role-4 a skos:Concept , kgl:OrganisationRole ; skos:inScheme kgv:iati-org-role ;
+    skos:topConceptOf kgv:iati-org-role ; skos:notation "4" ; skos:prefLabel "Implementing"@en .
+
+# ---------------------------------------------------------------------------------------- Status
+
+kgv:activity-status a skos:ConceptScheme ;
+    skos:prefLabel "Project status (harmonised; IATI ActivityStatus)"@en ;
+    dcterms:source <https://iatistandard.org/en/iati-standard/203/codelists/activitystatus/> ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dcterms:rightsHolder "IATI Secretariat" ;
+    skos:hasTopConcept kgv:status-1 , kgv:status-2 , kgv:status-3 , kgv:status-4 , kgv:status-5 , kgv:status-6 .
+
+kgv:status-1 a skos:Concept , kgl:Status ; skos:inScheme kgv:activity-status ; skos:topConceptOf kgv:activity-status ;
+    skos:notation "1" ; skos:prefLabel "Pipeline/identification"@en ; skos:altLabel "Pipeline"@en .
+kgv:status-2 a skos:Concept , kgl:Status ; skos:inScheme kgv:activity-status ; skos:topConceptOf kgv:activity-status ;
+    skos:notation "2" ; skos:prefLabel "Implementation"@en ; skos:altLabel "Active"@en , "Ongoing"@en .
+kgv:status-3 a skos:Concept , kgl:Status ; skos:inScheme kgv:activity-status ; skos:topConceptOf kgv:activity-status ;
+    skos:notation "3" ; skos:prefLabel "Finalisation"@en .
+kgv:status-4 a skos:Concept , kgl:Status ; skos:inScheme kgv:activity-status ; skos:topConceptOf kgv:activity-status ;
+    skos:notation "4" ; skos:prefLabel "Closed"@en ; skos:altLabel "Completed"@en .
+kgv:status-5 a skos:Concept , kgl:Status ; skos:inScheme kgv:activity-status ; skos:topConceptOf kgv:activity-status ;
+    skos:notation "5" ; skos:prefLabel "Cancelled"@en .
+kgv:status-6 a skos:Concept , kgl:Status ; skos:inScheme kgv:activity-status ; skos:topConceptOf kgv:activity-status ;
+    skos:notation "6" ; skos:prefLabel "Suspended"@en .
+
+kgv:wb-status a skos:ConceptScheme ;
+    skos:prefLabel "World Bank project status (as reported by the Projects API)"@en ;
+    skos:hasTopConcept kgv:wb-status-active , kgv:wb-status-closed , kgv:wb-status-pipeline , kgv:wb-status-dropped .
+# All four map with skos:closeMatch, not exactMatch: the World Bank's lifecycle has no counterpart of IATI
+# "Finalisation", and its "Active" spans both implementation and finalisation.
+kgv:wb-status-active a skos:Concept , kgl:Status ; skos:inScheme kgv:wb-status ; skos:topConceptOf kgv:wb-status ;
+    skos:notation "Active" ; skos:prefLabel "Active"@en ; skos:closeMatch kgv:status-2 .
+kgv:wb-status-closed a skos:Concept , kgl:Status ; skos:inScheme kgv:wb-status ; skos:topConceptOf kgv:wb-status ;
+    skos:notation "Closed" ; skos:prefLabel "Closed"@en ; skos:closeMatch kgv:status-4 .
+kgv:wb-status-pipeline a skos:Concept , kgl:Status ; skos:inScheme kgv:wb-status ; skos:topConceptOf kgv:wb-status ;
+    skos:notation "Pipeline" ; skos:prefLabel "Pipeline"@en ; skos:closeMatch kgv:status-1 .
+kgv:wb-status-dropped a skos:Concept , kgl:Status ; skos:inScheme kgv:wb-status ; skos:topConceptOf kgv:wb-status ;
+    skos:notation "Dropped" ; skos:prefLabel "Dropped"@en ; skos:closeMatch kgv:status-5 ;
+    skos:scopeNote "A project dropped before approval. IATI 'Cancelled' also covers activities cancelled after they started."@en .
+
+# ---------------------------------------------------------------------------------------- Flow types
+
+kgv:flow-type a skos:ConceptScheme ;
+    skos:prefLabel "Financial flow types"@en ;
+    dcterms:source <https://iatistandard.org/en/iati-standard/203/codelists/transactiontype/> ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dcterms:rightsHolder "IATI Secretariat" ;
+    skos:hasTopConcept kgv:flow-commitment , kgv:flow-disbursement .
+kgv:flow-commitment a skos:Concept , kgl:FlowType ; skos:inScheme kgv:flow-type ; skos:topConceptOf kgv:flow-type ;
+    skos:notation "2" ; skos:prefLabel "Commitment"@en ;
+    skos:definition "IATI: Outgoing Commitment. For World Bank records, the commitment amount reported by the Projects API."@en .
+kgv:flow-disbursement a skos:Concept , kgl:FlowType ; skos:inScheme kgv:flow-type ; skos:topConceptOf kgv:flow-type ;
+    skos:notation "3" ; skos:prefLabel "Disbursement"@en .
+
+# ---------------------------------------------------------------------------------------- Milestone types
+
+kgv:milestone-type a skos:ConceptScheme ;
+    skos:prefLabel "Milestone types"@en ;
+    skos:definition "Lifecycle events of a project. Codes 1 to 4 are the IATI ActivityDateType codes; approval and closing are World Bank events with no IATI code. A project has at most one milestone of each type."@en ;
+    dcterms:source <https://iatistandard.org/en/iati-standard/203/codelists/activitydatetype/> ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dcterms:rightsHolder "IATI Secretariat" ;
+    skos:hasTopConcept kgv:milestone-approval , kgv:milestone-start-planned , kgv:milestone-start-actual ,
+        kgv:milestone-end-planned , kgv:milestone-end-actual , kgv:milestone-closing .
+kgv:milestone-approval a skos:Concept , kgl:MilestoneType ; skos:inScheme kgv:milestone-type ;
+    skos:topConceptOf kgv:milestone-type ; skos:notation "approval" ; skos:prefLabel "Board approval"@en ;
+    kgl:shortcutProperty kgl:approvalDate .
+kgv:milestone-start-planned a skos:Concept , kgl:MilestoneType ; skos:inScheme kgv:milestone-type ;
+    skos:topConceptOf kgv:milestone-type ; skos:notation "1" ; skos:prefLabel "Planned start"@en ;
+    kgl:shortcutProperty kgl:plannedStartDate .
+kgv:milestone-start-actual a skos:Concept , kgl:MilestoneType ; skos:inScheme kgv:milestone-type ;
+    skos:topConceptOf kgv:milestone-type ; skos:notation "2" ; skos:prefLabel "Actual start"@en ;
+    kgl:shortcutProperty kgl:actualStartDate .
+kgv:milestone-end-planned a skos:Concept , kgl:MilestoneType ; skos:inScheme kgv:milestone-type ;
+    skos:topConceptOf kgv:milestone-type ; skos:notation "3" ; skos:prefLabel "Planned end"@en ;
+    kgl:shortcutProperty kgl:plannedEndDate .
+kgv:milestone-end-actual a skos:Concept , kgl:MilestoneType ; skos:inScheme kgv:milestone-type ;
+    skos:topConceptOf kgv:milestone-type ; skos:notation "4" ; skos:prefLabel "Actual end"@en ;
+    kgl:shortcutProperty kgl:actualEndDate .
+kgv:milestone-closing a skos:Concept , kgl:MilestoneType ; skos:inScheme kgv:milestone-type ;
+    skos:topConceptOf kgv:milestone-type ; skos:notation "closing" ; skos:prefLabel "Closing"@en ;
+    skos:definition "The financial closing date reported by the World Bank (planned until the project closes, then actual)."@en ;
+    kgl:shortcutProperty kgl:closingDate .
+
+# ---------------------------------------------------------------------------------------- Policy significance
+
+kgv:policy-significance a skos:ConceptScheme ;
+    skos:prefLabel "Policy significance (IATI PolicySignificance)"@en ;
+    dcterms:source <https://iatistandard.org/en/iati-standard/203/codelists/policysignificance/> ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dcterms:rightsHolder "IATI Secretariat" ;
+    skos:hasTopConcept kgv:significance-0 , kgv:significance-1 , kgv:significance-2 , kgv:significance-3 ,
+        kgv:significance-4 .
+kgv:significance-0 a skos:Concept , kgl:PolicySignificance ; skos:inScheme kgv:policy-significance ;
+    skos:topConceptOf kgv:policy-significance ; skos:notation "0" ; skos:prefLabel "Not targeted"@en ;
+    skos:scopeNote "A marker reported as not targeted does not give the project the theme (no kgl:hasTheme)."@en .
+kgv:significance-1 a skos:Concept , kgl:PolicySignificance ; skos:inScheme kgv:policy-significance ;
+    skos:topConceptOf kgv:policy-significance ; skos:notation "1" ; skos:prefLabel "Significant objective"@en .
+kgv:significance-2 a skos:Concept , kgl:PolicySignificance ; skos:inScheme kgv:policy-significance ;
+    skos:topConceptOf kgv:policy-significance ; skos:notation "2" ; skos:prefLabel "Principal objective"@en .
+kgv:significance-3 a skos:Concept , kgl:PolicySignificance ; skos:inScheme kgv:policy-significance ;
+    skos:topConceptOf kgv:policy-significance ; skos:notation "3" ;
+    skos:prefLabel "Principal objective and in support of an action programme"@en .
+kgv:significance-4 a skos:Concept , kgl:PolicySignificance ; skos:inScheme kgv:policy-significance ;
+    skos:topConceptOf kgv:policy-significance ; skos:notation "4" ; skos:prefLabel "Explicit primary objective"@en .
+
+# ---------------------------------------------------------------------------------------- Safeguard and risk categories
+
+kgv:wb-ea-category a skos:ConceptScheme ;
+    skos:prefLabel "World Bank environmental assessment category (safeguard policies, OP 4.01)"@en ;
+    skos:hasTopConcept kgv:ea-A , kgv:ea-B , kgv:ea-C , kgv:ea-FI .
+kgv:ea-A a skos:Concept , kgl:SafeguardOrRiskCategory ; skos:inScheme kgv:wb-ea-category ;
+    skos:topConceptOf kgv:wb-ea-category ; skos:notation "A" ; skos:prefLabel "Category A"@en ;
+    skos:definition "Likely to have significant adverse environmental impacts that are sensitive, diverse or unprecedented."@en .
+kgv:ea-B a skos:Concept , kgl:SafeguardOrRiskCategory ; skos:inScheme kgv:wb-ea-category ;
+    skos:topConceptOf kgv:wb-ea-category ; skos:notation "B" ; skos:prefLabel "Category B"@en ;
+    skos:definition "Potential adverse impacts that are less adverse than Category A: site-specific, few if any irreversible."@en .
+kgv:ea-C a skos:Concept , kgl:SafeguardOrRiskCategory ; skos:inScheme kgv:wb-ea-category ;
+    skos:topConceptOf kgv:wb-ea-category ; skos:notation "C" ; skos:prefLabel "Category C"@en ;
+    skos:definition "Likely to have minimal or no adverse environmental impacts."@en .
+kgv:ea-FI a skos:Concept , kgl:SafeguardOrRiskCategory ; skos:inScheme kgv:wb-ea-category ;
+    skos:topConceptOf kgv:wb-ea-category ; skos:notation "FI" ; skos:prefLabel "Category FI"@en ;
+    skos:definition "Involves investment of funds through a financial intermediary in subprojects that may have adverse impacts."@en .
+
+kgv:wb-esf-risk a skos:ConceptScheme ;
+    skos:prefLabel "World Bank Environmental and Social Framework risk rating"@en ;
+    skos:hasTopConcept kgv:esf-high , kgv:esf-substantial , kgv:esf-moderate , kgv:esf-low .
+kgv:esf-high a skos:Concept , kgl:SafeguardOrRiskCategory ; skos:inScheme kgv:wb-esf-risk ;
+    skos:topConceptOf kgv:wb-esf-risk ; skos:notation "H" ; skos:prefLabel "High"@en .
+kgv:esf-substantial a skos:Concept , kgl:SafeguardOrRiskCategory ; skos:inScheme kgv:wb-esf-risk ;
+    skos:topConceptOf kgv:wb-esf-risk ; skos:notation "S" ; skos:prefLabel "Substantial"@en .
+kgv:esf-moderate a skos:Concept , kgl:SafeguardOrRiskCategory ; skos:inScheme kgv:wb-esf-risk ;
+    skos:topConceptOf kgv:wb-esf-risk ; skos:notation "M" ; skos:prefLabel "Moderate"@en .
+kgv:esf-low a skos:Concept , kgl:SafeguardOrRiskCategory ; skos:inScheme kgv:wb-esf-risk ;
+    skos:topConceptOf kgv:wb-esf-risk ; skos:notation "L" ; skos:prefLabel "Low"@en .
+
+# ---------------------------------------------------------------------------------------- Access tiers (licence-derived)
+
+kgv:access-tier a skos:ConceptScheme ;
+    skos:prefLabel "Document access tiers"@en ;
+    skos:definition "What a document's licence allows this lab to store and redistribute. See DATA_SOURCES.md section 2."@en ;
+    skos:hasTopConcept kgv:tier-open , kgv:tier-local-use , kgv:tier-link-only .
+kgv:tier-open a skos:Concept , kgl:AccessTier ; skos:inScheme kgv:access-tier ; skos:topConceptOf kgv:access-tier ;
+    skos:notation "open" ; skos:prefLabel "Open"@en ;
+    skos:definition "Explicit open licence on the item; text may be stored and quoted."@en .
+kgv:tier-local-use a skos:Concept , kgl:AccessTier ; skos:inScheme kgv:access-tier ; skos:topConceptOf kgv:access-tier ;
+    skos:notation "local-use" ; skos:prefLabel "Local use"@en ;
+    skos:definition "Publicly disclosed under non-commercial terms, with no open licence: fetched and indexed locally, never redistributed. Shared artefacts hold only metadata, checksums and offsets."@en .
+kgv:tier-link-only a skos:Concept , kgl:AccessTier ; skos:inScheme kgv:access-tier ; skos:topConceptOf kgv:access-tier ;
+    skos:notation "link-only" ; skos:prefLabel "Link only"@en ;
+    skos:definition "Metadata and URL only; the text is not fetched."@en .
+
+# ---------------------------------------------------------------------------------------- Visibility (simulated; experiments only)
+
+kgv:visibility a skos:ConceptScheme ;
+    skos:prefLabel "Simulated visibility labels"@en ;
+    skos:definition "Used only by the leakage experiments. Describes a simulated access policy, not a real restriction on public data."@en ;
+    skos:hasTopConcept kgv:visibility-public , kgv:visibility-embargoed .
+kgv:visibility-public a skos:Concept , kgl:Visibility ; skos:inScheme kgv:visibility ; skos:topConceptOf kgv:visibility ;
+    skos:notation "public" ; skos:prefLabel "Public"@en .
+kgv:visibility-embargoed a skos:Concept , kgl:Visibility ; skos:inScheme kgv:visibility ; skos:topConceptOf kgv:visibility ;
+    skos:notation "embargoed" ; skos:prefLabel "Embargoed (simulated)"@en .
+
+# ---------------------------------------------------------------------------------------- Entity-resolution decisions
+
+kgv:match-decision a skos:ConceptScheme ;
+    skos:prefLabel "Entity-resolution decisions"@en ;
+    skos:hasTopConcept kgv:match-accepted , kgv:match-rejected , kgv:match-review .
+kgv:match-accepted a skos:Concept , kgl:MatchDecision ; skos:inScheme kgv:match-decision ;
+    skos:topConceptOf kgv:match-decision ; skos:notation "accepted" ; skos:prefLabel "Accepted"@en ;
+    skos:definition "The match is used: kgl:correspondsTo is materialised from it."@en .
+kgv:match-rejected a skos:Concept , kgl:MatchDecision ; skos:inScheme kgv:match-decision ;
+    skos:topConceptOf kgv:match-decision ; skos:notation "rejected" ; skos:prefLabel "Rejected"@en ;
+    skos:definition "Kept as evidence that the pair was considered; never materialised."@en .
+kgv:match-review a skos:Concept , kgl:MatchDecision ; skos:inScheme kgv:match-decision ;
+    skos:topConceptOf kgv:match-decision ; skos:notation "review" ; skos:prefLabel "Needs review"@en ;
+    skos:definition "Between the acceptance and rejection thresholds; not materialised until a person decides."@en .

@@ -1,0 +1,16 @@
+# Role shortcuts (kgl:financedBy, kgl:coFinancedBy, kgl:hasBorrower, kgl:implementedBy,
+# kgl:accountableOrganisation). A participation yields a shortcut only once entity resolution has linked
+# its mention to a canonical organisation. The role -> property mapping is data (kgl:shortcutProperty on
+# each role in ontology/vocab/schemes.ttl), so one rule serves every role.
+PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
+PREFIX kgv: <https://mqcarim.github.io/kg-grounding-lab/vocab/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+CONSTRUCT { ?project ?shortcut ?org }
+WHERE {
+    ?project kgl:hasParticipation ?part .
+    ?part kgl:participationRole ?role ; kgl:orgMention ?mention .
+    ?mention kgl:resolvedTo ?org .
+    ?role kgl:shortcutProperty ?shortcut .
+}

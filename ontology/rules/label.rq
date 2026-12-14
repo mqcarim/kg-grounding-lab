@@ -1,0 +1,14 @@
+# Uniform labels: every concept, organisation, scheme, project and document gets an rdfs:label, from its
+# skos:prefLabel or its dcterms:title, so a query can ask for rdfs:label without knowing which vocabulary
+# the node's label comes from.
+PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
+PREFIX kgv: <https://mqcarim.github.io/kg-grounding-lab/vocab/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+CONSTRUCT { ?x rdfs:label ?label }
+WHERE {
+    { ?x skos:prefLabel ?label }
+    UNION { ?x a kgl:Project ; dcterms:title ?label }
+    UNION { ?x a kgl:Document ; dcterms:title ?label }
+}

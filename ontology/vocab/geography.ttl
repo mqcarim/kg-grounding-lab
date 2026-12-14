@@ -1,0 +1,80 @@
+@prefix kgl:     <https://mqcarim.github.io/kg-grounding-lab/ont#> .
+@prefix kgv:     <https://mqcarim.github.io/kg-grounding-lab/vocab/> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix eucty:   <http://publications.europa.eu/resource/authority/country/> .
+
+# The study geography: the 13 in-scope countries and the lab's three study regions (config/scope.toml;
+# a test keeps the two in step). Countries are minted in the lab's namespace and linked to the EU
+# Publications Office country authority with skos:exactMatch, so the lab never makes statements about
+# another publisher's IRIs. Countries outside the study area that appear in multi-country records are
+# generated from the IATI Country code list by the ingestion pipeline.
+# Names: ISO 3166-1 English short names, with the World Bank's name as an alternative label where it differs.
+
+<https://mqcarim.github.io/kg-grounding-lab/vocab/geography>
+    a owl:Ontology ;
+    dcterms:title "kg-grounding-lab study geography"@en ;
+    owl:versionInfo "0.2.0" ;
+    dcterms:license <https://www.apache.org/licenses/LICENSE-2.0> .
+
+kgv:study-region a skos:ConceptScheme ;
+    skos:prefLabel "Study regions"@en ;
+    skos:definition "The three regions of this lab's study design. Not an official grouping of any institution."@en ;
+    skos:hasTopConcept kgv:region-eastern-africa , kgv:region-south-asia , kgv:region-central-asia .
+
+kgv:region-eastern-africa a skos:Concept , kgl:Region ; skos:inScheme kgv:study-region ;
+    skos:topConceptOf kgv:study-region ; skos:notation "eastern-africa" ; skos:prefLabel "Eastern Africa"@en .
+kgv:region-south-asia a skos:Concept , kgl:Region ; skos:inScheme kgv:study-region ;
+    skos:topConceptOf kgv:study-region ; skos:notation "south-asia" ; skos:prefLabel "South Asia"@en .
+kgv:region-central-asia a skos:Concept , kgl:Region ; skos:inScheme kgv:study-region ;
+    skos:topConceptOf kgv:study-region ; skos:notation "central-asia" ; skos:prefLabel "Central Asia"@en .
+
+kgv:country a skos:ConceptScheme ;
+    skos:prefLabel "Countries"@en ;
+    skos:definition "Countries and economies, identified by ISO 3166-1 codes."@en ;
+    skos:hasTopConcept kgv:country-KEN , kgv:country-TZA , kgv:country-UGA , kgv:country-ETH , kgv:country-RWA ,
+        kgv:country-BGD , kgv:country-NPL , kgv:country-LKA , kgv:country-PAK ,
+        kgv:country-UZB , kgv:country-KGZ , kgv:country-TJK , kgv:country-KAZ .
+
+kgv:country-KEN a skos:Concept , kgl:Country ; skos:inScheme kgv:country ; skos:topConceptOf kgv:country ;
+    skos:prefLabel "Kenya"@en ; kgl:iso3166Alpha2 "KE" ; kgl:iso3166Alpha3 "KEN" ;
+    kgl:inRegion kgv:region-eastern-africa ; skos:exactMatch eucty:KEN .
+kgv:country-TZA a skos:Concept , kgl:Country ; skos:inScheme kgv:country ; skos:topConceptOf kgv:country ;
+    skos:prefLabel "Tanzania"@en ; skos:altLabel "United Republic of Tanzania"@en ;
+    kgl:iso3166Alpha2 "TZ" ; kgl:iso3166Alpha3 "TZA" ;
+    kgl:inRegion kgv:region-eastern-africa ; skos:exactMatch eucty:TZA .
+kgv:country-UGA a skos:Concept , kgl:Country ; skos:inScheme kgv:country ; skos:topConceptOf kgv:country ;
+    skos:prefLabel "Uganda"@en ; kgl:iso3166Alpha2 "UG" ; kgl:iso3166Alpha3 "UGA" ;
+    kgl:inRegion kgv:region-eastern-africa ; skos:exactMatch eucty:UGA .
+kgv:country-ETH a skos:Concept , kgl:Country ; skos:inScheme kgv:country ; skos:topConceptOf kgv:country ;
+    skos:prefLabel "Ethiopia"@en ; kgl:iso3166Alpha2 "ET" ; kgl:iso3166Alpha3 "ETH" ;
+    kgl:inRegion kgv:region-eastern-africa ; skos:exactMatch eucty:ETH .
+kgv:country-RWA a skos:Concept , kgl:Country ; skos:inScheme kgv:country ; skos:topConceptOf kgv:country ;
+    skos:prefLabel "Rwanda"@en ; kgl:iso3166Alpha2 "RW" ; kgl:iso3166Alpha3 "RWA" ;
+    kgl:inRegion kgv:region-eastern-africa ; skos:exactMatch eucty:RWA .
+kgv:country-BGD a skos:Concept , kgl:Country ; skos:inScheme kgv:country ; skos:topConceptOf kgv:country ;
+    skos:prefLabel "Bangladesh"@en ; kgl:iso3166Alpha2 "BD" ; kgl:iso3166Alpha3 "BGD" ;
+    kgl:inRegion kgv:region-south-asia ; skos:exactMatch eucty:BGD .
+kgv:country-NPL a skos:Concept , kgl:Country ; skos:inScheme kgv:country ; skos:topConceptOf kgv:country ;
+    skos:prefLabel "Nepal"@en ; kgl:iso3166Alpha2 "NP" ; kgl:iso3166Alpha3 "NPL" ;
+    kgl:inRegion kgv:region-south-asia ; skos:exactMatch eucty:NPL .
+kgv:country-LKA a skos:Concept , kgl:Country ; skos:inScheme kgv:country ; skos:topConceptOf kgv:country ;
+    skos:prefLabel "Sri Lanka"@en ; kgl:iso3166Alpha2 "LK" ; kgl:iso3166Alpha3 "LKA" ;
+    kgl:inRegion kgv:region-south-asia ; skos:exactMatch eucty:LKA .
+kgv:country-PAK a skos:Concept , kgl:Country ; skos:inScheme kgv:country ; skos:topConceptOf kgv:country ;
+    skos:prefLabel "Pakistan"@en ; kgl:iso3166Alpha2 "PK" ; kgl:iso3166Alpha3 "PAK" ;
+    kgl:inRegion kgv:region-south-asia ; skos:exactMatch eucty:PAK .
+kgv:country-UZB a skos:Concept , kgl:Country ; skos:inScheme kgv:country ; skos:topConceptOf kgv:country ;
+    skos:prefLabel "Uzbekistan"@en ; kgl:iso3166Alpha2 "UZ" ; kgl:iso3166Alpha3 "UZB" ;
+    kgl:inRegion kgv:region-central-asia ; skos:exactMatch eucty:UZB .
+kgv:country-KGZ a skos:Concept , kgl:Country ; skos:inScheme kgv:country ; skos:topConceptOf kgv:country ;
+    skos:prefLabel "Kyrgyzstan"@en ; skos:altLabel "Kyrgyz Republic"@en ;
+    kgl:iso3166Alpha2 "KG" ; kgl:iso3166Alpha3 "KGZ" ;
+    kgl:inRegion kgv:region-central-asia ; skos:exactMatch eucty:KGZ .
+kgv:country-TJK a skos:Concept , kgl:Country ; skos:inScheme kgv:country ; skos:topConceptOf kgv:country ;
+    skos:prefLabel "Tajikistan"@en ; kgl:iso3166Alpha2 "TJ" ; kgl:iso3166Alpha3 "TJK" ;
+    kgl:inRegion kgv:region-central-asia ; skos:exactMatch eucty:TJK .
+kgv:country-KAZ a skos:Concept , kgl:Country ; skos:inScheme kgv:country ; skos:topConceptOf kgv:country ;
+    skos:prefLabel "Kazakhstan"@en ; kgl:iso3166Alpha2 "KZ" ; kgl:iso3166Alpha3 "KAZ" ;
+    kgl:inRegion kgv:region-central-asia ; skos:exactMatch eucty:KAZ .

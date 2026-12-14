@@ -1,0 +1,15 @@
+# Date shortcuts (kgl:approvalDate, kgl:plannedStartDate, kgl:actualStartDate, kgl:plannedEndDate,
+# kgl:actualEndDate, kgl:closingDate): a direct copy of the milestone of the matching type, with no
+# fallback between types (an IATI start date is not an approval date). The type -> property mapping is
+# data (kgl:shortcutProperty on each milestone type). SHACL guarantees at most one milestone per type.
+PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
+PREFIX kgv: <https://mqcarim.github.io/kg-grounding-lab/vocab/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+CONSTRUCT { ?project ?shortcut ?date }
+WHERE {
+    ?project kgl:hasMilestone ?m .
+    ?m kgl:milestoneType ?type ; kgl:milestoneDate ?date .
+    ?type kgl:shortcutProperty ?shortcut .
+}

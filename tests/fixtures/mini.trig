@@ -1,0 +1,299 @@
+# Synthetic fixture for the SHACL regression suite, the materialisation tests and the competency questions.
+# Every project identifier, title, amount, date, URL, reference and checksum is invented. Institution names
+# are used only as the kind of organisation that appears in real records. No real document text appears here.
+#
+# What it exercises:
+#   * three sources (a World Bank record, an AfDB and a GCF IATI activity), each in its own assertion graph;
+#   * a mention with a reference but no name, left unresolved (it must yield no role shortcut);
+#   * a policy marker reported as "not targeted" (it must yield no theme);
+#   * an accepted and a rejected project match (only the accepted one yields kgl:correspondsTo);
+#   * a theme hierarchy plus a cross-scheme mapping (vocab/mappings.ttl), for taxonomy questions;
+#   * a local-use document (offsets and hashes only) and an open-tier text field (text allowed);
+#   * a provenance description for every named graph.
+
+@prefix kgl:          <https://mqcarim.github.io/kg-grounding-lab/ont#> .
+@prefix kgv:          <https://mqcarim.github.io/kg-grounding-lab/vocab/> .
+@prefix project:      <https://mqcarim.github.io/kg-grounding-lab/id/project/> .
+@prefix organisation: <https://mqcarim.github.io/kg-grounding-lab/id/organisation/> .
+@prefix mention:      <https://mqcarim.github.io/kg-grounding-lab/id/mention/> .
+@prefix node:         <https://mqcarim.github.io/kg-grounding-lab/id/node/> .
+@prefix document:     <https://mqcarim.github.io/kg-grounding-lab/id/document/> .
+@prefix chunk:        <https://mqcarim.github.io/kg-grounding-lab/id/chunk/> .
+@prefix match:        <https://mqcarim.github.io/kg-grounding-lab/id/match/> .
+@prefix srcfile:      <https://mqcarim.github.io/kg-grounding-lab/id/file/> .
+@prefix graph:        <https://mqcarim.github.io/kg-grounding-lab/id/graph/> .
+@prefix activity:     <https://mqcarim.github.io/kg-grounding-lab/id/activity/> .
+@prefix skos:         <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms:      <http://purl.org/dc/terms/> .
+@prefix dcat:         <http://www.w3.org/ns/dcat#> .
+@prefix prov:         <http://www.w3.org/ns/prov#> .
+@prefix xsd:          <http://www.w3.org/2001/XMLSchema#> .
+
+# ------------------------------------------------------------------------------------------ provenance
+graph:prov {
+    activity:ingest-fixture a kgl:IngestActivity .
+    activity:er-fixture a kgl:EntityResolutionActivity .
+
+    srcfile:wb-fixture a kgl:SourceFile ;
+        dcat:downloadURL <https://example.org/fixture/wb-projects.json> ;
+        dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+        kgl:sha256 "1111111111111111111111111111111111111111111111111111111111111111" ;
+        dcat:byteSize 48211 ;
+        prov:generatedAtTime "2026-12-14T09:00:00Z"^^xsd:dateTime .
+    srcfile:afdb-fixture a kgl:SourceFile ;
+        dcat:downloadURL <https://example.org/fixture/afdb-activities.xml> ;
+        dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+        kgl:sha256 "2222222222222222222222222222222222222222222222222222222222222222" ;
+        dcat:byteSize 90112 ;
+        prov:generatedAtTime "2026-12-14T09:01:00Z"^^xsd:dateTime .
+    srcfile:gcf-fixture a kgl:SourceFile ;
+        dcat:downloadURL <https://example.org/fixture/gcf-activities.xml> ;
+        dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
+        kgl:sha256 "3333333333333333333333333333333333333333333333333333333333333333" ;
+        dcat:byteSize 30500 ;
+        prov:generatedAtTime "2026-12-14T09:02:00Z"^^xsd:dateTime .
+    srcfile:codelists-fixture a kgl:SourceFile ;
+        dcat:downloadURL <https://example.org/fixture/codelists.json> ;
+        dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+        kgl:sha256 "8888888888888888888888888888888888888888888888888888888888888888" ;
+        dcat:byteSize 7000 ;
+        prov:generatedAtTime "2026-12-14T08:59:00Z"^^xsd:dateTime .
+
+    graph:src-wb-fixture a kgl:AssertionGraph ;
+        prov:wasDerivedFrom srcfile:wb-fixture ; prov:wasGeneratedBy activity:ingest-fixture .
+    graph:src-afdb-fixture a kgl:AssertionGraph ;
+        prov:wasDerivedFrom srcfile:afdb-fixture ; prov:wasGeneratedBy activity:ingest-fixture .
+    graph:src-gcf-fixture a kgl:AssertionGraph ;
+        prov:wasDerivedFrom srcfile:gcf-fixture ; prov:wasGeneratedBy activity:ingest-fixture .
+    graph:codelists-fixture a kgl:AssertionGraph ;
+        prov:wasDerivedFrom srcfile:codelists-fixture ; prov:wasGeneratedBy activity:ingest-fixture .
+    graph:er a kgl:DerivedGraph ;
+        prov:wasGeneratedBy activity:er-fixture .
+}
+
+# ------------------------------------------------------------------------------------------ generated code lists
+graph:codelists-fixture {
+    kgv:wb-sector a skos:ConceptScheme ; skos:prefLabel "World Bank sectors"@en ;
+        skos:hasTopConcept kgv:wb-sector-LX .
+    kgv:wb-sector-LX a skos:Concept , kgl:Sector ; skos:inScheme kgv:wb-sector ; skos:topConceptOf kgv:wb-sector ;
+        skos:notation "LX" ; skos:prefLabel "Energy and Extractives"@en .
+    kgv:wb-sector-LT a skos:Concept , kgl:Sector ; skos:inScheme kgv:wb-sector ; skos:broader kgv:wb-sector-LX ;
+        skos:notation "LT" ; skos:prefLabel "Energy Transmission and Distribution"@en .
+
+    kgv:dac5 a skos:ConceptScheme ; skos:prefLabel "OECD DAC 5-digit purpose codes (via IATI Sector)"@en .
+    kgv:dac5-14020 a skos:Concept , kgl:Sector ; skos:inScheme kgv:dac5 ; skos:topConceptOf kgv:dac5 ;
+        skos:notation "14020" ; skos:prefLabel "Water supply and sanitation - large systems"@en .
+
+    kgv:wb-theme a skos:ConceptScheme ; skos:prefLabel "World Bank themes"@en ;
+        skos:hasTopConcept kgv:wb-theme-80 .
+    kgv:wb-theme-80 a skos:Concept , kgl:Theme ; skos:inScheme kgv:wb-theme ; skos:topConceptOf kgv:wb-theme ;
+        skos:notation "80" ; skos:prefLabel "Environment and Natural Resource Management"@en .
+    kgv:wb-theme-81 a skos:Concept , kgl:Theme ; skos:inScheme kgv:wb-theme ; skos:broader kgv:wb-theme-80 ;
+        skos:notation "81" ; skos:prefLabel "Climate change"@en .
+    kgv:wb-theme-811 a skos:Concept , kgl:Theme ; skos:inScheme kgv:wb-theme ; skos:broader kgv:wb-theme-81 ;
+        skos:notation "811" ; skos:prefLabel "Mitigation"@en .
+    kgv:wb-theme-812 a skos:Concept , kgl:Theme ; skos:inScheme kgv:wb-theme ; skos:broader kgv:wb-theme-81 ;
+        skos:notation "812" ; skos:prefLabel "Adaptation"@en .
+
+    kgv:iati-policy-marker a skos:ConceptScheme ; skos:prefLabel "IATI PolicyMarker"@en .
+    kgv:iati-policy-marker-6 a skos:Concept , kgl:Theme ; skos:inScheme kgv:iati-policy-marker ;
+        skos:topConceptOf kgv:iati-policy-marker ; skos:notation "6" ;
+        skos:prefLabel "Aid Targeting the Objectives of the Framework Convention on Climate Change - Mitigation"@en .
+    kgv:iati-policy-marker-7 a skos:Concept , kgl:Theme ; skos:inScheme kgv:iati-policy-marker ;
+        skos:topConceptOf kgv:iati-policy-marker ; skos:notation "7" ;
+        skos:prefLabel "Aid Targeting the Objectives of the Framework Convention on Climate Change - Adaptation"@en .
+
+    # A country outside the study area, generated from the IATI Country code list (multi-country records).
+    kgv:country-SOM a skos:Concept , kgl:Country ; skos:inScheme kgv:country ;
+        skos:prefLabel "Somalia"@en ; kgl:iso3166Alpha2 "SO" ; kgl:iso3166Alpha3 "SOM" .
+
+    kgv:currency a skos:ConceptScheme ; skos:prefLabel "Currencies (ISO 4217)"@en .
+    kgv:currency-USD a skos:Concept , kgl:Currency ; skos:inScheme kgv:currency ; skos:topConceptOf kgv:currency ;
+        skos:notation "USD" ; skos:prefLabel "US Dollar"@en .
+    kgv:currency-XDR a skos:Concept , kgl:Currency ; skos:inScheme kgv:currency ; skos:topConceptOf kgv:currency ;
+        skos:notation "XDR" ; skos:prefLabel "SDR (Special Drawing Right)"@en .
+
+    kgv:wb-instrument a skos:ConceptScheme ; skos:prefLabel "World Bank lending instruments"@en .
+    kgv:wb-instrument-ipf a skos:Concept , kgl:FinancingInstrument ; skos:inScheme kgv:wb-instrument ;
+        skos:topConceptOf kgv:wb-instrument ; skos:notation "IPF" ; skos:prefLabel "Investment Project Financing"@en .
+
+    kgv:doctype a skos:ConceptScheme ; skos:prefLabel "Document types"@en .
+    kgv:doctype-pad a skos:Concept , kgl:DocumentType ; skos:inScheme kgv:doctype ; skos:topConceptOf kgv:doctype ;
+        skos:prefLabel "Project Appraisal Document"@en .
+    kgv:doctype-abstract a skos:Concept , kgl:DocumentType ; skos:inScheme kgv:doctype ; skos:topConceptOf kgv:doctype ;
+        skos:prefLabel "Project abstract (API field)"@en .
+}
+
+# ------------------------------------------------------------------------------------------ World Bank record
+graph:src-wb-fixture {
+    project:wb-P000001 a kgl:Project ;
+        dcterms:identifier "P000001" ;
+        dcterms:title "Example Grid Extension Project (synthetic)"@en ;
+        kgl:hasStatus kgv:status-2 ; kgl:sourceStatus kgv:wb-status-active ;
+        kgl:locatedIn kgv:country-KEN ;
+        kgl:reportedBy organisation:world-bank ;
+        kgl:hasSafeguardCategory kgv:ea-B ;
+        kgl:hasClassification node:wb-P000001-classification-1 , node:wb-P000001-classification-2 ;
+        kgl:hasParticipation node:wb-P000001-participation-1 , node:wb-P000001-participation-2 ,
+            node:wb-P000001-participation-3 ;
+        kgl:hasFinancing node:wb-P000001-financing-1 ;
+        kgl:hasMilestone node:wb-P000001-milestone-approval , node:wb-P000001-milestone-closing ;
+        kgl:hasDocument document:wb-D000001 , document:wb-P000001-abstract .
+
+    node:wb-P000001-classification-1 a kgl:Classification ;
+        kgl:classifiedAs kgv:wb-sector-LT ; kgl:sharePercent 100.0 .
+    node:wb-P000001-classification-2 a kgl:Classification ;
+        kgl:classifiedAs kgv:wb-theme-812 ; kgl:sharePercent 20.0 .
+
+    node:wb-P000001-participation-1 a kgl:Participation ;
+        kgl:participationRole kgv:role-lender ; kgl:orgMention mention:wb-1 .
+    node:wb-P000001-participation-2 a kgl:Participation ;
+        kgl:participationRole kgv:role-borrower ; kgl:orgMention mention:wb-2 .
+    node:wb-P000001-participation-3 a kgl:Participation ;
+        kgl:participationRole kgv:role-implementing ; kgl:orgMention mention:wb-3 .
+    mention:wb-1 a kgl:OrgMention ; kgl:mentionName "The World Bank" .
+    mention:wb-2 a kgl:OrgMention ; kgl:mentionName "Government of Kenya" .
+    mention:wb-3 a kgl:OrgMention ; kgl:mentionName "Example Power Utility Ltd (synthetic)" .
+
+    node:wb-P000001-financing-1 a kgl:Financing ;
+        kgl:amount 150000000.00 ; kgl:currency kgv:currency-USD ; kgl:flowType kgv:flow-commitment ;
+        kgl:instrument kgv:wb-instrument-ipf ; kgl:provider organisation:world-bank ;
+        kgl:valueDate "2021-06-30"^^xsd:date .
+
+    node:wb-P000001-milestone-approval a kgl:Milestone ;
+        kgl:milestoneType kgv:milestone-approval ; kgl:milestoneDate "2021-06-30"^^xsd:date .
+    node:wb-P000001-milestone-closing a kgl:Milestone ;
+        kgl:milestoneType kgv:milestone-closing ; kgl:milestoneDate "2027-12-31"^^xsd:date .
+
+    # Local-use document: metadata, checksum and chunk offsets only, never text.
+    document:wb-D000001 a kgl:Document ;
+        dcterms:title "Project Appraisal Document (synthetic)"@en ;
+        kgl:documentType kgv:doctype-pad ;
+        dcterms:source <https://example.org/fixture/documents/D000001.txt> ;
+        dcterms:license <https://www.worldbank.org/ext/en/legal/terms-conditions> ;
+        kgl:accessTier kgv:tier-local-use ;
+        kgl:sha256 "4444444444444444444444444444444444444444444444444444444444444444" .
+    chunk:0a1b2c3d4e5f6a7b a kgl:Chunk ;
+        kgl:chunkOf document:wb-D000001 ;
+        kgl:charStart 1200 ; kgl:charEnd 2400 ;
+        kgl:normaliserVersion "norm-1" ; kgl:chunkerVersion "chunk-1" ;
+        kgl:textSha256 "5555555555555555555555555555555555555555555555555555555555555555" ;
+        kgl:section "A. Project Development Objective" ; kgl:page 7 .
+
+    # Open-tier text (a CC BY API field), so its chunk may carry text. Synthetic text.
+    document:wb-P000001-abstract a kgl:Document ;
+        kgl:documentType kgv:doctype-abstract ;
+        dcterms:source <https://example.org/fixture/api/projects?id=P000001> ;
+        dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+        kgl:accessTier kgv:tier-open ;
+        kgl:sha256 "6666666666666666666666666666666666666666666666666666666666666666" .
+    chunk:1a1b2c3d4e5f6a7b a kgl:Chunk ;
+        kgl:chunkOf document:wb-P000001-abstract ;
+        kgl:charStart 0 ; kgl:charEnd 64 ;
+        kgl:normaliserVersion "norm-1" ; kgl:chunkerVersion "chunk-1" ;
+        kgl:textSha256 "7777777777777777777777777777777777777777777777777777777777777777" ;
+        kgl:section "project_abstract" ;
+        kgl:chunkText "Synthetic abstract: extend the electricity grid to rural areas." .
+}
+
+# ------------------------------------------------------------------------------------------ AfDB record (IATI)
+graph:src-afdb-fixture {
+    project:iati-46002-XX-0001 a kgl:Project ;
+        dcterms:identifier "46002-XX-0001" ;
+        dcterms:title "Example Rural Water Programme (synthetic)"@en ;
+        kgl:hasStatus kgv:status-4 ;
+        kgl:locatedIn kgv:country-KEN , kgv:country-UGA ;
+        kgl:reportedBy organisation:afdb ;
+        kgl:hasClassification node:iati-46002-XX-0001-classification-1 , node:iati-46002-XX-0001-classification-2 ;
+        kgl:hasParticipation node:iati-46002-XX-0001-participation-1 , node:iati-46002-XX-0001-participation-2 ,
+            node:iati-46002-XX-0001-participation-3 ;
+        kgl:hasFinancing node:iati-46002-XX-0001-financing-1 ;
+        kgl:hasMilestone node:iati-46002-XX-0001-milestone-1 , node:iati-46002-XX-0001-milestone-2 ,
+            node:iati-46002-XX-0001-milestone-3 ;
+        kgl:hasDocument document:iati-46002-XX-0001-appraisal .
+
+    node:iati-46002-XX-0001-classification-1 a kgl:Classification ;
+        kgl:classifiedAs kgv:dac5-14020 ; kgl:sharePercent 100.0 .
+    # Reported as "not targeted": must not become a theme.
+    node:iati-46002-XX-0001-classification-2 a kgl:Classification ;
+        kgl:classifiedAs kgv:iati-policy-marker-6 ; kgl:significance kgv:significance-0 .
+
+    node:iati-46002-XX-0001-participation-1 a kgl:Participation ;
+        kgl:participationRole kgv:role-lender ; kgl:orgMention mention:afdb-1 .
+    node:iati-46002-XX-0001-participation-2 a kgl:Participation ;
+        kgl:participationRole kgv:role-cofinancier ; kgl:orgMention mention:afdb-2 .
+    node:iati-46002-XX-0001-participation-3 a kgl:Participation ;
+        kgl:participationRole kgv:role-implementing ; kgl:orgMention mention:afdb-3 .
+    mention:afdb-1 a kgl:OrgMention ; kgl:mentionName "African Development Bank" ; kgl:mentionRef "46002" .
+    # A truncated name with a malformed reference, as seen in real IATI data.
+    mention:afdb-2 a kgl:OrgMention ;
+        kgl:mentionName "International Bank for Reconstruction and Development (World" ;
+        kgl:mentionRef "XM-DAC-World Bank" .
+    # A reference with no name, not (yet) resolved: yields no kgl:implementedBy.
+    mention:afdb-3 a kgl:OrgMention ; kgl:mentionRef "KE-GOV-EXAMPLE-WATER" .
+
+    node:iati-46002-XX-0001-financing-1 a kgl:Financing ;
+        kgl:amount 40000000.00 ; kgl:currency kgv:currency-XDR ; kgl:flowType kgv:flow-commitment .
+    node:iati-46002-XX-0001-milestone-1 a kgl:Milestone ;
+        kgl:milestoneType kgv:milestone-start-actual ; kgl:milestoneDate "2012-03-01"^^xsd:date .
+    node:iati-46002-XX-0001-milestone-2 a kgl:Milestone ;
+        kgl:milestoneType kgv:milestone-end-planned ; kgl:milestoneDate "2017-12-31"^^xsd:date .
+    node:iati-46002-XX-0001-milestone-3 a kgl:Milestone ;
+        kgl:milestoneType kgv:milestone-end-actual ; kgl:milestoneDate "2018-09-30"^^xsd:date .
+
+    document:iati-46002-XX-0001-appraisal a kgl:Document ;
+        dcterms:source <https://example.org/fixture/afdb/XX-0001-appraisal.pdf> ;
+        dcterms:license <https://example.org/fixture/afdb/terms> ;
+        kgl:accessTier kgv:tier-link-only .
+}
+
+# ------------------------------------------------------------------------------------------ GCF record (IATI)
+graph:src-gcf-fixture {
+    project:iati-XM-DAC-47000-FP000 a kgl:Project ;
+        dcterms:identifier "XM-DAC-47000-FP000" ;
+        dcterms:title "Example Climate-Resilient Water Supply (synthetic)"@en ;
+        kgl:hasStatus kgv:status-2 ;
+        kgl:locatedIn kgv:country-UGA ;
+        kgl:reportedBy organisation:gcf ;
+        kgl:hasClassification node:iati-XM-DAC-47000-FP000-classification-1 ,
+            node:iati-XM-DAC-47000-FP000-classification-2 ;
+        kgl:hasParticipation node:iati-XM-DAC-47000-FP000-participation-1 ;
+        kgl:hasMilestone node:iati-XM-DAC-47000-FP000-milestone-1 , node:iati-XM-DAC-47000-FP000-milestone-2 .
+
+    node:iati-XM-DAC-47000-FP000-classification-1 a kgl:Classification ;
+        kgl:classifiedAs kgv:dac5-14020 ; kgl:sharePercent 60.0 .
+    node:iati-XM-DAC-47000-FP000-classification-2 a kgl:Classification ;
+        kgl:classifiedAs kgv:iati-policy-marker-7 ; kgl:significance kgv:significance-2 .
+    node:iati-XM-DAC-47000-FP000-participation-1 a kgl:Participation ;
+        kgl:participationRole kgv:role-accountable ; kgl:orgMention mention:gcf-1 .
+    mention:gcf-1 a kgl:OrgMention ; kgl:mentionName "African Development Bank (AfDB)" ; kgl:mentionRef "XI-IATI-AfDB" .
+    # IATI reports start dates, not board approval: no kgl:approvalDate may be derived.
+    node:iati-XM-DAC-47000-FP000-milestone-1 a kgl:Milestone ;
+        kgl:milestoneType kgv:milestone-start-planned ; kgl:milestoneDate "2020-01-15"^^xsd:date .
+    node:iati-XM-DAC-47000-FP000-milestone-2 a kgl:Milestone ;
+        kgl:milestoneType kgv:milestone-end-planned ; kgl:milestoneDate "2026-01-15"^^xsd:date .
+}
+
+# ------------------------------------------------------------------------------------------ entity resolution
+graph:er {
+    organisation:world-bank a kgl:Organisation ; skos:prefLabel "World Bank"@en ;
+        skos:altLabel "International Bank for Reconstruction and Development"@en .
+    organisation:afdb a kgl:Organisation ; skos:prefLabel "African Development Bank"@en .
+    organisation:gcf a kgl:Organisation ; skos:prefLabel "Green Climate Fund"@en .
+    organisation:gov-kenya a kgl:Organisation ; skos:prefLabel "Government of Kenya"@en .
+    organisation:example-utility a kgl:Organisation ; skos:prefLabel "Example Power Utility Ltd (synthetic)"@en .
+
+    mention:wb-1 kgl:resolvedTo organisation:world-bank ; kgl:matchProbability 1.0 ; kgl:matchMethod "source-crosswalk-1" .
+    mention:wb-2 kgl:resolvedTo organisation:gov-kenya ; kgl:matchProbability 0.97 ; kgl:matchMethod "splink-1" .
+    mention:wb-3 kgl:resolvedTo organisation:example-utility ; kgl:matchProbability 1.0 ; kgl:matchMethod "source-crosswalk-1" .
+    mention:afdb-1 kgl:resolvedTo organisation:afdb ; kgl:matchProbability 1.0 ; kgl:matchMethod "iati-ref-crosswalk-1" .
+    mention:afdb-2 kgl:resolvedTo organisation:world-bank ; kgl:matchProbability 0.93 ; kgl:matchMethod "splink-1" .
+    mention:gcf-1 kgl:resolvedTo organisation:afdb ; kgl:matchProbability 1.0 ; kgl:matchMethod "iati-ref-crosswalk-1" .
+
+    match:iati-46002-XX-0001--iati-XM-DAC-47000-FP000 a kgl:ProjectMatch ;
+        kgl:matchedProject project:iati-46002-XX-0001 , project:iati-XM-DAC-47000-FP000 ;
+        kgl:matchProbability 0.98 ; kgl:matchMethod "splink-1" ; kgl:matchDecision kgv:match-accepted .
+    match:wb-P000001--iati-46002-XX-0001 a kgl:ProjectMatch ;
+        kgl:matchedProject project:wb-P000001 , project:iati-46002-XX-0001 ;
+        kgl:matchProbability 0.12 ; kgl:matchMethod "splink-1" ; kgl:matchDecision kgv:match-rejected .
+}
