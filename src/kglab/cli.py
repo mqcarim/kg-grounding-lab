@@ -1,0 +1,145 @@
+"""Command-line interface: ``kglab <command>``.
+
+Each command is a thin wrapper: parsing and printing here, policy in pure functions that tests call directly.
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from collections.abc import Callable, Sequence
+from pathlib import Path
+
+import rdflib
+
+from kglab import __version__, paths, shacl
+from kglab.config import load_scope
+from kglab.fetch import iati, worldbank
+from kglab.fetch.cache import RawCache
+from kglab.fetch.http import FetchBlockedError, PoliteClient
+
+RAW_DIR = paths.REPO / "data" / "raw"
+RAW_MANIFEST = paths.REPO / "data" / "manifests" / "raw.jsonl"
+
+
+def run_validate(data: Path, fmt: str, max_violations: int) -> tuple[shacl.ValidationReport, bool]:
+    """Validate a dataset file. An empty dataset fails: a pipeline gate must not pass on no input."""
+    ds = rdflib.Dataset()
+    ds.parse(data, format=fmt)
+    report = shacl.validate_dataset(ds)
+    if not any(True for _ in ds.quads()):
+        report = shacl.ValidationReport(
+            results=report.results, integrity=(*report.integrity, "dataset is empty")
+        )
+    return report, report.passes(max_violations)
+
+
+def _non_negative(text: str) -> int:
+    value = int(text)
+    if value < 0:
+        msg = "must be a non-negative integer"
+        raise argparse.ArgumentTypeError(msg)
+    return value
+
+
+def _validate(args: argparse.Namespace) -> int:
+    if not args.data.is_file():
+        print(f"error: no such file: {args.data}", file=sys.stderr)
+        return 2
+    report, ok = run_validate(args.data, args.format, args.max_violations)
+    print(report.summary())
+    if args.report_json is not None:
+        args.report_json.write_text(report.to_json(), encoding="utf-8", newline="\n")
+    if ok:
+        print("PASS")
+    else:
+        reasons = [f"{len(report.violations)} violation(s) > threshold {args.max_violations}"]
+        if len(report.violations) <= args.max_violations:
+            reasons = []
+        reasons += [f"integrity: {p}" for p in report.integrity]
+        print("FAIL: " + "; ".join(reasons))
+    return 0 if ok else 1
+
+
+def _attempt(label: str, action: Callable[[], str]) -> bool:
+    """Run one fetch step. A block or a cold cache is reported and skipped, never worked around."""
+    try:
+        print(f"{label}: {action()}")
+    except FetchBlockedError as exc:
+        print(f"{label}: BLOCKED ({exc}); recorded, not retried")
+        return False
+    except LookupError as exc:
+        print(f"{label}: MISSING ({exc}); run without --offline to fetch it")
+        return False
+    return True
+
+
+def _fetch(args: argparse.Namespace) -> int:
+    scope = load_scope()
+    cache = RawCache(RAW_DIR, RAW_MANIFEST)
+    client = None if args.offline else PoliteClient()
+    wanted = set(args.sources) if args.sources else {"worldbank", *(s.id for s in scope.iati)}
+    failures = 0
+    try:
+        if "worldbank" in wanted:
+            for iso2 in scope.countries:
+
+                def pull(iso2: str = iso2) -> str:
+                    result = worldbank.fetch_country(client, cache, iso2, scope.worldbank_licence)
+                    return f"{result.total} projects in {len(result.pages)} page(s)"
+
+                failures += not _attempt(f"worldbank {iso2}", pull)
+        iati_sources = [s for s in scope.iati if s.id in wanted]
+        index: dict[str, dict[str, object]] = {}
+
+        def load_index() -> str:
+            index.update(iati.load_index(client, cache))
+            return f"{len(index)} datasets in the bulk index"
+
+        if iati_sources and not _attempt("iati index", load_index):
+            return 1
+        for source in iati_sources:
+            for f in iati.select_files(index, source):
+
+                def get(f: iati.IatiFile = f) -> str:
+                    return f"{len(iati.fetch_file(client, cache, f)) / 1e6:.1f} MB ({f.licence_id})"
+
+                failures += not _attempt(f"{source.id} {f.short_name}", get)
+    finally:
+        if client is not None:
+            client.close()
+    print(
+        f"scope {scope.sha256[:12]}; manifest {RAW_MANIFEST.relative_to(paths.REPO)}; {failures} not fetched"
+    )
+    return 1 if failures else 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="kglab", description=__doc__)
+    parser.add_argument("--version", action="version", version=f"kglab {__version__}")
+    sub = parser.add_subparsers(dest="command", required=True)
+    v = sub.add_parser("validate", help="SHACL-validate an RDF dataset (TriG or N-Quads)")
+    v.add_argument("data", type=Path)
+    v.add_argument("--format", default="trig", choices=["trig", "nquads"])
+    v.add_argument("--max-violations", type=_non_negative, default=0)
+    v.add_argument("--report-json", type=Path, help="write the canonical JSON report to this file")
+    v.set_defaults(func=_validate)
+    f = sub.add_parser(
+        "fetch", help="fetch raw source data into the checksummed cache (polite; see DATA_SOURCES.md)"
+    )
+    f.add_argument("--sources", nargs="*", help="subset of: worldbank adb afdb ebrd gcf (default: all)")
+    f.add_argument(
+        "--offline", action="store_true", help="read only from the cache; fail on anything missing"
+    )
+    f.set_defaults(func=_fetch)
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    result: int = args.func(args)
+    return result
+
+
+if __name__ == "__main__":
+    sys.exit(main())

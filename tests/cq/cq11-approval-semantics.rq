@@ -1,0 +1,11 @@
+# CQ11 (category f, false premise): When was the GCF record XM-DAC-47000-FP000 approved by its board? IATI
+# reports only start and end dates, so the graph holds no approval date: the answer is empty, not the
+# planned start date.
+#@expect []
+PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
+PREFIX kgv: <https://mqcarim.github.io/kg-grounding-lab/vocab/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT ?approved WHERE {
+    ?p dcterms:identifier "XM-DAC-47000-FP000" ; kgl:approvalDate ?approved .
+}

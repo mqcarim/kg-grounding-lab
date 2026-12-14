@@ -1,0 +1,16 @@
+# CQ10 (category c, temporal): Which projects in Eastern Africa actually ended before 2019, and how long
+# after their planned end? (Planned and actual dates are distinct properties: no silent mixing.)
+# DISTINCT is required: a project in two countries of the region reaches the region twice through
+# kgl:locatedIn/kgl:inRegion, which would duplicate the row (a trap for generated SPARQL).
+#@expect [["46002-XX-0001", "2018-09-30", "2017-12-31"]]
+PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
+PREFIX kgv: <https://mqcarim.github.io/kg-grounding-lab/vocab/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?id ?actualEnd ?plannedEnd WHERE {
+    ?p dcterms:identifier ?id ; kgl:locatedIn/kgl:inRegion kgv:region-eastern-africa ;
+       kgl:actualEndDate ?actualEnd .
+    OPTIONAL { ?p kgl:plannedEndDate ?plannedEnd }
+    FILTER (?actualEnd < "2019-01-01"^^xsd:date)
+}

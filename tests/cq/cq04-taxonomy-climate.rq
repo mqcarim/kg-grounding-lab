@@ -1,0 +1,14 @@
+# CQ04 (category d, taxonomy): Which projects, in any source, target a theme under "Climate change"?
+# Needs the World Bank theme hierarchy (skos:broader) and the Rio-marker mapping (skos:closeMatch, in
+# ontology/vocab/mappings.ttl). The AfDB record reports the mitigation marker as "not targeted", so it must
+# not appear.
+#@expect [["P000001"], ["XM-DAC-47000-FP000"]]
+PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
+PREFIX kgv: <https://mqcarim.github.io/kg-grounding-lab/vocab/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT DISTINCT ?id WHERE {
+    ?p dcterms:identifier ?id ; kgl:hasTheme ?theme .
+    ?theme (skos:closeMatch|^skos:closeMatch)?/skos:broader* kgv:wb-theme-81 .
+}
+ORDER BY ?id

@@ -1,0 +1,13 @@
+# CQ07 (entity resolution): Under which names does the World Bank appear in the source records, and with
+# what match probability and method?
+#@expect [["International Bank for Reconstruction and Development (World", "0.93", "splink-1"], ["The World Bank", "1.0", "source-crosswalk-1"]]
+PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
+PREFIX kgv: <https://mqcarim.github.io/kg-grounding-lab/vocab/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX organisation: <https://mqcarim.github.io/kg-grounding-lab/id/organisation/>
+SELECT ?name ?prob ?method WHERE {
+    ?m kgl:resolvedTo organisation:world-bank ; kgl:mentionName ?name ;
+       kgl:matchProbability ?prob ; kgl:matchMethod ?method .
+}
+ORDER BY ?name

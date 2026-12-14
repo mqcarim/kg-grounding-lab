@@ -1,0 +1,13 @@
+# CQ03 (category c, aggregation): Total committed amount, by currency, for projects located in Kenya.
+# Amounts are summed only within one currency (never converted). Records linked by kgl:correspondsTo may
+# describe the same money twice; a question that sums across sources must say how it handles that.
+#@expect [["USD", "150000000"], ["XDR", "40000000"]]
+PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
+PREFIX kgv: <https://mqcarim.github.io/kg-grounding-lab/vocab/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT ?ccy (SUM(?amt) AS ?total) WHERE {
+    ?p kgl:locatedIn kgv:country-KEN ; kgl:hasFinancing ?f .
+    ?f kgl:flowType kgv:flow-commitment ; kgl:amount ?amt ; kgl:currency/skos:notation ?ccy .
+}
+GROUP BY ?ccy ORDER BY ?ccy

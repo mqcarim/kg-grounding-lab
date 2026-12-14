@@ -1,0 +1,13 @@
+# CQ05 (category e support, traceability): For project P000001, list every chunk with its document's source
+# URL, licence and access tier, plus its location in the document.
+#@expect [["https://example.org/fixture/api/projects?id=P000001", "https://creativecommons.org/licenses/by/4.0/", "open", "0"], ["https://example.org/fixture/documents/D000001.txt", "https://www.worldbank.org/ext/en/legal/terms-conditions", "local-use", "1200"]]
+PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
+PREFIX kgv: <https://mqcarim.github.io/kg-grounding-lab/vocab/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT ?url ?licence ?tier ?start WHERE {
+    ?p dcterms:identifier "P000001" ; kgl:hasDocument ?d .
+    ?d dcterms:source ?url ; dcterms:license ?licence ; kgl:accessTier/skos:notation ?tier .
+    ?chunk kgl:chunkOf ?d ; kgl:charStart ?start .
+}
+ORDER BY ?url

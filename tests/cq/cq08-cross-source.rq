@@ -1,0 +1,12 @@
+# CQ08 (cross-source): Which projects from other sources correspond to the AfDB record 46002-XX-0001, who
+# reports them, and how confident is the match? (The rejected match with P000001 must not appear.)
+#@expect [["XM-DAC-47000-FP000", "Green Climate Fund", "0.98"]]
+PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
+PREFIX kgv: <https://mqcarim.github.io/kg-grounding-lab/vocab/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT ?id ?reporter ?prob WHERE {
+    ?a dcterms:identifier "46002-XX-0001" ; kgl:correspondsTo ?b .
+    ?b dcterms:identifier ?id ; kgl:reportedBy/skos:prefLabel ?reporter .
+    ?match kgl:matchedProject ?a , ?b ; kgl:matchDecision kgv:match-accepted ; kgl:matchProbability ?prob .
+}

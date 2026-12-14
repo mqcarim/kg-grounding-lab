@@ -1,0 +1,13 @@
+# CQ06 (provenance): Which source file, under which licence, asserts that P000001 is located in Kenya?
+#@expect [["https://example.org/fixture/wb-projects.json", "https://creativecommons.org/licenses/by/4.0/"]]
+PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
+PREFIX kgv: <https://mqcarim.github.io/kg-grounding-lab/vocab/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX dcat: <http://www.w3.org/ns/dcat#>
+SELECT ?url ?licence WHERE {
+    GRAPH ?g { ?p dcterms:identifier "P000001" ; kgl:locatedIn kgv:country-KEN . }
+    ?g prov:wasDerivedFrom ?file .
+    ?file dcat:downloadURL ?url ; dcterms:license ?licence .
+}
