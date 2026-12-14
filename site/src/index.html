@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" data-theme="library">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>kg-grounding-lab · graph explorer</title>
+<meta name="description" content="A knowledge graph of public development-finance data, queried in your browser. Every answer traces to its source file, licence and SHA-256.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#answer">Skip to the answer</a>
+<header class="masthead">
+  <div class="mast-inner">
+    <p class="kicker"><a href="https://github.com/mqcarim/kg-grounding-lab">kg-grounding-lab</a> · graph explorer</p>
+    <h1>Ask the graph. <em>Check the source.</em></h1>
+    <p class="lede">A knowledge graph of public development-finance data, built from <span data-stat="files">—</span> published files. It runs in this tab: no server answers your questions. Click any row to see the file it came from, its licence and its SHA-256.</p>
+    <div class="engine" id="engine" role="status" aria-live="polite">
+      <div class="engine-bar" aria-hidden="true"><span id="engine-fill"></span></div>
+      <p id="engine-text">Starting the query engine…</p>
+    </div>
+  </div>
+  <button class="theme" id="theme" type="button" aria-pressed="false" title="Switch between the library and paper themes">Paper</button>
+</header>
+
+<main class="layout">
+  <nav class="questions" aria-label="Questions">
+    <h2 class="rail-title">Questions</h2>
+    <ol id="question-list" class="question-list"></ol>
+    <button class="own" id="own" type="button">Write your own SPARQL</button>
+  </nav>
+
+  <section class="answer" id="answer" aria-live="polite" tabindex="-1">
+    <div class="answer-head">
+      <h2 id="answer-title">Pick a question</h2>
+      <p id="answer-note" class="note"></p>
+    </div>
+    <details class="query" id="query-box">
+      <summary>The SPARQL query <span class="hint">edit and run with Ctrl+Enter</span></summary>
+      <textarea id="sparql" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="SPARQL query"></textarea>
+      <div class="query-actions">
+        <button id="run" type="button" class="primary">Run</button>
+        <span id="refusal" class="refusal" role="alert"></span>
+      </div>
+    </details>
+    <div class="result-meta" id="result-meta"></div>
+    <div class="table-wrap" id="table-wrap"></div>
+  </section>
+
+  <aside class="trace" id="trace" aria-label="Where this row comes from" hidden>
+    <div class="trace-inner">
+      <button class="close" id="trace-close" type="button" aria-label="Close the trace">×</button>
+      <h2>Where this row comes from</h2>
+      <div id="trace-body"></div>
+    </div>
+  </aside>
+</main>
+
+<footer class="colophon">
+  <p id="colophon">Data under the licences shown with each source. Code Apache-2.0. Query engine: <a href="https://github.com/oxigraph/oxigraph">Oxigraph</a> (MIT OR Apache-2.0), compiled to WebAssembly.</p>
+</footer>
+</body>
+</html>

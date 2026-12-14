@@ -1,0 +1,19 @@
+# title: Where are the renewable-energy projects?
+# note: Projects classified under any DAC purpose code below 232 (energy generation, renewable sources), found by walking skos:broader. World Bank sectors use their own taxonomy and are not mapped to DAC yet.
+PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
+PREFIX kgv: <https://mqcarim.github.io/kg-grounding-lab/vocab/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX dct: <http://purl.org/dc/terms/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT ?country (COUNT(DISTINCT ?project) AS ?projects)
+       (GROUP_CONCAT(DISTINCT STR(?g); separator=" ") AS ?graphs) WHERE {
+  ?code skos:broader kgv:dac3-232 .
+  GRAPH ?g {
+    ?project kgl:hasClassification ?c .
+    ?c kgl:classifiedAs ?code .
+    ?project kgl:locatedIn ?place .
+  }
+  ?place skos:prefLabel ?country .
+}
+GROUP BY ?country
+ORDER BY DESC(?projects) ?country

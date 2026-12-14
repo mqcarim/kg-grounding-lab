@@ -1,0 +1,18 @@
+# title: Which projects have climate adaptation as their principal objective?
+# note: IATI policy marker 7 (climate adaptation) at significance 2 (principal objective). Only IATI publishers report policy markers; the World Bank API does not.
+PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
+PREFIX kgv: <https://mqcarim.github.io/kg-grounding-lab/vocab/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX dct: <http://purl.org/dc/terms/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT ?project ?title ?country ?g WHERE {
+  GRAPH ?g {
+    ?project kgl:hasClassification ?c .
+    ?c kgl:classifiedAs kgv:iati-policy-marker-7 ;
+       kgl:significance kgv:significance-2 .
+    OPTIONAL { ?project dct:title ?title }
+    OPTIONAL { ?project kgl:locatedIn ?place }
+  }
+  OPTIONAL { ?place skos:prefLabel ?country }
+}
+ORDER BY ?country ?project

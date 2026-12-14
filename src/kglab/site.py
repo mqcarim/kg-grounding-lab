@@ -1,0 +1,306 @@
+"""The static graph explorer: one folder that GitHub Pages serves as it is (``kglab site``).
+
+The page runs Oxigraph compiled to WebAssembly in the reader's browser. It downloads the whole store as
+gzipped N-Quads, loads it into memory and answers SPARQL there, so no server answers a question. Every
+answer can be traced: a row that names its graph opens the provenance graph's record for that graph, which
+gives the source file's URL, licence, SHA-256, size and retrieval time.
+
+The build refuses rather than publish a graph it cannot vouch for:
+
+* the N-Quads file must hash to the value in ``data/build/build-report.json``, and the store must hold the
+  number of quads the report gives, so the page shows the graph the pipeline validated and nothing else;
+* the vendored engine files must hash to the pins in ``site/vendor.json``;
+* every question must parse, must not use ``SERVICE`` and must be a ``SELECT`` query.
+
+For each question the manifest stores the answer pyoxigraph computes here, as a digest of its canonical rows
+(:func:`canonical_lines`). The page computes the same digest from the answer the browser computed and shows
+whether the two agree.
+"""
+
+from __future__ import annotations
+
+import gzip
+import hashlib
+import json
+import re
+import shutil
+from dataclasses import dataclass
+from pathlib import Path
+
+import pyoxigraph as ox
+
+from kglab import paths, serve
+
+SITE_DIR = paths.REPO / "site"
+SRC_DIR = SITE_DIR / "src"
+QUESTIONS_DIR = SITE_DIR / "questions"
+VENDOR_PINS = SITE_DIR / "vendor.json"
+VENDOR_LICENCES = SITE_DIR / "vendor-licences"
+OUT_DIR = paths.REPO / "_site"
+GENERATOR = "kglab site"
+GRAPH_FILE = "graph.nq.gz"
+PROV_GRAPH = "https://mqcarim.github.io/kg-grounding-lab/id/graph/prov"
+SOURCE_FILE = "https://mqcarim.github.io/kg-grounding-lab/ont#SourceFile"
+GRAPHS_COLUMN = "graphs"
+
+_HEADER = re.compile(r"#\s*(title|note):\s*(.*\S)\s*$")
+_ID = re.compile(r"^(?:\d+-)?([a-z0-9]+(?:-[a-z0-9]+)*)$")
+
+
+class SiteError(ValueError):
+    """The site is not built: an input differs from what the pipeline recorded, or a question is unusable."""
+
+
+@dataclass(frozen=True)
+class Question:
+    id: str
+    title: str
+    note: str
+    sparql: str
+
+
+@dataclass(frozen=True)
+class Answer:
+    vars: tuple[str, ...]
+    rows: int
+    sha256: str
+
+
+# ------------------------------------------------------------------ questions
+
+
+def read_question(path: Path) -> Question:
+    """A question file: ``# title:`` and ``# note:`` header lines, then the SPARQL query."""
+    match = _ID.match(path.stem)
+    if match is None:
+        msg = f"{path.name}: a question file is named NN-words-with-hyphens.rq"
+        raise SiteError(msg)
+    text = path.read_text(encoding="utf-8")
+    header: dict[str, str] = {}
+    for line in text.splitlines():
+        found = _HEADER.match(line)
+        if found is None:
+            break
+        if found.group(1) in header:
+            msg = f"{path.name}: two {found.group(1)} lines"
+            raise SiteError(msg)
+        header[found.group(1)] = found.group(2)
+    for key in ("title", "note"):
+        if key not in header:
+            msg = f"{path.name}: no '# {key}:' line at the top"
+            raise SiteError(msg)
+    if serve.uses_service(text):
+        msg = f"{path.name}: uses SERVICE, which the explorer refuses"
+        raise SiteError(msg)
+    return Question(match.group(1), header["title"], header["note"], text)
+
+
+def read_questions(folder: Path) -> list[Question]:
+    questions = [read_question(p) for p in sorted(folder.glob("*.rq"))]
+    if not questions:
+        msg = f"no questions in {folder}"
+        raise SiteError(msg)
+    ids = [q.id for q in questions]
+    if len(set(ids)) != len(ids):
+        msg = f"two questions share an id: {sorted(i for i in ids if ids.count(i) > 1)}"
+        raise SiteError(msg)
+    return questions
+
+
+Cell = ox.NamedNode | ox.BlankNode | ox.Literal | ox.Triple | None
+
+
+def canonical_lines(variables: list[str], rows: list[list[Cell]]) -> list[str]:
+    """One line per row: each cell as its N-Triples term ("" when unbound), joined by tabs; lines sorted.
+
+    The ``graphs`` column holds a space-separated list whose order the engine does not fix, so it is written
+    as its items, sorted. ``site/src/canon.js`` computes the same lines in the browser.
+    """
+    lines = []
+    for row in rows:
+        cells = []
+        for name, term in zip(variables, row, strict=True):
+            if term is None:
+                cells.append("")
+            elif name == GRAPHS_COLUMN and isinstance(term, ox.Literal):
+                cells.append(" ".join(sorted(term.value.split(" "))))
+            else:
+                cells.append(str(term))
+        lines.append("\t".join(cells))
+    return sorted(lines)
+
+
+def answer(store: ox.Store, question: Question) -> Answer:
+    """The answer pyoxigraph gives, reduced to the variables, the row count and the canonical digest."""
+    try:
+        result = store.query(question.sparql, use_default_graph_as_union=True)
+        if not isinstance(result, ox.QuerySolutions):
+            msg = f"{question.id}: only SELECT questions are published (their answers can be compared)"
+            raise SiteError(msg)
+        variables = [v.value for v in result.variables]
+        rows = [[solution[v] for v in variables] for solution in result]
+    except (SyntaxError, OSError, RuntimeError) as e:
+        msg = f"{question.id}: {e}"
+        raise SiteError(msg) from e
+    text = "\n".join(canonical_lines(variables, rows))
+    return Answer(tuple(variables), len(rows), hashlib.sha256(text.encode("utf-8")).hexdigest())
+
+
+# ------------------------------------------------------------------ the graph
+
+
+def check_graph(kg: Path, report: dict[str, object], store: ox.Store) -> str:
+    """Refuse unless the N-Quads file and the store are the ones the build report describes."""
+    if not kg.is_file():
+        msg = f"{kg} is missing: run `kglab all --offline` first"
+        raise SiteError(msg)
+    digest = hashlib.sha256(kg.read_bytes()).hexdigest()
+    if digest != report.get("kg_nquads_sha256"):
+        msg = f"{kg.name} hashes to {digest}, not to the build report's {report.get('kg_nquads_sha256')}"
+        raise SiteError(msg)
+    quads = len(store)
+    if quads != report.get("store_quads"):
+        msg = f"the store holds {quads} quads, not the build report's {report.get('store_quads')}"
+        raise SiteError(msg)
+    return digest
+
+
+def dump(store: ox.Store) -> bytes:
+    """Every quad of the store as N-Quads, one per line, lines sorted: the same bytes on every run."""
+    raw = store.dump(format=ox.RdfFormat.N_QUADS) or b""
+    lines = sorted(raw.decode("utf-8").splitlines())
+    return ("\n".join(lines) + "\n").encode("utf-8")
+
+
+def compress(data: bytes) -> bytes:
+    """Gzip with no file name and a zero timestamp, so equal input gives equal bytes."""
+    return gzip.compress(data, compresslevel=9, mtime=0)
+
+
+def count_files(store: ox.Store) -> int:
+    query = f"SELECT (COUNT(DISTINCT ?f) AS ?n) WHERE {{ GRAPH <{PROV_GRAPH}> {{ ?f a <{SOURCE_FILE}> }} }}"
+    result = store.query(query)
+    if not isinstance(result, ox.QuerySolutions):  # pragma: no cover - a SELECT query gives solutions
+        raise TypeError(type(result))
+    term = next(iter(result))["n"]
+    if not isinstance(term, ox.Literal):  # pragma: no cover - COUNT is always bound to a literal
+        raise TypeError(type(term))
+    return int(term.value)
+
+
+# ------------------------------------------------------------------ the engine
+
+
+def check_vendor(module_dir: Path, pins: dict[str, object]) -> list[Path]:
+    """The engine files, refused unless each hashes to its pin in ``site/vendor.json``."""
+    files = pins.get("files")
+    if not isinstance(files, dict) or not files:
+        msg = "site/vendor.json pins no files"
+        raise SiteError(msg)
+    out = []
+    for name, want in sorted(files.items()):
+        path = module_dir / name
+        if not path.is_file():
+            msg = f"{path} is missing: run `npm ci` in site/"
+            raise SiteError(msg)
+        got = hashlib.sha256(path.read_bytes()).hexdigest()
+        if got != want:
+            msg = f"{name} hashes to {got}, not to its pin {want}"
+            raise SiteError(msg)
+        out.append(path)
+    return out
+
+
+# ------------------------------------------------------------------ the folder
+
+
+def _clear(out: Path) -> None:
+    """Empty the output folder, refusing one that ``kglab site`` did not make."""
+    if not out.exists():
+        return
+    marker = out / "manifest.json"
+    try:
+        made_here = json.loads(marker.read_text(encoding="utf-8")).get("generator") == GENERATOR
+    except (OSError, ValueError, AttributeError):
+        made_here = False
+    if any(out.iterdir()) and not made_here:
+        msg = f"{out} exists and was not made by `{GENERATOR}`: not deleting it"
+        raise SiteError(msg)
+    shutil.rmtree(out)
+
+
+@dataclass(frozen=True)
+class Inputs:
+    kg: Path
+    report: Path
+    src: Path = SRC_DIR
+    questions: Path = QUESTIONS_DIR
+    vendor_module: Path = SITE_DIR / "node_modules" / "oxigraph"
+    vendor_pins: Path = VENDOR_PINS
+    vendor_licences: Path = VENDOR_LICENCES
+
+
+@dataclass(frozen=True)
+class Built:
+    quads: int
+    files: int
+    gzip_bytes: int
+    answers: dict[str, Answer]
+
+
+def build_site(store: ox.Store, inputs: Inputs, out: Path = OUT_DIR) -> Built:
+    """Write the explorer to ``out``. All checks run before anything is written: a refusal writes nothing."""
+    report = json.loads(inputs.report.read_text(encoding="utf-8"))
+    kg_sha = check_graph(inputs.kg, report, store)
+    pins = json.loads(inputs.vendor_pins.read_text(encoding="utf-8"))
+    engine = check_vendor(inputs.vendor_module, pins)
+    questions = read_questions(inputs.questions)
+    answers = {q.id: answer(store, q) for q in questions}
+    nquads = dump(store)
+    packed = compress(nquads)
+
+    files = count_files(store)
+    manifest: dict[str, object] = {
+        "generator": GENERATOR,
+        "graph": {
+            "path": GRAPH_FILE,
+            "sha256": hashlib.sha256(nquads).hexdigest(),
+            "gzip_bytes": len(packed),
+            "bytes": len(nquads),
+            "quads": len(store),
+            "files": files,
+        },
+        "build": {
+            "kg_nquads_sha256": kg_sha,
+            "scope_sha256": report.get("scope_sha256"),
+            "engine": f"oxigraph {pins.get('version')}",
+        },
+        "questions": [
+            {
+                "id": q.id,
+                "title": q.title,
+                "note": q.note,
+                "sparql": q.sparql,
+                "expected": {
+                    "vars": list(answers[q.id].vars),
+                    "rows": answers[q.id].rows,
+                    "sha256": answers[q.id].sha256,
+                },
+            }
+            for q in questions
+        ],
+    }
+
+    _clear(out)
+    shutil.copytree(inputs.src, out)
+    vendor = out / "vendor" / "oxigraph"
+    vendor.mkdir(parents=True)
+    for path in engine:
+        shutil.copyfile(path, vendor / path.name)
+    for path in sorted(inputs.vendor_licences.iterdir()):
+        shutil.copyfile(path, vendor / path.name)
+    (out / GRAPH_FILE).write_bytes(packed)
+    (out / ".nojekyll").write_bytes(b"")
+    text = json.dumps(manifest, indent=1, ensure_ascii=False) + "\n"
+    (out / "manifest.json").write_bytes(text.encode("utf-8"))
+    return Built(len(store), files, len(packed), answers)

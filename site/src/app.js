@@ -1,0 +1,521 @@
+// The explorer page: questions on the left, the answer in the middle, the trace on the right. The graph itself
+// lives in worker.js; this file only asks it questions and draws what comes back.
+import { digest } from "./canon.js";
+import { refusal } from "./sparql.js";
+
+const BASE = "https://mqcarim.github.io/kg-grounding-lab/";
+const PROV_GRAPH = `${BASE}id/graph/prov`;
+const MAX_ROWS = 500;
+
+const PREFIXES = [
+  ["kgl:", `${BASE}ont#`],
+  ["kgv:", `${BASE}vocab/`],
+  ["org:", `${BASE}id/organisation/`],
+  ["project:", `${BASE}id/project/`],
+  ["graph:", `${BASE}id/graph/`],
+  ["file:", `${BASE}id/file/`],
+  ["node:", `${BASE}id/node/`],
+  ["mention:", `${BASE}id/mention/`],
+  ["skos:", "http://www.w3.org/2004/02/skos/core#"],
+  ["dct:", "http://purl.org/dc/terms/"],
+  ["prov:", "http://www.w3.org/ns/prov#"],
+  ["dcat:", "http://www.w3.org/ns/dcat#"],
+  ["rdf:", "http://www.w3.org/1999/02/22-rdf-syntax-ns#"],
+  ["rdfs:", "http://www.w3.org/2000/01/rdf-schema#"],
+  ["xsd:", "http://www.w3.org/2001/XMLSchema#"],
+];
+
+const LICENCES = {
+  "https://creativecommons.org/licenses/by/4.0/": "CC BY 4.0",
+  "https://creativecommons.org/publicdomain/zero/1.0/": "CC0 1.0",
+  "https://opendatacommons.org/licenses/by/1-0/": "ODC-By 1.0",
+};
+
+// IRIs the page shows by their local part: a project by its identifier in the source, a graph by its file.
+const LOCAL = [
+  [`${BASE}id/project/`, (id) => id.replace(/^wb-|^iati-/, "")],
+  [`${BASE}id/graph/src-`, (id) => id.replace(/--/g, " / ")],
+  [`${BASE}id/graph/codelist-`, (id) => id.replace(/--/g, " / ")],
+  [`${BASE}id/organisation/`, (id) => id],
+];
+
+const NUMERIC = new Set(["integer", "decimal", "double", "float", "long", "int"].map((t) => `http://www.w3.org/2001/XMLSchema#${t}`));
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, attrs = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k === "class") n.className = v;
+    else if (k === "text") n.textContent = v;
+    else n.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat()) if (kid !== null && kid !== undefined) n.append(kid);
+  return n;
+};
+
+const fmtInt = new Intl.NumberFormat("en-GB");
+const fmtDec = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 2 });
+const fmtMs = (ms) => (ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(2)} s`);
+const fmtBytes = (b) => (b >= 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${fmtInt.format(Math.round(b / 1e3))} kB`);
+
+export function shorten(iri) {
+  for (const [p, ns] of PREFIXES) if (iri.startsWith(ns) && iri.length > ns.length) return p + iri.slice(ns.length);
+  return iri;
+}
+
+// ------------------------------------------------------------------ the worker
+
+let worker;
+let nextId = 1;
+const pending = new Map();
+
+function ask(sparql) {
+  const id = nextId++;
+  return new Promise((resolve, reject) => {
+    pending.set(id, { resolve, reject });
+    worker.postMessage({ type: "query", id, sparql });
+  });
+}
+
+function startEngine(manifest) {
+  return new Promise((resolve, reject) => {
+    worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
+    const t0 = performance.now();
+    worker.onmessage = ({ data }) => {
+      if (data.type === "progress") return showProgress(data);
+      if (data.type === "ready") return resolve({ ...data, wall: performance.now() - t0 });
+      const waiting = pending.get(data.id);
+      if (waiting) {
+        pending.delete(data.id);
+        if (data.type === "error") waiting.reject(new Error(data.message));
+        else waiting.resolve(data);
+      } else if (data.type === "error") reject(new Error(data.message));
+    };
+    worker.onerror = (e) => reject(new Error(e.message || "the query engine could not start"));
+    worker.postMessage({ type: "open", graph: manifest.graph.path, sha256: manifest.graph.sha256 });
+  });
+}
+
+function showProgress({ phase, loaded, total }) {
+  const fill = $("engine-fill");
+  const text = $("engine-text");
+  if (phase === "download") {
+    const share = total ? loaded / total : 0;
+    fill.style.width = `${Math.round(10 + share * 60)}%`;
+    text.textContent = `Downloading the graph: ${fmtBytes(loaded)}${total ? ` of ${fmtBytes(total)}` : ""} (gzip)…`;
+  } else if (phase === "load") {
+    fill.style.width = "85%";
+    text.textContent = "Checking its SHA-256 and loading every quad into the in-browser store…";
+  }
+}
+
+// ------------------------------------------------------------------ state
+
+const state = {
+  manifest: null,
+  current: null, // the question shown, or null for the user's own query
+  result: null,
+  selected: -1,
+};
+
+// ------------------------------------------------------------------ rendering terms
+
+// How a term reads in a cell. The full value is always in the title (hover) and in the trace.
+export function label(iri) {
+  for (const [ns, keep] of LOCAL) if (iri.startsWith(ns)) return keep(decodeURIComponent(iri.slice(ns.length)));
+  return shorten(iri);
+}
+
+function cellFor(term, varName) {
+  if (!term) return el("td", { class: "unbound", text: "—" });
+  if (term.k === "NamedNode") {
+    return el("td", { class: LOCAL.some(([ns]) => term.v.startsWith(ns)) ? "id" : "iri", title: term.v }, label(term.v));
+  }
+  if (term.k === "BlankNode") return el("td", { class: "iri", text: `_:${term.v}` });
+  if (term.d && NUMERIC.has(term.d)) {
+    const n = Number(term.v);
+    const shown = Number.isFinite(n) ? (Number.isInteger(n) ? fmtInt.format(n) : fmtDec.format(n)) : term.v;
+    return el("td", { class: "num", title: term.v }, shown);
+  }
+  if (varName === "graphs") {
+    const n = term.v.split(" ").filter(Boolean).length;
+    return el("td", { class: "num", title: term.v }, `${fmtInt.format(n)} file${n === 1 ? "" : "s"}`);
+  }
+  const td = el("td", {}, term.v);
+  if (term.l && !term.l.startsWith("en")) td.append(el("span", { class: "lang", text: term.l }));
+  return td;
+}
+
+function renderTable(result) {
+  const wrap = $("table-wrap");
+  wrap.replaceChildren();
+  if (result.kind === "ask") {
+    wrap.append(el("p", { class: "empty", text: result.value ? "Yes: the pattern matches." : "No: the pattern does not match." }));
+    return;
+  }
+  if (result.rows.length === 0) {
+    wrap.append(el("p", { class: "empty", text: "No rows. The graph has nothing that matches this pattern." }));
+    return;
+  }
+  const hidden = new Set(traceColumns(result.vars).map(([, i]) => i));
+  const traceable = hidden.size > 0;
+  const shown = result.vars.map((v, i) => [v, i]).filter(([, i]) => !hidden.has(i));
+  const head = el(
+    "tr",
+    {},
+    shown.map(([v]) => el("th", { scope: "col", text: v })),
+    traceable ? el("th", { scope: "col", class: "trace-head", text: "source" }) : null,
+  );
+  const body = el("tbody");
+  result.rows.slice(0, MAX_ROWS).forEach((row, i) => {
+    const tr = el(
+      "tr",
+      { "data-row": String(i), tabindex: traceable ? "0" : null, "aria-selected": "false" },
+      shown.map(([v, j]) => cellFor(row[j], v)),
+      traceable ? el("td", { class: "trace-cell" }, sourceHint(row, result.vars)) : null,
+    );
+    body.append(tr);
+  });
+  if (traceable) {
+    body.addEventListener("click", (e) => {
+      const tr = e.target.closest("tr[data-row]");
+      if (tr) selectRow(Number(tr.dataset.row));
+    });
+    body.addEventListener("keydown", (e) => {
+      const tr = e.target.closest("tr[data-row]");
+      if (!tr) return;
+      const i = Number(tr.dataset.row);
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        selectRow(i);
+      } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        const next = body.querySelector(`tr[data-row="${i + (e.key === "ArrowDown" ? 1 : -1)}"]`);
+        if (next) next.focus();
+      }
+    });
+  }
+  wrap.append(el("table", {}, el("thead", {}, head), body));
+  if (result.rows.length > MAX_ROWS) {
+    wrap.append(el("p", { class: "truncated", text: `Showing the first ${MAX_ROWS} of ${fmtInt.format(result.rows.length)} rows.` }));
+  }
+}
+
+function sourceHint(row, vars) {
+  const graphs = graphsOf(row, vars);
+  if (graphs.length === 1) {
+    const parts = label(graphs[0]).split(" / ");
+    const publisher = parts[0] === "iati" ? parts[1] : parts[0];
+    return `${publisher} · ${parts[parts.length - 1]} →`;
+  }
+  return `${fmtInt.format(graphs.length)} files →`;
+}
+
+function graphsOf(row, vars) {
+  const graphs = new Set();
+  for (const [v, j] of traceColumns(vars)) {
+    const t = row[j];
+    if (!t) continue;
+    if (v === "g" && t.k === "NamedNode") graphs.add(t.v);
+    if (v === "graphs") for (const g of t.v.split(" ")) if (g) graphs.add(g);
+  }
+  return [...graphs].sort();
+}
+
+// The columns that name a graph: ?g for one graph per row, ?graphs for the space-separated list an aggregate
+// row rests on.
+function traceColumns(vars) {
+  return vars.map((v, i) => [v, i]).filter(([v]) => v === "g" || v === "graphs");
+}
+
+// ------------------------------------------------------------------ questions
+
+function renderQuestions() {
+  const list = $("question-list");
+  list.replaceChildren(
+    ...state.manifest.questions.map((q) =>
+      el(
+        "li",
+        {},
+        el(
+          "button",
+          { type: "button", "data-id": q.id, "aria-current": "false" },
+          el("span", { text: q.title }),
+          el("span", { class: "q-meta", "data-meta": q.id, text: `${fmtInt.format(q.expected.rows)} rows` }),
+        ),
+      ),
+    ),
+  );
+  list.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-id]");
+    if (b) choose(b.dataset.id);
+  });
+}
+
+function choose(id, { push = true } = {}) {
+  const q = state.manifest.questions.find((x) => x.id === id) || null;
+  state.current = q;
+  for (const b of document.querySelectorAll(".question-list button")) b.setAttribute("aria-current", String(b.dataset.id === id));
+  $("answer-title").textContent = q ? q.title : "Your own query";
+  $("answer-note").textContent = q ? q.note : "Any SELECT, ASK, CONSTRUCT or DESCRIBE query over the whole graph. Name a graph with GRAPH ?g to make each row traceable.";
+  const shown = $("sparql").value;
+  $("sparql").value = q ? q.sparql : shown && !state.manifest.questions.some((x) => x.sparql === shown) ? shown : ownDefault();
+  if (!q) $("query-box").open = true;
+  if (push) history.replaceState(null, "", q ? `#${q.id}` : "#own");
+  run();
+}
+
+function ownDefault() {
+  return `PREFIX kgl: <${BASE}ont#>
+PREFIX dct: <http://purl.org/dc/terms/>
+
+SELECT ?project ?title ?g WHERE {
+  GRAPH ?g { ?project a kgl:Project ; dct:title ?title }
+  FILTER(CONTAINS(LCASE(?title), "solar"))
+}
+ORDER BY ?title
+LIMIT 50`;
+}
+
+let runToken = 0;
+
+// Runs the query in the box. A newer run makes an older one's answer stale: it is dropped, never drawn.
+async function run() {
+  const token = ++runToken;
+  const sparql = $("sparql").value;
+  const question = state.current && sparql === state.current.sparql ? state.current : null;
+  const why = refusal(sparql);
+  $("refusal").textContent = why;
+  closeTrace();
+  state.result = null;
+  $("table-wrap").replaceChildren();
+  if (why) {
+    $("result-meta").replaceChildren();
+    return;
+  }
+  $("result-meta").replaceChildren(el("span", { class: "running", text: "Running in your browser…" }));
+  const button = $("run");
+  button.disabled = true;
+  try {
+    const result = await ask(sparql);
+    if (token !== runToken) return;
+    if (result.refused) {
+      $("refusal").textContent = result.refused;
+      $("result-meta").replaceChildren();
+      return;
+    }
+    const meta = await metaFor(result, question);
+    if (token !== runToken) return;
+    state.result = result;
+    state.selected = -1;
+    renderTable(result);
+    $("result-meta").replaceChildren(...meta);
+  } catch (e) {
+    if (token !== runToken) return;
+    $("result-meta").replaceChildren();
+    $("table-wrap").replaceChildren(el("p", { class: "empty", text: `The engine could not run this query: ${e.message}` }));
+  } finally {
+    if (token === runToken) button.disabled = false;
+  }
+}
+
+async function metaFor(result, question) {
+  const parts = [];
+  if (result.kind !== "ask") parts.push(el("span", { class: "num", text: `${fmtInt.format(result.rows.length)} row${result.rows.length === 1 ? "" : "s"}` }));
+  parts.push(el("span", { class: "num", text: `computed in your browser in ${fmtMs(result.ms)}` }));
+  if (question && result.kind === "select") {
+    const mine = await digest(result.vars, result.rows);
+    const same = mine === question.expected.sha256 && result.rows.length === question.expected.rows;
+    parts.push(
+      el(
+        "span",
+        {
+          class: `badge ${same ? "ok" : "bad"}`,
+          "data-digest": mine,
+          title: `SHA-256 of the canonical rows, computed here: ${mine}\nStored by the Python build (pyoxigraph): ${question.expected.sha256}`,
+        },
+        same ? "✓ Same answer as the Python build" : "✗ Differs from the Python build",
+      ),
+    );
+    const m = document.querySelector(`[data-meta="${question.id}"]`);
+    if (m) m.classList.toggle("ok", same);
+  } else if (result.kind !== "ask") {
+    parts.push(el("span", { class: "badge plain", text: "Your own query: no stored answer to compare with" }));
+  }
+  return parts;
+}
+
+// ------------------------------------------------------------------ trace
+
+function selectRow(i) {
+  const result = state.result;
+  if (!result) return;
+  state.selected = i;
+  for (const tr of document.querySelectorAll("#table-wrap tbody tr")) tr.setAttribute("aria-selected", String(Number(tr.dataset.row) === i));
+  const row = result.rows[i];
+  const subjects = row.filter((t) => t && t.k === "NamedNode" && t.v.startsWith(`${BASE}id/project/`)).map((t) => t.v);
+  openTrace(graphsOf(row, result.vars), subjects);
+}
+
+function closeTrace() {
+  $("trace").hidden = true;
+  document.querySelector(".layout").classList.remove("tracing");
+}
+
+async function openTrace(graphs, subjects) {
+  const body = $("trace-body");
+  $("trace").hidden = false;
+  document.querySelector(".layout").classList.add("tracing");
+  if (graphs.length === 0) {
+    body.replaceChildren(el("p", { class: "more", text: "This row names no graph, so it cannot be traced to a file." }));
+    return;
+  }
+  body.replaceChildren(el("p", { class: "more", text: "Reading the provenance graph…" }));
+  const shown = graphs.slice(0, 12);
+  const values = shown.map((g) => `<${g}>`).join(" ");
+  const res = await ask(`PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX dcat: <http://www.w3.org/ns/dcat#>
+PREFIX dct: <http://purl.org/dc/terms/>
+PREFIX kgl: <${BASE}ont#>
+SELECT ?g ?kind ?file ?url ?licence ?sha ?bytes ?when ?activity WHERE {
+  VALUES ?g { ${values} }
+  GRAPH <${PROV_GRAPH}> {
+    ?g a ?kind .
+    OPTIONAL { ?g prov:wasGeneratedBy ?activity }
+    OPTIONAL {
+      ?g prov:wasDerivedFrom ?file .
+      ?file dcat:downloadURL ?url ; dct:license ?licence ; kgl:sha256 ?sha ;
+            dcat:byteSize ?bytes ; prov:generatedAtTime ?when .
+    }
+  }
+}`);
+  const byGraph = new Map();
+  for (const r of res.rows) {
+    const o = Object.fromEntries(res.vars.map((v, j) => [v, r[j] && r[j].v]));
+    byGraph.set(o.g, o);
+  }
+  const cards = [];
+  for (const g of shown) {
+    const p = byGraph.get(g);
+    cards.push(p ? sourceCard(p) : el("section", { class: "source" }, el("h3", { text: shorten(g) }), el("p", { class: "more", text: "No provenance record names this graph." })));
+  }
+  if (graphs.length > shown.length) cards.push(el("p", { class: "more", text: `…and ${graphs.length - shown.length} more files.` }));
+  if (shown.length === 1 && subjects.length > 0) cards.push(await factsCard(shown[0], subjects[0]));
+  body.replaceChildren(...cards);
+}
+
+function sourceCard(p) {
+  const name = p.file ? decodeURIComponent(p.file.split("/").pop()) : shorten(p.g);
+  if (!p.file) {
+    return el(
+      "section",
+      { class: "source" },
+      el("h3", { text: shorten(p.g) }),
+      el("dl", {}, el("dt", { text: "Kind" }), el("dd", { text: shorten(p.kind) }), el("dt", { text: "Made by" }), el("dd", { text: p.activity ? shorten(p.activity) : "—" })),
+    );
+  }
+  const lic = LICENCES[p.licence] || p.licence;
+  return el(
+    "section",
+    { class: "source" },
+    el("h3", { text: name }),
+    el(
+      "dl",
+      {},
+      el("dt", { text: "Published at" }),
+      el("dd", {}, el("a", { href: p.url, rel: "noopener noreferrer", target: "_blank" }, new URL(p.url).host)),
+      el("dt", { text: "Licence" }),
+      el("dd", {}, el("a", { class: "licence", href: p.licence, rel: "noopener noreferrer", target: "_blank" }, lic)),
+      el("dt", { text: "SHA-256" }),
+      el("dd", { class: "sha", text: p.sha }),
+      el("dt", { text: "Size" }),
+      el("dd", { class: "num", text: fmtBytes(Number(p.bytes)) }),
+      el("dt", { text: "Retrieved" }),
+      el("dd", { class: "num", text: p.when.replace("T", " ").replace("Z", " UTC") }),
+      el("dt", { text: "Graph" }),
+      el("dd", { class: "sha", text: shorten(p.g) }),
+    ),
+  );
+}
+
+async function factsCard(graph, subject) {
+  const res = await ask(`SELECT ?p ?o WHERE { GRAPH <${graph}> { <${subject}> ?p ?o } } ORDER BY ?p ?o LIMIT 40`);
+  const rows = res.rows.map((r) => el("tr", {}, el("td", { text: shorten(r[0].v) }), el("td", { text: r[1].k === "NamedNode" ? shorten(r[1].v) : r[1].v })));
+  return el(
+    "div",
+    { class: "facts" },
+    el("h4", { text: `What this file says about project ${label(subject)}` }),
+    el("table", {}, el("tbody", {}, rows)),
+    res.rows.length === 40 ? el("p", { class: "more", text: "First 40 facts." }) : null,
+  );
+}
+
+// ------------------------------------------------------------------ theme
+
+function setupTheme() {
+  const root = document.documentElement;
+  const b = $("theme");
+  const apply = (t) => {
+    root.dataset.theme = t;
+    b.textContent = t === "library" ? "Paper" : "Library";
+    b.setAttribute("aria-pressed", String(t === "paper"));
+  };
+  let saved = null;
+  try {
+    saved = localStorage.getItem("kglab-theme");
+  } catch {}
+  apply(saved === "paper" ? "paper" : "library");
+  b.addEventListener("click", () => {
+    const t = root.dataset.theme === "library" ? "paper" : "library";
+    apply(t);
+    try {
+      localStorage.setItem("kglab-theme", t);
+    } catch {}
+  });
+}
+
+// ------------------------------------------------------------------ start
+
+async function main() {
+  setupTheme();
+  const manifest = await (await fetch("manifest.json")).json();
+  state.manifest = manifest;
+  for (const n of document.querySelectorAll('[data-stat="files"]')) n.textContent = fmtInt.format(manifest.graph.files);
+  renderQuestions();
+  $("run").addEventListener("click", run);
+  $("sparql").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      $("run").click();
+    }
+  });
+  $("own").addEventListener("click", () => choose("own"));
+  $("trace-close").addEventListener("click", closeTrace);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeTrace();
+  });
+
+  const engine = $("engine");
+  try {
+    const r = await startEngine(manifest);
+    engine.classList.add("ready");
+    $("engine-fill").style.width = "100%";
+    $("engine-text").replaceChildren(
+      el("strong", { class: "num", text: fmtInt.format(r.quads) }),
+      ` quads loaded in `,
+      el("strong", { class: "num", text: fmtMs(r.wall) }),
+      ` · ${fmtBytes(r.bytes)} downloaded · ${fmtBytes(r.heap)} of WebAssembly memory · SHA-256 checked`,
+    );
+    window.__explorer = { ready: true, quads: r.quads, ms: r.ms, wall: r.wall, heap: r.heap, bytes: r.bytes };
+  } catch (e) {
+    engine.classList.add("failed");
+    $("engine-text").textContent = `The graph could not be loaded: ${e.message}`;
+    window.__explorer = { ready: false, error: e.message };
+    return;
+  }
+  const wanted = location.hash.slice(1);
+  choose(manifest.questions.some((q) => q.id === wanted) || wanted === "own" ? wanted : manifest.questions[0].id, { push: false });
+}
+
+main();

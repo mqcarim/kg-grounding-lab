@@ -13,7 +13,7 @@ from pathlib import Path
 
 import rdflib
 
-from kglab import __version__, er, er_eval, organisations, paths, pipeline, serve, shacl, tables
+from kglab import __version__, build, er, er_eval, organisations, paths, pipeline, serve, shacl, site, tables
 from kglab.config import load_scope
 from kglab.fetch import codelists, iati, worldbank
 from kglab.fetch.cache import RawCache
@@ -233,6 +233,25 @@ def _er(args: argparse.Namespace) -> int:
     return 0
 
 
+def _site(args: argparse.Namespace) -> int:
+    if not pipeline.STORE_DIR.is_dir():
+        print("error: no store; run `kglab all --offline` first", file=sys.stderr)
+        return 2
+    store = serve.open_read_only(pipeline.STORE_DIR)
+    inputs = site.Inputs(kg=build.BUILD_DIR / "kg.nq", report=build.BUILD_DIR / "build-report.json")
+    try:
+        built = site.build_site(store, inputs, args.out)
+    except site.SiteError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    print(f"site: {args.out}")
+    print(f"graph: {built.quads} quads from {built.files} files, {built.gzip_bytes} bytes gzipped")
+    for qid, ans in built.answers.items():
+        print(f"question {qid}: {ans.rows} rows")
+    print(f"preview: uv run python -m http.server -d {args.out} 8000")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="kglab", description=__doc__)
     parser.add_argument("--version", action="version", version=f"kglab {__version__}")
@@ -278,6 +297,9 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--host", default="127.0.0.1")
     s.add_argument("--port", type=int, default=7878)
     s.set_defaults(func=_serve)
+    w = sub.add_parser("site", help="build the static graph explorer (runs in the browser; for GitHub Pages)")
+    w.add_argument("--out", type=Path, default=site.OUT_DIR)
+    w.set_defaults(func=_site)
     e = sub.add_parser("er", help="organisation entity resolution: Splink model, clusters, gold candidates")
     how = e.add_mutually_exclusive_group()
     how.add_argument(

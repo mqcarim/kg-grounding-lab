@@ -1,0 +1,22 @@
+# title: How much has each institution committed in Bangladesh?
+# note: Commitments summed by the institution that reports them, per currency, as published. Amounts in different currencies are never added together.
+PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
+PREFIX kgv: <https://mqcarim.github.io/kg-grounding-lab/vocab/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX dct: <http://purl.org/dc/terms/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT ?institution ?currency (SUM(?amount) AS ?committed) (COUNT(DISTINCT ?project) AS ?projects)
+       (GROUP_CONCAT(DISTINCT STR(?g); separator=" ") AS ?graphs) WHERE {
+  GRAPH ?g {
+    ?project kgl:locatedIn kgv:country-BGD ;
+             kgl:reportedBy ?org ;
+             kgl:hasFinancing ?f .
+    ?f kgl:flowType kgv:flow-commitment ;
+       kgl:amount ?amount ;
+       kgl:currency ?cur .
+  }
+  ?org skos:prefLabel ?institution .
+  ?cur skos:notation ?currency .
+}
+GROUP BY ?institution ?currency
+ORDER BY DESC(?committed)

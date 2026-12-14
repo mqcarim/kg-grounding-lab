@@ -1,0 +1,19 @@
+# title: Who co-finances projects in East Africa?
+# note: Co-financier names as each source writes them. They are not yet resolved to one organisation each: that step is measured against the labelled gold set first.
+PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
+PREFIX kgv: <https://mqcarim.github.io/kg-grounding-lab/vocab/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX dct: <http://purl.org/dc/terms/>
+SELECT ?cofinancier ?country ?project ?title ?g WHERE {
+  VALUES ?c { kgv:country-KEN kgv:country-UGA kgv:country-TZA kgv:country-RWA kgv:country-ETH }
+  GRAPH ?g {
+    ?project kgl:locatedIn ?c ;
+             kgl:hasParticipation ?part .
+    ?part kgl:participationRole kgv:role-cofinancier ;
+          kgl:orgMention ?m .
+    ?m kgl:mentionName ?cofinancier .
+    OPTIONAL { ?project dct:title ?title }
+  }
+  ?c skos:prefLabel ?country .
+}
+ORDER BY ?cofinancier ?country ?project
