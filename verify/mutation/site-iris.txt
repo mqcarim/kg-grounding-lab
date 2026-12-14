@@ -1,0 +1,28 @@
+$ uv run pytest -q -p no:cacheprovider -p no:randomly tests/test_site.py -k "ontology or router"
+mutate site-iris
+files src/kglab/site.py, src/kglab/ontology_page.py
+planted 13 edits from the list you wrote.
+killed    13. The check failed on a planted defect.
+survived  0. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     13 of 13 caught of the defects that ran, 100%.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    src/kglab/site.py:56  edit: a vocab IRI is not routed. exit 1
+  killed    src/kglab/site.py:56  edit: an empty path is routed. exit 1
+  killed    src/kglab/site.py:57  edit: the router sends the wrong paths. exit 1
+  killed    src/kglab/site.py:57  edit: the IRI is not encoded. exit 1
+  killed    src/kglab/site.py:76  edit: any inline script runs. exit 1
+  killed    src/kglab/site.py:76  edit: the style is blocked. exit 1
+  killed    src/kglab/ontology_page.py:70  edit: terms of other namespaces listed. exit 1
+  killed    src/kglab/ontology_page.py:80  edit: labels dropped. exit 1
+  killed    src/kglab/ontology_page.py:74  edit: parents dropped. exit 1
+  killed    src/kglab/ontology_page.py:74  edit: domains dropped. exit 1
+  killed    src/kglab/ontology_page.py:88  edit: counts dropped. exit 1
+  killed    src/kglab/ontology_page.py:125  edit: comment not escaped. exit 1
+  killed    src/kglab/ontology_page.py:99  edit: kgl terms not linked to anchors. exit 1

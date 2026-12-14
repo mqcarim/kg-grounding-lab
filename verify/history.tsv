@@ -42,3 +42,31 @@ ts	id	event	commit	hash	note	result
 2026-12-14T22:37:14Z	er-clusters	mutate	e3634eb	f39db9985b8521b1	killed 4, survived 0, invalid 0. 4 planted. Report in verify/mutation/er-clusters.txt	killed 4 of 4
 2026-12-14T22:37:44Z	er-estimate	mutate	e3634eb	d8a00d49c3cda1e1	killed 3, survived 0, invalid 0. 3 planted. Report in verify/mutation/er-estimate.txt	killed 3 of 3
 2026-12-14T22:38:21Z	cli-exits	mutate	e3634eb	4647662ce9d91f9f	killed 3, survived 0, invalid 0. 3 planted. Report in verify/mutation/cli-exits.txt	killed 3 of 3
+2026-12-14T22:49:35Z	site-iris	add	e799fd3	b4fa09496e6d7294	every IRI the graph mints resolves: 404.html sends /id/ and /vocab/ paths to the explorer's description of that IRI (encoded) and leaves other paths on a not-found page, its inline script and style run only by their CSP hashes, and the ontology page has one anchor per kgl: term with its label, parents, domain, range and instance count	unchecked
+2026-12-14T22:49:36Z	site-iris	run	e799fd3	b4fa09496e6d7294	exit 0, 2.7 s	holds
+2026-12-14T22:50:12Z	site-iris	mutate	e799fd3	b4fa09496e6d7294	killed 13, survived 0, invalid 0. 13 planted. Report in verify/mutation/site-iris.txt	killed 13 of 13
+2026-12-14T22:50:15Z	site-graph-pin	run	e799fd3	67bbe5ad3776cac1	exit 0, 2.4 s	holds
+2026-12-14T22:50:17Z	site-answers	run	e799fd3	0df7f2dd271d80c7	exit 0, 3.4 s	holds
+2026-12-14T22:50:20Z	site-traceable	run	e799fd3	dc7d00e4ca332366	exit 0, 1.9 s	holds
+2026-12-14T22:50:22Z	site-offline	run	e799fd3	aa718a919c68154b	exit 0, 1.8 s	holds
+2026-12-14T22:50:24Z	site-folder	run	e799fd3	67bbe5ad3776cac1	exit 0, 1.9 s	holds
+2026-12-14T22:50:26Z	site-live	run	e799fd3	0768b57de36fd0e6	exit 0, 5.2 s	holds
+2026-12-14T22:50:31Z	er-clusters	run	e799fd3	f39db9985b8521b1	exit 0, 1.8 s	holds
+2026-12-14T22:50:33Z	er-estimate	run	e799fd3	d8a00d49c3cda1e1	exit 0, 1.6 s	holds
+2026-12-14T22:50:35Z	cli-exits	run	e799fd3	4647662ce9d91f9f	exit 0, 4.1 s	holds
+2026-12-14T22:50:39Z	site-iris	run	e799fd3	b4fa09496e6d7294	exit 0, 2.4 s	holds
+2026-12-14T22:50:46Z	site-graph-pin	run	e799fd3	67bbe5ad3776cac1	exit 0, 2.3 s	holds
+2026-12-14T22:50:48Z	site-answers	run	e799fd3	0df7f2dd271d80c7	exit 0, 3.6 s	holds
+2026-12-14T22:50:51Z	site-traceable	run	e799fd3	dc7d00e4ca332366	exit 0, 1.9 s	holds
+2026-12-14T22:50:53Z	site-offline	run	e799fd3	aa718a919c68154b	exit 0, 1.8 s	holds
+2026-12-14T22:50:55Z	site-folder	run	e799fd3	67bbe5ad3776cac1	exit 0, 2.1 s	holds
+2026-12-14T22:50:57Z	site-live	run	e799fd3	0768b57de36fd0e6	exit 0, 5.1 s	holds
+2026-12-14T22:51:02Z	er-clusters	run	e799fd3	f39db9985b8521b1	exit 0, 2 s	holds
+2026-12-14T22:51:04Z	er-estimate	run	e799fd3	d8a00d49c3cda1e1	exit 0, 1.8 s	holds
+2026-12-14T22:51:06Z	cli-exits	run	e799fd3	4647662ce9d91f9f	exit 0, 4.6 s	holds
+2026-12-14T22:51:11Z	site-iris	run	e799fd3	b4fa09496e6d7294	exit 0, 2.4 s	holds
+2026-12-14T22:51:18Z	site-graph-pin	sync	e799fd3	67bbe5ad3776cac1	read the diff: site.py adds 404.html, ont/index.html and ont/kgl.ttl writes and Inputs.ontology; the graph check, the dump, the digest and the answer code are unchanged, so this promise is untouched; the check passes	holds
+2026-12-14T22:51:18Z	site-answers	sync	e799fd3	0df7f2dd271d80c7	read the diff: site.py adds 404.html, ont/index.html and ont/kgl.ttl writes and Inputs.ontology; the graph check, the dump, the digest and the answer code are unchanged, so this promise is untouched; the check passes	holds
+2026-12-14T22:51:19Z	site-traceable	sync	e799fd3	dc7d00e4ca332366	read the diff: site.py adds 404.html, ont/index.html and ont/kgl.ttl writes and Inputs.ontology; the graph check, the dump, the digest and the answer code are unchanged, so this promise is untouched; the check passes	holds
+2026-12-14T22:51:19Z	site-folder	sync	e799fd3	67bbe5ad3776cac1	read the diff: build_site now also writes 404.html and ont/; the whole-build test lists them, the second build stays byte-identical and _clear is unchanged; the check passes	holds
+2026-12-14T22:51:20Z	site-live	sync	e799fd3	0768b57de36fd0e6	read the diff: app.js adds IRI links, the describe view and a hash router; browser.mjs now also checks describe, following a link, the 404 hop, the ontology page and keyboard use; passes on desktop and phone	holds
