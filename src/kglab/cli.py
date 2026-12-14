@@ -14,7 +14,7 @@ import rdflib
 
 from kglab import __version__, paths, shacl
 from kglab.config import load_scope
-from kglab.fetch import iati, worldbank
+from kglab.fetch import codelists, iati, worldbank
 from kglab.fetch.cache import RawCache
 from kglab.fetch.http import FetchBlockedError, PoliteClient
 
@@ -78,7 +78,7 @@ def _fetch(args: argparse.Namespace) -> int:
     scope = load_scope()
     cache = RawCache(RAW_DIR, RAW_MANIFEST)
     client = None if args.offline else PoliteClient()
-    wanted = set(args.sources) if args.sources else {"worldbank", *(s.id for s in scope.iati)}
+    wanted = set(args.sources) if args.sources else {"worldbank", "codelists", *(s.id for s in scope.iati)}
     failures = 0
     try:
         if "worldbank" in wanted:
@@ -89,6 +89,19 @@ def _fetch(args: argparse.Namespace) -> int:
                     return f"{result.total} projects in {len(result.pages)} page(s)"
 
                 failures += not _attempt(f"worldbank {iso2}", pull)
+        if "codelists" in wanted:
+            for name in codelists.NAMES:
+
+                def code_list(name: str = name) -> str:
+                    return f"{len(codelists.parse(codelists.fetch(client, cache, name), name))} codes"
+
+                failures += not _attempt(f"codelists {name}", code_list)
+
+            def countries() -> str:
+                body = codelists.fetch_worldbank_countries(client, cache)
+                return f"{len(codelists.parse_worldbank_countries(body))} countries"
+
+            failures += not _attempt("codelists worldbank-countries", countries)
         iati_sources = [s for s in scope.iati if s.id in wanted]
         index: dict[str, dict[str, object]] = {}
 
@@ -127,7 +140,9 @@ def build_parser() -> argparse.ArgumentParser:
     f = sub.add_parser(
         "fetch", help="fetch raw source data into the checksummed cache (polite; see DATA_SOURCES.md)"
     )
-    f.add_argument("--sources", nargs="*", help="subset of: worldbank adb afdb ebrd gcf (default: all)")
+    f.add_argument(
+        "--sources", nargs="*", help="subset of: worldbank codelists adb afdb ebrd gcf (default: all)"
+    )
     f.add_argument(
         "--offline", action="store_true", help="read only from the cache; fail on anything missing"
     )
