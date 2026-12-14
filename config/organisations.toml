@@ -1,0 +1,91 @@
+# Canonical organisations known before entity resolution (decision D-009), and the World Bank financier rules.
+#
+# A mention resolves to one of these organisations only by an exact rule, with probability 1:
+#   * "iati-ref-crosswalk-1": the mention's IATI organisation reference is one of `iati_refs`;
+#   * "source-crosswalk-1": a World Bank financing line names one of the Bank's own windows (below).
+# Every other mention is left for probabilistic entity resolution, which is measured against a gold set.
+# `group` ties a reporting institution to its own funds: a funding organisation of the reporting group is the
+# lender of an activity; any other funding organisation is a co-financier.
+
+version = 1
+
+[[organisations]]
+id = "world-bank"
+label = "World Bank"
+alt_labels = ["International Bank for Reconstruction and Development", "International Development Association", "IBRD", "IDA"]
+iati_refs = ["44000", "XM-DAC-44000", "44001", "XM-DAC-44001", "44002", "XM-DAC-44002"]
+group = "world-bank"
+reports = ["worldbank"]
+
+[[organisations]]
+id = "afdb"
+label = "African Development Bank"
+alt_labels = ["AfDB"]
+iati_refs = ["46002", "XM-DAC-46002"]
+group = "afdb"
+reports = ["afdb"]
+
+[[organisations]]
+id = "african-development-fund"
+label = "African Development Fund"
+alt_labels = ["ADF"]
+iati_refs = ["46003", "XM-DAC-46003"]
+group = "afdb"
+reports = []
+
+[[organisations]]
+id = "adb"
+label = "Asian Development Bank"
+alt_labels = ["ADB"]
+iati_refs = ["46004", "XM-DAC-46004"]
+group = "adb"
+reports = ["adb"]
+
+[[organisations]]
+id = "ebrd"
+label = "European Bank for Reconstruction and Development"
+alt_labels = ["EBRD"]
+iati_refs = ["XI-IATI-EBRD"]
+group = "ebrd"
+reports = ["ebrd"]
+
+[[organisations]]
+id = "gcf"
+label = "Green Climate Fund"
+alt_labels = ["GCF"]
+iati_refs = ["41317", "XM-DAC-41317"]
+group = "gcf"
+reports = ["gcf"]
+
+# World Bank financing-plan lines (`fincrname`), measured on the 515 in-scope projects (117 distinct names).
+[worldbank_financiers]
+# The Bank's own windows: the lender. A name matches if it equals one of `own_names` or starts with one of
+# `own_prefixes` (case-sensitive, as published: "Ida Credit", "Ida Grant For Debt Vulnerable", "Ibrd Guarantee").
+own_prefixes = ["Ida ", "Ibrd "]
+own_names = ["International Bank For Reconstruction And Development", "International Development Association-Gz"]
+# Categories of funding, not organisations: no mention is made for them.
+generic_names = [
+    "Bilateral Agencies (Unidentified)",
+    "Borrower/Recipient",
+    "Borrowing Agency",
+    "Borrowing Country'S Fin. Intermediary/Ies",
+    "Export Credit (Unidentified)",
+    "Foreign Multilateral Institutions (Unidentified)",
+    "Foreign Private Commercial Sources (Unidentified)",
+    "Free-Standing Single Purpose Trust Fund",
+    "Free-Standing Tf For Eca",
+    "Free-Standing Tfs For Bank",
+    "Local Beneficiaries",
+    "Local Communities",
+    "Local Farmer Organizations",
+    "Local Govts. (Prov., District, City) Of Borrowing Country",
+    "Local Sources Of Borrowing Country",
+    "Miscellaneous 1",
+    "Municipalities Of Borrowing Country",
+    "National Government",
+    "Non-Government Organization (Ngo) Of Borrowing Country",
+    "Private Commercial Sources (Identified)",
+    "Single Purpose Trust Fund",
+    "Sub-Borrower(S)",
+    "Trust Funds",
+]
