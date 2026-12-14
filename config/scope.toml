@@ -1,0 +1,82 @@
+# The lab's data scope (approved 2026-12-14; DATA_SOURCES.md §4, decision D-002).
+# This file is hashed into `scope_sha256`, which feeds every corpus manifest and cache key: changing the
+# scope invalidates the derived data and the recorded model responses, by design.
+
+version = 1
+approved_from_year = 2000           # projects approved (World Bank) or started (IATI) in or after this year
+
+[[regions]]
+id = "eastern-africa"
+label = "Eastern Africa"
+countries = ["KE", "TZ", "UG", "ET", "RW"]
+sources = ["worldbank", "afdb", "gcf"]
+
+[[regions]]
+id = "south-asia"
+label = "South Asia"
+countries = ["BD", "NP", "LK", "PK"]
+sources = ["worldbank", "adb", "gcf"]
+
+[[regions]]
+id = "central-asia"
+label = "Central Asia"
+countries = ["UZ", "KG", "TJ", "KZ"]
+sources = ["worldbank", "adb", "ebrd", "gcf"]
+
+# A project is in scope if any of its sectors falls in one of these groups.
+[[sectors]]
+id = "energy"
+label = "Energy"
+worldbank_major = ["LX", "PX"]      # major sector = first letter of the sector code + "X" (checked on 2,586 records)
+dac5_prefixes = ["230", "231", "232", "233", "234", "235", "236"]
+
+[[sectors]]
+id = "water"
+label = "Water supply, sanitation and water resources"
+worldbank_major = ["WX"]
+dac5_prefixes = ["140"]
+
+[[sectors]]
+id = "transport"
+label = "Transport"
+worldbank_major = ["TX"]
+dac5_prefixes = ["210"]
+
+[sources.worldbank]
+kind = "worldbank-projects-api"
+excluded_statuses = ["Dropped"]
+licence = "https://creativecommons.org/licenses/by/4.0/"
+
+[sources.adb]
+kind = "iati-bulk"
+publisher = "asdb"
+licence_ids = ["cc-by"]
+# Per-country files for the 8 in-scope Asian countries, plus regional activities (filtered by recipient country).
+files = ["asdb-bd", "asdb-np", "asdb-lk", "asdb-pk", "asdb-uz", "asdb-kg", "asdb-tj", "asdb-kz", "asdb-reg"]
+
+[sources.afdb]
+kind = "iati-bulk"
+publisher = "afdb"
+licence_ids = ["cc-by"]
+# Per-country files for the 5 in-scope countries, plus multinational and non-sovereign activities
+# (filtered by recipient country).
+files = ["afdb-kenya", "afdb-tanzania", "afdb-uganda", "afdb-ethiopia", "afdb-rwanda", "afdb-multinational", "afdb-nonsovereign"]
+
+[sources.ebrd]
+kind = "iati-bulk"
+publisher = "ebrd"
+licence_ids = ["odc-by"]
+files = ["ebrd-activity"]
+
+[sources.gcf]
+kind = "iati-bulk"
+publisher = "gcf"
+licence_ids = ["cc-zero"]
+files = ["gcf-activities"]
+
+[documents]
+target = 200
+minimum = 150
+maximum = 300
+tier = "local-use"                  # World Bank project documents (DATA_SOURCES.md §2a)
+types = ["Project Appraisal Document", "Project Information Document", "Implementation Completion Report Review", "Implementation Completion and Results Report"]
