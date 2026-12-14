@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this lab or its ontology, please cite it as below."
+title: "kg-grounding-lab: when does vector RAG, knowledge-graph querying or a hybrid best ground LLM answers?"
+type: software
+authors:
+  - family-names: Carim
+    given-names: Qasim
+version: 0.2.0
+license: Apache-2.0
+repository-code: "https://github.com/mqcarim/kg-grounding-lab"
+abstract: >-
+  A reproducible lab that builds an institutional knowledge graph from open development-finance data
+  (World Bank, IATI) and is designed to measure when vector retrieval, LLM-written SPARQL over the graph, or a hybrid
+  grounds LLM answers best, reporting accuracy, hallucination, traceability, latency and cost under a
+  pre-registered protocol.
+keywords:
+  - knowledge graph
+  - retrieval-augmented generation
+  - GraphRAG
+  - SPARQL
+  - SHACL
+  - ontology
+  - LLM evaluation
+  - IATI
