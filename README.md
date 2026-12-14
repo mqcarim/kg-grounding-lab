@@ -54,6 +54,9 @@ Python pipeline uses, answers SPARQL there, so no server answers your questions.
   lists the 107 groups of organisation names the resolver would merge. Each group shows the names as written and
   the evidence that joined them: registry labels, exact names or the model's score. None is applied until the
   labelled sample says how often the resolver is right.
+- **Answers without the engine.** With no WebAssembly, or with `?precomputed` in the address (useful on a phone
+  short of memory or data), the page shows the answers the build stored, pinned by SHA-256 in the manifest. It
+  still hashes each one against the build's digest and still traces every row to its file.
 - **Every IRI of the graph resolves.** `/id/...` and `/vocab/...` open the explorer's description of that resource,
   and `ont#Term` opens [the ontology page](https://mqcarim.github.io/kg-grounding-lab/ont/), with one anchor per
   class and property and its count in the graph.
@@ -80,7 +83,7 @@ Build and check it locally (Node 22 and Chrome for the check):
 uv run kglab all --offline                      # the graph
 (cd site && npm ci --ignore-scripts)            # the pinned engine; its two files are checked by SHA-256
 uv run kglab site                               # writes _site/ (two builds are byte-identical)
-uv run python -m http.server -d _site 8000      # module workers need HTTP, not file://
+uv run kglab preview                            # http://127.0.0.1:8000/, served as GitHub Pages serves it
 node site/tests/browser.mjs --dir _site --phone # headless Chrome: every answer, trace, refusal and route
 ```
 

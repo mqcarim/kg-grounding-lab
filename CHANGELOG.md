@@ -77,6 +77,9 @@ equal by a test, which also requires a CHANGELOG entry.
 - The proposed-merges page, `er/` (`kglab.er_page`): the resolver's 107 groups of organisation names. Each
   group shows the names as written and the evidence (registry labels, exact names, model scores at 0.95 or
   more), under a banner that none is applied.
+- Stored answers (`answers.json`, pinned in the manifest): the explorer answers its questions and traces their
+  rows without WebAssembly, when the engine fails, or on request (`?precomputed`).
+- `kglab preview`: serves the built explorer on localhost as GitHub Pages does, `404.html` included.
 - CI job "explorer": builds the site and checks it in headless Chrome (`site/tests/browser.mjs`) on a desktop and
   a phone profile. Each answer, trace, refusal and route, and the console, are checked.
 - CI job "pages": on a push to `main`, once every other job has passed, it publishes the site the explorer job
