@@ -139,7 +139,7 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: ${{ env.UV_VERSION }}
-      - run: uv sync --locked
+      - run: uv sync --locked --all-groups  # the er tests the mutants run need Splink installed
       - name: shape mutants (every constraint is load-bearing)
         run: uv run python scripts/shape_mutation.py --jobs 4
       - name: logic mutants (every guarded branch is tested)

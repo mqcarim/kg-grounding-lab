@@ -710,6 +710,7 @@ def test_cli_er(
     assert cli.main(["er"]) == 2
     assert "kglab all --offline" in capsys.readouterr().err
 
+    pytest.importorskip("splink")  # the er group; without it every training command refuses, as tested below
     (tmp_path / "store").mkdir()
     monkeypatch.setattr(pipeline, "STORE_DIR", tmp_path / "store")
     monkeypatch.setattr(serve, "open_read_only", lambda _d: store)
