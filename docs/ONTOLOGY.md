@@ -264,10 +264,10 @@ class's shape.
   Of 527 mutants (376 deletions, 142 weakened bounds, 9 flipped operators), all 527 are killed. Mutants
   include constraints nested in `sh:or` lists and qualified value shapes; a mutant that does not apply, or that
   pySHACL cannot load, is reported as an error, never as a kill.
-- [`scripts/logic_mutation.py`](../scripts/logic_mutation.py) applies 104 hand-written mutants to the validator,
+- [`scripts/logic_mutation.py`](../scripts/logic_mutation.py) applies 147 hand-written mutants to the validator,
   materialiser, store, command line, path resolution, fetcher, raw cache, World Bank and IATI normalisers,
-  privacy filter, normalised tables, organisation registry, graph builder, pipeline, SPARQL endpoint and
-  distribution check. All 104 are killed.
+  privacy filter, normalised tables, organisation registry, graph builder, pipeline, SPARQL endpoint, entity
+  resolution, its evaluator and the distribution check. All 147 are killed.
 
 ## 7. Versioning
 

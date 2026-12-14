@@ -249,74 +249,139 @@ applies only where no funding organisation is named, so it changes nothing for t
 **Not modelled yet.** IATI document links (the document tier of D-001 comes later in Phase 2) and the amount of
 each World Bank financing line (the project's total commitment is stored).
 
-## D-010 Organisation entity resolution: model, sample and evaluation. *Adopted 2026-12-14; fixed before any label.*
+## D-010 Organisation entity resolution: model, sample and evaluation. *Adopted 2026-12-14; revised the same day after review, still before any label.*
 
-This refines the probabilistic step of D-007 (`kglab er`, `src/kglab/er.py`). Everything below was fixed, and
-the gold candidates drawn, before any pair was labelled.
+This refines the probabilistic step of D-007 (`kglab er`, `src/kglab/er.py`, `src/kglab/er_eval.py`).
+Everything below was fixed, and the gold candidates drawn, before any pair was labelled.
+
+**History.** The first version of this decision trained EM on pairs blocked by country and by first word. An
+independent review (Fable) found the fit degenerate. Exact-name agreement had a smaller m probability (0.028)
+than looser levels, and "no shared word" had m = 3.8e-17, a veto no evidence could overturn. EM had learnt
+"shares words", not "same organisation". The review also found that its sample design could not support the
+stated estimates. That version was withdrawn before labelling. The model, sample and guide below replace it,
+and a check now refuses any fit like it (`check_model`).
 
 **Unit.** A *name record* is one distinct (publisher, name, IATI reference, country) among the mentions that
 D-009's exact rules left unresolved: 2,080 mentions become 938 records. Each label of a registry organisation
-is a record too (15), so a cluster that reaches one resolves to that organisation. A record's country is the
-project's country, `multi` if the projects lie in several, `none` if they name none.
+is a record too (15), so a cluster that reaches one resolves to that organisation: 953 records in all. A
+record's country is the project's country, `multi` if the projects lie in several, `none` if they name none,
+and `any` for registry records.
 
-**Model.** Splink 5.0.0 (DuckDB), dedupe:
-- comparisons: the normalised name (Jaro-Winkler at 0.95, 0.88, 0.75, plus exact), shared significant words
-  (1, 2, 3 or more), a shared short form (a parenthesised acronym that spells the initials or is written in
-  capitals, a one-word name with capitals, or the initials of a name of three or more words), the IATI
-  reference, and the country;
-- blocking: same country and first word; a shared short form; the same normalised name; the same reference;
-- training: the prior from exact-name pairs (assumed recall 0.6), u from 2 million random pairs (seed
-  20261214), then two EM passes, blocked on country and on first word, so every comparison is estimated in at
-  least one pass;
-- a **cannot-link rule**: two *domestic public bodies* tied to different countries are never the same
-  organisation, whatever their names, and are not scored. A record is a domestic public body if every role it
-  appears in is borrower, implementing or accountable and its name contains a public-body word (ministry,
-  government, authority, agency and similar; 471 of 953 records). Without the rule the model merged
-  "Ministry of Finance and Planning" across Rwanda, Sri Lanka and Tanzania. International bodies (donor
-  agencies, UN agencies, funds) are unaffected, because they are named as financiers or carry no public-body
-  word;
-- clusters: connected components of the pairs at **match probability ≥ 0.95**, a threshold fixed now and not
-  tuned on the labels.
+**Three steps, each with its own rule.**
+1. *Exact names.* Two records whose normalised names are identical are paired with probability 1 (265 pairs),
+   unless the cannot-link rule (below) forbids it.
+2. *The model* scores the other pairs that blocking brings together (2,464 pairs).
+3. *Clusters* join pairs at **match probability ≥ 0.95** (match weight ≥ 4.25 bits), a threshold fixed now and
+   not tuned on the labels, under three rules that hold for the whole cluster, not just one pair:
+   - two registry organisations never share a cluster, because the registry says they differ. Without this,
+     "African Development Bank", whose initials are ADB, chained the African and Asian banks together;
+   - domestic public bodies of two countries never share a cluster (the cannot-link rule, so a chain through a
+     multi-country record cannot break it);
+   - a name that lists several bodies (`lists_bodies`: two or more comma- or semicolon-separated parts that
+     each name a body, 116 records) joins only records of exactly its name. Otherwise a list chained the
+     bodies it lists into one cluster. This is the labelling guide's rule 4, in code.
 
-The model is not independent of its features (the name and word comparisons overlap), a known limit of the
-Fellegi-Sunter model; the gold set measures the result, not the assumption. The saved model and all outputs are
-byte-reproducible (`stabilise_model` drops Splink's random run id and rounds EM's last-bit float noise), and are
-committed, as D-007 requires. If the data ever leave a comparison level unobserved, Splink refuses the model
-and the run fails; it never fits a degenerate one silently.
+   Pairs are joined strongest first, so where a rule refuses a join it refuses the weaker pair. Result: 753
+   clusters, 307 records in clusters of two or more.
 
-Result on the full scope: 2,666 scored pairs, 776 clusters, 273 records in clusters of two or more.
+**The cannot-link rule.** Two *domestic public bodies* tied to different countries are never the same
+organisation, whatever their names, and are never scored. A record is a domestic public body if every role it
+appears in is borrower, implementing or accountable and its name contains a public-body word (ministry,
+government, authority, agency and similar): 471 of 953 records. Without the rule the model merged "Ministry of
+Finance and Planning" across Rwanda, Sri Lanka and Tanzania. International bodies (donor agencies, UN agencies,
+funds) are unaffected, because they are named as financiers or carry no public-body word.
 
-**Sample.** Pairs are drawn in strata, without replacement, seed 20261214:
+**Model.** Splink 5.0.0 (DuckDB), dedupe. Names are compared on their *core*: the name without a donor-country
+prefix ("Germany: ") or parenthesised text.
+- Comparisons: the core name (exact; Jaro-Winkler ≥ 0.95; Jaro-Winkler ≥ 0.88 or three shared significant
+  words; two shared words; one shared word; none); a shared short form (a parenthesised acronym that spells
+  the initials, is three or more of them in order, or is written with two or more capitals; a one-word name
+  with capitals; or the initials of a name of three or more words); and the same IATI reference.
+- Blocking: same country and first word; a shared short form; the same reference.
+- Training: the prior from exact-name pairs (assumed recall 0.6); u from 2 million random pairs (seed
+  20261214); then EM **only where true matches are common**: once on pairs sharing their first short form,
+  once on pairs sharing a reference. Blocking EM on country or first word, as the first version did, gives EM
+  a "match" class that is mostly "shares words".
+- `check_model` refuses the fit, and the run fails, unless every level is trained with m ≥ 1e-6, and the name
+  levels are ranked. Their Bayes factors must fall strictly from the first level (which must favour a match) to
+  the first level that counts against one, and every later level must count against one too. Among those
+  last levels the order is free: an acronym and its full name share no word, so "no shared word" may count
+  less against a match than "one shared word", and here it does.
 
-| Stratum | Pairs in it | Drawn |
+The fitted Bayes factors (m / u):
+
+| Comparison | Level | m | u | Bayes factor |
+|---|---|---|---|---|
+| name | exact core | 0.794 | 0.00129 | 617 |
+| name | Jaro-Winkler ≥ 0.95 | 0.0351 | 0.000121 | 290 |
+| name | Jaro-Winkler ≥ 0.88, or 3+ shared words | 0.129 | 0.00927 | 13.9 |
+| name | 2 shared words | 0.00638 | 0.0220 | 0.289 |
+| name | 1 shared word | 0.00128 | 0.125 | 0.0102 |
+| name | no shared word | 0.0344 | 0.842 | 0.0409 |
+| short form | shared | 0.917 | 0.00101 | 910 |
+| short form | not shared | 0.167 | 0.999 | 0.167 |
+| reference | same | 0.857 | 0.0198 | 43.3 |
+| reference | different | 0.143 | 0.980 | 0.146 |
+
+The prior probability that two random records match is 0.00177 (−9.1 bits). The comparisons are not
+independent (a shared short form usually comes with a similar name), a known limit of the Fellegi-Sunter
+model; the gold set measures the result, not the assumption. The saved model and all outputs are
+byte-reproducible (`stabilise_model` drops Splink's random run id and rounds EM's last-bit float noise) and
+committed, as D-007 requires.
+
+**The frame and the sample.** The evaluation sees every pair of records whose core names share at least one
+significant word, except two registry records (the registry already knows those). Each such pair falls in
+exactly one stratum:
+
+| Stratum | Pairs in the frame | Drawn |
 |---|---|---|
-| match weight below −5 | 971 | 64 |
-| −5 to 0 | 1,239 | 64 |
-| 0 to 5 | 151 | 64 |
-| 5 to 10 | 305 | 64 |
-| 10 and above | 0 | 0 |
-| **outside blocking**: never scored, but sharing a significant word (includes cannot-linked pairs) | 70,608 | 40 |
+| exact name | 265 | 20 |
+| model weight ≥ 10 | 0 | 0 |
+| model weight 4.25 (the threshold) to 10 | 154 | 40 |
+| model weight 0 to 4.25 | 5 | 5 |
+| model weight −5 to 0 | 55 | 40 |
+| model weight below −5 | 2,250 | 40 |
+| never scored, word Jaccard ≥ 0.5 | 344 | 40 |
+| never scored because of the cannot-link rule, Jaccard ≥ 0.5 | 1,052 | 20 |
+| never scored, sharing a word | 67,632 | 20 |
+| **total** | **71,757** | **225** |
 
-The labeller sees the pairs shuffled, sides swapped at random, **with no score** (`data/er/gold/candidates.jsonl`);
-each pair's stratum and inclusion probability are in a separate file (`design.jsonl`). The sample is frozen:
-it cannot be redrawn once drawn without an explicit `--resample`, and never once labels exist. Labelling
-follows [LABELLING_GUIDE.md](LABELLING_GUIDE.md), version 1, with 30 pairs repeated blind for self-consistency.
+The unscored pairs are split by rules that do not depend on the model, so a miss by blocking and a miss forced
+by the cannot-link rule are measured apart. Pairs are drawn without replacement (seed 20261214). The labeller
+sees them shuffled, sides swapped at random, **with no score** (`data/er/gold/candidates.jsonl`). 30 pairs
+whose names differ come back later, sides swapped, at least 100 pairs after the first showing, for
+intra-rater agreement: 255 rows. Each drawn pair's stratum, the stratum's size and the **prediction frozen at
+draw time** (same cluster or not) are in a separate file the labeller does not open (`design.jsonl`).
 
-**Evaluation.** Each labelled pair is weighted by the inverse of its inclusion probability. Reported: pairwise
-precision, recall and F1 at the fixed threshold (a pair is predicted *same* if both records fall in one
-cluster), with 95% intervals from 2,000 bootstrap resamples drawn within each stratum; the number of *unsure*
-labels (left out); the self-consistency kappa; and the precision-recall curve over thresholds, as description,
-not to choose one.
+The sample is frozen. `kglab er --sample` refuses to replace one; `--resample` redraws it only while no label
+exists; `--topup` adds 20 more pairs per stratum with the next seed, never a pair already drawn, under the same
+sample id, so labels carry over. Labelling follows [LABELLING_GUIDE.md](LABELLING_GUIDE.md), version 2.
 
-**Where this departs from D-007.**
+**Evaluation** (`kglab er --evaluate`, fixed now):
+- The prediction scored is the frozen one: whether the two records were in one cluster. Each label stands for
+  N/n pairs of its stratum (N in the frame, n labelled there), so estimates cover the frame, not the sample.
+- **Headline: precision, recall and F1 without the exact-name stratum.** Exact names are nearly always right and
+  would flatter the result. The estimate over all strata is reported beside it, and so is recall over the
+  scored strata only (recall given the blocking rules).
+- 95% intervals from 2,000 bootstrap resamples drawn within each stratum (seed 20261214).
+- A **floor for recall** by the rule of three: in each stratum where no miss is seen among n labelled pairs,
+  up to 3/n of its pairs may be misses.
+- *Unsure* labels are left out, and the scores are reported again with every unsure pair counted as same, then
+  as different.
+- Intra-rater agreement: Cohen's kappa over the three answers, from the 30 repeats.
+- A pairwise precision-recall curve over match weights, as description; the threshold stays where it is.
+- **A top-up is due** if the labels hold fewer than 100 *same* or 150 *different* (D-007).
+
+**Limits, stated beside the results.**
+- *Recall is conditional on a shared word.* Pairs whose core names share no word (an acronym and its full
+  name, a translation) are outside the frame. Their recall is not measured.
+- *The never-scored strata are large and lightly sampled.* One *same* label among the 20 pairs drawn from
+  67,632 stands for 3,382 pairs, so recall is reported with its interval, its floor and the scored-only figure.
 - *B-cubed F1 is not reported.* It needs every record's true cluster, which a sample of pairs cannot give
   without labelling all 953 records.
-- *Intervals come from a bootstrap over pairs within strata, not over canonical entities.* Canonical entities
-  are not known for unlabelled records. Pairs that share a record are not independent, so the intervals are
-  somewhat too narrow; this is stated beside them.
-- The outside-blocking stratum is large (70,608 pairs) and lightly sampled (40), so a single *same* label there
-  carries a weight of about 1,765 pairs. Recall is therefore reported with and without that stratum, so the
-  reader can see how much of the uncertainty comes from what blocking never compared.
+- *Intervals come from a bootstrap over pairs within strata, not over canonical entities*, which are not known
+  for unlabelled records. Pairs that share a record are not independent, so the intervals are somewhat too
+  narrow.
 
 ---
 

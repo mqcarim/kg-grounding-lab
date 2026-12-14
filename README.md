@@ -25,7 +25,7 @@ test questions; until then it is a proposal ([docs/EVAL_DESIGN.md](docs/EVAL_DES
 |---|---|---|
 | 0 | Sources, licences, data policy | Done: [DATA_SOURCES.md](DATA_SOURCES.md), [decisions D-001 to D-005](docs/DECISIONS.md) |
 | 1 | Ontology, SHACL shapes, rules, regression suite | Done: ontology 0.2.0, [docs/ONTOLOGY.md](docs/ONTOLOGY.md) |
-| 2 | Ingestion, entity resolution, SKOS enrichment, document chunks, store | In progress: fetch, normalise, graph build, validation, store and SPARQL endpoint done ([D-009](docs/DECISIONS.md)); entity resolution, enrichment and chunks next |
+| 2 | Ingestion, entity resolution, SKOS enrichment, document chunks, store | In progress: fetch, normalise, graph build, validation, store and SPARQL endpoint done ([D-009](docs/DECISIONS.md)); entity-resolution model, gold sample and evaluator done ([D-010](docs/DECISIONS.md)), labels awaiting the owner; enrichment and chunks next |
 | 3 | Pre-registered question set and acceptance criteria | Not started; draft design in [docs/EVAL_DESIGN.md](docs/EVAL_DESIGN.md) |
 | 4 | The three arms, across local and API models | Not started |
 | 5 | Metrics, scorecard, methodology | Not started |
@@ -65,6 +65,41 @@ graph is described in `graph:prov` with its source URL, licence and SHA-256, so 
 file it came from. The [build report](data/build/build-report.json) records the N-Quads hash and every value the
 builder did not store; CI rebuilds the graph on Ubuntu and Windows and fails if anything differs.
 
+## Entity resolution
+
+The publishers name the same organisation in many ways, and different organisations alike. `kglab er` decides
+which of the 953 distinct names left after the exact rules belong together, and the gold set measures how well
+it does ([D-010](docs/DECISIONS.md)).
+
+```mermaid
+flowchart LR
+    M["953 name records<br/>(2,080 mentions)"]
+    X["Exact names<br/>265 pairs"]
+    S["Splink model<br/>2,464 scored pairs<br/>check_model"]
+    C{"Clusters at p ≥ 0.95<br/>registry · cannot-link · lists"}
+    F["Frame: 71,757 pairs<br/>in 9 strata"]
+    G["Gold sample<br/>225 pairs + 30 repeats<br/>no scores shown"]
+    L["Owner's labels<br/>(offline tool)"]
+    E["kglab er --evaluate<br/>weighted P · R · F1<br/>bootstrap CIs · kappa"]
+
+    M --> X --> C
+    M --> S --> C
+    C -->|"753 clusters"| F
+    F -->|"stratified, seeded,<br/>frozen"| G
+    G --> L --> E
+    C -.->|"prediction frozen<br/>at draw time"| E
+```
+
+- **Model.** Fellegi-Sunter (Splink 5) on the core name, short forms and IATI references. EM runs only on
+  blocks where true matches are common, and the run fails if the fitted Bayes factors are not ranked: the first
+  fit was degenerate and was caught by review before any label.
+- **Rules no score can break.** Two registry organisations, or domestic public bodies of two countries, never
+  share a cluster; a name that lists several bodies joins only its exact twins.
+- **Measurement, not tuning.** The threshold was fixed before labelling. The owner labels a stratified sample in
+  an [offline tool](tools/labelling/label.html) that cannot reach the network and never shows a score, following
+  the [labelling guide](docs/LABELLING_GUIDE.md). Each label is weighted by its stratum, so the estimates cover all
+  71,757 pairs, with the exact-name pairs left out of the headline.
+
 ## Quick start
 
 Requires [uv](https://docs.astral.sh/uv/); uv installs Python 3.12 and the locked dependencies.
@@ -75,6 +110,7 @@ uv run pytest -n auto                           # ontology, SHACL cases, rules, 
 uv run kglab all --offline                      # tables -> graph -> SHACL -> store (about 2 minutes)
 uv run kglab query "SELECT (COUNT(*) AS ?n) WHERE { ?p a <https://mqcarim.github.io/kg-grounding-lab/ont#Project> }"
 uv run kglab serve                              # read-only SPARQL endpoint at http://127.0.0.1:7878/sparql
+uv sync --locked --group er && uv run kglab er  # entity resolution: model, pairs and clusters (data/er/)
 ```
 
 The endpoint refuses updates and federated (`SERVICE`) queries, so it never writes to the store or reaches the
@@ -112,7 +148,7 @@ Every pull request and every push to `main` runs these in CI ([`.github/workflow
 | Graph | `kglab all --offline` on Ubuntu and Windows: the full graph passes SHACL, and its N-Quads hash and counts match the committed build report |
 | Ontology | OWL 2 DL profile and the ROBOT quality report |
 | Shape mutation | Every SHACL constraint, deleted, weakened or inverted, is caught by a test case |
-| Logic mutation | 104 hand-written mutants of the validator, materialiser, store, command line, fetcher, raw cache, normalisers, privacy filter, organisation registry, graph builder, pipeline, SPARQL endpoint and distribution check are all caught |
+| Logic mutation | 147 hand-written mutants of the validator, materialiser, store, command line, fetcher, raw cache, normalisers, privacy filter, organisation registry, graph builder, pipeline, SPARQL endpoint, entity resolution, its evaluator and the distribution check are all caught |
 | Package | The wheel carries the ontology and validates without a checkout; the source distribution holds nothing private |
 | Secrets | gitleaks over the full history |
 
@@ -121,12 +157,13 @@ Every pull request and every push to `main` runs these in CI ([`.github/workflow
 | Path | Contents |
 |---|---|
 | [`ontology/`](ontology/) | The OWL ontology, SKOS vocabularies, SHACL shapes and materialisation rules |
-| [`src/kglab/`](src/kglab/) | The `kglab` package: fetcher, normalisers, graph builder, validator, store, materialiser, SPARQL endpoint, command line |
+| [`src/kglab/`](src/kglab/) | The `kglab` package: fetcher, normalisers, graph builder, validator, store, materialiser, SPARQL endpoint, entity resolution and its evaluator, command line |
+| [`tools/labelling/`](tools/labelling/) | The offline labelling tool for the entity-resolution gold set |
 | [`tests/`](tests/) | The test suite; [`tests/cq/`](tests/cq/) holds the competency questions |
 | [`scripts/`](scripts/) | Mutation checks, the distribution check and the data profiles |
 | [`config/`](config/) | The study scope (regions, countries, sectors, sources) and the organisation registry |
-| [`data/`](data/) | The fetch manifest, the normalised tables and the build report (raw data and the store stay local) |
-| [`docs/`](docs/) | Decision log, ontology, research notes, evaluation design |
+| [`data/`](data/) | The fetch manifest, the normalised tables, the build report and the entity-resolution outputs and gold sample (raw data and the store stay local) |
+| [`docs/`](docs/) | Decision log, ontology, research notes, evaluation design, labelling guide |
 
 ## How this was built
 

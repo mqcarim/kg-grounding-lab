@@ -52,6 +52,21 @@ equal by a test, which also requires a CHANGELOG entry.
   an activity names no funder its commitment providers stand in (530 of 557 in-scope ADB activities; D-009).
 - SHACL cases: one generated per property, from the ontology's `rdfs:domain`, so every domain-shape target is
   tested on its own; cases for the provenance nodes the store and rules engine write; datatype cases.
+- Organisation entity resolution, `kglab er` (`kglab.er`, Splink 5 in the optional `er` dependency group;
+  decision D-010): name records from the unresolved mentions, exact-name pairs, a Splink model refused unless
+  its Bayes factors are ranked (`check_model`), and clusters under rules no score can break (registry
+  organisations, the cannot-link rule, names that list several bodies). Outputs in `data/er/` are byte-stable
+  and committed.
+- The entity-resolution gold sample: a frame of 71,757 pairs in nine strata, 225 pairs drawn without
+  replacement with 30 blind repeats, frozen once drawn (`--sample`, `--resample`, `--topup`).
+- `kglab er --evaluate` (`kglab.er_eval`): design-weighted precision, recall and F1 of the clusters against the
+  owner's labels, with stratified bootstrap intervals, a rule-of-three recall floor, unsure-as-same and
+  unsure-as-different bounds, intra-rater kappa, a precision-recall curve and the top-up rule, all fixed before
+  any label.
+- The labelling guide (`docs/LABELLING_GUIDE.md`, version 2) and an offline labelling tool
+  (`tools/labelling/label.html`): no network by its content security policy, no score shown, notes kept as
+  typed, all-or-nothing import, an export reminder every 50 labels, dates without times. Its pure functions are
+  tested under Node, and its export is tested against the evaluator.
 
 ### Fixed
 - The shape mutation check silently skipped every mutant that touched a blank node (every `sh:in` list, `sh:or`
@@ -64,6 +79,10 @@ equal by a test, which also requires a CHANGELOG entry.
   documents `pyproject.toml` lists.
 - `kglab fetch --sources` accepted any name and fetched nothing for an unknown one, exiting 0; names are now
   checked against the known sources.
+- The first entity-resolution model was degenerate (exact names counted for less than shared words; one level
+  had m = 3.8e-17) and its sample could not support the stated estimates. Both were found by review and replaced
+  before any label (D-010, "History").
+- CI's lint job installs every dependency group, so mypy checks the Splink calls against Splink itself.
 
 ## [0.2.0] - 2026-12-14
 
