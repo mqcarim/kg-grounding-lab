@@ -17,7 +17,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from kglab import cli, ontology_page, pipeline, serve, site
+from kglab import cli, ontology_page, paths, pipeline, serve, site
 
 BASE = "https://mqcarim.github.io/kg-grounding-lab/"
 RDF_TYPE = ox.NamedNode("http://www.w3.org/1999/02/22-rdf-syntax-ns#type")
@@ -459,6 +459,28 @@ def test_the_ontology_page_has_an_anchor_per_term_and_counts_the_graph() -> None
     assert "<script" not in page and "script-src" not in page  # no script, and none allowed
     assert '<span class="term-label">development project</span>' in page
     assert "Other" not in page
+
+
+def test_every_term_of_the_real_ontology_has_an_anchor() -> None:
+    """Every class and property ontology/kgl.ttl declares in kgl: gets its own anchor on the page."""
+    store = make_store()
+    store.load(
+        path=str(paths.ONTOLOGY_FILE),
+        format=ox.RdfFormat.TURTLE,
+        to_graph=ox.NamedNode(ontology_page.ONTOLOGY_GRAPH),
+    )
+    owl = ontology_page.OWL
+    kinds = ", ".join(f"<{owl}{k}>" for k, _ in ontology_page.KINDS)
+    result = store.query(
+        f"SELECT DISTINCT ?t WHERE {{ GRAPH ?g {{ ?t a ?k }} FILTER(?k IN ({kinds}))"
+        f' FILTER(STRSTARTS(STR(?t), "{ontology_page.ONT}")) }}'
+    )
+    assert isinstance(result, ox.QuerySolutions)
+    declared = {str(row["t"].value).removeprefix(ontology_page.ONT) for row in result}
+    page = ontology_page.render(store, quads=len(store))
+    anchors = set(re.findall(r'<section class="term" id="([^"]+)"', page))
+    assert len(declared) > 90
+    assert anchors == declared
 
 
 def test_the_router_and_its_style_are_the_only_inline_code_and_their_hashes_allow_them() -> None:

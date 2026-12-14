@@ -44,7 +44,8 @@ Python pipeline uses, answers SPARQL there, so no server answers your questions.
 
 - **Six competency questions, each checked against the build.** For every answer the page computes a SHA-256 over
   its rows, in a fixed canonical form. It then compares that digest with the one the Python build stored, and
-  shows "Same answer as the Python build" only when they match.
+  shows "Same answer as the Python build" only when they match. In CI the page's own engine files also answer the
+  twelve competency questions on the test fixture, and each digest must equal pyoxigraph's.
 - **Every row traces to its source.** Click a row to see the file the row's facts came from: where it was
   published, its licence, SHA-256, size and retrieval time, and everything that file says about the resource.
 - **Your own SPARQL.** The explorer runs SELECT, ASK, CONSTRUCT and DESCRIBE. It refuses updates and `SERVICE`

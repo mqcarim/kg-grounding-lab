@@ -321,7 +321,7 @@ try {
 
   // the limits are stated on the page, in the footer
   report.limits = await js("[...document.querySelectorAll('.limits li strong')].map((e) => e.textContent)");
-  check(report.limits.length === 3, "the page does not state its three limits");
+  check(report.limits.length === 4, "the page does not state its four limits");
   await js("document.querySelector('.limits').scrollIntoView({ block: 'center' })");
   await shot(`${report.profile}-limits`);
   await js("window.scrollTo(0, 0)");

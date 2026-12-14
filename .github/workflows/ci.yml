@@ -118,6 +118,10 @@ jobs:
       - name: install the pinned query engine (Oxigraph compiled to WebAssembly)
         run: npm ci --ignore-scripts --no-audit --no-fund
         working-directory: site
+      - name: the page's engine answers every competency question as pyoxigraph does (same quads, same digest)
+        run: uv run pytest -q -p no:randomly tests/test_site_parity.py
+        env:
+          KGLAB_REQUIRE_ENGINE: "1"
       - name: build the explorer (refuses unless the graph and the engine match their recorded hashes)
         run: uv run kglab site
       - name: every question answers in the browser exactly as pyoxigraph answered at build time (desktop)

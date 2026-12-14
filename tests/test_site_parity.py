@@ -22,11 +22,13 @@ import pytest
 from hypothesis import example, given
 from hypothesis import strategies as st
 
-from kglab import serve, site
+from kglab import materialise, serve, site
+from kglab import store as store_mod
 from tests import test_serve
-from tests._paths import REPO
+from tests._paths import CQ_DIR, FIXTURE, REPO
 
 NODE = shutil.which("node")
+ENGINE_DIR = site.SITE_DIR / "node_modules" / "oxigraph"
 BS = chr(92)
 
 
@@ -36,7 +38,7 @@ class Bridge:
     def __init__(self) -> None:
         assert NODE is not None
         self.proc = subprocess.Popen(  # Node, on the repository's own files
-            [NODE, str(REPO / "tests" / "node_bridge.mjs"), str(site.SRC_DIR)],
+            [NODE, str(REPO / "tests" / "node_bridge.mjs"), str(site.SRC_DIR), str(ENGINE_DIR)],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             text=True,
@@ -317,3 +319,49 @@ def test_the_page_and_the_build_reduce_an_answer_to_the_same_lines(
     want = site.canonical_lines(variables, rows)
     assert js("canonicalLines", variables, page_rows) == want
     assert js("digest", variables, page_rows) == hashlib.sha256("\n".join(want).encode("utf-8")).hexdigest()
+
+
+# ------------------------------------------------------------------ the engine itself
+
+
+def _engine_questions() -> list[site.Question]:
+    """The twelve competency questions and the explorer's own, all run on the materialised fixture."""
+    files = sorted(CQ_DIR.glob("cq*.rq"))
+    cqs = [site.Question(p.stem, p.stem, "", p.read_text(encoding="utf-8")) for p in files]
+    return cqs + site.read_questions(site.QUESTIONS_DIR)
+
+
+@pytest.fixture(scope="module")
+def fixture_graph() -> tuple[ox.Store, str]:
+    store = store_mod.open_dataset(FIXTURE)
+    materialise.materialise(store)
+    return store, site.dump(store).decode("utf-8")
+
+
+@pytest.fixture(scope="module")
+def pinned_engine() -> None:
+    """The engine files the page ships, checked against their pins; CI's explorer job requires them."""
+    if not (ENGINE_DIR / "web.js").is_file():
+        if os.environ.get("KGLAB_REQUIRE_ENGINE"):
+            pytest.fail("the explorer job must test the page's engine: run `npm ci` in site/")
+        pytest.skip("the engine is not installed (npm ci in site/)")
+    site.check_vendor(ENGINE_DIR, json.loads(site.VENDOR_PINS.read_text(encoding="utf-8")))
+
+
+@pytest.mark.parametrize("question", _engine_questions(), ids=lambda q: q.id)
+def test_the_page_engine_answers_every_question_as_pyoxigraph_does(
+    js: Bridge, pinned_engine: None, fixture_graph: tuple[ox.Store, str], question: site.Question
+) -> None:
+    """pyoxigraph and the page's WebAssembly Oxigraph, on the same quads: the same answer, row for row."""
+    store, nquads = fixture_graph
+    want = site.answer(store, question)
+    got = js("engineAnswer", nquads, question.sparql)
+    assert got["quads"] == len(store)
+    assert (tuple(got["vars"]), got["rows"], got["sha256"]) == (want.vars, want.rows, want.sha256)
+
+
+def test_the_engine_comparison_is_not_empty(fixture_graph: tuple[ox.Store, str]) -> None:
+    """Equal empty answers would prove nothing: most of the questions must find rows in the fixture."""
+    store, _ = fixture_graph
+    answered = [q.id for q in _engine_questions() if site.answer(store, q).rows > 0]
+    assert len(answered) >= 12, answered

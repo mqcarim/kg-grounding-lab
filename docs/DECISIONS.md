@@ -403,6 +403,8 @@ time, its npm WebAssembly build in the page), so both read SPARQL the same way. 
    cell in N-Triples, the unordered `graphs` lists sorted, and the lines sorted by code point. The build stores the
    SHA-256 of that form, and the page recomputes it. A JavaScript port of the term writer and the digest is tested
    for parity with the Python one, under Hypothesis, through a Node bridge.
+   The page's pinned engine files themselves answer the twelve competency questions and the explorer's six on the
+   materialised fixture under Node, and each digest must equal pyoxigraph's.
 3. **The page reads and never reaches out.** Only SELECT, ASK, CONSTRUCT and DESCRIBE run. `SERVICE` is refused
    before the engine sees the query, because the WebAssembly build answers `SERVICE SILENT` with an empty row
    instead of an error. The Content Security Policy allows no inline script and connections only to the page's own

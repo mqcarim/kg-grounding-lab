@@ -10,6 +10,28 @@ const sparql = await load("sparql.js");
 const terms = await load("terms.js");
 const canon = await load("canon.js");
 
+// The page's engine: the pinned web.js and web_bg.wasm (argv[3] is their folder), loaded once on first use.
+// engineAnswer repeats the worker's SELECT path: SPARQL JSON results, terms.fromJson, canon.digest.
+let engine = null;
+async function store(nquads) {
+  if (!engine) {
+    const { readFileSync } = await import("node:fs");
+    const dir = process.argv[3];
+    engine = await import(pathToFileURL(join(dir, "web.js")).href);
+    engine.initSync({ module: readFileSync(join(dir, "web_bg.wasm")) });
+  }
+  const s = new engine.Store();
+  s.load(nquads, { format: "application/n-quads", no_transaction: true });
+  return s;
+}
+async function engineAnswer(nquads, sparql) {
+  const s = await store(nquads);
+  const json = JSON.parse(s.query(sparql, { use_default_graph_as_union: true, results_format: "application/sparql-results+json" }));
+  const vars = json.head.vars;
+  const rows = json.results.bindings.map((b) => vars.map((v) => terms.fromJson(b[v])));
+  return { vars, rows: rows.length, sha256: await canon.digest(vars, rows), quads: s.size };
+}
+
 const calls = {
   usesService: (text) => sparql.usesService(text),
   queryForm: (text) => sparql.queryForm(text),
@@ -20,6 +42,7 @@ const calls = {
   fromTerm: (t) => terms.fromTerm(t && { ...t, datatype: t.datatype && { value: t.datatype }, toString: () => t.s }),
   canonicalLines: (vars, rows) => canon.canonicalLines(vars, rows),
   digest: (vars, rows) => canon.digest(vars, rows),
+  engineAnswer: (nquads, sparql) => engineAnswer(nquads, sparql),
 };
 
 process.stdout.write("ready\n");
