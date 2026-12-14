@@ -77,6 +77,7 @@ EVAL = "src/kglab/er_eval.py"
 T_ER = ("tests/test_er.py",)
 T_EVAL = ("tests/test_er_eval.py",)
 SITE = "src/kglab/site.py"
+ONT_PAGE = "src/kglab/ontology_page.py"
 JS_SPARQL = "site/src/sparql.js"
 JS_TERMS = "site/src/terms.js"
 JS_CANON = "site/src/canon.js"
@@ -108,6 +109,20 @@ MUTANTS = [
     Mutant(SITE, '.get("generator") == GENERATOR', '.get("generator") is not None', T_SITE),
     Mutant(SITE, '    (out / ".nojekyll").write_bytes(b"")\n', "", T_SITE),
     Mutant(SITE, "    _clear(out)\n", "", T_SITE),
+    # ---------------------------------------------------------------- IRIs resolve: 404 router, ontology page
+    Mutant(SITE, r"(id|vocab)\\/(.+)$/", r"(id)\\/(.+)$/", T_SITE),
+    Mutant(SITE, r"(id|vocab)\\/(.+)$/", r"(id|vocab)\\/(.*)$/", T_SITE),
+    Mutant(SITE, " if (m) location.replace(", " if (!m) location.replace(", T_SITE),
+    Mutant(SITE, '"#describe=" + encodeURIComponent("', '"#describe=" + ("', T_SITE),
+    Mutant(SITE, "script-src {_csp_hash(ROUTER)};", "script-src 'unsafe-inline';", T_SITE),
+    Mutant(SITE, "style-src {_csp_hash(NOT_FOUND_STYLE)};", "style-src {_csp_hash(ROUTER)};", T_SITE),
+    Mutant(ONT_PAGE, """f' FILTER(STRSTARTS(STR(?t), "{ONT}")) }}'""", '" }"', T_SITE),
+    Mutant(ONT_PAGE, '        if p == "label":', "        if False:", T_SITE),
+    Mutant(ONT_PAGE, '"subClassOf": "parents", ', "", T_SITE),
+    Mutant(ONT_PAGE, '"domain": "domain", ', "", T_SITE),
+    Mutant(ONT_PAGE, '            terms[row["c"]].instances = int(row["n"])', "            pass", T_SITE),
+    Mutant(ONT_PAGE, 'f"<p>{html.escape(t.comment)}</p>\\n"', 'f"<p>{t.comment}</p>\\n"', T_SITE),
+    Mutant(ONT_PAGE, "    if iri.startswith(ONT):", "    if False:", T_SITE),
     # ---------------------------------------------------------------- the explorer: the page's own logic
     Mutant(JS_SPARQL, r"(?<![${W}?$:.\-])service", r"(?<![${W}$:.\-])service", T_PARITY),
     Mutant(JS_SPARQL, r"String.raw`#[^\n\r]*`,", "", T_PARITY),

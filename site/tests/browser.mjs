@@ -81,6 +81,8 @@ if (!url || !chrome) {
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// GitHub Pages answers an IRI path with 404.html and status 404; the router then moves on. That one is expected.
+const expected404 = (entry) => /status of 404/.test(entry.text) && /\/(id|vocab|nowhere)\//.test(entry.url || "");
 const failures = [];
 const check = (ok, what) => {
   if (!ok) failures.push(what);
@@ -330,11 +332,40 @@ try {
   const words = await js("document.body.innerText");
   check(!/\b(null|undefined|NaN|\[object Object\])\b/.test(words), "the page shows null, undefined, NaN or [object Object]");
 
+  // an IRI of the graph resolves: /id/... -> 404.html -> the explorer's description of that resource
+  if (server) {
+    await send("Page.navigate", { url: new URL("id/organisation/world-bank", url).href });
+    report.describe = await until(
+      "(() => { const b = document.querySelector('.badge'); const n = document.querySelectorAll('#table-wrap tbody tr').length; return b && n ? { title: document.getElementById('answer-title').textContent, rows: n, hash: location.hash.slice(0, 40) } : null })()",
+      60000,
+    );
+    check(/World Bank/.test(report.describe.title) && report.describe.rows > 100, `the organisation IRI described as ${JSON.stringify(report.describe)}`);
+    const here = await js("location.hash");
+    await js(`[...document.querySelectorAll('#table-wrap tbody a.term-link')].find((a) => a.hash.startsWith('#describe=') && a.hash !== ${JSON.stringify(here)}).click()`);
+    report.follow = await until(
+      `(() => { const n = document.querySelectorAll('#table-wrap tbody tr').length;
+         return location.hash !== ${JSON.stringify(here)} && n && document.querySelector('.badge') ? decodeURIComponent(location.hash).slice(10) : null })()`,
+      20000,
+    );
+    await send("Page.navigate", { url: new URL("id/no-such-thing/x", url).href.replace("/id/", "/nowhere/") });
+    report.not_found = await until("document.body && document.body.innerText.includes('nothing at this address')", 10000);
+  }
+
+  // the ontology's IRIs resolve to its page: every class and property has an anchor
+  await send("Page.navigate", { url: new URL("ont/#Project", url).href });
+  report.ontology = await until(
+    "(() => { const t = document.getElementById('Project'); return t && { terms: document.querySelectorAll('section.term').length, label: t.querySelector('h3').textContent } })()",
+    20000,
+  );
+  check(report.ontology.terms >= 90 && /kgl:Project/.test(report.ontology.label), `ontology page: ${JSON.stringify(report.ontology)}`);
+  await sleep(300);
+  await shot(`${report.profile}-ontology`);
+
   const errors = events.filter(
     (e) =>
       e.method === "Runtime.exceptionThrown" ||
       (e.method === "Runtime.consoleAPICalled" && e.params.type === "error") ||
-      (e.method === "Log.entryAdded" && e.params.entry.level === "error"),
+      (e.method === "Log.entryAdded" && e.params.entry.level === "error" && !expected404(e.params.entry)),
   );
   report.console_errors = errors.map((e) => e.params.exceptionDetails?.exception?.description || e.params.entry?.text || JSON.stringify(e.params.args));
   check(errors.length === 0, `console errors: ${report.console_errors.join(" | ")}`);

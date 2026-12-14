@@ -19,6 +19,7 @@ whether the two agree.
 
 from __future__ import annotations
 
+import base64
 import gzip
 import hashlib
 import json
@@ -29,7 +30,7 @@ from pathlib import Path
 
 import pyoxigraph as ox
 
-from kglab import paths, serve
+from kglab import ontology_page, paths, serve
 
 SITE_DIR = paths.REPO / "site"
 SRC_DIR = SITE_DIR / "src"
@@ -45,6 +46,53 @@ GRAPHS_COLUMN = "graphs"
 
 _HEADER = re.compile(r"#\s*(title|note):\s*(.*\S)\s*$")
 _ID = re.compile(r"^(?:\d+-)?([a-z0-9]+(?:-[a-z0-9]+)*)$")
+
+
+# GitHub Pages answers every missing path with 404.html. For an IRI of this graph (/id/..., /vocab/...) the
+# page sends the reader to the explorer's description of that resource, so every IRI the graph mints resolves.
+# The script is the only inline script on the site, allowed by its hash and nothing else.
+ROUTER = (
+    "(function () {"
+    " var m = location.pathname.match(/^(.*?\\/)(id|vocab)\\/(.+)$/);"
+    ' if (m) location.replace(m[1] + "#describe=" + encodeURIComponent("'
+    + "https://mqcarim.github.io/kg-grounding-lab/"
+    + '" + m[2] + "/" + m[3]));'
+    " })();"
+)
+
+
+NOT_FOUND_STYLE = (
+    "body{background:#1f1611;color:#f0e4cf;font:18px/1.6 Georgia,serif;padding:3rem}a{color:#c9a24d}"
+)
+
+
+def _csp_hash(text: str) -> str:
+    return "'sha256-" + base64.b64encode(hashlib.sha256(text.encode("utf-8")).digest()).decode("ascii") + "'"
+
+
+def not_found_page() -> str:
+    """404.html: the IRI router, and a plain page for any other missing address."""
+    csp = (
+        f"default-src 'none'; script-src {_csp_hash(ROUTER)}; style-src {_csp_hash(NOT_FOUND_STYLE)};"
+        " base-uri 'none'"
+    )
+    return f"""<!doctype html>
+<html lang="en" data-theme="library">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="{csp}">
+<title>kg-grounding-lab · not here</title>
+<style>{NOT_FOUND_STYLE}</style>
+<script>{ROUTER}</script>
+</head>
+<body>
+<p>There is nothing at this address. Resources of the graph live under <code>/id/</code> and
+<code>/vocab/</code>, and the ontology under <code>/ont</code>.</p>
+<p><a href="https://mqcarim.github.io/kg-grounding-lab/">Open the graph explorer</a></p>
+</body>
+</html>
+"""
 
 
 class SiteError(ValueError):
@@ -238,6 +286,7 @@ class Inputs:
     vendor_module: Path = SITE_DIR / "node_modules" / "oxigraph"
     vendor_pins: Path = VENDOR_PINS
     vendor_licences: Path = VENDOR_LICENCES
+    ontology: Path = paths.ONTOLOGY_FILE
 
 
 @dataclass(frozen=True)
@@ -301,6 +350,11 @@ def build_site(store: ox.Store, inputs: Inputs, out: Path = OUT_DIR) -> Built:
         shutil.copyfile(path, vendor / path.name)
     (out / GRAPH_FILE).write_bytes(packed)
     (out / ".nojekyll").write_bytes(b"")
+    (out / "404.html").write_bytes(not_found_page().encode("utf-8"))
+    ont = out / "ont"
+    ont.mkdir()
+    (ont / "index.html").write_bytes(ontology_page.render(store, quads=len(store)).encode("utf-8"))
+    shutil.copyfile(inputs.ontology, ont / "kgl.ttl")
     text = json.dumps(manifest, indent=1, ensure_ascii=False) + "\n"
     (out / "manifest.json").write_bytes(text.encode("utf-8"))
     return Built(len(store), files, len(packed), answers)

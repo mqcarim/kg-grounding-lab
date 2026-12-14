@@ -2,18 +2,22 @@
 
 from __future__ import annotations
 
+import base64
 import gzip
 import hashlib
 import json
+import re
 import shutil
+import subprocess
 from pathlib import Path
+from urllib.parse import quote
 
 import pyoxigraph as ox
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from kglab import cli, pipeline, serve, site
+from kglab import cli, ontology_page, pipeline, serve, site
 
 BASE = "https://mqcarim.github.io/kg-grounding-lab/"
 RDF_TYPE = ox.NamedNode("http://www.w3.org/1999/02/22-rdf-syntax-ns#type")
@@ -97,7 +101,9 @@ def inputs(tmp_path: Path) -> tuple[ox.Store, site.Inputs]:
     licences = tmp_path / "licences"
     licences.mkdir()
     (licences / "LICENSE-MIT").write_text("MIT", encoding="utf-8")
-    return store, site.Inputs(kg, report, src, questions, module, pins, licences)
+    ontology = tmp_path / "kgl.ttl"
+    ontology.write_text("# the ontology", encoding="utf-8")
+    return store, site.Inputs(kg, report, src, questions, module, pins, licences, ontology)
 
 
 # ------------------------------------------------------------------ questions
@@ -332,12 +338,16 @@ def test_the_site_is_written_whole_and_twice_the_same(
     names = sorted(str(p.relative_to(out)).replace("\\", "/") for p in out.rglob("*") if p.is_file())
     assert names == [
         ".nojekyll",
+        "404.html",
         "graph.nq.gz",
         "index.html",
         "manifest.json",
+        "ont/index.html",
+        "ont/kgl.ttl",
         "vendor/oxigraph/LICENSE-MIT",
         "vendor/oxigraph/web.js",
     ]
+    assert (out / "ont" / "kgl.ttl").read_text(encoding="utf-8") == "# the ontology"
     manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["generator"] == site.GENERATOR
     nquads = gzip.decompress((out / "graph.nq.gz").read_bytes())
@@ -408,3 +418,87 @@ def test_cli_site(
     i.kg.write_bytes(b"")
     assert cli.main(["site", "--out", str(out)]) == 1
     assert "hashes to" in capsys.readouterr().err
+
+
+# ------------------------------------------------------------------ resolving IRIs
+
+
+def _ontology_store() -> ox.Store:
+    store = make_store()
+    g = ox.NamedNode(ontology_page.ONTOLOGY_GRAPH)
+    owl, rdfs = ontology_page.OWL, ontology_page.RDFS
+    project = _n(f"{KGL}Project")
+    lender = _n(f"{KGL}lender")
+    statements: list[tuple[ox.NamedNode, ox.NamedNode, ox.NamedNode | ox.Literal]] = [
+        (
+            _n(ontology_page.ONTOLOGY_IRI),
+            _n("http://purl.org/dc/terms/title"),
+            ox.Literal("The <test> ontology"),
+        ),
+        (project, RDF_TYPE, _n(f"{owl}Class")),
+        (project, _n(f"{rdfs}label"), ox.Literal("development project", language="en")),
+        (project, _n(f"{rdfs}comment"), ox.Literal("An operation & its <parts>.", language="en")),
+        (project, _n(f"{rdfs}subClassOf"), _n("http://www.w3.org/ns/prov#Entity")),
+        (lender, RDF_TYPE, _n(f"{owl}ObjectProperty")),
+        (lender, _n(f"{rdfs}domain"), project),
+        (lender, _n(f"{rdfs}range"), _n("http://example.org/Thing")),
+        (_n("http://example.org/Other"), RDF_TYPE, _n(f"{owl}Class")),  # not in the kgl: namespace
+    ]
+    for s_, p, o in statements:
+        store.add(ox.Quad(s_, p, o, g))
+    return store
+
+
+def test_the_ontology_page_has_an_anchor_per_term_and_counts_the_graph() -> None:
+    page = ontology_page.render(_ontology_store(), quads=7)
+    assert re.findall(r'<section class="term" id="([^"]+)"', page) == ["Project", "lender"]
+    assert 'href="#Project"><code>kgl:Project</code></a>' in page  # the domain links to its anchor
+    assert "<code>prov:Entity</code>" in page and "<code>http://example.org/Thing</code>" in page
+    assert '<dt>In the graph</dt><dd class="num">1</dd>' in page  # one kgl:Project in the fixture
+    assert "An operation &amp; its &lt;parts&gt;." in page and "The &lt;test&gt; ontology" in page
+    assert "<script" not in page and "script-src" not in page  # no script, and none allowed
+    assert '<span class="term-label">development project</span>' in page
+    assert "Other" not in page
+
+
+def test_the_router_and_its_style_are_the_only_inline_code_and_their_hashes_allow_them() -> None:
+    page = site.not_found_page()
+    scripts = re.findall(r"<script>(.*?)</script>", page, re.DOTALL)
+    styles = re.findall(r"<style>(.*?)</style>", page, re.DOTALL)
+    assert scripts == [site.ROUTER] and styles == [site.NOT_FOUND_STYLE]
+    for text in (site.ROUTER, site.NOT_FOUND_STYLE):
+        digest = base64.b64encode(hashlib.sha256(text.encode("utf-8")).digest()).decode("ascii")
+        assert f"'sha256-{digest}'" in page
+    assert "unsafe-inline" not in page
+
+
+def _describe(prefix: str, iri: str) -> str:
+    """Where the router sends an IRI: JavaScript's encodeURIComponent keeps these characters as they are."""
+    kept = "-_.!~*'()"
+    return f"{prefix}#describe={quote(iri, safe=kept)}"
+
+
+IRI = "https://mqcarim.github.io/kg-grounding-lab/"
+
+
+@pytest.mark.parametrize(
+    ("path", "target"),
+    [
+        ("/kg-grounding-lab/id/project/wb-P1", _describe("/kg-grounding-lab/", f"{IRI}id/project/wb-P1")),
+        ("/id/organisation/world-bank", _describe("/", f"{IRI}id/organisation/world-bank")),
+        ("/kg-grounding-lab/vocab/country-KEN", _describe("/kg-grounding-lab/", f"{IRI}vocab/country-KEN")),
+        ("/kg-grounding-lab/nowhere/x", None),
+        ("/kg-grounding-lab/id/", None),
+    ],
+)
+def test_the_router_sends_an_iri_to_its_description(path: str, target: str | None) -> None:
+    from tests.test_site_parity import NODE  # noqa: PLC0415 - Node is optional outside CI
+
+    if NODE is None:
+        pytest.skip("Node is not installed")
+    harness = (
+        "let went = null; const location = { pathname: process.argv[1], replace: (u) => { went = u; } };"
+        f"{site.ROUTER} process.stdout.write(JSON.stringify(went));"
+    )
+    done = subprocess.run([NODE, "-e", harness, path], capture_output=True, text=True, check=True, timeout=30)
+    assert json.loads(done.stdout) == target

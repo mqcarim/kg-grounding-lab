@@ -121,6 +121,14 @@ const state = {
 
 // ------------------------------------------------------------------ rendering terms
 
+// Where an IRI leads: a resource of this graph opens its own description, an ontology term its section of the
+// ontology page. Anything else is not linked: the page never sends the reader to an address it cannot vouch for.
+export function linkFor(iri) {
+  if (iri.startsWith(`${BASE}ont#`)) return `ont/#${iri.slice(BASE.length + 4)}`;
+  if (iri.startsWith(`${BASE}id/`) || iri.startsWith(`${BASE}vocab/`)) return `#describe=${encodeURIComponent(iri)}`;
+  return null;
+}
+
 // How a term reads in a cell. The full value is always in the title (hover) and in the trace.
 export function label(iri) {
   for (const [ns, keep] of LOCAL) if (iri.startsWith(ns)) return keep(decodeURIComponent(iri.slice(ns.length)));
@@ -130,7 +138,10 @@ export function label(iri) {
 function cellFor(term, varName) {
   if (!term) return el("td", { class: "unbound", text: "—" });
   if (term.k === "NamedNode") {
-    return el("td", { class: LOCAL.some(([ns]) => term.v.startsWith(ns)) ? "id" : "iri", title: term.v }, label(term.v));
+    const td = el("td", { class: LOCAL.some(([ns]) => term.v.startsWith(ns)) ? "id" : "iri", title: term.v });
+    const href = linkFor(term.v);
+    td.append(href ? el("a", { href, class: "term-link" }, label(term.v)) : label(term.v));
+    return td;
   }
   if (term.k === "BlankNode") return el("td", { class: "iri", text: `_:${term.v}` });
   if (term.d && NUMERIC.has(term.d)) {
@@ -179,6 +190,7 @@ function renderTable(result) {
   });
   if (traceable) {
     body.addEventListener("click", (e) => {
+      if (e.target.closest("a")) return; // a link goes where it says; the row's trace is the rest of the row
       const tr = e.target.closest("tr[data-row]");
       if (tr) selectRow(Number(tr.dataset.row));
     });
@@ -262,8 +274,50 @@ function choose(id, { push = true } = {}) {
   const shown = $("sparql").value;
   $("sparql").value = q ? q.sparql : shown && !state.manifest.questions.some((x) => x.sparql === shown) ? shown : ownDefault();
   if (!q) $("query-box").open = true;
-  if (push) history.replaceState(null, "", q ? `#${q.id}` : "#own");
+  if (push) history.pushState(null, "", q ? `#${q.id}` : "#own");
   run();
+}
+
+// Everything the graph says about one resource, in both directions, each statement with the graph it sits in.
+export function describeQuery(iri) {
+  return `# Every statement about this resource, and every statement that points to it.
+SELECT ?subject ?property ?object ?g WHERE {
+  { VALUES ?subject { <${iri}> } GRAPH ?g { ?subject ?property ?object } }
+  UNION
+  { VALUES ?object { <${iri}> } GRAPH ?g { ?subject ?property ?object } }
+}
+ORDER BY ?property ?subject ?object
+LIMIT 500`;
+}
+
+async function describe(iri) {
+  state.current = null;
+  for (const b of document.querySelectorAll(".question-list button")) b.setAttribute("aria-current", "false");
+  $("answer-title").textContent = label(iri);
+  $("answer-note").textContent = `Everything the graph says about ${iri}, and what points to it. Click a row for the file each statement came from.`;
+  $("sparql").value = describeQuery(iri);
+  run();
+  try {
+    const named = await ask(`PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX dct: <http://purl.org/dc/terms/>
+SELECT ?name WHERE { <${iri}> skos:prefLabel|dct:title|rdfs:label ?name } ORDER BY ?name LIMIT 1`);
+    if (named.rows && named.rows[0] && named.rows[0][0] && $("sparql").value === describeQuery(iri)) {
+      $("answer-title").textContent = `${named.rows[0][0].v} · ${label(iri)}`;
+    }
+  } catch {}
+}
+
+// The address says what to show: a question (#cofinanciers-east-africa), the box (#own) or a resource
+// (#describe=<IRI>). Links inside answers only change the address.
+function route({ push = true } = {}) {
+  const hash = decodeURIComponent(location.hash.slice(1));
+  if (hash.startsWith("describe=")) {
+    const iri = hash.slice("describe=".length);
+    if (/^https?:\/\/[^\s<>"{}|\\^`]+$/.test(iri)) return describe(iri);
+  }
+  const qs = state.manifest.questions;
+  return choose(qs.some((q) => q.id === hash) || hash === "own" ? hash : qs[0].id, { push });
 }
 
 function ownDefault() {
@@ -341,7 +395,7 @@ async function metaFor(result, question) {
     const m = document.querySelector(`[data-meta="${question.id}"]`);
     if (m) m.classList.toggle("ok", same);
   } else if (result.kind !== "ask") {
-    parts.push(el("span", { class: "badge plain", text: "Your own query: no stored answer to compare with" }));
+    parts.push(el("span", { class: "badge plain", text: "Not one of the stored questions: nothing to compare with" }));
   }
   return parts;
 }
@@ -514,8 +568,8 @@ async function main() {
     window.__explorer = { ready: false, error: e.message };
     return;
   }
-  const wanted = location.hash.slice(1);
-  choose(manifest.questions.some((q) => q.id === wanted) || wanted === "own" ? wanted : manifest.questions[0].id, { push: false });
+  route({ push: false });
+  window.addEventListener("hashchange", () => route({ push: false }));
 }
 
 main();

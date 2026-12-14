@@ -404,3 +404,50 @@ td.trace-cell { text-align: right; }
 }
 
 .running { color: var(--accent); font-style: italic; }
+
+/* ---------------------------------------------------------------- the ontology page (ont/index.html) */
+
+.ont-meta { margin: 0; font-size: 0.86rem; color: var(--mute); }
+.ont-meta code { color: var(--ink); }
+.ont-layout {
+  display: grid;
+  grid-template-columns: 17rem minmax(0, 1fr);
+  gap: 2rem;
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+.ont-toc { position: sticky; top: 1rem; align-self: start; max-height: calc(100vh - 2rem); overflow: auto; font-size: 0.86rem; }
+.ont-toc ol { list-style: none; margin: 0; padding: 0; }
+.ont-toc li { margin-bottom: 1rem; }
+.ont-toc li > a { font: 600 0.75rem var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--faint); text-decoration: none; }
+.ont-toc .num { color: var(--faint); margin-left: 0.3rem; }
+.ont-toc p { margin: 0.4rem 0 0; line-height: 1.8; }
+.ont-toc p a { color: var(--mute); text-decoration: none; margin-right: 0.5rem; white-space: nowrap; }
+.ont-toc p a:hover { color: var(--accent); }
+.ont-body h2 { font: 400 1.6rem var(--serif); margin: 1.5rem 0 0.8rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--line); }
+.term {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.9rem 1.1rem;
+  margin-bottom: 0.8rem;
+  scroll-margin-top: 1rem;
+}
+.term:target { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent), var(--shadow); }
+.term h3 { margin: 0 0 0.4rem; font: 400 1.15rem var(--serif); }
+.term .anchor { font: 600 0.92rem var(--mono); text-decoration: none; }
+.term .term-label { color: var(--mute); margin-left: 0.4rem; }
+.term p { margin: 0 0 0.6rem; color: var(--ink); max-width: 60rem; }
+.term dl { display: grid; grid-template-columns: 8rem 1fr; gap: 0.25rem 0.8rem; margin: 0; font-size: 0.86rem; }
+.term dt { color: var(--faint); }
+.term dd { margin: 0; }
+.term code { font-size: 0.82rem; }
+
+@media (max-width: 52rem) {
+  .ont-layout { grid-template-columns: 1fr; padding: 1rem; }
+  .ont-toc { position: static; max-height: none; }
+}
+
+td a.term-link { color: inherit; text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+td a.term-link:hover { color: var(--accent); }
