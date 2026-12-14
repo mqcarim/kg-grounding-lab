@@ -71,6 +71,7 @@ let nextId = 1;
 const pending = new Map();
 
 function ask(sparql) {
+  if (state.stored) return Promise.reject(new Error(NO_ENGINE));
   const id = nextId++;
   return new Promise((resolve, reject) => {
     pending.set(id, { resolve, reject });
@@ -112,8 +113,11 @@ function showProgress({ phase, loaded, total }) {
 
 // ------------------------------------------------------------------ state
 
+const NO_ENGINE = "Your own queries and descriptions need the query engine, which is not running in this browser.";
+
 const state = {
   manifest: null,
+  stored: null, // the build's stored answers, when the engine is not running
   current: null, // the question shown, or null for the user's own query
   result: null,
   selected: -1,
@@ -184,7 +188,7 @@ function renderTable(result) {
       "tr",
       { "data-row": String(i), tabindex: traceable ? "0" : null, "aria-selected": "false" },
       shown.map(([v, j]) => cellFor(row[j], v)),
-      traceable ? el("td", { class: "trace-cell" }, sourceHint(row, result.vars)) : null,
+      traceable ? el("td", { class: "trace-cell" }, ...sourceHint(row, result.vars)) : null,
     );
     body.append(tr);
   });
@@ -219,9 +223,9 @@ function sourceHint(row, vars) {
   if (graphs.length === 1) {
     const parts = label(graphs[0]).split(" / ");
     const publisher = parts[0] === "iati" ? parts[1] : parts[0];
-    return `${publisher} · ${parts[parts.length - 1]} →`;
+    return [el("span", { class: "hint", text: `${publisher} · ${parts[parts.length - 1]} ` }), "→"];
   }
-  return `${fmtInt.format(graphs.length)} files →`;
+  return [el("span", { class: "hint", text: `${fmtInt.format(graphs.length)} files ` }), "→"];
 }
 
 function graphsOf(row, vars) {
@@ -263,6 +267,18 @@ function renderQuestions() {
     const b = e.target.closest("button[data-id]");
     if (b) choose(b.dataset.id);
   });
+}
+
+// While the engine loads: show which question will answer first, and say the answer is on its way.
+function preview(hash) {
+  const qs = state.manifest.questions;
+  const q = qs.find((x) => x.id === hash) || (hash && hash !== "" ? null : qs[0]);
+  if (!q) return;
+  for (const b of document.querySelectorAll(".question-list button")) b.setAttribute("aria-current", String(b.dataset.id === q.id));
+  $("answer-title").textContent = q.title;
+  $("answer-note").textContent = q.note;
+  $("sparql").value = q.sparql;
+  $("result-meta").replaceChildren(el("span", { class: "running", text: "The answer appears when the graph has loaded…" }));
 }
 
 function choose(id, { push = true } = {}) {
@@ -352,7 +368,7 @@ async function run() {
   const button = $("run");
   button.disabled = true;
   try {
-    const result = await ask(sparql);
+    const result = state.stored && question ? storedAnswer(question) : await ask(sparql);
     if (token !== runToken) return;
     if (result.refused) {
       $("refusal").textContent = result.refused;
@@ -368,19 +384,29 @@ async function run() {
   } catch (e) {
     if (token !== runToken) return;
     $("result-meta").replaceChildren();
-    $("table-wrap").replaceChildren(el("p", { class: "empty", text: `The engine could not run this query: ${e.message}` }));
+    $("table-wrap").replaceChildren(el("p", { class: "empty", text: state.stored ? e.message : `The engine could not run this query: ${e.message}` }));
   } finally {
     if (token === runToken) button.disabled = false;
   }
 }
 
+// A stored question's rows as the Python build wrote them, in the shape the engine's answers take.
+function storedAnswer(question) {
+  const a = state.stored.questions[question.id];
+  return { kind: "select", vars: a.vars, rows: a.rows, ms: null, stored: true };
+}
+
 async function metaFor(result, question) {
   const parts = [];
   if (result.kind !== "ask") parts.push(el("span", { class: "num", text: `${fmtInt.format(result.rows.length)} row${result.rows.length === 1 ? "" : "s"}` }));
-  parts.push(el("span", { class: "num", text: `computed in your browser in ${fmtMs(result.ms)}` }));
+  parts.push(el("span", { class: "num", text: result.stored ? "stored by the Python build" : `computed in your browser in ${fmtMs(result.ms)}` }));
   if (question && result.kind === "select") {
     const mine = await digest(result.vars, result.rows);
     const same = mine === question.expected.sha256 && result.rows.length === question.expected.rows;
+    if (result.stored) {
+      parts.push(el("span", { class: `badge ${same ? "ok" : "bad"}`, "data-digest": mine }, same ? "✓ Matches the build's digest" : "✗ Does not match the build's digest"));
+      return parts;
+    }
     parts.push(
       el(
         "span",
@@ -408,6 +434,8 @@ function selectRow(i) {
   state.selected = i;
   for (const tr of document.querySelectorAll("#table-wrap tbody tr")) tr.setAttribute("aria-selected", String(Number(tr.dataset.row) === i));
   const row = result.rows[i];
+  const tr = document.querySelector(`#table-wrap tbody tr[data-row="${i}"]`);
+  if (tr && window.matchMedia("(max-width: 70rem)").matches) tr.scrollIntoView({ block: "start", behavior: "smooth" });
   const subjects = row.filter((t) => t && t.k === "NamedNode" && t.v.startsWith(`${BASE}id/project/`)).map((t) => t.v);
   openTrace(graphsOf(row, result.vars), subjects);
 }
@@ -427,7 +455,26 @@ async function openTrace(graphs, subjects) {
   }
   body.replaceChildren(el("p", { class: "more", text: "Reading the provenance graph…" }));
   const shown = graphs.slice(0, 12);
-  const values = shown.map((g) => `<${g}>`).join(" ");
+  const byGraph = new Map();
+  if (state.stored) {
+    for (const g of shown) if (state.stored.prov[g]) byGraph.set(g, state.stored.prov[g]);
+  } else {
+    for (const [g, o] of await provenance(shown)) byGraph.set(g, o);
+  }
+  const cards = [];
+  for (const g of shown) {
+    const p = byGraph.get(g);
+    cards.push(p ? sourceCard(p) : el("section", { class: "source" }, el("h3", { text: shorten(g) }), el("p", { class: "more", text: "No provenance record names this graph." })));
+  }
+  if (graphs.length > shown.length) cards.push(el("p", { class: "more", text: `…and ${graphs.length - shown.length} more files.` }));
+  if (shown.length === 1 && subjects.length > 0) cards.push(await factsCard(shown[0], subjects[0]));
+  body.replaceChildren(...cards);
+}
+
+// The provenance of each graph: its kind, the activity that made it, and for a source file its URL, licence,
+// SHA-256, size and retrieval time. kglab.site.PROV_QUERY is the same query, run by the build for the stored answers.
+async function provenance(graphs) {
+  const values = graphs.map((g) => `<${g}>`).join(" ");
   const res = await ask(`PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX dcat: <http://www.w3.org/ns/dcat#>
 PREFIX dct: <http://purl.org/dc/terms/>
@@ -444,19 +491,12 @@ SELECT ?g ?kind ?file ?url ?licence ?sha ?bytes ?when ?activity WHERE {
     }
   }
 }`);
-  const byGraph = new Map();
+  const out = new Map();
   for (const r of res.rows) {
     const o = Object.fromEntries(res.vars.map((v, j) => [v, r[j] && r[j].v]));
-    byGraph.set(o.g, o);
+    out.set(o.g, o);
   }
-  const cards = [];
-  for (const g of shown) {
-    const p = byGraph.get(g);
-    cards.push(p ? sourceCard(p) : el("section", { class: "source" }, el("h3", { text: shorten(g) }), el("p", { class: "more", text: "No provenance record names this graph." })));
-  }
-  if (graphs.length > shown.length) cards.push(el("p", { class: "more", text: `…and ${graphs.length - shown.length} more files.` }));
-  if (shown.length === 1 && subjects.length > 0) cards.push(await factsCard(shown[0], subjects[0]));
-  body.replaceChildren(...cards);
+  return out;
 }
 
 function sourceCard(p) {
@@ -494,6 +534,7 @@ function sourceCard(p) {
 }
 
 async function factsCard(graph, subject) {
+  if (state.stored) return el("p", { class: "more", text: "What this file says about the project needs the query engine." });
   const res = await ask(`SELECT ?p ?o WHERE { GRAPH <${graph}> { <${subject}> ?p ?o } } ORDER BY ?p ?o LIMIT 40`);
   const rows = res.rows.map((r) => el("tr", {}, el("td", { text: shorten(r[0].v) }), el("td", { text: r[1].k === "NamedNode" ? shorten(r[1].v) : r[1].v })));
   return el(
@@ -537,6 +578,7 @@ async function main() {
   state.manifest = manifest;
   for (const n of document.querySelectorAll('[data-stat="files"]')) n.textContent = fmtInt.format(manifest.graph.files);
   renderQuestions();
+  preview(location.hash.slice(1));
   $("run").addEventListener("click", run);
   $("sparql").addEventListener("keydown", (e) => {
     if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
@@ -551,6 +593,11 @@ async function main() {
   });
 
   const engine = $("engine");
+  const asked = new URLSearchParams(location.search).has("precomputed");
+  if (asked || typeof WebAssembly !== "object") {
+    await useStored(manifest, asked ? "you asked for them" : "this browser has no WebAssembly", asked);
+    return;
+  }
   try {
     const r = await startEngine(manifest);
     engine.classList.add("ready");
@@ -563,11 +610,40 @@ async function main() {
     );
     window.__explorer = { ready: true, quads: r.quads, ms: r.ms, wall: r.wall, heap: r.heap, bytes: r.bytes };
   } catch (e) {
+    if (worker) worker.terminate();
+    await useStored(manifest, `the query engine could not start (${e.message})`, false);
+    return;
+  }
+  route({ push: false });
+  window.addEventListener("hashchange", () => route({ push: false }));
+}
+
+// Without the engine the page still answers the stored questions: from answers.json, which the build wrote and
+// pinned by SHA-256 in the manifest. Each answer is still hashed here and compared with the build's digest, and
+// a row still traces to its file, licence and SHA-256. Only new queries need the engine.
+async function useStored(manifest, why, asked) {
+  const engine = $("engine");
+  try {
+    const p = manifest.precomputed;
+    const bytes = new Uint8Array(await (await fetch(p.path)).arrayBuffer());
+    const buf = await crypto.subtle.digest("SHA-256", bytes);
+    const sha = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    if (sha !== p.sha256) throw new Error("the stored answers do not match their SHA-256 in the manifest");
+    state.stored = JSON.parse(new TextDecoder().decode(bytes));
+  } catch (e) {
     engine.classList.add("failed");
-    $("engine-text").textContent = `The graph could not be loaded: ${e.message}`;
+    $("engine-text").textContent = `The graph could not be loaded, and neither could the stored answers: ${e.message}`;
     window.__explorer = { ready: false, error: e.message };
     return;
   }
+  engine.classList.add("stored");
+  $("engine-fill").style.width = "100%";
+  $("engine-text").replaceChildren(
+    `Showing the answers the Python build stored, because ${why}. Each is checked here against the build's digest, and every row still traces to its file. Your own queries need the engine.`,
+    asked ? " " : "",
+    asked ? el("a", { href: location.pathname + location.hash, text: "Load the engine" }) : "",
+  );
+  window.__explorer = { ready: true, mode: "stored", why };
   route({ push: false });
   window.addEventListener("hashchange", () => route({ push: false }));
 }
