@@ -50,6 +50,10 @@ Python pipeline uses, answers SPARQL there, so no server answers your questions.
   published, its licence, SHA-256, size and retrieval time, and everything that file says about the resource.
 - **Your own SPARQL.** The explorer runs SELECT, ASK, CONSTRUCT and DESCRIBE. It refuses updates and `SERVICE`
   before the engine sees them, so the page never writes and never reaches the network.
+- **The merges the resolver proposes, shown as proposals.** [A page](https://mqcarim.github.io/kg-grounding-lab/er/)
+  lists the 107 groups of organisation names the resolver would merge. Each group shows the names as written and
+  the evidence that joined them: registry labels, exact names or the model's score. None is applied until the
+  labelled sample says how often the resolver is right.
 - **Every IRI of the graph resolves.** `/id/...` and `/vocab/...` open the explorer's description of that resource,
   and `ont#Term` opens [the ontology page](https://mqcarim.github.io/kg-grounding-lab/ont/), with one anchor per
   class and property and its count in the graph.

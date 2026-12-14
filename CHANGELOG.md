@@ -74,6 +74,9 @@ equal by a test, which also requires a CHANGELOG entry.
   files; two builds are byte-identical. The engine files are pinned by SHA-256.
 - Resolvable IRIs: `404.html` forwards `/id/...` and `/vocab/...` to the explorer's description of the resource,
   and `ont/` (`kglab.ontology_page`) gives every `kgl:` class and property an anchor, with its count in the graph.
+- The proposed-merges page, `er/` (`kglab.er_page`): the resolver's 107 groups of organisation names. Each
+  group shows the names as written and the evidence (registry labels, exact names, model scores at 0.95 or
+  more), under a banner that none is applied.
 - CI job "explorer": builds the site and checks it in headless Chrome (`site/tests/browser.mjs`) on a desktop and
   a phone profile. Each answer, trace, refusal and route, and the console, are checked.
 - CI job "pages": on a push to `main`, once every other job has passed, it publishes the site the explorer job
