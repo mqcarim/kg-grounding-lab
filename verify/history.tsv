@@ -98,3 +98,5 @@ ts	id	event	commit	hash	note	result
 2026-12-14T23:13:30Z	site-live	sync	e03f4ea	44338d546ede590e	read the diff: style.css adds the merges page styles and lets the phone grid column shrink; index.html links the merges page from its limits; browser.mjs opens er/, requires the banner, 50+ groups and no sideways overflow, and waits for full load before counting; passes desktop and phone	holds
 2026-12-14T23:14:36Z	site-merges	run	e03f4ea	89c9768c333c40f8	exit 0, 1.6 s	holds
 2026-12-14T23:14:38Z	site-merges	sync	e03f4ea	89c9768c333c40f8	read the diff: the table header string is split over lines; output unchanged	holds
+2026-12-14T23:21:25Z	site-live	run	3edf6eb	31b1a74530191008	exit 0, 7 s	holds
+2026-12-14T23:21:32Z	site-live	sync	3edf6eb	31b1a74530191008	read the diff: style.css only (pass 1 structure: type floor 12px, 44px touch targets on coarse pointers, rail narrows and the source column hides while tracing, ontology and trace names wrap inside their columns, skip link hidden in place); passes desktop and phone	holds

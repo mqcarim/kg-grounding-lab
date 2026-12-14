@@ -7,7 +7,8 @@
   --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
   --radius: 6px;
   --rail: 21rem;
-  --trace: 27rem;
+  --trace: 26rem;
+  --rail-tracing: 15rem;
 }
 
 [data-theme="library"] {
@@ -72,8 +73,8 @@ a:hover { text-decoration-thickness: 2px; }
 
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
 
-.skip { position: absolute; left: -999px; top: 0; }
-.skip:focus { left: 1rem; top: 1rem; z-index: 10; background: var(--panel); padding: 0.5rem 0.8rem; }
+.skip { position: absolute; left: 1rem; top: 1rem; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip:focus { width: auto; height: auto; clip-path: none; z-index: 10; background: var(--panel); padding: 0.5rem 0.8rem; }
 
 .num, td.num, [data-stat] { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 
@@ -153,7 +154,9 @@ h1 em { font-style: italic; color: var(--accent); }
   margin: 0 auto;
   padding: 1.5rem;
 }
-.layout.tracing { grid-template-columns: var(--rail) minmax(0, 1fr) var(--trace); }
+.layout.tracing { grid-template-columns: var(--rail-tracing) minmax(0, 1fr) var(--trace); }
+.layout.tracing .question-list button { font-size: 0.92rem; padding: 0.6rem 0.7rem; }
+.layout.tracing th.trace-head, .layout.tracing td.trace-cell { display: none; }  /* the trace shows the source */
 
 /* ---------------------------------------------------------------- questions */
 
@@ -296,7 +299,7 @@ th {
   z-index: 1;
   background: var(--panel-2);
   text-align: left;
-  font: 600 0.72rem/1 var(--sans);
+  font: 600 0.75rem/1 var(--sans);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--faint);
@@ -312,7 +315,7 @@ td.unbound { color: var(--faint); }
 tbody tr { cursor: pointer; }
 tbody tr:hover { background: var(--row-hover); }
 tbody tr[aria-selected="true"] { background: var(--row-hover); box-shadow: inset 3px 0 0 var(--accent); }
-td .lang { margin-left: 0.3rem; font: 0.7rem var(--mono); color: var(--faint); }
+td .lang { margin-left: 0.3rem; font: 0.75rem var(--mono); color: var(--faint); }
 td.trace-cell { width: 1%; white-space: nowrap; color: var(--accent); font: 0.76rem var(--mono); }
 th.trace-head { text-align: right; }
 td.trace-cell { text-align: right; }
@@ -361,9 +364,10 @@ td.trace-cell { text-align: right; }
 .sha { font: 0.76rem/1.45 var(--mono); color: var(--ink); }
 .licence { display: inline-block; padding: 0.05rem 0.45rem; border: 1px solid var(--accent); border-radius: 3px; text-decoration: none; }
 .facts { margin-top: 1rem; }
-.facts h4 { margin: 0 0 0.4rem; font: 600 0.72rem var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); }
+.facts h4 { margin: 0 0 0.4rem; font: 600 0.75rem var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); }
 .facts table { font-size: 0.78rem; }
-.facts td { padding: 0.3rem 0.4rem; font-family: var(--mono); color: var(--mute); word-break: break-all; }
+.facts td { padding: 0.3rem 0.4rem; font-family: var(--mono); color: var(--mute); overflow-wrap: anywhere; }
+.facts td:first-child { white-space: nowrap; color: var(--faint); }
 .more { color: var(--mute); font-size: 0.82rem; margin-top: 0.6rem; }
 
 /* ---------------------------------------------------------------- colophon */
@@ -377,7 +381,7 @@ td.trace-cell { text-align: right; }
 
 .limits h2 {
   margin: 0 0 0.5rem;
-  font: 600 0.72rem/1.4 var(--sans);
+  font: 600 0.75rem/1.4 var(--sans);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--faint);
@@ -422,10 +426,20 @@ td.trace-cell { text-align: right; }
 @media (max-width: 52rem) {
   .layout, .layout.tracing { grid-template-columns: 1fr; padding: 1rem; }
   .masthead { padding: 2.2rem 1rem 1.2rem; }
+  .kicker { padding-right: 6rem; line-height: 1.4; }
   .question-list { grid-auto-flow: column; grid-auto-columns: 78%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 0.4rem; }
   .question-list li { scroll-snap-align: start; }
   .question-list button { height: 100%; }
   .table-wrap { max-height: none; }
+}
+
+@media (pointer: coarse) {
+  .theme, #run, .own, details > summary { min-height: 44px; }
+  .theme { display: inline-flex; align-items: center; }
+  .close { min-width: 44px; min-height: 44px; }
+  .licence { display: inline-flex; align-items: center; min-height: 44px; }
+  details > summary { display: flex; align-items: center; }
+  td { padding-top: 0.8rem; padding-bottom: 0.8rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -468,13 +482,14 @@ td.trace-cell { text-align: right; }
 .term .anchor { font: 600 0.92rem var(--mono); text-decoration: none; }
 .term .term-label { color: var(--mute); margin-left: 0.4rem; }
 .term p { margin: 0 0 0.6rem; color: var(--ink); max-width: 60rem; }
-.term dl { display: grid; grid-template-columns: 8rem 1fr; gap: 0.25rem 0.8rem; margin: 0; font-size: 0.86rem; }
+.term dl { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: 0.25rem 0.8rem; margin: 0; font-size: 0.86rem; }
 .term dt { color: var(--faint); }
-.term dd { margin: 0; }
+.term dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 .term code { font-size: 0.82rem; }
 
 @media (max-width: 52rem) {
   .ont-layout { grid-template-columns: minmax(0, 1fr); padding: 1rem; }
+  .term dl { grid-template-columns: 6.5rem minmax(0, 1fr); }
   .ont-toc { position: static; max-height: none; }
 }
 
@@ -499,7 +514,7 @@ td.trace-cell { text-align: right; }
 .table-scroll { overflow-x: auto; }
 @media (max-width: 52rem) { .ont-toc:has(.group-toc) { display: none; } }
 .group-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-bottom: 0.6rem; }
-.group-table th { text-align: left; font: 600 0.7rem var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); padding: 0.3rem 0.5rem; border-bottom: 1px solid var(--line); }
+.group-table th { text-align: left; font: 600 0.75rem var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); padding: 0.3rem 0.5rem; border-bottom: 1px solid var(--line); }
 .group-table td { padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
 .group-table .num { text-align: right; }
 .group-table tr.registry td { color: var(--mute); font-style: italic; }
