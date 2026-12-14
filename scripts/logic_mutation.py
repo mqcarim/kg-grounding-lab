@@ -26,7 +26,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-COPY = ("src", "tests", "ontology", "config", "scripts", "pyproject.toml", "CHANGELOG.md")
+COPY = ("src", "tests", "ontology", "config", "scripts", "data/normalised", "pyproject.toml", "CHANGELOG.md")
 PYTEST_FAILED = 1
 
 
@@ -48,6 +48,8 @@ CACHE = "src/kglab/fetch/cache.py"
 DIST = "scripts/check_dist.py"
 WB = "src/kglab/normalise/worldbank.py"
 IATI = "src/kglab/normalise/iati.py"
+PRIVACY = "src/kglab/normalise/privacy.py"
+TABLES = "src/kglab/tables.py"
 T_WB = "tests/normalise"
 T_SHACL = "tests/test_shacl.py"
 T_MAT = "tests/test_materialise.py"
@@ -185,6 +187,21 @@ MUTANTS = [
         '_ADB_PROJECT = re.compile(r".*?(\\d{5}-\\d{3})-")',
         (T_WB,),
     ),
+    # ---------------------------------------------------------------- privacy and tables
+    Mutant(PRIVACY, "(?<!\\bMr\\.)", "", (T_WB,)),
+    Mutant(PRIVACY, "kept = [s for s in sentences if not _PERSON.search(s)]", "kept = sentences", (T_WB,)),
+    Mutant(IATI, "if name is None and ref is None and dropped:", "if False:", (T_WB,)),
+    Mutant(
+        TABLES, "if len(errors) > max_errors:", "if len(errors) > max_errors + 1:", ("tests/test_tables.py",)
+    ),
+    Mutant(
+        TABLES,
+        "first_seen.setdefault(pid, (entry.key, record))",
+        "first_seen[pid] = (entry.key, record)",
+        ("tests/test_tables.py",),
+    ),
+    Mutant(TABLES, "if set(data) != names:", "if not set(data) >= names:", ("tests/test_tables.py",)),
+    Mutant(TABLES, 'if meta.get("version") != TABLES_VERSION:', "if False:", ("tests/test_tables.py",)),
     # ---------------------------------------------------------------- distribution check
     Mutant(
         DIST,
@@ -240,7 +257,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--list", action="store_true", help="list the mutants and exit")
     parser.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) // 2))
-    parser.add_argument("--only", default="", help="run only the mutants whose snippet or file path contains TEXT")
+    parser.add_argument(
+        "--only", default="", help="run only the mutants whose snippet or file path contains TEXT"
+    )
     args = parser.parse_args()
     mutants = [m for m in MUTANTS if args.only in m.old or args.only in m.path]
     if args.list:

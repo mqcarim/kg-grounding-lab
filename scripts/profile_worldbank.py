@@ -23,6 +23,7 @@ from kglab import paths
 from kglab.config import load_scope
 from kglab.normalise import worldbank as wb
 from kglab.normalise.errors import NormaliseError
+from kglab.normalise.privacy import drop_named_people
 
 _THEME_SPLIT = re.compile(r",(?=\d{6}\$)")
 
@@ -48,7 +49,14 @@ def census(records: list[dict[str, Any]]) -> dict[str, Any]:
     theme_bytes = theme_distinct_bytes = 0
     theme_max_repeat = (0, "")
     replacement_chars = text_fields = 0
+    people: Counter[str] = Counter()
     for record in records:
+        for field in ("pdo", "borrower", "impagency"):
+            value = record.get(field)
+            people[field] += drop_named_people(value if isinstance(value, str) else None)[1]
+        abstract = record.get("project_abstract")
+        if isinstance(abstract, dict) and isinstance(abstract.get("cdata!"), str):
+            people["project_abstract"] += drop_named_people(abstract["cdata!"])[1]
         try:
             project = wb.normalise_project(record, crosswalk)
         except NormaliseError as e:
@@ -62,8 +70,7 @@ def census(records: list[dict[str, Any]]) -> dict[str, Any]:
         )
         if in_years:
             basis_in_years[project.sectors.basis] += 1
-            codes = {s.code for s in project.sectors.shares if s.code is not None}
-            if scope.sector_groups_for_worldbank(codes):
+            if wb.scope_exclusion(project, scope) is None:
                 in_scope[project.sectors.basis] += 1
             uncoded_in_years.update(s.name or "" for s in project.sectors.shares if s.code is None)
         themedata = record.get("themedata")
@@ -97,6 +104,7 @@ def census(records: list[dict[str, Any]]) -> dict[str, Any]:
         "themedata_distinct_mb": round(theme_distinct_bytes / 1e6, 2),
         "themedata_max_repeat": {"times": theme_max_repeat[0], "project": theme_max_repeat[1]},
         "text_fields_with_replacement_char": f"{replacement_chars} of {text_fields}",
+        "sentences_naming_people_dropped": dict(sorted(people.items())),
     }
 
 

@@ -216,6 +216,10 @@ the counts:
 - sector shares: see decision D-008;
 - 8 of 8,100 text fields contain U+FFFD, a replacement character from an upstream encoding error; text is kept
   as published.
+- free text can name staff although the personal fields are never fetched: four development objectives say
+  "Mr. <name> is the co-task leader of this project" (three of them in scope), and one implementing agency is a
+  person. The sentence is dropped whole (`src/kglab/normalise/privacy.py`); the IATI normaliser applies the
+  same rule, which removes one EBRD sentence naming a private sponsor. Nothing else matches the rule.
 All 2,909 records normalise without error.
 
 **F6. IATI activity formats.** Measured on every cached activity of the four IATI publishers (5,562 activities,

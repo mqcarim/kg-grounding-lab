@@ -12,7 +12,7 @@ from pathlib import Path
 
 import rdflib
 
-from kglab import __version__, paths, shacl
+from kglab import __version__, paths, shacl, tables
 from kglab.config import load_scope
 from kglab.fetch import codelists, iati, worldbank
 from kglab.fetch.cache import RawCache
@@ -127,6 +127,22 @@ def _fetch(args: argparse.Namespace) -> int:
     return 1 if failures else 0
 
 
+def _normalise(args: argparse.Namespace) -> int:
+    cache = RawCache(RAW_DIR, RAW_MANIFEST)
+    try:
+        summary = tables.write_tables(cache, args.out, max_errors=args.max_errors)
+    except LookupError as exc:
+        print(f"error: {exc}; run `kglab fetch` first", file=sys.stderr)
+        return 2
+    except ValueError as exc:
+        print(f"FAIL: {exc}", file=sys.stderr)
+        return 1
+    for source, total in summary.records.items():
+        print(f"{source}: {total} records, {summary.in_scope.get(source, 0)} in scope")
+    print(f"{len(summary.errors)} normalise error(s); tables in {args.out}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="kglab", description=__doc__)
     parser.add_argument("--version", action="version", version=f"kglab {__version__}")
@@ -147,6 +163,12 @@ def build_parser() -> argparse.ArgumentParser:
         "--offline", action="store_true", help="read only from the cache; fail on anything missing"
     )
     f.set_defaults(func=_fetch)
+    n = sub.add_parser(
+        "normalise", help="normalise the raw cache into the committed tables (data/normalised)"
+    )
+    n.add_argument("--out", type=Path, default=tables.TABLES_DIR)
+    n.add_argument("--max-errors", type=_non_negative, default=0)
+    n.set_defaults(func=_normalise)
     return parser
 
 

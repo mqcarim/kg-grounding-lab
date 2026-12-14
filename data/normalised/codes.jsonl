@@ -1,0 +1,298 @@
+{"code":"11110","list":"Sector","name":"Education policy and administrative management","parent":"111","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"11320","list":"Sector","name":"Upper Secondary Education (modified and includes data from 11322)","parent":"113","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"12220","list":"Sector","name":"Basic health care","parent":"122","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"13040","list":"Sector","name":"STD control including HIV/AIDS","parent":"130","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"14010","list":"Sector","name":"Water sector policy and administrative management","parent":"140","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"14015","list":"Sector","name":"Water resources conservation (including data collection)","parent":"140","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"14020","list":"Sector","name":"Water supply and sanitation - large systems","parent":"140","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"14022","list":"Sector","name":"Sanitation - large systems","parent":"140","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"14031","list":"Sector","name":"Basic drinking water supply","parent":"140","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"14032","list":"Sector","name":"Basic sanitation","parent":"140","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"14050","list":"Sector","name":"Waste management/disposal","parent":"140","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"15110","list":"Sector","name":"Public sector policy and administrative management","parent":"151","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"15111","list":"Sector","name":"Public finance management (PFM)","parent":"151","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"15134","list":"Sector","name":"Judicial affairs","parent":"151","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"16010","list":"Sector","name":"Social Protection","parent":"160","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"16011","list":"Sector","name":"Social protection and welfare services policy, planning and administration","parent":"160","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"16030","list":"Sector","name":"Housing policy and administrative management","parent":"160","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"16040","list":"Sector","name":"Low-cost housing","parent":"160","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"16050","list":"Sector","name":"Multisector aid for basic social services","parent":"160","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"21010","list":"Sector","name":"Transport policy and administrative management","parent":"210","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"21011","list":"Sector","name":"Transport policy, planning and administration","parent":"210","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"21012","list":"Sector","name":"Public transport services","parent":"210","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"21020","list":"Sector","name":"Road transport","parent":"210","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"21023","list":"Sector","name":"National road construction","parent":"210","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"21030","list":"Sector","name":"Rail transport","parent":"210","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"21040","list":"Sector","name":"Water transport","parent":"210","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"21050","list":"Sector","name":"Air transport","parent":"210","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"21061","list":"Sector","name":"Storage","parent":"210","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"22040","list":"Sector","name":"Information and communication technology (ICT)","parent":"220","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"23020","list":"Sector","name":"Power generation/non-renewable sources","parent":"230","source_file":"iati/codelists/Sector.json","withdrawn":true}
+{"code":"23030","list":"Sector","name":"Power generation/renewable sources","parent":"230","source_file":"iati/codelists/Sector.json","withdrawn":true}
+{"code":"23040","list":"Sector","name":"Electrical transmission/distribution","parent":"230","source_file":"iati/codelists/Sector.json","withdrawn":true}
+{"code":"23050","list":"Sector","name":"Gas distribution","parent":"230","source_file":"iati/codelists/Sector.json","withdrawn":true}
+{"code":"23065","list":"Sector","name":"Hydro-electric power plants","parent":"230","source_file":"iati/codelists/Sector.json","withdrawn":true}
+{"code":"23067","list":"Sector","name":"Solar energy","parent":"230","source_file":"iati/codelists/Sector.json","withdrawn":true}
+{"code":"23068","list":"Sector","name":"Wind power","parent":"230","source_file":"iati/codelists/Sector.json","withdrawn":true}
+{"code":"23111","list":"Sector","name":"Energy sector policy, planning and administration","parent":"231","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"23183","list":"Sector","name":"Energy conservation and demand-side efficiency","parent":"231","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"23210","list":"Sector","name":"Energy generation, renewable sources - multiple technologies","parent":"232","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"23220","list":"Sector","name":"Hydro-electric power plants","parent":"232","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"23230","list":"Sector","name":"Solar energy for centralised grids","parent":"232","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"23240","list":"Sector","name":"Wind energy","parent":"232","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"23260","list":"Sector","name":"Geothermal energy","parent":"232","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"23270","list":"Sector","name":"Biofuel-fired power plants","parent":"232","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"23310","list":"Sector","name":"Energy generation, non-renewable sources, unspecified","parent":"233","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"23320","list":"Sector","name":"Coal-fired electric power plants","parent":"233","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"23340","list":"Sector","name":"Natural gas-fired electric power plants","parent":"233","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"23620","list":"Sector","name":"District heating and cooling","parent":"236","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"23630","list":"Sector","name":"Electric power transmission and distribution (centralised grids)","parent":"236","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"23640","list":"Sector","name":"Retail gas distribution","parent":"236","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"24010","list":"Sector","name":"Financial policy and administrative management","parent":"240","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"24040","list":"Sector","name":"Informal/semi-formal financial intermediaries","parent":"240","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"31130","list":"Sector","name":"Agricultural land resources","parent":"311","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"31140","list":"Sector","name":"Agricultural water resources","parent":"311","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"31161","list":"Sector","name":"Food crop production","parent":"311","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"31191","list":"Sector","name":"Agricultural services","parent":"311","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"31210","list":"Sector","name":"Forestry policy and administrative management","parent":"312","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"31220","list":"Sector","name":"Forestry development","parent":"312","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"32130","list":"Sector","name":"Small and medium-sized enterprises (SME) development","parent":"321","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"33210","list":"Sector","name":"Tourism policy and administrative management","parent":"332","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"41030","list":"Sector","name":"Biodiversity","parent":"410","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"43032","list":"Sector","name":"Urban development","parent":"430","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"43060","list":"Sector","name":"Disaster Risk Reduction","parent":"430","source_file":"iati/codelists/Sector.json","withdrawn":false}
+{"code":"111","list":"SectorCategory","name":"I.1.a. Education, level nnspecified","parent":null,"source_file":"iati/codelists/SectorCategory.json","withdrawn":false}
+{"code":"113","list":"SectorCategory","name":"I.1.c. Upper secondary education","parent":null,"source_file":"iati/codelists/SectorCategory.json","withdrawn":false}
+{"code":"122","list":"SectorCategory","name":"I.2.b. Basic health","parent":null,"source_file":"iati/codelists/SectorCategory.json","withdrawn":false}
+{"code":"130","list":"SectorCategory","name":"I.3. Population policies/programmes and reproductive health","parent":null,"source_file":"iati/codelists/SectorCategory.json","withdrawn":false}
+{"code":"140","list":"SectorCategory","name":"I.4. Water supply and sanitation","parent":null,"source_file":"iati/codelists/SectorCategory.json","withdrawn":false}
+{"code":"151","list":"SectorCategory","name":"I.5.a. Government and civil society, general","parent":null,"source_file":"iati/codelists/SectorCategory.json","withdrawn":false}
+{"code":"160","list":"SectorCategory","name":"I.6. Other social infrastructure and services","parent":null,"source_file":"iati/codelists/SectorCategory.json","withdrawn":false}
+{"code":"210","list":"SectorCategory","name":"II.1. Transport and storage","parent":null,"source_file":"iati/codelists/SectorCategory.json","withdrawn":false}
+{"code":"220","list":"SectorCategory","name":"II.2. Communications","parent":null,"source_file":"iati/codelists/SectorCategory.json","withdrawn":false}
+{"code":"230","list":"SectorCategory","name":"II.3. Energy","parent":null,"source_file":"iati/codelists/SectorCategory.json","withdrawn":false}
+{"code":"231","list":"SectorCategory","name":"II.3.a. Energy policy","parent":null,"source_file":"iati/codelists/SectorCategory.json","withdrawn":false}
+{"code":"232","list":"SectorCategory","name":"II.3.b. Energy generation, renewable sources","parent":null,"source_file":"iati/codelists/SectorCategory.json","withdrawn":false}
+{"code":"233","list":"SectorCategory","name":"II.3.c. Energy generation, non-renewable sources","parent":null,"source_file":"iati/codelists/SectorCategory.json","withdrawn":false}
+{"code":"236","list":"SectorCategory","name":"II.3.f. Energy distribution","parent":null,"source_file":"iati/codelists/SectorCategory.json","withdrawn":false}
+{"code":"240","list":"SectorCategory","name":"II.4. Banking and financial services","parent":null,"source_file":"iati/codelists/SectorCategory.json","withdrawn":false}
+{"code":"311","list":"SectorCategory","name":"III.1.a. Agriculture","parent":null,"source_file":"iati/codelists/SectorCategory.json","withdrawn":false}
+{"code":"312","list":"SectorCategory","name":"III.1.b. Forestry","parent":null,"source_file":"iati/codelists/SectorCategory.json","withdrawn":false}
+{"code":"321","list":"SectorCategory","name":"III.2.a. Industry","parent":null,"source_file":"iati/codelists/SectorCategory.json","withdrawn":false}
+{"code":"332","list":"SectorCategory","name":"III.3.b. Tourism","parent":null,"source_file":"iati/codelists/SectorCategory.json","withdrawn":false}
+{"code":"410","list":"SectorCategory","name":"IV.1. General Environment Protection","parent":null,"source_file":"iati/codelists/SectorCategory.json","withdrawn":false}
+{"code":"430","list":"SectorCategory","name":"IV.2. Other Multisector","parent":null,"source_file":"iati/codelists/SectorCategory.json","withdrawn":false}
+{"code":"AL","list":"Country","name":"Albania","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"AM","list":"Country","name":"Armenia","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"AO","list":"Country","name":"Angola","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"AR","list":"Country","name":"Argentina","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"AZ","list":"Country","name":"Azerbaijan","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"BB","list":"Country","name":"Barbados","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"BD","list":"Country","name":"Bangladesh","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"BF","list":"Country","name":"Burkina Faso","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"BI","list":"Country","name":"Burundi","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"BJ","list":"Country","name":"Benin","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"BR","list":"Country","name":"Brazil","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"BS","list":"Country","name":"Bahamas (the)","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"BW","list":"Country","name":"Botswana","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"CD","list":"Country","name":"Congo (the Democratic Republic of the)","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"CF","list":"Country","name":"Central African Republic (the)","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"CI","list":"Country","name":"Côte d'Ivoire","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"CL","list":"Country","name":"Chile","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"CM","list":"Country","name":"Cameroon","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"CO","list":"Country","name":"Colombia","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"CR","list":"Country","name":"Costa Rica","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"DJ","list":"Country","name":"Djibouti","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"DM","list":"Country","name":"Dominica","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"DO","list":"Country","name":"Dominican Republic (the)","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"EC","list":"Country","name":"Ecuador","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"EG","list":"Country","name":"Egypt","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"ER","list":"Country","name":"Eritrea","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"ET","list":"Country","name":"Ethiopia","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"FJ","list":"Country","name":"Fiji","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"GA","list":"Country","name":"Gabon","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"GE","list":"Country","name":"Georgia","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"GH","list":"Country","name":"Ghana","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"GN","list":"Country","name":"Guinea","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"GT","list":"Country","name":"Guatemala","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"GW","list":"Country","name":"Guinea-Bissau","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"HN","list":"Country","name":"Honduras","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"HT","list":"Country","name":"Haiti","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"HU","list":"Country","name":"Hungary","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"ID","list":"Country","name":"Indonesia","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"IN","list":"Country","name":"India","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"JM","list":"Country","name":"Jamaica","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"JO","list":"Country","name":"Jordan","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"KE","list":"Country","name":"Kenya","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"KG","list":"Country","name":"Kyrgyzstan","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"KH","list":"Country","name":"Cambodia","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"KM","list":"Country","name":"Comoros (the)","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"KZ","list":"Country","name":"Kazakhstan","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"LA","list":"Country","name":"Lao People's Democratic Republic (the)","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"LB","list":"Country","name":"Lebanon","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"LK","list":"Country","name":"Sri Lanka","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"LR","list":"Country","name":"Liberia","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"LS","list":"Country","name":"Lesotho","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"MA","list":"Country","name":"Morocco","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"MD","list":"Country","name":"Moldova (the Republic of)","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"ME","list":"Country","name":"Montenegro","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"MG","list":"Country","name":"Madagascar","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"MK","list":"Country","name":"North Macedonia","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"ML","list":"Country","name":"Mali","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"MM","list":"Country","name":"Myanmar","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"MN","list":"Country","name":"Mongolia","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"MR","list":"Country","name":"Mauritania","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"MU","list":"Country","name":"Mauritius","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"MV","list":"Country","name":"Maldives","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"MW","list":"Country","name":"Malawi","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"MX","list":"Country","name":"Mexico","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"MZ","list":"Country","name":"Mozambique","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"NA","list":"Country","name":"Namibia","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"NE","list":"Country","name":"Niger (the)","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"NG","list":"Country","name":"Nigeria","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"NP","list":"Country","name":"Nepal","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"PA","list":"Country","name":"Panama","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"PE","list":"Country","name":"Peru","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"PH","list":"Country","name":"Philippines (the)","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"PK","list":"Country","name":"Pakistan","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"PL","list":"Country","name":"Poland","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"RS","list":"Country","name":"Serbia","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"RW","list":"Country","name":"Rwanda","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"SC","list":"Country","name":"Seychelles","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"SD","list":"Country","name":"Sudan (the)","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"SK","list":"Country","name":"Slovakia","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"SL","list":"Country","name":"Sierra Leone","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"SN","list":"Country","name":"Senegal","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"SO","list":"Country","name":"Somalia","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"SS","list":"Country","name":"South Sudan","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"ST","list":"Country","name":"Sao Tome and Principe","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"SV","list":"Country","name":"El Salvador","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"SZ","list":"Country","name":"Eswatini","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"TD","list":"Country","name":"Chad","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"TG","list":"Country","name":"Togo","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"TJ","list":"Country","name":"Tajikistan","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"TN","list":"Country","name":"Tunisia","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"TT","list":"Country","name":"Trinidad and Tobago","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"TZ","list":"Country","name":"Tanzania, the United Republic of","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"UG","list":"Country","name":"Uganda","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"UY","list":"Country","name":"Uruguay","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"UZ","list":"Country","name":"Uzbekistan","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"ZA","list":"Country","name":"South Africa","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"ZM","list":"Country","name":"Zambia","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"ZW","list":"Country","name":"Zimbabwe","parent":null,"source_file":"iati/codelists/Country.json","withdrawn":false}
+{"code":"BDT","list":"Currency","name":"Taka","parent":null,"source_file":"iati/codelists/Currency.json","withdrawn":false}
+{"code":"CAD","list":"Currency","name":"Canadian Dollar","parent":null,"source_file":"iati/codelists/Currency.json","withdrawn":false}
+{"code":"DKK","list":"Currency","name":"Danish Krone","parent":null,"source_file":"iati/codelists/Currency.json","withdrawn":false}
+{"code":"ETB","list":"Currency","name":"Ethiopian Birr","parent":null,"source_file":"iati/codelists/Currency.json","withdrawn":false}
+{"code":"EUR","list":"Currency","name":"Euro","parent":null,"source_file":"iati/codelists/Currency.json","withdrawn":false}
+{"code":"GBP","list":"Currency","name":"Pound Sterling","parent":null,"source_file":"iati/codelists/Currency.json","withdrawn":false}
+{"code":"KES","list":"Currency","name":"Kenyan Shilling","parent":null,"source_file":"iati/codelists/Currency.json","withdrawn":false}
+{"code":"KGS","list":"Currency","name":"Som","parent":null,"source_file":"iati/codelists/Currency.json","withdrawn":false}
+{"code":"KZT","list":"Currency","name":"Tenge","parent":null,"source_file":"iati/codelists/Currency.json","withdrawn":false}
+{"code":"NPR","list":"Currency","name":"Nepalese Rupee","parent":null,"source_file":"iati/codelists/Currency.json","withdrawn":false}
+{"code":"PKR","list":"Currency","name":"Pakistan Rupee","parent":null,"source_file":"iati/codelists/Currency.json","withdrawn":false}
+{"code":"RWF","list":"Currency","name":"Rwanda Franc","parent":null,"source_file":"iati/codelists/Currency.json","withdrawn":false}
+{"code":"TZS","list":"Currency","name":"Tanzanian Shilling","parent":null,"source_file":"iati/codelists/Currency.json","withdrawn":false}
+{"code":"UGX","list":"Currency","name":"Uganda Shilling","parent":null,"source_file":"iati/codelists/Currency.json","withdrawn":false}
+{"code":"USD","list":"Currency","name":"US Dollar","parent":null,"source_file":"iati/codelists/Currency.json","withdrawn":false}
+{"code":"XDR","list":"Currency","name":"International Monetary Fund (IMF) Special Drawing Right (SDR)","parent":null,"source_file":"iati/codelists/Currency.json","withdrawn":false}
+{"code":"6","list":"PolicyMarker","name":"Aid Targeting the Objectives of the Framework Convention on Climate Change - Mitigation","parent":null,"source_file":"iati/codelists/PolicyMarker.json","withdrawn":false}
+{"code":"7","list":"PolicyMarker","name":"Aid Targeting the Objectives of the Framework Convention on Climate Change - Adaptation","parent":null,"source_file":"iati/codelists/PolicyMarker.json","withdrawn":false}
+{"code":"AL","list":"worldbank-countries","name":"Albania","parent":"ALB","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"AM","list":"worldbank-countries","name":"Armenia","parent":"ARM","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"AO","list":"worldbank-countries","name":"Angola","parent":"AGO","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"AR","list":"worldbank-countries","name":"Argentina","parent":"ARG","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"AZ","list":"worldbank-countries","name":"Azerbaijan","parent":"AZE","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"BB","list":"worldbank-countries","name":"Barbados","parent":"BRB","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"BD","list":"worldbank-countries","name":"Bangladesh","parent":"BGD","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"BF","list":"worldbank-countries","name":"Burkina Faso","parent":"BFA","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"BI","list":"worldbank-countries","name":"Burundi","parent":"BDI","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"BJ","list":"worldbank-countries","name":"Benin","parent":"BEN","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"BR","list":"worldbank-countries","name":"Brazil","parent":"BRA","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"BS","list":"worldbank-countries","name":"Bahamas, The","parent":"BHS","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"BW","list":"worldbank-countries","name":"Botswana","parent":"BWA","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"CD","list":"worldbank-countries","name":"Congo, Dem. Rep.","parent":"COD","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"CF","list":"worldbank-countries","name":"Central African Republic","parent":"CAF","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"CI","list":"worldbank-countries","name":"Cote d'Ivoire","parent":"CIV","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"CL","list":"worldbank-countries","name":"Chile","parent":"CHL","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"CM","list":"worldbank-countries","name":"Cameroon","parent":"CMR","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"CO","list":"worldbank-countries","name":"Colombia","parent":"COL","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"CR","list":"worldbank-countries","name":"Costa Rica","parent":"CRI","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"DJ","list":"worldbank-countries","name":"Djibouti","parent":"DJI","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"DM","list":"worldbank-countries","name":"Dominica","parent":"DMA","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"DO","list":"worldbank-countries","name":"Dominican Republic","parent":"DOM","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"EC","list":"worldbank-countries","name":"Ecuador","parent":"ECU","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"EG","list":"worldbank-countries","name":"Egypt, Arab Rep.","parent":"EGY","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"ER","list":"worldbank-countries","name":"Eritrea","parent":"ERI","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"ET","list":"worldbank-countries","name":"Ethiopia","parent":"ETH","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"FJ","list":"worldbank-countries","name":"Fiji","parent":"FJI","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"GA","list":"worldbank-countries","name":"Gabon","parent":"GAB","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"GE","list":"worldbank-countries","name":"Georgia","parent":"GEO","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"GH","list":"worldbank-countries","name":"Ghana","parent":"GHA","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"GN","list":"worldbank-countries","name":"Guinea","parent":"GIN","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"GT","list":"worldbank-countries","name":"Guatemala","parent":"GTM","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"GW","list":"worldbank-countries","name":"Guinea-Bissau","parent":"GNB","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"HN","list":"worldbank-countries","name":"Honduras","parent":"HND","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"HT","list":"worldbank-countries","name":"Haiti","parent":"HTI","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"HU","list":"worldbank-countries","name":"Hungary","parent":"HUN","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"ID","list":"worldbank-countries","name":"Indonesia","parent":"IDN","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"IN","list":"worldbank-countries","name":"India","parent":"IND","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"JM","list":"worldbank-countries","name":"Jamaica","parent":"JAM","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"JO","list":"worldbank-countries","name":"Jordan","parent":"JOR","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"KE","list":"worldbank-countries","name":"Kenya","parent":"KEN","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"KG","list":"worldbank-countries","name":"Kyrgyz Republic","parent":"KGZ","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"KH","list":"worldbank-countries","name":"Cambodia","parent":"KHM","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"KM","list":"worldbank-countries","name":"Comoros","parent":"COM","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"KZ","list":"worldbank-countries","name":"Kazakhstan","parent":"KAZ","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"LA","list":"worldbank-countries","name":"Lao PDR","parent":"LAO","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"LB","list":"worldbank-countries","name":"Lebanon","parent":"LBN","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"LK","list":"worldbank-countries","name":"Sri Lanka","parent":"LKA","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"LR","list":"worldbank-countries","name":"Liberia","parent":"LBR","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"LS","list":"worldbank-countries","name":"Lesotho","parent":"LSO","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"MA","list":"worldbank-countries","name":"Morocco","parent":"MAR","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"MD","list":"worldbank-countries","name":"Moldova","parent":"MDA","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"ME","list":"worldbank-countries","name":"Montenegro","parent":"MNE","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"MG","list":"worldbank-countries","name":"Madagascar","parent":"MDG","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"MK","list":"worldbank-countries","name":"North Macedonia","parent":"MKD","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"ML","list":"worldbank-countries","name":"Mali","parent":"MLI","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"MM","list":"worldbank-countries","name":"Myanmar","parent":"MMR","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"MN","list":"worldbank-countries","name":"Mongolia","parent":"MNG","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"MR","list":"worldbank-countries","name":"Mauritania","parent":"MRT","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"MU","list":"worldbank-countries","name":"Mauritius","parent":"MUS","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"MV","list":"worldbank-countries","name":"Maldives","parent":"MDV","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"MW","list":"worldbank-countries","name":"Malawi","parent":"MWI","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"MX","list":"worldbank-countries","name":"Mexico","parent":"MEX","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"MZ","list":"worldbank-countries","name":"Mozambique","parent":"MOZ","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"NA","list":"worldbank-countries","name":"Namibia","parent":"NAM","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"NE","list":"worldbank-countries","name":"Niger","parent":"NER","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"NG","list":"worldbank-countries","name":"Nigeria","parent":"NGA","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"NP","list":"worldbank-countries","name":"Nepal","parent":"NPL","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"PA","list":"worldbank-countries","name":"Panama","parent":"PAN","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"PE","list":"worldbank-countries","name":"Peru","parent":"PER","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"PH","list":"worldbank-countries","name":"Philippines","parent":"PHL","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"PK","list":"worldbank-countries","name":"Pakistan","parent":"PAK","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"PL","list":"worldbank-countries","name":"Poland","parent":"POL","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"RS","list":"worldbank-countries","name":"Serbia","parent":"SRB","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"RW","list":"worldbank-countries","name":"Rwanda","parent":"RWA","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"SC","list":"worldbank-countries","name":"Seychelles","parent":"SYC","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"SD","list":"worldbank-countries","name":"Sudan","parent":"SDN","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"SK","list":"worldbank-countries","name":"Slovak Republic","parent":"SVK","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"SL","list":"worldbank-countries","name":"Sierra Leone","parent":"SLE","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"SN","list":"worldbank-countries","name":"Senegal","parent":"SEN","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"SO","list":"worldbank-countries","name":"Somalia, Fed. Rep.","parent":"SOM","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"SS","list":"worldbank-countries","name":"South Sudan","parent":"SSD","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"ST","list":"worldbank-countries","name":"Sao Tome and Principe","parent":"STP","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"SV","list":"worldbank-countries","name":"El Salvador","parent":"SLV","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"SZ","list":"worldbank-countries","name":"Eswatini","parent":"SWZ","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"TD","list":"worldbank-countries","name":"Chad","parent":"TCD","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"TG","list":"worldbank-countries","name":"Togo","parent":"TGO","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"TJ","list":"worldbank-countries","name":"Tajikistan","parent":"TJK","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"TN","list":"worldbank-countries","name":"Tunisia","parent":"TUN","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"TT","list":"worldbank-countries","name":"Trinidad and Tobago","parent":"TTO","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"TZ","list":"worldbank-countries","name":"Tanzania","parent":"TZA","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"UG","list":"worldbank-countries","name":"Uganda","parent":"UGA","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"UY","list":"worldbank-countries","name":"Uruguay","parent":"URY","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"UZ","list":"worldbank-countries","name":"Uzbekistan","parent":"UZB","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"ZA","list":"worldbank-countries","name":"South Africa","parent":"ZAF","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"ZM","list":"worldbank-countries","name":"Zambia","parent":"ZMB","source_file":"worldbank/countries.json","withdrawn":false}
+{"code":"ZW","list":"worldbank-countries","name":"Zimbabwe","parent":"ZWE","source_file":"worldbank/countries.json","withdrawn":false}

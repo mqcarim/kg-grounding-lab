@@ -24,9 +24,15 @@ equal by a test, which also requires a CHANGELOG entry.
   the shares of a repeated DAC5 code, keeps the ADB project number, and never reads contact details
   (RESEARCH_NOTES F6). All 5,562 cached activities normalise without error; 889 are in scope.
 - `scripts/profile_iati.py`: reproduces every number the documents cite about the IATI data.
+- `kglab.normalise.privacy`: sentences of free text that name people are dropped before anything is stored
+  (four World Bank development objectives name the co-task leader; one EBRD description names a sponsor).
 - `kglab fetch --sources codelists`: the IATI code lists the sources use (DAC 5- and 3-digit sectors, countries,
   regions, currencies, policy markers; CC BY 4.0) and the World Bank API country list, for ISO alpha-3 codes.
   Only codes and names are kept, never the OECD-sourced descriptions.
+- `kglab normalise` and the committed normalised tables (`data/normalised/`, decision D-002): every in-scope
+  record, typed, as JSON Lines, with the raw file it came from, plus the codes those records use. CI can build
+  the full-scope graph from them without the raw cache. 515 World Bank projects and 889 IATI activities; every
+  row round-trips exactly through the codec.
 - SHACL cases: one generated per property, from the ontology's `rdfs:domain`, so every domain-shape target is
   tested on its own; cases for the provenance nodes the store and rules engine write; datatype cases.
 

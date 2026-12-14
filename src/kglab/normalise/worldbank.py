@@ -13,7 +13,8 @@ Every format rule here was measured on the cached pages for the 13 study countri
   incomplete, or with a zero row beside the real row) and ``sector1`` .. ``sector5`` (named, top five only,
   sometimes with older labels). :func:`sector_shares` sets the precedence (decision D-008).
 
-Personal-data fields are never read: the normaliser reads only the fields named below.
+Personal-data fields are never read: the normaliser reads only the fields named below. Sentences of free text
+that name people are dropped (:mod:`kglab.normalise.privacy`).
 """
 
 from __future__ import annotations
@@ -25,7 +26,9 @@ from datetime import date
 from decimal import Decimal, InvalidOperation
 from typing import Any, Literal
 
+from kglab.config import Scope
 from kglab.normalise.errors import NormaliseError
+from kglab.normalise.privacy import drop_named_people
 
 Record = Mapping[str, Any]
 
@@ -424,6 +427,10 @@ class _Reader:
             raise self._fail(e.field, e) from e
 
 
+def _without_people(text: str | None) -> str | None:
+    return drop_named_people(text)[0]
+
+
 def normalise_project(record: Record, crosswalk: Mapping[str, str]) -> WbProject:
     """One cached API record as a :class:`WbProject`; :class:`NormaliseError` on any malformed field."""
     r = _Reader(record)
@@ -443,17 +450,37 @@ def normalise_project(record: Record, crosswalk: Mapping[str, str]) -> WbProject
         project_cost_usd=r.amount("lendprojectcost"),
         instrument_code=r.text("lendinginstrcode"),
         instrument_name=r.text("lendinginstr"),
-        borrower=r.text("borrower"),
-        implementing_agency=r.text("impagency"),
+        borrower=_without_people(r.text("borrower")),
+        implementing_agency=_without_people(r.text("impagency")),
         ea_category=r.text("envassesmentcategorycode"),
         esf_risk=r.text("esrc_ovrl_risk_rate"),
         sectors=r.sectors(crosswalk),
         themes=r.themes(),
         financiers=r.financiers(),
-        abstract=r.abstract(),
-        pdo=r.text("pdo"),
+        abstract=_without_people(r.abstract()),
+        pdo=_without_people(r.text("pdo")),
         url=r.text("url"),
         parent_ids=r.strings("parentprojid"),
         is_supplement=r.flag("supplementprojectflg"),
         last_updated=r.date("proj_last_upd_date"),
     )
+
+
+def scope_exclusion(project: WbProject, scope: Scope) -> str | None:
+    """Why a project is outside the study scope, or None if it is inside (DATA_SOURCES.md section 4).
+
+    In scope means: not in an excluded status, approved in or after the scope's first year, a study country,
+    and a coded sector in one of the sector groups.
+    """
+    if project.status in scope.worldbank_excluded_statuses:
+        return f"status {project.status}"
+    if project.approval_date is None:
+        return "no approval date"
+    if project.approval_date.year < scope.approved_from_year:
+        return f"approved before {scope.approved_from_year}"
+    if not set(project.countries) & set(scope.countries):
+        return "no study country"
+    codes = {s.code for s in project.sectors.shares if s.code is not None}
+    if not scope.sector_groups_for_worldbank(codes):
+        return "no sector in scope"
+    return None

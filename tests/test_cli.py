@@ -10,7 +10,7 @@ import httpx
 import pytest
 import rdflib
 
-from kglab import cli, paths
+from kglab import cli, paths, tables
 from kglab.fetch.http import PoliteClient
 from tests._paths import FIXTURE
 
@@ -166,3 +166,44 @@ def test_offline_fetch_without_the_iati_index_stops_early(
 ) -> None:
     assert cli.main(["fetch", "--offline", "--sources", "gcf"]) == 1
     assert "iati index: MISSING" in capsys.readouterr().out
+
+
+def test_offline_fetch_of_code_lists_reports_each_missing_list(
+    empty_cache: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert cli.main(["fetch", "--offline", "--sources", "codelists"]) == 1
+    out = capsys.readouterr().out
+    assert out.count("MISSING") == 7  # six IATI code lists and the World Bank country list
+    assert out.splitlines()[-1].endswith("; 7 not fetched")
+
+
+# ------------------------------------------------------------------------------------- normalise
+
+
+def test_normalise_without_a_cache_is_a_usage_error(
+    empty_cache: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert cli.main(["normalise", "--out", str(empty_cache / "t")]) == 2
+    assert "run `kglab fetch` first" in capsys.readouterr().err
+
+
+def test_normalise_reports_counts(
+    empty_cache: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    summary = tables.NormaliseSummary({"worldbank": 3, "gcf": 2}, {"worldbank": 1}, {}, ())
+    monkeypatch.setattr(tables, "write_tables", lambda *_a, **_k: summary)
+    assert cli.main(["normalise", "--out", str(empty_cache / "t")]) == 0
+    out = capsys.readouterr().out.splitlines()
+    assert out[:2] == ["worldbank: 3 records, 1 in scope", "gcf: 2 records, 0 in scope"]
+    assert out[2].startswith("0 normalise error(s)")
+
+
+def test_normalise_over_the_error_threshold_fails(
+    empty_cache: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def fail(*_a: object, **_k: object) -> None:
+        raise ValueError("3 records failed to normalise (threshold 0)")
+
+    monkeypatch.setattr(tables, "write_tables", fail)
+    assert cli.main(["normalise", "--out", str(empty_cache / "t")]) == 1
+    assert "FAIL: 3 records failed" in capsys.readouterr().err

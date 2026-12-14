@@ -19,6 +19,7 @@ Every format rule here was measured on the cached files of the four IATI publish
 
 Personal data is never read. Elements such as ``contact-info`` (names, emails and telephone numbers of
 staff), ``location`` and ``result`` are not touched: the normaliser reads only the elements named below.
+Sentences of free text that name people are dropped (:mod:`kglab.normalise.privacy`).
 
 XML safety: documents with a ``<!DOCTYPE`` are refused before parsing, so no entity, internal or external,
 is ever expanded (the bundled expat also limits entity amplification).
@@ -37,6 +38,7 @@ from xml.etree import ElementTree as ET
 
 from kglab.config import Scope
 from kglab.normalise.errors import NormaliseError
+from kglab.normalise.privacy import drop_named_people
 
 XML_LANG = "{http://www.w3.org/XML/1998/namespace}lang"
 
@@ -262,7 +264,7 @@ class _Reader:
     def descriptions(self) -> tuple[tuple[str, str], ...]:
         seen: list[tuple[str, str]] = []
         for d in self.el.findall("description"):
-            text = narrative(d, self.lang)
+            text = drop_named_people(narrative(d, self.lang))[0]
             kind = d.get("type") or "1"
             if text is not None and (kind, text) not in seen:
                 seen.append((kind, text))
@@ -300,8 +302,10 @@ class _Reader:
             role = _ROLES.get(p.get("role") or "")
             if role is None:
                 raise self.fail("participating-org", f"not an OrganisationRole code: {p.get('role')!r}")
-            name = narrative(p, self.lang)
+            name, dropped = drop_named_people(narrative(p, self.lang))
             ref = clean_text(p.get("ref"))
+            if name is None and ref is None and dropped:
+                continue  # a person named as an organisation, with no reference: personal data, not kept
             if name is None and ref is None:
                 raise self.fail("participating-org", f"a {role} organisation with neither name nor ref")
             mention = OrgMention(role=role, name=name, ref=ref, type=clean_text(p.get("type")))
@@ -449,7 +453,7 @@ def normalise_activity(element: ET.Element, source: str) -> IatiActivity:
         identifier=r.id,
         reporting_org=r.reporting_org(),
         parent_project=project.group(1) if project else None,
-        title=narrative(element.find("title"), r.lang),
+        title=drop_named_people(narrative(element.find("title"), r.lang))[0],
         descriptions=r.descriptions(),
         status=r.status(),
         planned_start=dates["planned_start"],

@@ -14,6 +14,7 @@ import pytest
 from hypothesis import example, given
 from hypothesis import strategies as st
 
+from kglab.config import load_scope
 from kglab.normalise import worldbank as wb
 from kglab.normalise.errors import NormaliseError
 
@@ -437,3 +438,53 @@ def test_personal_fields_are_never_read() -> None:
     p = wb.normalise_project(record, crosswalk={})
     assert "A Person" not in repr(p)
     assert "person@example.org" not in repr(p)
+
+
+# ------------------------------------------------------------------------------------------------ scope
+
+_SCOPE = load_scope()
+
+
+def _scoped(**overrides: Any) -> wb.WbProject:
+    record: dict[str, Any] = {
+        "id": "P000001",
+        "status": "Active",
+        "countrycode": ["KE"],
+        "boardapprovaldate": "2015-06-30T00:00:00Z",
+        "sectordata": "LD$Power$100",
+    }
+    record.update(overrides)
+    return wb.normalise_project(record, {})
+
+
+@pytest.mark.parametrize(
+    ("overrides", "reason"),
+    [
+        ({}, None),
+        ({"status": "Dropped"}, "status Dropped"),
+        ({"boardapprovaldate": None}, "no approval date"),
+        ({"boardapprovaldate": "1999-12-31T00:00:00Z"}, "approved before 2000"),
+        ({"boardapprovaldate": "2000-01-01T00:00:00Z"}, None),
+        ({"countrycode": ["FR"]}, "no study country"),
+        ({"sectordata": "EW$Workforce$100"}, "no sector in scope"),
+        ({"sectordata": "WC$Water$60,EW$Workforce$40"}, None),
+    ],
+)
+def test_scope_exclusion(overrides: dict[str, Any], reason: str | None) -> None:
+    assert wb.scope_exclusion(_scoped(**overrides), _SCOPE) == reason
+
+
+def test_sentences_naming_staff_are_dropped_from_free_text() -> None:
+    # three in-scope development objectives name the co-task leader (RESEARCH_NOTES F5)
+    p = _scoped(
+        pdo="Maintain stability. Mr. Alder Quill is the co-task leader of this project.",
+        project_abstract={"cdata!": "Mr. Alder Quill leads. Roads are built."},
+        impagency="Dr. Alder Quill",
+        borrower="Ministry of Finance",
+    )
+    assert (p.pdo, p.abstract, p.implementing_agency, p.borrower) == (
+        "Maintain stability.",
+        "Roads are built.",
+        None,
+        "Ministry of Finance",
+    )

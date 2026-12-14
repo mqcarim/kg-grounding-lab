@@ -22,6 +22,7 @@ from kglab import paths
 from kglab.config import IatiSource, Scope, load_scope
 from kglab.normalise import iati
 from kglab.normalise.errors import NormaliseError
+from kglab.normalise.privacy import drop_named_people
 
 
 def _repeated_sector_codes(element: Any) -> bool:
@@ -37,6 +38,16 @@ def _escaped_twice(element: Any) -> bool:
     return any(
         n.text is not None and iati.decode_entities(n.text) != n.text for n in element.iter("narrative")
     )
+
+
+def _sentences_naming_people(element: Any) -> int:
+    texts = [
+        n.text
+        for tag in ("title", "description", "participating-org")
+        for part in element.findall(tag)
+        for n in part.findall("narrative")
+    ]
+    return sum(drop_named_people(iati.clean_text(t))[1] for t in texts)
 
 
 def census_source(source: IatiSource, raw_dir: Path, scope: Scope) -> dict[str, Any]:
@@ -61,6 +72,7 @@ def census_source(source: IatiSource, raw_dir: Path, scope: Scope) -> dict[str, 
             quirks["contact-info present (never read)"] += element.find("contact-info") is not None
             quirks["text escaped twice"] += _escaped_twice(element)
             quirks["a DAC5 code repeated with shares (added)"] += _repeated_sector_codes(element)
+            quirks["sentences naming people (dropped)"] += _sentences_naming_people(element)
             try:
                 activity = iati.normalise_activity(element, source.id)
             except NormaliseError as e:

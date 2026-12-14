@@ -1,0 +1,53 @@
+{
+  "codes": {
+    "Country": 98,
+    "Currency": 16,
+    "PolicyMarker": 2,
+    "Sector": 63,
+    "SectorCategory": 21,
+    "worldbank-countries": 98
+  },
+  "excluded": {
+    "adb": {
+      "no recipient country (region only)": 85,
+      "no sector in scope": 500
+    },
+    "afdb": {
+      "no recipient country (region only)": 840,
+      "no recipient country in scope": 251,
+      "no sector in scope": 341,
+      "started before 2000": 112
+    },
+    "ebrd": {
+      "no recipient country in scope": 2030,
+      "no sector in scope": 204
+    },
+    "gcf": {
+      "no recipient country in scope": 260,
+      "no sector in scope": 50
+    },
+    "worldbank": {
+      "approved before 2000": 1047,
+      "no approval date": 283,
+      "no sector in scope": 786,
+      "status Dropped": 278
+    }
+  },
+  "in_scope": {
+    "adb": 557,
+    "afdb": 158,
+    "ebrd": 134,
+    "gcf": 40,
+    "worldbank": 515
+  },
+  "normalise_errors": 0,
+  "records": {
+    "adb": 1142,
+    "afdb": 1702,
+    "ebrd": 2368,
+    "gcf": 350,
+    "worldbank": 2909
+  },
+  "scope_sha256": "4f38c719762a31f098cea7a27088ccbcc8fc3c62c20fed676e4a520bf2d5f496",
+  "version": 1
+}

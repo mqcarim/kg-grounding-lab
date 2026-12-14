@@ -640,3 +640,21 @@ def test_one_in_scope_country_among_several_is_enough() -> None:
         '<recipient-country code="FR" percentage="90"/><recipient-country code="KE" percentage="10"/>',
     )
     assert iati.scope_exclusion(scoped("afdb", body), SCOPE) is None
+
+
+# ------------------------------------------------------------------------------------------------ people
+
+
+def test_sentences_naming_people_are_dropped_from_text() -> None:
+    # EBRD: "The Borrowers are owned by Mr <name> (the Sponsor)" in a project description
+    a = norm(
+        "<title><narrative>Dr. Alder Quill Solar Park</narrative></title>"
+        "<description><narrative>A solar plant. The Borrowers are owned by Mr Alder Quill. It sells power."
+        "</narrative></description>"
+        '<participating-org role="4"><narrative>Mr. Alder Quill</narrative></participating-org>'
+        '<participating-org role="4" ref="XI-1"><narrative>Ms. Bree Tamsin</narrative></participating-org>'
+    )
+    assert a.title is None
+    assert a.descriptions == (("1", "A solar plant. It sells power."),)
+    assert a.orgs == (iati.OrgMention("implementing", None, "XI-1", None),)
+    assert "Quill" not in repr(a) and "Tamsin" not in repr(a)
