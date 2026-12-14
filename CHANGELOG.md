@@ -1,0 +1,116 @@
+# Changelog
+
+All notable changes to the ontology, shapes and code. The ontology follows semantic versioning:
+- **major:** a change that can break existing data or queries (a removed or renamed term, or a tightened
+  cardinality);
+- **minor:** a backwards-compatible addition (a new class, property or optional constraint);
+- **patch:** documentation, labels or comments only.
+
+Before 1.0.0 a breaking change is released as a minor version (Semantic Versioning, item 4) and is listed under
+**Breaking** in its entry.
+
+The ontology version (`owl:versionInfo`, `owl:versionIRI`), the shapes, vocabulary and package versions are kept
+equal by a test, which also requires a CHANGELOG entry.
+
+## [Unreleased]
+
+### Added
+- World Bank normaliser (`kglab.normalise.worldbank`): typed project records from the cached API pages, with
+  every format rule measured on the data and pinned by a test (RESEARCH_NOTES F3, F5). Sector shares follow a
+  fixed precedence (decision D-008). All 2,909 cached projects normalise without error.
+- `scripts/profile_worldbank.py`: reproduces every number the documents cite about the World Bank data.
+- SHACL cases: one generated per property, from the ontology's `rdfs:domain`, so every domain-shape target is
+  tested on its own; cases for the provenance nodes the store and rules engine write; datatype cases.
+
+### Fixed
+- The shape mutation check silently skipped every mutant that touched a blank node (every `sh:in` list, `sh:or`
+  member and qualified value shape): each worker re-parsed the shapes, and rdflib gives blank nodes new
+  identifiers on every parse. Workers now share one parse, and a mutant that does not apply is an error, never a
+  survivor. Deleting a qualified value shape now deletes its counts too, so the mutant stays well-formed.
+- Logic mutation check: mutants run in parallel, each in its own copy; a boundary case for the `Retry-After`
+  cap; mutants for the distribution check.
+- Private working inputs moved under `docs/_input/` (ignored); the distribution check allows in `docs/` only the
+  documents `pyproject.toml` lists.
+
+## [0.2.0] - 2026-12-14
+
+A rework after an adversarial review of 0.1.0 by separate AI model instances (see docs/DECISIONS.md). The ontology is now in the OWL 2 DL profile (checked with ROBOT 1.9.8;
+0.1.0 had 41 profile violations), every instance-level fact is reified once and shortcut properties are derived
+from it by rule, and the shapes are checked by a mutation suite.
+
+### Breaking
+- Removed properties `kgl:participant`, `kgl:role`, `kgl:mention`, `kgl:date`, `kgl:text`, `kgl:byteLength` and
+  `kgl:retrievedAt`. They are replaced by `kgl:orgMention` and `kgl:participationRole`, `kgl:milestoneDate` and
+  `kgl:valueDate`, `kgl:chunkText`, `dcat:byteSize` and `prov:generatedAtTime`.
+- Removed the `reporting` organisation role: the reporting organisation is `kgl:reportedBy`, a fact about the
+  record, not a role in the project.
+- All 0.1.0 materialisation rules were replaced (see Added).
+- Instance IRIs use flat, prefix-friendly namespaces (`project:`, `organisation:`, `mention:`, `node:`,
+  `document:`, `chunk:`, `match:`, `srcfile:`, `graph:`, `activity:`).
+- Byte sizes are `xsd:integer` with a lower bound of 0, not `xsd:nonNegativeInteger`: Oxigraph stores derived
+  integer types as `xsd:integer`, so the stricter datatype failed after a store round trip
+  (docs/RESEARCH_NOTES.md).
+
+### Added
+- Ontology: 34 classes and 62 properties (35 object, 26 datatype, 1 annotation). New:
+  - `kgl:OrgMention` with `kgl:resolvedTo`: a source's mention of an organisation stays separate from the
+    resolved organisation, so entity-resolution decisions are auditable and reversible;
+  - `kgl:ProjectMatch` with probability, method and decision; `kgl:correspondsTo` (symmetric, irreflexive)
+    is derived only from accepted matches. `owl:sameAs` is never used;
+  - `kgl:Classification` (share percent, policy significance) and `kgl:Milestone` (typed dates);
+  - the annotation `kgl:shortcutProperty` on roles and milestone types, which drives one generic rule each
+    instead of one rule per property;
+  - provenance classes `kgl:AssertionGraph`, `kgl:DerivedGraph`, `kgl:SchemaGraph`, `kgl:RuleActivity` and
+    `kgl:EntityResolutionActivity`.
+- Vocabularies: 64 concepts in 14 schemes, each concept typed `skos:Concept`. New: `vocab/geography.ttl` (the
+  study regions and 13 countries, matched to the EU country authority by ISO 3166 alpha-3) and
+  `vocab/mappings.ttl` (IATI policy markers to World Bank themes, `skos:closeMatch`). The IATI codelist concepts
+  carry their source and licence (CC BY 4.0, IATI Secretariat).
+- Shapes: 37 node shapes, 99 property shapes and 8 SHACL-SPARQL constraints, each with a message:
+  - domain shapes (`sh:targetSubjectsOf`) catch facts whose subject has no type;
+  - warnings for source-data inconsistency: sector shares above 100.5%, dates out of order;
+  - dataset integrity checks outside SHACL: the default graph must be empty and every named graph must be
+    described in the provenance graph.
+- Rules: 7 SPARQL CONSTRUCT rules (`ontology/rules/`). The inferred graph is rebuilt on every run, and each run is
+  recorded as a `kgl:RuleActivity` identified by the SHA-256 of the rule set.
+- Regression suite:
+  - 287 SHACL cases, including generated date and pointer cases and boundary cases on both sides;
+  - 12 competency questions, each with its exact answer;
+  - a logic mutation check (`scripts/logic_mutation.py`, 38 mutants);
+  - a distribution check (`scripts/check_dist.py`).
+- The package ships the ontology inside the wheel (`kglab/ontology`) and a `py.typed` marker, so an installed
+  `kglab validate` works without a checkout.
+- `kglab validate --report-json` writes a canonical JSON report.
+- `kglab fetch [--sources …] [--offline]`: a polite fetcher (robots.txt, at most one request per second per host,
+  `Retry-After`, blocks recorded and never retried) with a checksummed raw cache and a committed manifest
+  (`data/manifests/raw.jsonl`). The scope is defined in `config/scope.toml`.
+- CI: lint and strict types; tests on Ubuntu and Windows with branch coverage of at least 95%; OWL 2 DL profile
+  and ROBOT report; mutation checks; distribution checks; gitleaks over the full history. Also added
+  `CITATION.cff` and a pre-commit configuration.
+
+### Changed
+- `ValidationReport` is immutable and totally ordered, its summary and JSON are deterministic, and validation
+  never modifies its input graph.
+- `kglab validate` exits 2 on a missing file or a negative threshold, and fails on an empty dataset.
+
+## [0.1.0] - 2026-12-14
+
+### Added
+- Ontology `ontology/kgl.ttl`: 26 classes and 55 properties (33 object, 22 datatype) for projects, organisations and roles, financing,
+  geography, sector and theme classification, safeguard categories, documents, chunks and provenance. It reuses
+  SKOS, W3C ORG, PROV-O, DCTERMS and DCAT.
+- Controlled vocabularies `ontology/vocab/schemes.ttl`:
+  - organisation roles;
+  - harmonised status (IATI ActivityStatus), with the World Bank statuses mapped to it;
+  - flow types and milestone types;
+  - World Bank safeguard categories and ESF risk ratings;
+  - access tiers and the simulated visibility labels.
+- SHACL shapes `ontology/shapes.ttl`, with a severity convention: a violation is a pipeline bug; a warning is a
+  source-data inconsistency.
+- Materialisation rules `ontology/rules/*.rq` for the shortcut properties, run to a fixpoint into an
+  `inferred` graph.
+- Regression suite:
+  - a SHACL case table, in which each mutation of the fixture names exactly the constraints that must fire;
+  - property-based tests;
+  - competency questions (`tests/cq`);
+  - a shape mutation check (`scripts/shape_mutation.py`).
