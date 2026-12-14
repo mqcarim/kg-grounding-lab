@@ -249,6 +249,75 @@ applies only where no funding organisation is named, so it changes nothing for t
 **Not modelled yet.** IATI document links (the document tier of D-001 comes later in Phase 2) and the amount of
 each World Bank financing line (the project's total commitment is stored).
 
+## D-010 Organisation entity resolution: model, sample and evaluation. *Adopted 2026-12-14; fixed before any label.*
+
+This refines the probabilistic step of D-007 (`kglab er`, `src/kglab/er.py`). Everything below was fixed, and
+the gold candidates drawn, before any pair was labelled.
+
+**Unit.** A *name record* is one distinct (publisher, name, IATI reference, country) among the mentions that
+D-009's exact rules left unresolved: 2,080 mentions become 938 records. Each label of a registry organisation
+is a record too (15), so a cluster that reaches one resolves to that organisation. A record's country is the
+project's country, `multi` if the projects lie in several, `none` if they name none.
+
+**Model.** Splink 5.0.0 (DuckDB), dedupe:
+- comparisons: the normalised name (Jaro-Winkler at 0.95, 0.88, 0.75, plus exact), shared significant words
+  (1, 2, 3 or more), a shared short form (a parenthesised acronym that spells the initials or is written in
+  capitals, a one-word name with capitals, or the initials of a name of three or more words), the IATI
+  reference, and the country;
+- blocking: same country and first word; a shared short form; the same normalised name; the same reference;
+- training: the prior from exact-name pairs (assumed recall 0.6), u from 2 million random pairs (seed
+  20261214), then two EM passes, blocked on country and on first word, so every comparison is estimated in at
+  least one pass;
+- a **cannot-link rule**: two *domestic public bodies* tied to different countries are never the same
+  organisation, whatever their names, and are not scored. A record is a domestic public body if every role it
+  appears in is borrower, implementing or accountable and its name contains a public-body word (ministry,
+  government, authority, agency and similar; 471 of 953 records). Without the rule the model merged
+  "Ministry of Finance and Planning" across Rwanda, Sri Lanka and Tanzania. International bodies (donor
+  agencies, UN agencies, funds) are unaffected, because they are named as financiers or carry no public-body
+  word;
+- clusters: connected components of the pairs at **match probability ≥ 0.95**, a threshold fixed now and not
+  tuned on the labels.
+
+The model is not independent of its features (the name and word comparisons overlap), a known limit of the
+Fellegi-Sunter model; the gold set measures the result, not the assumption. The saved model and all outputs are
+byte-reproducible (`stabilise_model` drops Splink's random run id and rounds EM's last-bit float noise), and are
+committed, as D-007 requires. If the data ever leave a comparison level unobserved, Splink refuses the model
+and the run fails; it never fits a degenerate one silently.
+
+Result on the full scope: 2,666 scored pairs, 776 clusters, 273 records in clusters of two or more.
+
+**Sample.** Pairs are drawn in strata, without replacement, seed 20261214:
+
+| Stratum | Pairs in it | Drawn |
+|---|---|---|
+| match weight below −5 | 971 | 64 |
+| −5 to 0 | 1,239 | 64 |
+| 0 to 5 | 151 | 64 |
+| 5 to 10 | 305 | 64 |
+| 10 and above | 0 | 0 |
+| **outside blocking**: never scored, but sharing a significant word (includes cannot-linked pairs) | 70,608 | 40 |
+
+The labeller sees the pairs shuffled, sides swapped at random, **with no score** (`data/er/gold/candidates.jsonl`);
+each pair's stratum and inclusion probability are in a separate file (`design.jsonl`). The sample is frozen:
+it cannot be redrawn once drawn without an explicit `--resample`, and never once labels exist. Labelling
+follows [LABELLING_GUIDE.md](LABELLING_GUIDE.md), version 1, with 30 pairs repeated blind for self-consistency.
+
+**Evaluation.** Each labelled pair is weighted by the inverse of its inclusion probability. Reported: pairwise
+precision, recall and F1 at the fixed threshold (a pair is predicted *same* if both records fall in one
+cluster), with 95% intervals from 2,000 bootstrap resamples drawn within each stratum; the number of *unsure*
+labels (left out); the self-consistency kappa; and the precision-recall curve over thresholds, as description,
+not to choose one.
+
+**Where this departs from D-007.**
+- *B-cubed F1 is not reported.* It needs every record's true cluster, which a sample of pairs cannot give
+  without labelling all 953 records.
+- *Intervals come from a bootstrap over pairs within strata, not over canonical entities.* Canonical entities
+  are not known for unlabelled records. Pairs that share a record are not independent, so the intervals are
+  somewhat too narrow; this is stated beside them.
+- The outside-blocking stratum is large (70,608 pairs) and lightly sampled (40), so a single *same* label there
+  carries a weight of about 1,765 pairs. Recall is therefore reported with and without that stratum, so the
+  reader can see how much of the uncertainty comes from what blocking never compared.
+
 ---
 
 ## Proposed for the owner's decision (Phase 3 pre-registration)
