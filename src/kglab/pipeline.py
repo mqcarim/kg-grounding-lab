@@ -1,0 +1,148 @@
+"""The whole offline pipeline, one step after another: tables -> graph -> SHACL -> store -> inferences.
+
+``kglab all --offline`` runs it from the committed normalised tables, so a fresh clone needs no network and no
+raw cache. With the raw cache present, ``--normalise`` first rebuilds the tables from it.
+
+Each step writes into ``data/build`` (gitignored): the graph as sorted N-Quads, the canonical SHACL report and
+a build report with the counts and the SHA-256 of the graph. The on-disk Oxigraph store goes to ``data/store``
+and is rebuilt from scratch on every run, so it never holds stale triples.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import shutil
+import time
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+import pyoxigraph as ox
+import rdflib
+
+from kglab import build, materialise, organisations, paths, shacl, tables
+from kglab.config import load_scope
+from kglab.fetch.cache import RawCache
+from kglab.namespaces import INFERRED_GRAPH
+from kglab.store import load_schema
+
+STORE_DIR = paths.REPO / "data" / "store"
+
+
+@dataclass
+class PipelineResult:
+    ok: bool
+    report: dict[str, Any] = field(default_factory=dict)
+    log: list[str] = field(default_factory=list)
+
+
+def _timed(log: list[str], label: str, step: Callable[[], str]) -> None:
+    start = time.perf_counter()
+    detail = step()
+    log.append(f"{label:<10} {time.perf_counter() - start:6.1f}s  {detail}")
+
+
+def load_store(nquads: Path, store_dir: Path) -> ox.Store:
+    """A fresh on-disk store with the schema and the graph, then the materialised inferences."""
+    if store_dir.exists():
+        shutil.rmtree(store_dir)
+    store = ox.Store(str(store_dir))
+    load_schema(store)
+    store.bulk_load(path=str(nquads), format=ox.RdfFormat.N_QUADS)
+    materialise.materialise(store)
+    store.flush()
+    return store
+
+
+@dataclass(frozen=True)
+class Locations:
+    """Where the pipeline reads and writes (the repository's defaults; tests point elsewhere)."""
+
+    out_dir: Path = build.BUILD_DIR
+    store_dir: Path = STORE_DIR
+    tables_dir: Path = tables.TABLES_DIR
+    manifest: Path = build.RAW_MANIFEST
+
+
+def run_all(
+    where: Locations | None = None, *, renormalise_from: RawCache | None = None, max_violations: int = 0
+) -> PipelineResult:
+    """Run every offline step. Stops at the first failing gate (stale tables, SHACL), never silently."""
+    where = where or Locations()
+    out_dir, store_dir, tables_dir = where.out_dir, where.store_dir, where.tables_dir
+    result = PipelineResult(ok=False)
+    log = result.log
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    if renormalise_from is not None:
+        _timed(log, "normalise", lambda: _normalise(renormalise_from, tables_dir))
+    t = tables.read_tables(tables_dir)
+    scope = load_scope()
+    if t.scope_sha256 != scope.sha256:
+        log.append("FAIL: the tables were written for another scope; run `kglab normalise`")
+        return result
+
+    holder: dict[str, Any] = {}
+
+    def do_build() -> str:
+        ds, stats = build.build(t, organisations.load_registry(), build.read_manifest(where.manifest))
+        nquads = build.to_nquads(ds)
+        path = out_dir / "kg.nq"
+        path.write_text(nquads, encoding="utf-8", newline="\n")
+        holder.update(ds=ds, stats=stats, sha=hashlib.sha256(nquads.encode("utf-8")).hexdigest())
+        holder["quads"] = nquads.count("\n")
+        return f"{holder['quads']} quads in {len(list(ds.graphs()))} graphs; projects {dict(stats.projects)}"
+
+    _timed(log, "build", do_build)
+
+    def do_validate() -> str:
+        ds: rdflib.Dataset = holder["ds"]
+        report = shacl.validate_dataset(ds)
+        (out_dir / "shacl-report.json").write_text(report.to_json(), encoding="utf-8", newline="\n")
+        holder["shacl"] = report
+        return f"{len(report.violations)} violation(s), {len(report.warnings)} warning(s)"
+
+    _timed(log, "validate", do_validate)
+    report: shacl.ValidationReport = holder["shacl"]
+    if not report.passes(max_violations):
+        log.append("FAIL: SHACL\n" + report.summary())
+        return result
+
+    def do_store() -> str:
+        store = load_store(out_dir / "kg.nq", store_dir)
+        holder["store_quads"] = len(store)
+        inferred = sum(
+            1 for _ in store.quads_for_pattern(None, None, None, ox.NamedNode(str(INFERRED_GRAPH)))
+        )
+        holder["inferred"] = inferred
+        return f"{len(store)} quads in {store_dir.name}/ ({inferred} inferred)"
+
+    _timed(log, "store", do_store)
+
+    stats: build.BuildStats = holder["stats"]
+    result.report = {
+        "builder": build.BUILDER_VERSION,
+        "scope_sha256": scope.sha256,
+        "kg_nquads_sha256": holder["sha"],
+        "quads": holder["quads"],
+        "store_quads": holder["store_quads"],
+        "inferred_quads": holder["inferred"],
+        "projects": dict(sorted(stats.projects.items())),
+        "mentions": stats.mentions,
+        "resolved_mentions": dict(sorted(stats.resolved_mentions.items())),
+        "not_stored": dict(sorted(stats.skipped.items())),
+        "rules_applied": dict(sorted(stats.rules.items())),
+        "shacl": {"violations": len(report.violations), "warnings": len(report.warnings)},
+    }
+    (out_dir / "build-report.json").write_text(
+        json.dumps(result.report, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n"
+    )
+    result.ok = True
+    return result
+
+
+def _normalise(cache: RawCache, tables_dir: Path) -> str:
+    summary = tables.write_tables(cache, tables_dir)
+    return f"{sum(summary.in_scope.values())} in-scope records, {len(summary.errors)} error(s)"

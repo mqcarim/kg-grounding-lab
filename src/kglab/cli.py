@@ -12,7 +12,7 @@ from pathlib import Path
 
 import rdflib
 
-from kglab import __version__, paths, shacl, tables
+from kglab import __version__, paths, pipeline, serve, shacl, tables
 from kglab.config import load_scope
 from kglab.fetch import codelists, iati, worldbank
 from kglab.fetch.cache import RawCache
@@ -20,6 +20,7 @@ from kglab.fetch.http import FetchBlockedError, PoliteClient
 
 RAW_DIR = paths.REPO / "data" / "raw"
 RAW_MANIFEST = paths.REPO / "data" / "manifests" / "raw.jsonl"
+FETCH_SOURCES = ("worldbank", "codelists", "adb", "afdb", "ebrd", "gcf")  # the IATI ones match scope.toml
 
 
 def run_validate(data: Path, fmt: str, max_violations: int) -> tuple[shacl.ValidationReport, bool]:
@@ -78,7 +79,7 @@ def _fetch(args: argparse.Namespace) -> int:
     scope = load_scope()
     cache = RawCache(RAW_DIR, RAW_MANIFEST)
     client = None if args.offline else PoliteClient()
-    wanted = set(args.sources) if args.sources else {"worldbank", "codelists", *(s.id for s in scope.iati)}
+    wanted = set(args.sources or FETCH_SOURCES)
     failures = 0
     try:
         if "worldbank" in wanted:
@@ -143,6 +144,43 @@ def _normalise(args: argparse.Namespace) -> int:
     return 0
 
 
+def _all(args: argparse.Namespace) -> int:
+    cache = RawCache(RAW_DIR, RAW_MANIFEST) if args.normalise else None
+    if not args.offline:
+        print("note: `kglab all` never fetches; run `kglab fetch` first to refresh the raw cache")
+    result = pipeline.run_all(renormalise_from=cache, max_violations=args.max_violations)
+    for line in result.log:
+        print(line)
+    print("PASS" if result.ok else "FAIL")
+    return 0 if result.ok else 1
+
+
+def _query(args: argparse.Namespace) -> int:
+    if not pipeline.STORE_DIR.is_dir():
+        print("error: no store; run `kglab all --offline` first", file=sys.stderr)
+        return 2
+    text = args.file.read_text(encoding="utf-8") if args.file else args.query_text
+    if not text:
+        print("error: give a query, or --file", file=sys.stderr)
+        return 2
+    store = serve.open_read_only(pipeline.STORE_DIR)
+    try:
+        body, _ = serve.run_query(store, text, "text/csv")
+    except serve.QueryError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    sys.stdout.write(body.decode("utf-8"))
+    return 0
+
+
+def _serve(args: argparse.Namespace) -> int:
+    if not pipeline.STORE_DIR.is_dir():
+        print("error: no store; run `kglab all --offline` first", file=sys.stderr)
+        return 2
+    serve.serve(pipeline.STORE_DIR, host=args.host, port=args.port)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="kglab", description=__doc__)
     parser.add_argument("--version", action="version", version=f"kglab {__version__}")
@@ -157,7 +195,11 @@ def build_parser() -> argparse.ArgumentParser:
         "fetch", help="fetch raw source data into the checksummed cache (polite; see DATA_SOURCES.md)"
     )
     f.add_argument(
-        "--sources", nargs="*", help="subset of: worldbank codelists adb afdb ebrd gcf (default: all)"
+        "--sources",
+        nargs="*",
+        choices=FETCH_SOURCES,
+        metavar="SOURCE",
+        help=f"subset of: {' '.join(FETCH_SOURCES)} (default: all)",
     )
     f.add_argument(
         "--offline", action="store_true", help="read only from the cache; fail on anything missing"
@@ -169,6 +211,21 @@ def build_parser() -> argparse.ArgumentParser:
     n.add_argument("--out", type=Path, default=tables.TABLES_DIR)
     n.add_argument("--max-errors", type=_non_negative, default=0)
     n.set_defaults(func=_normalise)
+    a = sub.add_parser("all", help="tables -> graph -> SHACL -> store -> inferences, in one run")
+    a.add_argument(
+        "--offline", action="store_true", help="accepted for clarity: `all` never uses the network"
+    )
+    a.add_argument("--normalise", action="store_true", help="rebuild the tables from the raw cache first")
+    a.add_argument("--max-violations", type=_non_negative, default=0)
+    a.set_defaults(func=_all)
+    q = sub.add_parser("query", help="run one read-only SPARQL query against the store (CSV out)")
+    q.add_argument("query_text", nargs="?", help="the query text")
+    q.add_argument("--file", type=Path, help="read the query from a file instead")
+    q.set_defaults(func=_query)
+    s = sub.add_parser("serve", help="a read-only SPARQL endpoint over the store, on localhost")
+    s.add_argument("--host", default="127.0.0.1")
+    s.add_argument("--port", type=int, default=7878)
+    s.set_defaults(func=_serve)
     return parser
 
 

@@ -25,7 +25,7 @@ test questions; until then it is a proposal ([docs/EVAL_DESIGN.md](docs/EVAL_DES
 |---|---|---|
 | 0 | Sources, licences, data policy | Done: [DATA_SOURCES.md](DATA_SOURCES.md), [decisions D-001 to D-005](docs/DECISIONS.md) |
 | 1 | Ontology, SHACL shapes, rules, regression suite | Done: ontology 0.2.0, [docs/ONTOLOGY.md](docs/ONTOLOGY.md) |
-| 2 | Ingestion, entity resolution, SKOS enrichment, document chunks, store | In progress: polite fetcher and checksummed raw cache done |
+| 2 | Ingestion, entity resolution, SKOS enrichment, document chunks, store | In progress: fetch, normalise, graph build, validation, store and SPARQL endpoint done ([D-009](docs/DECISIONS.md)); entity resolution, enrichment and chunks next |
 | 3 | Pre-registered question set and acceptance criteria | Not started; draft design in [docs/EVAL_DESIGN.md](docs/EVAL_DESIGN.md) |
 | 4 | The three arms, across local and API models | Not started |
 | 5 | Metrics, scorecard, methodology | Not started |
@@ -33,15 +33,52 @@ test questions; until then it is a proposal ([docs/EVAL_DESIGN.md](docs/EVAL_DES
 No results are reported yet. Every number in this repository so far describes the data, the schema or the tests,
 not the comparison.
 
+## The graph so far
+
+```mermaid
+flowchart LR
+    subgraph sources["Open sources (fetched once, checksummed)"]
+        WB["World Bank<br/>Projects API"]
+        IATI["IATI files<br/>ADB · AfDB · EBRD · GCF"]
+        CL["Code lists<br/>IATI · World Bank"]
+    end
+    RAW[("data/raw/<br/>local cache<br/>+ manifest")]
+    NORM["data/normalised/<br/>typed tables<br/>(committed)"]
+    KG["kg.nq<br/>one named graph<br/>per source file"]
+    SHACL{"SHACL<br/>0 violations"}
+    STORE[("Oxigraph store<br/>+ inferred graph")]
+    Q["kglab query<br/>kglab serve<br/>(read-only SPARQL)"]
+
+    WB --> RAW
+    IATI --> RAW
+    CL --> RAW
+    RAW -->|"kglab normalise<br/>privacy filter"| NORM
+    NORM -->|"kglab all --offline<br/>D-009 rules"| KG
+    KG --> SHACL
+    SHACL -->|pass| STORE
+    STORE --> Q
+```
+
+From the committed tables, `kglab all --offline` builds **1,404 projects** (World Bank 515, ADB 557 activities,
+AfDB 158, EBRD 134, GCF 40) into 102,081 quads in 38 named graphs, with 0 SHACL violations and 0 warnings. Every
+graph is described in `graph:prov` with its source URL, licence and SHA-256, so any answer can be traced to the
+file it came from. The [build report](data/build/build-report.json) records the N-Quads hash and every value the
+builder did not store; CI rebuilds the graph on Ubuntu and Windows and fails if anything differs.
+
 ## Quick start
 
 Requires [uv](https://docs.astral.sh/uv/); uv installs Python 3.12 and the locked dependencies.
 
 ```bash
 uv sync --locked
-uv run pytest -n auto                           # ontology, SHACL cases, rules, competency questions, fetcher
-uv run kglab validate tests/fixtures/mini.trig  # SHACL report; fails above the violation threshold
+uv run pytest -n auto                           # ontology, SHACL cases, rules, builder, endpoint, normalisers
+uv run kglab all --offline                      # tables -> graph -> SHACL -> store (about 2 minutes)
+uv run kglab query "SELECT (COUNT(*) AS ?n) WHERE { ?p a <https://mqcarim.github.io/kg-grounding-lab/ont#Project> }"
+uv run kglab serve                              # read-only SPARQL endpoint at http://127.0.0.1:7878/sparql
 ```
+
+The endpoint refuses updates and federated (`SERVICE`) queries, so it never writes to the store or reaches the
+network.
 
 ## Reproducing
 
@@ -53,8 +90,11 @@ uv run kglab validate tests/fixtures/mini.trig  # SHACL report; fails above the 
   size and SHA-256 are recorded in [`data/manifests/raw.jsonl`](data/manifests/raw.jsonl), so a later fetch can be
   checked against the one used here. `uv run kglab fetch --offline` replays from the cache and fails on anything
   missing.
-- **Data figures.** Every number the documents cite about the World Bank data (record counts, format quirks, the
-  in-scope count) is reproduced from the cache by `uv run python scripts/profile_worldbank.py`.
+- **Data figures.** Every number the documents cite about the source data (record counts, format quirks, the
+  in-scope counts) is reproduced from the cache by `uv run python scripts/profile_worldbank.py` and
+  `scripts/profile_iati.py`.
+- **The graph.** `uv run kglab normalise` rebuilds the committed tables from the cache; `uv run kglab all
+  --offline` rebuilds the graph from the tables and must reproduce the committed build report exactly.
 - **Project documents** (Phase 2, not yet fetched) will be used locally only and never redistributed: the
   repository will hold only their metadata, checksums and offsets
   ([DATA_SOURCES.md §2a](DATA_SOURCES.md#2a-non-redistribution-policy-for-local-use-documents)). A planned local
@@ -69,9 +109,10 @@ Every pull request and every push to `main` runs these in CI ([`.github/workflow
 |---|---|
 | Lint and types | ruff, and mypy in strict mode over source, tests and scripts |
 | Tests | Ubuntu and Windows; branch coverage of at least 95% |
+| Graph | `kglab all --offline` on Ubuntu and Windows: the full graph passes SHACL, and its N-Quads hash and counts match the committed build report |
 | Ontology | OWL 2 DL profile and the ROBOT quality report |
 | Shape mutation | Every SHACL constraint, deleted, weakened or inverted, is caught by a test case |
-| Logic mutation | Hand-written mutants of the validator, materialiser, store, command line, path resolution, fetcher, raw cache, normalisers and distribution check are all caught |
+| Logic mutation | 104 hand-written mutants of the validator, materialiser, store, command line, fetcher, raw cache, normalisers, privacy filter, organisation registry, graph builder, pipeline, SPARQL endpoint and distribution check are all caught |
 | Package | The wheel carries the ontology and validates without a checkout; the source distribution holds nothing private |
 | Secrets | gitleaks over the full history |
 
@@ -80,10 +121,11 @@ Every pull request and every push to `main` runs these in CI ([`.github/workflow
 | Path | Contents |
 |---|---|
 | [`ontology/`](ontology/) | The OWL ontology, SKOS vocabularies, SHACL shapes and materialisation rules |
-| [`src/kglab/`](src/kglab/) | The `kglab` package: fetcher, normalisers, store, materialiser, validator, command line |
+| [`src/kglab/`](src/kglab/) | The `kglab` package: fetcher, normalisers, graph builder, validator, store, materialiser, SPARQL endpoint, command line |
 | [`tests/`](tests/) | The test suite; [`tests/cq/`](tests/cq/) holds the competency questions |
 | [`scripts/`](scripts/) | Mutation checks, the distribution check and the data profiles |
-| [`config/`](config/) | The study scope: regions, countries, sectors and sources |
+| [`config/`](config/) | The study scope (regions, countries, sectors, sources) and the organisation registry |
+| [`data/`](data/) | The fetch manifest, the normalised tables and the build report (raw data and the store stay local) |
 | [`docs/`](docs/) | Decision log, ontology, research notes, evaluation design |
 
 ## How this was built

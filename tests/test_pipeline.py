@@ -1,0 +1,288 @@
+"""The offline pipeline end to end on small synthetic tables, and the read-only SPARQL endpoint."""
+
+from __future__ import annotations
+
+import dataclasses
+import http.client
+import json
+import threading
+import urllib.error
+import urllib.parse
+import urllib.request
+from collections.abc import Iterator
+from pathlib import Path
+
+import pyoxigraph as ox
+import pytest
+
+from kglab import cli, pipeline, serve, tables
+from kglab.config import load_scope
+from kglab.fetch.cache import RawCache
+from tests.test_build import AFDB, MANIFEST
+from tests.test_build import tables as synthetic_tables
+
+
+@pytest.fixture(scope="module")
+def run(tmp_path_factory: pytest.TempPathFactory) -> tuple[pipeline.PipelineResult, pipeline.Locations]:
+    root = tmp_path_factory.mktemp("pipeline")
+    where = _locations(root, dataclasses.replace(synthetic_tables(), scope_sha256=load_scope().sha256))
+    return pipeline.run_all(where), where
+
+
+def _locations(root: Path, t: tables.Tables) -> pipeline.Locations:
+    (root / "tables").mkdir(parents=True, exist_ok=True)
+    tables.save_tables(t, root / "tables")
+    manifest = root / "raw.jsonl"
+    manifest.write_text("".join(json.dumps(e) + "\n" for e in MANIFEST.values()), encoding="utf-8")
+    return pipeline.Locations(root / "build", root / "store", root / "tables", manifest)
+
+
+def test_the_pipeline_builds_validates_stores_and_infers(
+    run: tuple[pipeline.PipelineResult, pipeline.Locations],
+) -> None:
+    result, where = run
+    assert result.ok, result.log
+    report = json.loads((where.out_dir / "build-report.json").read_text(encoding="utf-8"))
+    assert report == result.report
+    assert report["projects"] == {"afdb": 1, "worldbank": 1}
+    assert report["shacl"] == {"violations": 0, "warnings": 0}
+    assert report["inferred_quads"] > 0
+    assert len(report["kg_nquads_sha256"]) == 64
+    assert [line.split()[0] for line in result.log] == ["build", "validate", "store"]
+    assert (where.out_dir / "shacl-report.json").is_file()
+
+
+def test_the_store_answers_through_inferred_shortcuts(
+    run: tuple[pipeline.PipelineResult, pipeline.Locations],
+) -> None:
+    store = serve.open_read_only(run[1].store_dir)
+    body, media = serve.run_query(
+        store,
+        "PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#> "
+        "PREFIX org: <https://mqcarim.github.io/kg-grounding-lab/id/organisation/> "
+        "SELECT ?p WHERE { ?p kgl:financedBy org:world-bank }",
+        "text/csv",
+    )
+    assert media == "text/csv"
+    assert body.decode().splitlines() == [
+        "p",
+        "https://mqcarim.github.io/kg-grounding-lab/id/project/wb-P000001",
+    ]
+
+
+def test_a_rerun_rebuilds_the_store_from_scratch(
+    run: tuple[pipeline.PipelineResult, pipeline.Locations],
+) -> None:
+    result, where = run
+    again = pipeline.run_all(where)
+    assert again.ok
+    assert again.report == result.report  # byte-identical graph, same counts
+
+
+def test_tables_for_another_scope_stop_the_pipeline(tmp_path: Path) -> None:
+    where = _locations(tmp_path, dataclasses.replace(synthetic_tables(), scope_sha256="old"))
+    result = pipeline.run_all(where)
+    assert not result.ok
+    assert "another scope" in result.log[-1]
+    assert not where.store_dir.exists()
+
+
+def test_a_shacl_violation_stops_the_pipeline_before_the_store(tmp_path: Path) -> None:
+    t = synthetic_tables()
+    untitled = tables.IatiRow(AFDB, dataclasses.replace(t.iati[0].activity, title=None, title_lang=None))
+    t = dataclasses.replace(t, iati=(untitled,), scope_sha256=load_scope().sha256)
+    where = _locations(tmp_path, t)
+    result = pipeline.run_all(where)
+    assert not result.ok
+    assert "Project-title" in result.log[-1]
+    assert not where.store_dir.exists()
+    assert pipeline.run_all(where, max_violations=1).ok  # the threshold is explicit
+
+
+def test_renormalising_needs_the_raw_cache(tmp_path: Path) -> None:
+    where = _locations(tmp_path, synthetic_tables())
+    with pytest.raises(LookupError):
+        pipeline.run_all(where, renormalise_from=RawCache(tmp_path / "raw", tmp_path / "m.jsonl"))
+
+
+# ------------------------------------------------------------------------------------------------ endpoint
+
+
+@pytest.fixture(scope="module")
+def endpoint(run: tuple[pipeline.PipelineResult, pipeline.Locations]) -> Iterator[str]:
+    server = serve.make_server(run[1].store_dir, "127.0.0.1", 0)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    yield f"http://127.0.0.1:{server.server_port}"
+    server.shutdown()
+    server.server_close()
+
+
+ASK = "ASK { ?s ?p ?o }"
+
+
+def _get(url: str, headers: dict[str, str] | None = None, data: bytes | None = None) -> tuple[int, str, str]:
+    request = urllib.request.Request(url, data=data, headers=headers or {})
+    try:
+        with urllib.request.urlopen(request, timeout=10) as response:
+            return response.status, response.headers["Content-Type"], response.read().decode()
+    except urllib.error.HTTPError as e:
+        return e.code, e.headers["Content-Type"], e.read().decode()
+
+
+def test_get_query_returns_sparql_json(endpoint: str) -> None:
+    status, media, body = _get(f"{endpoint}/sparql?query={urllib.parse.quote(ASK)}")
+    assert (status, media) == (200, "application/sparql-results+json")
+    assert json.loads(body)["boolean"] is True
+
+
+def test_post_query_and_form_with_csv(endpoint: str) -> None:
+    query = "SELECT (COUNT(*) AS ?n) WHERE { ?p a <https://mqcarim.github.io/kg-grounding-lab/ont#Project> }"
+    status, media, body = _get(
+        f"{endpoint}/sparql",
+        {"Content-Type": "application/sparql-query", "Accept": "text/csv"},
+        query.encode(),
+    )
+    assert (status, media, body.splitlines()) == (200, "text/csv", ["n", "2"])
+    form = urllib.parse.urlencode({"query": query}).encode()
+    status, _, body = _get(
+        f"{endpoint}/sparql",
+        {"Content-Type": "application/x-www-form-urlencoded", "Accept": "text/csv"},
+        form,
+    )
+    assert (status, body.splitlines()) == (200, ["n", "2"])
+
+
+def test_construct_returns_n_triples(endpoint: str) -> None:
+    query = "CONSTRUCT { ?s ?p ?o } WHERE { ?s ?p ?o } LIMIT 1"
+    status, media, body = _get(f"{endpoint}/sparql?query={urllib.parse.quote(query)}")
+    assert (status, media) == (200, "application/n-triples")
+    assert body.count(" .\n") == 1
+
+
+@pytest.mark.parametrize(
+    ("path", "headers", "data", "status"),
+    [
+        ("/sparql?update=" + urllib.parse.quote("CLEAR ALL"), {}, None, 403),
+        ("/sparql?query=" + urllib.parse.quote("CLEAR ALL"), {}, None, 400),  # update syntax is not a query
+        ("/sparql?query=" + urllib.parse.quote("SELEC nothing"), {}, None, 400),
+        (
+            "/sparql?query=" + urllib.parse.quote("SELECT * { SERVICE <http://127.0.0.1:1/> { } }"),
+            {},
+            None,
+            400,
+        ),
+        ("/sparql", {}, None, 400),  # no query
+        ("/sparql?query=a&query=b", {}, None, 400),  # two queries
+        ("/", {}, None, 404),
+        ("/other", {"Content-Type": "application/sparql-query"}, b"ASK {}", 404),
+        ("/sparql", {"Content-Type": "text/plain"}, b"ASK {}", 415),
+        ("/sparql", {"Content-Type": "application/sparql-query", "Content-Length": "2000000"}, b"", 413),
+        ("/sparql", {"Content-Type": "application/sparql-query", "Content-Length": "-1"}, b"", 400),
+        ("/sparql", {"Content-Type": "application/sparql-query", "Content-Length": "ten"}, b"", 400),
+        ("/sparql", {"Content-Type": "application/sparql-query", "Content-Length": "\u00b2"}, b"", 400),
+    ],
+)
+def test_the_endpoint_refuses_what_it_does_not_serve(
+    endpoint: str, path: str, headers: dict[str, str], data: bytes | None, status: int
+) -> None:
+    if "Content-Length" in headers:
+        host, port = endpoint.removeprefix("http://").split(":")
+        conn = http.client.HTTPConnection(host, int(port), timeout=10)
+        conn.putrequest("POST", path)
+        for k, v in headers.items():
+            conn.putheader(k, v)
+        conn.endheaders()
+        assert conn.getresponse().status == status
+        conn.close()
+        return
+    assert _get(endpoint + path, headers, data)[0] == status
+
+
+def test_the_store_is_opened_read_only(run: tuple[pipeline.PipelineResult, pipeline.Locations]) -> None:
+    store = serve.open_read_only(run[1].store_dir)
+    with pytest.raises(RuntimeError, match="read-write"):
+        store.update("CLEAR ALL")
+    assert isinstance(store, ox.Store)
+
+
+# ------------------------------------------------------------------------------------------------ CLI
+
+
+def test_cli_query_needs_a_store(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(pipeline, "STORE_DIR", tmp_path / "none")
+    assert cli.main(["query", ASK]) == 2
+    assert cli.main(["serve"]) == 2
+    assert "kglab all --offline" in capsys.readouterr().err
+
+
+def test_cli_query(
+    run: tuple[pipeline.PipelineResult, pipeline.Locations],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.setattr(pipeline, "STORE_DIR", run[1].store_dir)
+    assert cli.main(["query", "SELECT ?x WHERE { VALUES ?x { 1 } }"]) == 0
+    assert capsys.readouterr().out.splitlines() == ["x", "1"]
+    q = tmp_path / "q.rq"
+    q.write_text("SELECT ?x WHERE { VALUES ?x { 2 } }", encoding="utf-8")
+    assert cli.main(["query", "--file", str(q)]) == 0
+    assert capsys.readouterr().out.splitlines() == ["x", "2"]
+    assert cli.main(["query", "SELEC"]) == 1
+    assert cli.main(["query"]) == 2
+
+
+def test_cli_all_reports_each_step(
+    run: tuple[pipeline.PipelineResult, pipeline.Locations],
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.setattr(pipeline, "run_all", lambda *_a, **_k: run[0])
+    assert cli.main(["all", "--offline"]) == 0
+    out = capsys.readouterr().out
+    assert out.splitlines()[-1] == "PASS"
+    assert cli.main(["all"]) == 0
+    assert "never fetches" in capsys.readouterr().out
+
+
+def test_cli_serve_binds_where_asked(
+    run: tuple[pipeline.PipelineResult, pipeline.Locations], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: list[tuple[Path, str, int]] = []
+    monkeypatch.setattr(pipeline, "STORE_DIR", run[1].store_dir)
+    monkeypatch.setattr(serve, "serve", lambda d, host, port: calls.append((d, host, port)))
+    assert cli.main(["serve"]) == 0
+    assert cli.main(["serve", "--host", "0.0.0.0", "--port", "9000"]) == 0
+    assert calls == [(run[1].store_dir, "127.0.0.1", 7878), (run[1].store_dir, "0.0.0.0", 9000)]
+
+
+def test_renormalising_rewrites_the_tables_first(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    where = _locations(tmp_path, dataclasses.replace(synthetic_tables(), scope_sha256="stale"))
+    fresh = dataclasses.replace(synthetic_tables(), scope_sha256=load_scope().sha256)
+
+    def write_tables(_cache: RawCache, directory: Path) -> tables.NormaliseSummary:
+        tables.save_tables(fresh, directory)
+        return tables.NormaliseSummary(
+            records={}, in_scope={"worldbank": 1, "afdb": 1}, excluded={}, errors=()
+        )
+
+    monkeypatch.setattr(tables, "write_tables", write_tables)
+    result = pipeline.run_all(where, renormalise_from=RawCache(tmp_path / "raw", tmp_path / "m.jsonl"))
+    assert result.ok, result.log
+    assert result.log[0].startswith("normalise") and result.log[0].endswith("2 in-scope records, 0 error(s)")
+
+
+def test_nothing_from_an_older_store_survives_a_run(tmp_path: Path) -> None:
+    where = _locations(tmp_path, dataclasses.replace(synthetic_tables(), scope_sha256=load_scope().sha256))
+    stray = ox.Quad(
+        ox.NamedNode("urn:x:old"), ox.NamedNode("urn:x:p"), ox.Literal("stale"), ox.NamedNode("urn:x:g")
+    )
+    old = ox.Store(str(where.store_dir))
+    old.add(stray)
+    old.flush()
+    del old
+    assert pipeline.run_all(where).ok
+    assert stray not in serve.open_read_only(where.store_dir)

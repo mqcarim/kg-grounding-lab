@@ -25,7 +25,10 @@ __pycache__/
 htmlcov/
 mutants/
 dist/
-build/
+/build/
+# the pipeline outputs; the build report is committed as the reproducibility record
+data/build/*
+!data/build/build-report.json
 *.egg-info/
 
 # OS / editors

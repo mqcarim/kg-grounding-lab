@@ -1,0 +1,34 @@
+{
+  "builder": "build-1",
+  "inferred_quads": 20976,
+  "kg_nquads_sha256": "abfc2a1368793673f702f5f4abbe6a64399e226443cbee09e4758abc4a5e3472",
+  "mentions": 4036,
+  "not_stored": {
+    "World Bank EA category 'U' (undocumented)": 10,
+    "World Bank financing lines of a generic category": 389,
+    "World Bank sector code without a name (no concept label)": 1,
+    "World Bank sector share without a code": 9,
+    "World Bank theme percentage over 100 (share not stored)": 1
+  },
+  "projects": {
+    "adb": 557,
+    "afdb": 158,
+    "ebrd": 134,
+    "gcf": 40,
+    "worldbank": 515
+  },
+  "quads": 102081,
+  "resolved_mentions": {
+    "iati-ref-crosswalk-1": 1426,
+    "source-crosswalk-1": 530
+  },
+  "rules_applied": {
+    "IATI funder from commitment providers (no funding organisation named)": 530
+  },
+  "scope_sha256": "4f38c719762a31f098cea7a27088ccbcc8fc3c62c20fed676e4a520bf2d5f496",
+  "shacl": {
+    "violations": 0,
+    "warnings": 0
+  },
+  "store_quads": 124237
+}

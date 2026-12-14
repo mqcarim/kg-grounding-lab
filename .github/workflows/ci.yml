@@ -66,6 +66,38 @@ jobs:
           path: shacl-report.json
           if-no-files-found: ignore
 
+  graph:
+    name: graph (kglab all --offline, ${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+      - run: uv sync --locked
+      - name: build, validate and load the full-scope graph from the committed tables
+        run: uv run kglab all --offline
+      - name: the graph is byte-identical to the committed build report (same N-Quads hash on every OS)
+        run: git diff --exit-code -- data/build/build-report.json
+      - name: the store answers a query
+        run: |
+          uv run kglab query "SELECT (COUNT(*) AS ?projects) WHERE { ?p a <https://mqcarim.github.io/kg-grounding-lab/ont#Project> }"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: graph-reports-${{ matrix.os }}
+          path: |
+            data/build/build-report.json
+            data/build/shacl-report.json
+          if-no-files-found: ignore
+
   ontology:
     name: ontology (OWL 2 DL profile, ROBOT report)
     runs-on: ubuntu-24.04

@@ -11,6 +11,7 @@ import pytest
 import rdflib
 
 from kglab import cli, paths, tables
+from kglab.config import load_scope
 from kglab.fetch.http import PoliteClient
 from tests._paths import FIXTURE
 
@@ -207,3 +208,54 @@ def test_normalise_over_the_error_threshold_fails(
     monkeypatch.setattr(tables, "write_tables", fail)
     assert cli.main(["normalise", "--out", str(empty_cache / "t")]) == 1
     assert "FAIL: 3 records failed" in capsys.readouterr().err
+
+
+def test_fetch_of_code_lists_and_iati_files_records_each_in_the_cache(
+    empty_cache: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    gcf = next(s for s in load_scope().iati if s.id == "gcf")
+    index = {
+        "datasets": [
+            {
+                "short_name": name,
+                "reporting_org_short_name": gcf.publisher,
+                "licence_id": gcf.licence_ids[0],
+                "last_known_good_dataset": {
+                    "cached_dataset_url_xml": f"https://iati.test/{name}.xml",
+                    "hash": "h",
+                },
+            }
+            for name in gcf.files
+        ]
+    }
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        path = request.url.path
+        if path == "/robots.txt":
+            return httpx.Response(404)
+        if path.startswith("/v2/country"):
+            kenya = {"id": "KEN", "iso2Code": "KE", "name": "Kenya", "region": {"id": "SSF"}}
+            return httpx.Response(200, json=[{"page": 1, "pages": 1}, [kenya]])
+        if path.endswith("/datasets-minimal"):
+            return httpx.Response(200, json=index)
+        if request.url.host == "iati.test":
+            return httpx.Response(200, content=b"<iati-activities/>")
+        name = path.rsplit("/", 1)[-1].removesuffix(".json")
+        row = {"code": "1", "name": "One", "category": ""}
+        return httpx.Response(200, json={"attributes": {"name": name}, "metadata": {}, "data": [row]})
+
+    monkeypatch.setattr(cli, "PoliteClient", _mock_client(handler))
+    assert cli.main(["fetch", "--sources", "codelists", "gcf"]) == 0
+    out = capsys.readouterr().out
+    assert "codelists Sector: 1 codes" in out
+    assert "codelists worldbank-countries: 1 countries" in out
+    assert f"iati index: {len(gcf.files)} datasets in the bulk index" in out
+    assert out.count(f"({gcf.licence_ids[0]})") == len(gcf.files)
+    assert cli.main(["fetch", "--offline", "--sources", "codelists", "gcf"]) == 0
+
+
+def test_fetch_sources_are_the_scope_sources(capsys: pytest.CaptureFixture[str]) -> None:
+    assert set(cli.FETCH_SOURCES) == {"worldbank", "codelists", *(s.id for s in load_scope().iati)}
+    with pytest.raises(SystemExit):
+        cli.main(["fetch", "--offline", "--sources", "codelists,gcf"])
+    assert "invalid choice" in capsys.readouterr().err
