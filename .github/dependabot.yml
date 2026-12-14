@@ -1,5 +1,7 @@
 # Actions are pinned to commit SHAs; Dependabot proposes the updates. Python dependencies are pinned in uv.lock
-# and updated deliberately (a dependency change can change the measured results).
+# and updated deliberately (a dependency change can change the measured results). The explorer's engine is pinned
+# twice, by site/package-lock.json and by the file hashes in site/vendor.json: an update PR fails CI until the new
+# hashes are recorded there, so no engine reaches the page unreviewed.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -9,3 +11,7 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+  - package-ecosystem: npm
+    directory: /site
+    schedule:
+      interval: monthly
