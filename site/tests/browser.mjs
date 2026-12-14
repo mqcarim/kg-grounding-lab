@@ -1,6 +1,9 @@
 // The explorer, checked in a real browser: headless Chrome over the DevTools protocol, no dependencies.
 //
 //   node site/tests/browser.mjs <url> [--shots <dir>] [--phone] [--chrome <path>]
+//   node site/tests/browser.mjs --dir _site [...]     serves the folder itself on a free local port
+//   ... --dir _site --overlay site/src               serves the page's sources over a built site (no rebuild)
+// KGLAB_SITE, when set, names the built site in place of --dir (the mutation copies have none of their own).
 //
 // It loads the page, waits for the engine, runs every question and requires the browser's answer to match the
 // one the Python build stored (the page's own badge, and the digest read back here). It opens a trace and
@@ -8,16 +11,59 @@
 // error or uncaught exception. --phone emulates a mid-range phone (390x844, 4x slower CPU, a 20 Mbit/s link).
 // It prints one JSON report and exits 1 if any check failed.
 import { spawn } from "node:child_process";
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync, existsSync } from "node:fs";
+import { createServer } from "node:http";
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync, existsSync, readFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { extname, join, normalize, resolve, sep } from "node:path";
 
 const args = process.argv.slice(2);
-const url = args.find((a) => !a.startsWith("--") && !args[args.indexOf(a) - 1]?.startsWith("--"));
 const opt = (name) => {
   const i = args.indexOf(name);
   return i >= 0 ? args[i + 1] : undefined;
 };
+const VALUED = new Set(["--shots", "--chrome", "--dir", "--overlay"]);
+let url = args.find((a, i) => !a.startsWith("--") && !VALUED.has(args[i - 1]));
+
+// A static server for --dir, with the media types the page needs (WebAssembly must be application/wasm).
+const TYPES = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json",
+  ".svg": "image/svg+xml",
+  ".wasm": "application/wasm",
+  ".gz": "application/gzip",
+  ".png": "image/png",
+};
+let server = null;
+const siteDir = opt("--dir") && (process.env.KGLAB_SITE || opt("--dir"));
+if (siteDir) {
+  const root = resolve(siteDir);
+  const overlay = opt("--overlay") ? resolve(opt("--overlay")) : null;
+  server = createServer((req, res) => {
+    const path = decodeURIComponent(new URL(req.url, "http://x").pathname);
+    let file = normalize(join(root, path));
+    if (!file.startsWith(root + sep) && file !== root) {
+      res.writeHead(403).end();
+      return;
+    }
+    if (existsSync(file) && statSync(file).isDirectory()) file = join(file, "index.html");
+    if (overlay) {
+      const mine = join(overlay, file.slice(root.length));
+      if (existsSync(mine) && statSync(mine).isFile()) file = mine;
+    }
+    if (!existsSync(file)) {
+      const missing = join(root, "404.html");
+      res.writeHead(404, { "content-type": TYPES[".html"] }).end(existsSync(missing) ? readFileSync(missing) : "not found");
+      return;
+    }
+    const body = readFileSync(file);
+    res.writeHead(200, { "content-type": TYPES[extname(file)] || "application/octet-stream", "content-length": body.length });
+    res.end(body);
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  url = `http://127.0.0.1:${server.address().port}/`;
+}
 const phone = args.includes("--phone");
 const shots = opt("--shots");
 const CHROMES = [
@@ -162,6 +208,24 @@ try {
     check(rows === Math.min(q.expected.rows, 500), `${q.id}: ${rows} rows shown, expected ${q.expected.rows}`);
   }
 
+  // how the first answer reads: labels not raw IRIs, no English tags, one cell per column, no "null" anywhere
+  await js(`document.querySelector('.question-list button[data-id="${manifest.questions[0].id}"]').click()`);
+  await until("document.querySelector('.badge') && document.querySelector('#table-wrap tbody tr')");
+  const look = await js(`(() => {
+    const cells = [...document.querySelectorAll('#table-wrap tbody td')];
+    const cols = document.querySelectorAll('#table-wrap thead th').length;
+    return {
+      raw_iris: cells.filter((td) => td.textContent.startsWith('http')).length,
+      en_tags: [...document.querySelectorAll('#table-wrap .lang')].filter((s) => s.textContent.startsWith('en')).length,
+      ragged: [...document.querySelectorAll('#table-wrap tbody tr')].filter((tr) => tr.cells.length !== cols).length,
+      current: [...document.querySelectorAll('.question-list button')].map((b) => b.getAttribute('aria-current')),
+    };
+  })()`);
+  check(look.raw_iris === 0, `${look.raw_iris} cells show a raw IRI`);
+  check(look.en_tags === 0, `${look.en_tags} cells show an English language tag`);
+  check(look.ragged === 0, `${look.ragged} rows do not have one cell per column`);
+  check(look.current.filter((c) => c === "true").length === 1 && look.current.every((c) => c === "true" || c === "false"), `aria-current: ${look.current}`);
+
   // the moment: the first question, its first row, the trace
   const first = manifest.questions[0].id;
   await js(`document.querySelector('.question-list button[data-id="${first}"]').click()`);
@@ -179,6 +243,69 @@ try {
   check(trace.facts > 0, "trace shows no facts from the file");
   await shot(`${report.profile}-trace`);
 
+  // an aggregate row: numbers set as numbers, and a trace that lists every file the row rests on
+  const aggregate = manifest.questions.find((q) => q.expected.vars.includes("graphs"));
+  await js(`document.querySelector('.question-list button[data-id="${aggregate.id}"]').click()`);
+  await until("document.querySelector('.badge') && document.querySelector('#table-wrap tbody tr')");
+  const numbers = await js("[...document.querySelectorAll('#table-wrap tbody td.num')].map((td) => td.textContent)");
+  report.aggregate = { id: aggregate.id, numbers: numbers.slice(0, 4) };
+  check(numbers.length > 0 && numbers.every((n) => /^[0-9]{1,3}(,[0-9]{3})*(\.[0-9]+)?$/.test(n)), `numbers not formatted: ${numbers.slice(0, 4)}`);
+  check(numbers.some((n) => n.includes(",")), "no thousands separator in an aggregate");
+  await js("document.querySelector('#table-wrap tbody tr').click()");
+  report.aggregate.files = await until("(() => { const n = document.querySelectorAll('#trace-body .source .sha').length; return n > 0 ? n : null })()");
+  check(report.aggregate.files >= 2, `an aggregate row traced to ${report.aggregate.files} file(s)`);
+  const pairs = await js("(() => { const d = document.querySelector('#trace-body .source dl'); return [d.querySelectorAll(':scope > dt').length, d.querySelectorAll(':scope > dd').length] })()");
+  check(pairs[0] >= 5 && pairs[0] === pairs[1], `the trace lists ${pairs[0]} names for ${pairs[1]} values`);
+
+  // the keyboard: arrows move between rows, Enter opens the trace
+  await js(`document.querySelector('.question-list button[data-id="${first}"]').click()`);
+  await until("document.querySelector('.badge') && document.querySelector('#table-wrap tbody tr')");
+  await js("document.getElementById('trace-close').click(); document.querySelector('#table-wrap tbody tr').focus()");
+  const key = async (k, code) => {
+    await send("Input.dispatchKeyEvent", { type: "keyDown", key: k, code, windowsVirtualKeyCode: code === "ArrowDown" ? 40 : 13 });
+    await send("Input.dispatchKeyEvent", { type: "keyUp", key: k, code });
+  };
+  await key("ArrowDown", "ArrowDown");
+  check((await js("document.activeElement.dataset.row")) === "1", "ArrowDown did not move to the next row");
+  await key("ArrowDown", "ArrowDown");
+  await send("Input.dispatchKeyEvent", { type: "keyDown", key: "ArrowUp", code: "ArrowUp", windowsVirtualKeyCode: 38 });
+  await send("Input.dispatchKeyEvent", { type: "keyUp", key: "ArrowUp", code: "ArrowUp" });
+  check((await js("document.activeElement.dataset.row")) === "1", "ArrowUp did not move back a row");
+  await key("Enter", "Enter");
+  await until("document.querySelector('#table-wrap tbody tr[data-row=\"1\"][aria-selected=\"true\"]') && !document.getElementById('trace').hidden", 5000);
+
+  // the user's own queries: ASK, CONSTRUCT, and a row from a derived graph
+  const own = async (text, ready) => {
+    await js(`(() => { const t = document.getElementById('sparql'); t.value = ${JSON.stringify(text)}; document.getElementById('run').click(); })()`);
+    const got = await until(ready, 10000);
+    check(!(await js("/\\b(null|undefined|NaN)\\b/.test(document.getElementById('table-wrap').innerText)")), `the answer to ${text.slice(0, 40)}… shows null, undefined or NaN`);
+    return got;
+  };
+  report.ask = await own("ASK { ?s ?p ?o }", "(() => { const p = document.querySelector('#table-wrap .empty'); return p && p.textContent })()");
+  check(/^Yes/.test(report.ask), `ASK said: ${report.ask}`);
+  report.construct = await own(
+    "PREFIX dct: <http://purl.org/dc/terms/> CONSTRUCT { ?p dct:title ?t } WHERE { ?p dct:title ?t } LIMIT 3",
+    "(() => { const h = [...document.querySelectorAll('#table-wrap th')].map((t) => t.textContent); const n = document.querySelectorAll('#table-wrap tbody tr').length; return n ? { head: h, rows: n } : null })()",
+  );
+  check(report.construct.rows === 3 && report.construct.head.join() === "subject,predicate,object", `CONSTRUCT gave ${JSON.stringify(report.construct)}`);
+  const amounts = await own(
+    "PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#> CONSTRUCT { ?f kgl:amount ?a } WHERE { ?f kgl:amount ?a } LIMIT 2",
+    "(() => { const n = document.querySelectorAll('#table-wrap tbody tr').length; return n === 2 ? document.querySelectorAll('#table-wrap tbody td.num').length : null })()",
+  );
+  check(amounts === 2, `CONSTRUCT amounts set as numbers: ${amounts} of 2`);
+  const unbound = await own(
+    "SELECT ?x ?y WHERE { VALUES ?x { 1 } OPTIONAL { ?x <http://e.org/p> ?y } }",
+    "(() => { const td = document.querySelector('#table-wrap tbody td.unbound'); return td && td.textContent })()",
+  );
+  check(unbound === "—", `an unbound cell reads ${unbound}`);
+  await own(
+    "PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#> SELECT ?project ?g WHERE { GRAPH ?g { ?project kgl:financedBy ?o } } LIMIT 2",
+    "document.querySelector('#table-wrap tbody tr') && document.querySelector('.badge')",
+  );
+  await js("document.querySelector('#table-wrap tbody tr').click()");
+  report.derived = await until("(() => { const d = document.querySelector('#trace-body .source dl'); return d && d.textContent })()", 10000);
+  check(/DerivedGraph|Kind/.test(report.derived), `a derived graph traced as: ${report.derived}`);
+
   // refusals
   const refuse = async (text) => {
     await js(`(() => { const t = document.getElementById('sparql'); t.value = ${JSON.stringify(text)}; document.getElementById('run').click(); })()`);
@@ -189,11 +316,19 @@ try {
   report.refused_update = await refuse("PREFIX ex: <http://example.org/> INSERT DATA { ex:a ex:b ex:c }");
   check(/INSERT/.test(report.refused_update), "an update was not refused");
 
-  // the paper theme
+  // the paper theme, kept across a reload
   await js("document.getElementById('theme').click()");
   await js(`document.querySelector('.question-list button[data-id="${first}"]').click()`);
   await until("document.querySelector('.badge')");
   await shot(`${report.profile}-paper`);
+  check((await js("document.getElementById('theme').getAttribute('aria-pressed')")) === "true", "the theme switch does not say it is pressed");
+  await send("Page.reload");
+  await until("window.__explorer && document.querySelector('.badge')", 60000);
+  check((await js("document.documentElement.dataset.theme")) === "paper", "the paper theme was not kept across a reload");
+  await js("document.getElementById('theme').click()");
+
+  const words = await js("document.body.innerText");
+  check(!/\b(null|undefined|NaN|\[object Object\])\b/.test(words), "the page shows null, undefined, NaN or [object Object]");
 
   const errors = events.filter(
     (e) =>
@@ -213,6 +348,7 @@ try {
     ws.close();
   } catch {}
   proc.kill();
+  if (server) server.close();
   await sleep(300);
   try {
     rmSync(profile, { recursive: true, force: true });

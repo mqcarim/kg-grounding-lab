@@ -26,7 +26,21 @@ from dataclasses import dataclass
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-COPY = ("src", "tests", "ontology", "config", "scripts", "data/normalised", "pyproject.toml", "CHANGELOG.md")
+COPY = (
+    "src",
+    "tests",
+    "ontology",
+    "config",
+    "scripts",
+    "data/normalised",
+    "pyproject.toml",
+    "CHANGELOG.md",
+    "site/src",
+    "site/questions",
+    "site/vendor.json",
+    "site/vendor-licences",
+    "site/package-lock.json",
+)
 PYTEST_FAILED = 1
 
 
@@ -62,11 +76,51 @@ ER = "src/kglab/er.py"
 EVAL = "src/kglab/er_eval.py"
 T_ER = ("tests/test_er.py",)
 T_EVAL = ("tests/test_er_eval.py",)
+SITE = "src/kglab/site.py"
+JS_SPARQL = "site/src/sparql.js"
+JS_TERMS = "site/src/terms.js"
+JS_CANON = "site/src/canon.js"
+T_SITE = ("tests/test_site.py",)
+T_PARITY = ("tests/test_site_parity.py",)
 T_WB = "tests/normalise"
 T_SHACL = "tests/test_shacl.py"
 T_MAT = "tests/test_materialise.py"
 
 MUTANTS = [
+    # ---------------------------------------------------------------- the explorer: kglab site
+    Mutant(SITE, 'if digest != report.get("kg_nquads_sha256"):', "if False:", T_SITE),
+    Mutant(SITE, 'if quads != report.get("store_quads"):', "if False:", T_SITE),
+    Mutant(SITE, "    if not kg.is_file():", "    if False:", T_SITE),
+    Mutant(SITE, 'cells.append(" ".join(sorted(term.value.split(" "))))', "cells.append(term.value)", T_SITE),
+    Mutant(SITE, "    return sorted(lines)", "    return lines", T_SITE),
+    Mutant(SITE, '                cells.append("")', '                cells.append("None")', T_SITE),
+    Mutant(SITE, "    if serve.uses_service(text):", "    if False:", T_SITE),
+    Mutant(SITE, "        if found.group(1) in header:", "        if False:", T_SITE),
+    Mutant(SITE, 'for key in ("title", "note"):', 'for key in ("title",):', T_SITE),
+    Mutant(SITE, "            break\n", "            continue\n", T_SITE),
+    Mutant(SITE, "    if len(set(ids)) != len(ids):", "    if False:", T_SITE),
+    Mutant(SITE, "    if not questions:", "    if False:", T_SITE),
+    Mutant(SITE, "        if not isinstance(result, ox.QuerySolutions):", "        if False:", T_SITE),
+    Mutant(SITE, "compresslevel=9, mtime=0)", "compresslevel=9)", T_SITE),
+    Mutant(SITE, "        if got != want:", "        if False:", T_SITE),
+    Mutant(SITE, "isinstance(files, dict) or not files:", "isinstance(files, dict):", T_SITE),
+    Mutant(SITE, "    if any(out.iterdir()) and not made_here:", "    if False:", T_SITE),
+    Mutant(SITE, '.get("generator") == GENERATOR', '.get("generator") is not None', T_SITE),
+    Mutant(SITE, '    (out / ".nojekyll").write_bytes(b"")\n', "", T_SITE),
+    Mutant(SITE, "    _clear(out)\n", "", T_SITE),
+    # ---------------------------------------------------------------- the explorer: the page's own logic
+    Mutant(JS_SPARQL, r"(?<![${W}?$:.\-])service", r"(?<![${W}$:.\-])service", T_PARITY),
+    Mutant(JS_SPARQL, r"String.raw`#[^\n\r]*`,", "", T_PARITY),
+    Mutant(JS_SPARQL, "[text, text.replace(ESCAPE, decode)]", "[text]", T_PARITY),
+    Mutant(JS_SPARQL, r"const W = String.raw`\p{L}\p{N}_`;", r"const W = String.raw`\w`;", T_PARITY),
+    Mutant(JS_SPARQL, "  if (form && !READ_FORMS.has(form)) {", "  if (false) {", T_PARITY),
+    Mutant(JS_TERMS, r'  [9, "\\t"],', "", T_PARITY),
+    Mutant(JS_TERMS, "c <= 0x1f || c === 0x7f", "c <= 0x1f", T_PARITY),
+    Mutant(JS_TERMS, ".toString(16).toUpperCase()", ".toString(16)", T_PARITY),
+    Mutant(JS_TERMS, "d === XSD_STRING ? quoted(b.value)", "false ? quoted(b.value)", T_PARITY),
+    Mutant(JS_CANON, 'vars[i] === "graphs"', 'vars[i] === "graph"', T_PARITY),
+    Mutant(JS_CANON, "return lines.sort(byCodePoint);", "return lines.sort();", T_PARITY),
+    Mutant(JS_CANON, 'if (!cell) return "";', 'if (!cell) return "null";', T_PARITY),
     # ---------------------------------------------------------------- validation and the report
     Mutant(
         SHACL, "len(self.violations) <= max_violations", "len(self.violations) < max_violations", (T_SHACL,)

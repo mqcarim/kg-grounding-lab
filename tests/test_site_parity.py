@@ -1,0 +1,319 @@
+"""The explorer's JavaScript against its Python and Oxigraph twins, on the same generated inputs.
+
+The page decides three things on its own, in the reader's browser: whether a query is refused (``sparql.js``),
+how a term is written (``terms.js``) and how an answer is reduced to a digest (``canon.js``). Each has a twin
+that the rest of the project trusts: ``kglab.serve.uses_service``, pyoxigraph's ``str(term)`` and
+``kglab.site.canonical_lines``. These tests run the page's own modules under Node and require the same answer
+as the twin on every generated case, so "the browser computed the same answer" means what the badge says.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+from collections.abc import Iterator
+from typing import Any
+
+import pyoxigraph as ox
+import pytest
+from hypothesis import example, given
+from hypothesis import strategies as st
+
+from kglab import serve, site
+from tests import test_serve
+from tests._paths import REPO
+
+NODE = shutil.which("node")
+BS = chr(92)
+
+
+class Bridge:
+    """One Node process for the whole module; each call is a line of JSON each way."""
+
+    def __init__(self) -> None:
+        assert NODE is not None
+        self.proc = subprocess.Popen(  # Node, on the repository's own files
+            [NODE, str(REPO / "tests" / "node_bridge.mjs"), str(site.SRC_DIR)],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            text=True,
+            encoding="utf-8",
+        )
+        assert self.proc.stdout is not None
+        assert self.proc.stdout.readline().strip() == "ready"
+
+    def __call__(self, fn: str, *args: Any) -> Any:
+        assert self.proc.stdin is not None and self.proc.stdout is not None
+        self.proc.stdin.write(json.dumps({"fn": fn, "args": list(args)}) + "\n")
+        self.proc.stdin.flush()
+        reply = json.loads(self.proc.stdout.readline())
+        if "error" in reply:
+            raise RuntimeError(reply["error"])
+        return reply["ok"]
+
+    def close(self) -> None:
+        assert self.proc.stdin is not None and self.proc.stdout is not None
+        self.proc.stdin.close()
+        self.proc.wait(timeout=10)
+        self.proc.stdout.close()
+
+
+@pytest.fixture(scope="module")
+def js() -> Iterator[Bridge]:
+    if NODE is None:
+        if os.environ.get("CI"):
+            pytest.fail("CI must run the explorer's own code: install Node")
+        pytest.skip("Node is not installed")
+    bridge = Bridge()
+    yield bridge
+    bridge.close()
+
+
+# ------------------------------------------------------------------ refusing SERVICE
+
+
+@pytest.mark.parametrize("text", test_serve.FEDERATED + test_serve.LOCAL)
+def test_the_page_refuses_exactly_what_the_server_refuses(js: Bridge, text: str) -> None:
+    assert js("usesService", text) is serve.uses_service(text)
+
+
+# Pieces of query text: SPARQL punctuation, the keyword, escapes that spell it, letters whose case folding
+# differs between engines (dotless i, dotted capital I, long s), a non-ASCII letter and an Arabic digit.
+_PIECES = [
+    *"SERVICEservice ?$:.-_<>{}'\"#\n\r\tux0123456789ABCDEF",
+    BS,
+    "SERVICE",
+    "service",
+    "<http://e.org/>",
+    BS + "u0053",
+    BS + "U00000053",
+    *map(chr, (0x131, 0x130, 0x17F, 0xE9, 0x663)),
+]
+_SPARQLISH = st.lists(st.sampled_from(_PIECES), max_size=24).map("".join)
+
+
+@given(text=_SPARQLISH)
+@example(text=f"SELECT * {{ {chr(0xE9)}service <x> {{}} }}")
+@example(text=f"SELECT * {{ service{chr(0x663)} <x> {{}} }}")
+@example(text="SELECT * { ?s ?p ?o } # SERVICE <x> {}")
+@example(text=BS + "U0010FFFFservice <x> {}")  # the last code point is decoded, so the keyword stands alone
+def test_the_service_check_agrees_on_generated_text(js: Bridge, text: str) -> None:
+    assert js("usesService", text) is serve.uses_service(text)
+
+
+@given(text=st.text(max_size=30))
+def test_the_service_check_agrees_on_any_text(js: Bridge, text: str) -> None:
+    assert js("usesService", text) is serve.uses_service(text)
+
+
+@pytest.mark.parametrize(
+    ("text", "form"),
+    [
+        ("SELECT * {}", "select"),
+        ("PREFIX ex: <http://e/> BASE <http://b/> ask {}", "ask"),
+        ("# a comment\nPREFIX : <http://e/>\nCONSTRUCT WHERE {}", "construct"),
+        ("PREFIX ex: <http://e/> INSERT DATA { ex:a ex:b ex:c }", "insert"),
+        ("  delete where { ?s ?p ?o }", "delete"),
+        ("", ""),
+    ],
+)
+def test_the_query_form_is_read_after_the_prologue(js: Bridge, text: str, form: str) -> None:
+    assert js("queryForm", text) == form
+
+
+@pytest.mark.parametrize(
+    ("text", "refused"),
+    [
+        ("SELECT * WHERE { ?s ?p ?o }", ""),
+        ("ASK { ?s ?p ?o }", ""),
+        ("CONSTRUCT WHERE { ?s ?p ?o }", ""),
+        ("DESCRIBE <http://e/a>", ""),
+        ("", ""),  # nothing to refuse: the engine reports the syntax error itself
+        ("# only a comment", ""),
+        ("SELECT * WHERE { SERVICE SILENT <http://e/> { ?s ?p ?o } }", "SERVICE"),
+        ("LOAD <http://e/data>", "LOAD"),
+        ("CLEAR ALL", "CLEAR"),
+    ],
+)
+def test_the_page_names_what_it_refuses(js: Bridge, text: str, refused: str) -> None:
+    reason = js("refusal", text)
+    assert (refused in reason) if refused else reason == ""
+
+
+# ------------------------------------------------------------------ writing terms
+
+
+_TEXT = st.text(alphabet=st.characters(exclude_categories=["Cs"]), max_size=20)
+
+
+# each character with an escape of its own, other control characters, DEL, and characters kept as they are
+_SPECIAL = "".join(map(chr, (8, 9, 10, 12, 13, 34, 92, 0, 1, 31, 127, 128, 0xE9, 0x2028, 0xFFFD, 0x1F600)))
+
+
+@given(value=_TEXT)
+@example(value=_SPECIAL)
+def test_a_literal_is_quoted_as_oxigraph_quotes_it(js: Bridge, value: str) -> None:
+    assert js("quoted", value) == str(ox.Literal(value))
+
+
+_LITERALS = st.one_of(
+    st.builds(ox.Literal, _TEXT),
+    st.builds(
+        lambda v, lang: ox.Literal(v, language=lang), _TEXT, st.sampled_from(["en", "fr", "en-gb", "zh-hant"])
+    ),
+    st.builds(
+        lambda v, dt: ox.Literal(v, datatype=ox.NamedNode(dt)),
+        st.from_regex(r"-?[0-9]{1,6}(\.[0-9]{1,3})?", fullmatch=True),
+        st.sampled_from(
+            ["http://www.w3.org/2001/XMLSchema#decimal", "http://www.w3.org/2001/XMLSchema#integer"]
+        ),
+    ),
+    st.builds(lambda v: ox.Literal(v, datatype=ox.NamedNode("http://e.org/dt")), _TEXT),
+)
+
+
+@given(objects=st.lists(_LITERALS, min_size=1, max_size=4))
+def test_a_json_result_term_is_written_as_pyoxigraph_writes_it(js: Bridge, objects: list[ox.Literal]) -> None:
+    store = ox.Store()
+    subject = ox.BlankNode("b0")
+    for o in objects:
+        store.add(ox.Quad(subject, ox.NamedNode("http://e.org/p"), o, ox.NamedNode("http://e.org/g")))
+    result = store.query("SELECT ?s ?o WHERE { ?s ?p ?o } ORDER BY ?o", use_default_graph_as_union=True)
+    assert isinstance(result, ox.QuerySolutions)
+    rows = list(result)
+    bindings = _json_bindings_union(store)
+    assert len(bindings) == len(rows)
+    for binding, row in zip(bindings, rows, strict=True):
+        term = row["o"]
+        assert term is not None
+        assert js("fromJson", binding["o"])["s"] == str(term)
+        assert js("fromJson", binding["s"])["s"] == str(row["s"])
+
+
+def _json_bindings_union(store: ox.Store) -> list[dict[str, Any]]:
+    result = store.query("SELECT ?s ?o WHERE { ?s ?p ?o } ORDER BY ?o", use_default_graph_as_union=True)
+    assert isinstance(result, ox.QuerySolutions)
+    raw = result.serialize(format=ox.QueryResultsFormat.JSON)
+    assert raw is not None
+    bindings: list[dict[str, Any]] = json.loads(raw)["results"]["bindings"]
+    return bindings
+
+
+@pytest.mark.parametrize(
+    ("binding", "cell"),
+    [
+        (
+            {"type": "literal", "value": "Kenya", "xml:lang": "en"},
+            {"k": "Literal", "v": "Kenya", "l": "en", "s": '"Kenya"@en'},
+        ),
+        (
+            {"type": "literal", "value": "1.5", "datatype": "http://www.w3.org/2001/XMLSchema#decimal"},
+            {
+                "k": "Literal",
+                "v": "1.5",
+                "d": "http://www.w3.org/2001/XMLSchema#decimal",
+                "s": '"1.5"^^<http://www.w3.org/2001/XMLSchema#decimal>',
+            },
+        ),
+        (
+            {"type": "literal", "value": "x"},
+            {"k": "Literal", "v": "x", "d": "http://www.w3.org/2001/XMLSchema#string", "s": '"x"'},
+        ),
+        ({"type": "bnode", "value": "b1"}, {"k": "BlankNode", "v": "b1", "s": "_:b1"}),
+        (
+            {"type": "triple", "value": {}},
+            {"k": "Other", "v": '{"type":"triple","value":{}}', "s": '{"type":"triple","value":{}}'},
+        ),
+    ],
+)
+def test_a_json_binding_becomes_the_whole_cell_the_page_draws(
+    js: Bridge, binding: dict[str, Any], cell: dict[str, Any]
+) -> None:
+    assert js("fromJson", binding) == cell
+
+
+@pytest.mark.parametrize(
+    ("term", "cell"),
+    [
+        (
+            {"termType": "Literal", "value": "a", "language": "fr", "s": '"a"@fr'},
+            {"k": "Literal", "v": "a", "l": "fr", "s": '"a"@fr'},
+        ),
+        (
+            {
+                "termType": "Literal",
+                "value": "2",
+                "language": "",
+                "datatype": "http://e.org/dt",
+                "s": '"2"^^<http://e.org/dt>',
+            },
+            {"k": "Literal", "v": "2", "d": "http://e.org/dt", "s": '"2"^^<http://e.org/dt>'},
+        ),
+        ({"termType": "NamedNode", "value": "http://e.org/a", "s": "<http://e.org/a>"}, None),
+        (None, None),
+    ],
+)
+def test_an_engine_term_becomes_the_whole_cell_the_page_draws(
+    js: Bridge, term: dict[str, Any] | None, cell: dict[str, Any] | None
+) -> None:
+    want = cell
+    if term is not None and cell is None:  # an IRI keeps only kind, value and form
+        want = {"k": term["termType"], "v": term["value"], "s": term["s"]}
+    assert js("fromTerm", term) == want
+
+
+def test_an_iri_and_an_unbound_cell(js: Bridge) -> None:
+    assert js("fromJson", {"type": "uri", "value": "http://e.org/a"}) == {
+        "k": "NamedNode",
+        "v": "http://e.org/a",
+        "s": "<http://e.org/a>",
+    }
+    assert js("fromJson", None) is None
+
+
+# ------------------------------------------------------------------ canonical answers
+
+
+def _cell(term: site.Cell) -> dict[str, Any] | None:
+    """A term as the page holds it."""
+    if term is None:
+        return None
+    assert not isinstance(term, ox.Triple)
+    kind = {ox.NamedNode: "NamedNode", ox.BlankNode: "BlankNode", ox.Literal: "Literal"}[type(term)]
+    return {"k": kind, "v": term.value, "s": str(term)}
+
+
+_CELLS: st.SearchStrategy[site.Cell] = st.one_of(
+    st.none(),
+    st.builds(lambda s: ox.NamedNode(f"http://e.org/{s}"), st.from_regex(r"[a-z0-9]{0,4}", fullmatch=True)),
+    _LITERALS,
+    st.builds(
+        lambda gs: ox.Literal(" ".join(gs)), st.lists(st.from_regex(r"http://g/[a-z]{1,3}", fullmatch=True))
+    ),
+)
+
+
+def test_lines_are_sorted_by_code_point_as_python_sorts_them(js: Bridge) -> None:
+    """U+FFFD sorts before U+1F600 by code point, after it by UTF-16 unit: the page sorts as Python."""
+    rows: list[list[site.Cell]] = [[ox.Literal(chr(0x1F600))], [ox.Literal(chr(0xFFFD))], [ox.Literal("a")]]
+    want = site.canonical_lines(["x"], rows)
+    assert js("canonicalLines", ["x"], [[_cell(t) for t in row] for row in rows]) == want
+    graphs = ox.Literal(f"http://g/{chr(0x1F600)} http://g/{chr(0xFFFD)}")
+    assert js("canonicalLines", ["graphs"], [[_cell(graphs)]]) == site.canonical_lines(["graphs"], [[graphs]])
+
+
+@given(
+    variables=st.sampled_from([["a", "graphs"], ["g", "b"], ["graphs"], ["x", "y", "z"]]),
+    data=st.data(),
+)
+def test_the_page_and_the_build_reduce_an_answer_to_the_same_lines(
+    js: Bridge, variables: list[str], data: st.DataObject
+) -> None:
+    rows = data.draw(st.lists(st.lists(_CELLS, min_size=len(variables), max_size=len(variables)), max_size=6))
+    page_rows = [[_cell(t) for t in row] for row in rows]
+    want = site.canonical_lines(variables, rows)
+    assert js("canonicalLines", variables, page_rows) == want
+    assert js("digest", variables, page_rows) == hashlib.sha256("\n".join(want).encode("utf-8")).hexdigest()

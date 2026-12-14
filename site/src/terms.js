@@ -33,7 +33,7 @@ export function fromJson(b) {
   if (!b) return null;
   if (b.type === "uri") return { k: "NamedNode", v: b.value, s: `<${b.value}>` };
   if (b.type === "bnode") return { k: "BlankNode", v: b.value, s: `_:${b.value}` };
-  if (b.type === "literal" || b.type === "typed-literal") {
+  if (b.type === "literal") {
     const lang = b["xml:lang"];
     if (lang) {
       const dir = b["its:dir"] ? `--${b["its:dir"]}` : "";
