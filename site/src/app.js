@@ -267,6 +267,11 @@ function renderQuestions() {
     const b = e.target.closest("button[data-id]");
     if (b) choose(b.dataset.id);
   });
+  // On a phone the questions scroll sideways: fade the right edge while more lies past it.
+  const cue = () => list.classList.toggle("more-right", list.scrollLeft + list.clientWidth < list.scrollWidth - 4);
+  list.addEventListener("scroll", cue, { passive: true });
+  addEventListener("resize", cue);
+  cue();
 }
 
 // While the engine loads: show which question will answer first, and say the answer is on its way.
@@ -384,7 +389,11 @@ async function run() {
   } catch (e) {
     if (token !== runToken) return;
     $("result-meta").replaceChildren();
-    $("table-wrap").replaceChildren(el("p", { class: "empty", text: state.stored ? e.message : `The engine could not run this query: ${e.message}` }));
+    $("table-wrap").replaceChildren(
+      state.stored
+        ? el("p", { class: "empty", text: e.message })
+        : el("div", { class: "failed", role: "alert" }, el("p", { text: "The engine could not run this query." }), el("pre", { text: e.message })),
+    );
   } finally {
     if (token === runToken) button.disabled = false;
   }
@@ -450,7 +459,7 @@ async function openTrace(graphs, subjects) {
   $("trace").hidden = false;
   document.querySelector(".layout").classList.add("tracing");
   if (graphs.length === 0) {
-    body.replaceChildren(el("p", { class: "more", text: "This row names no graph, so it cannot be traced to a file." }));
+    body.replaceChildren(el("p", { class: "more", text: "This row names no graph, so the page cannot trace it to a file." }));
     return;
   }
   body.replaceChildren(el("p", { class: "more", text: "Reading the provenance graph…" }));
@@ -639,7 +648,7 @@ async function useStored(manifest, why, asked) {
   engine.classList.add("stored");
   $("engine-fill").style.width = "100%";
   $("engine-text").replaceChildren(
-    `Showing the answers the Python build stored, because ${why}. Each is checked here against the build's digest, and every row still traces to its file. Your own queries need the engine.`,
+    `Showing the answers the Python build stored, because ${why}. This page checks each one against the build's digest. Every row still traces to its file; only your own queries need the engine.`,
     asked ? " " : "",
     asked ? el("a", { href: location.pathname + location.hash, text: "Load the engine" }) : "",
   );

@@ -15,7 +15,7 @@
 <a class="skip" href="#answer">Skip to the answer</a>
 <header class="masthead">
   <div class="mast-inner">
-    <p class="kicker"><a href="https://github.com/mqcarim/kg-grounding-lab">kg-grounding-lab</a> · graph explorer</p>
+    <p class="kicker"><a href="https://github.com/mqcarim/kg-grounding-lab">kg-grounding-lab</a><span class="kicker-sub"> · graph explorer</span></p>
     <h1>Ask the graph. <em>Check the source.</em></h1>
     <p class="lede">A knowledge graph of public development-finance data, built from <span data-stat="files">—</span> published files. It runs in this tab: no server answers your questions. Click any row to see the file it came from, its licence and its SHA-256.</p>
     <div class="engine" id="engine" role="status" aria-live="polite">
@@ -63,8 +63,8 @@
   <section class="limits" aria-labelledby="limits-h">
     <h2 id="limits-h">What this page is not</h2>
     <ul>
-      <li><strong>Not live.</strong> It is a snapshot: the graph the repository's build report describes, checked against that report's SHA-256 before it was published here. A source that changes later changes nothing on this page until the graph is rebuilt.</li>
-      <li><strong>Not yet deduplicated.</strong> Co-financier, borrower and most implementer names appear as each source writes them. They are merged only after the merge rules are measured against hand-labelled pairs. Until then you can read <a href="er/">the merges the resolver proposes</a>.</li>
+      <li><strong>Not live.</strong> It is a snapshot of the graph the repository's build report describes. The build checked it against that report's SHA-256 before publishing it. A later change at a source shows here only after the next build.</li>
+      <li><strong>Not yet deduplicated.</strong> Co-financier, borrower and most implementer names appear as each source writes them. The lab merges them only after it has measured its merge rules against hand-labelled pairs. Until then you can read <a href="er/">the merges the resolver proposes</a>.</li>
       <li><strong>Not all from the sources.</strong> The graph <code>inferred</code> holds facts the lab's own rules derive from the source facts, such as a project's broader sector. A trace says when a row rests on it, and which rule activity made it.</li>
       <li><strong>Not content-negotiated.</strong> An identifier such as <code>/id/organisation/world-bank</code> opens its description here, but GitHub Pages answers it with status 404 first, so a linked-data client gets no RDF from it. The RDF is in <a href="graph.nq.gz">graph.nq.gz</a> and the <a href="ont/">ontology</a>.</li>
     </ul>

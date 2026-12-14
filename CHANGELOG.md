@@ -100,6 +100,12 @@ equal by a test, which also requires a CHANGELOG entry.
   had m = 3.8e-17) and its sample could not support the stated estimates. Both were found by review and replaced
   before any label (D-010, "History").
 - CI's lint job installs every dependency group, so mypy checks the Splink calls against Splink itself.
+- The explorer's browser check failed on a cold CI runner: Chrome took more than 10 s to open its DevTools
+  port. The check now reads the port from Chrome's own start-up line, waits up to 30 s, and prints what Chrome
+  said when it never opens.
+- Explorer craft: one easing and two durations for all motion (none under reduced motion); a failed query
+  shows the engine's message as an error, not as an empty answer; on phones the row of questions fades at
+  the edge while more lies past it, the theme button is 44px tall, and the keyboard hint is hidden.
 
 ## [0.2.0] - 2026-12-14
 

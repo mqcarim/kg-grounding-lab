@@ -9,6 +9,10 @@
   --rail: 21rem;
   --trace: 26rem;
   --rail-tracing: 15rem;
+  /* One easing for every movement; short for feedback, longer for things that arrive. */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --quick: 150ms;
+  --arrive: 250ms;
 }
 
 [data-theme="library"] {
@@ -125,7 +129,7 @@ h1 em { font-style: italic; color: var(--accent); }
   height: 100%;
   width: 0;
   background: var(--accent);
-  transition: width 0.25s ease;
+  transition: width var(--arrive) var(--ease);
 }
 .engine.ready .engine-bar span { background: var(--ok); }
 .engine.stored .engine-bar span { background: var(--accent); }
@@ -146,6 +150,7 @@ h1 em { font-style: italic; color: var(--accent); }
   cursor: pointer;
 }
 .theme:hover { color: var(--ink); border-color: var(--accent); }
+.theme { transition: color var(--quick) var(--ease), border-color var(--quick) var(--ease); }
 
 /* ---------------------------------------------------------------- layout */
 
@@ -187,7 +192,7 @@ h1 em { font-style: italic; color: var(--accent); }
   padding: 0.75rem 0.85rem;
   font: 1rem/1.35 var(--serif);
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s, transform 0.15s;
+  transition: border-color var(--quick) var(--ease), background var(--quick) var(--ease), transform var(--quick) var(--ease);
 }
 .question-list button::before {
   content: counter(q, upper-roman);
@@ -294,6 +299,10 @@ h1 em { font-style: italic; color: var(--accent); }
   box-shadow: var(--shadow);
 }
 .table-wrap:empty { display: none; }
+/* A new answer arrives; it does not blink in. */
+.table-wrap > * { animation: arrive var(--arrive) var(--ease); }
+@keyframes arrive { from { opacity: 0; transform: translateY(4px); } }
+.layout.tracing .trace-inner { animation: arrive var(--arrive) var(--ease); }
 
 table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
 th {
@@ -330,6 +339,15 @@ td.trace-cell { text-align: right; }
   color: var(--mute);
   font-family: var(--serif);
 }
+
+.failed {
+  margin: 0;
+  padding: 1rem 1.1rem;
+  border-left: 3px solid var(--oxblood);
+  background: var(--panel);
+}
+.failed p { margin: 0 0 0.5rem; font-family: var(--serif); color: var(--ink); }
+.failed pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 0.82rem/1.5 var(--mono); color: var(--mute); }
 
 /* ---------------------------------------------------------------- trace */
 
@@ -433,6 +451,8 @@ td.trace-cell { text-align: right; }
   .layout, .layout.tracing { grid-template-columns: 1fr; padding: 1rem; }
   .masthead { padding: 2.2rem 1rem 1.2rem; }
   .kicker { padding-right: 6rem; line-height: 1.4; }
+  /* The row of questions scrolls sideways; the fade says there is more. */
+  .question-list.more-right { mask-image: linear-gradient(to right, #000 calc(100% - 4rem), transparent); }
   .question-list { grid-auto-flow: column; grid-auto-columns: 78%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 0.4rem; }
   .question-list li { scroll-snap-align: start; }
   .question-list button { height: 100%; }
@@ -444,9 +464,14 @@ td.trace-cell { text-align: right; }
   .layout.tracing { padding-bottom: 50vh; }
 }
 
+@media (max-width: 32rem) {
+  .kicker-sub { display: none; }
+}
+
 @media (pointer: coarse) {
   #run, .own, details > summary { min-height: 44px; }
-  .theme::after { content: ""; position: absolute; inset: -8px -4px; }
+  .theme { min-height: 44px; top: 0.9rem; }
+  summary .hint { display: none; }
   .close { min-width: 44px; min-height: 44px; }
   .licence { position: relative; }
   .licence::after { content: ""; position: absolute; inset: -12px -6px; }
@@ -455,7 +480,7 @@ td.trace-cell { text-align: right; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; }
+  * { transition: none !important; animation: none !important; }
 }
 
 .running { color: var(--accent); font-style: italic; }

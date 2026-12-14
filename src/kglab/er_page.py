@@ -186,7 +186,8 @@ def render(er_dir: Path) -> str:
 <body class="ontology">
 <header class="masthead">
   <div class="mast-inner">
-    <p class="kicker"><a href="../">kg-grounding-lab · graph explorer</a> · proposed merges</p>
+    <p class="kicker"><a href="../">kg-grounding-lab<span class="kicker-sub">
+      · graph explorer</span></a> · proposed merges</p>
     <h1>Which names are the same organisation?</h1>
     <p class="lede">The sources name one organisation many ways. The resolver proposes
     <strong class="num">{len(groups)}</strong> groups of names that it would merge, covering

@@ -123,3 +123,13 @@ ts	id	event	commit	hash	note	result
 2026-12-14T23:35:55Z	cli-exits	sync	00d52f2	c7c290496cbef551	read the diff: cli.py adds kglab preview (exit 2 without a built site) and the site command prints the preview command; existing exits unchanged; passes	holds
 2026-12-14T23:35:55Z	site-live	sync	00d52f2	4640089316df98f8	read the diff: app.js adds the stored mode (?precomputed, no WebAssembly, or an engine that fails), a first screen that points at question I, a short source cell and a row kept above the sheet on small screens; style.css answers the pass-1 judge (paper contrast token, licence and theme hit areas, header edge, landscape sheet); browser.mjs checks the stored mode; passes desktop and phone	holds
 2026-12-14T23:36:05Z	cli-exits	run	00d52f2	c7c290496cbef551	exit 0, 5.6 s	holds
+2026-12-14T23:50:15Z	site-iris	run	15f7fb0	7e15ed9a9c3f6c74	exit 0, 2.9 s	holds
+2026-12-14T23:50:19Z	site-merges	run	15f7fb0	ac99d87c71510d8f	exit 0, 2 s	holds
+2026-12-14T23:50:24Z	site-iris	sync	15f7fb0	7e15ed9a9c3f6c74	app.js: question-row edge fade (scroll listener), engine errors drawn as div.failed; no change to IRI links, describe view or router. Check passes.	holds
+2026-12-14T23:50:25Z	site-merges	sync	15f7fb0	ac99d87c71510d8f	er_page.py and ontology_page.py: kicker suffix wrapped in span.kicker-sub so it hides on narrow screens; markup only, groups and banner unchanged. Check passes.	holds
+2026-12-14T23:50:29Z	site-traceable	run	15f7fb0	809c94d9119d9023	exit 0, 2 s	holds
+2026-12-14T23:50:31Z	site-live	run	15f7fb0	674917840e3ac145	exit 0, 6.2 s	holds
+2026-12-14T23:50:40Z	site-traceable	run	15f7fb0	809c94d9119d9023	exit 0, 1.9 s	holds
+2026-12-14T23:50:42Z	site-live	run	15f7fb0	674917840e3ac145	exit 0, 6.1 s	holds
+2026-12-14T23:50:52Z	site-traceable	sync	15f7fb0	809c94d9119d9023	question notes reworded (active voice); SPARQL bodies unchanged, digests unchanged. Check passes.	holds
+2026-12-14T23:50:52Z	site-live	sync	15f7fb0	674917840e3ac145	browser.mjs reads the DevTools port from Chrome's stderr line or DevToolsActivePort, waits 30 s, and prints Chrome's stderr if it never opens (CI cold start failed at 10 s). Check passes.	holds
