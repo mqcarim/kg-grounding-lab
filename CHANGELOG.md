@@ -67,6 +67,15 @@ equal by a test, which also requires a CHANGELOG entry.
   (`tools/labelling/label.html`): no network by its content security policy, no score shown, notes kept as
   typed, all-or-nothing import, an export reminder every 50 labels, dates without times. Its pure functions are
   tested under Node, and its export is tested against the evaluator.
+- The graph explorer, `kglab site` (`kglab.site`, `site/`; decision D-011): the whole store, compressed to 792 kB,
+  runs in the browser on Oxigraph's WebAssembly build. Six competency questions are each answered in the page and
+  checked against the digest the Python build stored. Every row traces to its source file, licence and SHA-256.
+  The page also runs your own read-only SPARQL, with `SERVICE` and updates refused. It is published as static
+  files; two builds are byte-identical. The engine files are pinned by SHA-256.
+- Resolvable IRIs: `404.html` forwards `/id/...` and `/vocab/...` to the explorer's description of the resource,
+  and `ont/` (`kglab.ontology_page`) gives every `kgl:` class and property an anchor, with its count in the graph.
+- CI job "explorer": builds the site and checks it in headless Chrome (`site/tests/browser.mjs`) on a desktop and
+  a phone profile. Each answer, trace, refusal and route, and the console, are checked.
 
 ### Fixed
 - The shape mutation check silently skipped every mutant that touched a blank node (every `sh:in` list, `sh:or`

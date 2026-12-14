@@ -33,6 +33,59 @@ test questions; until then it is a proposal ([docs/EVAL_DESIGN.md](docs/EVAL_DES
 No results are reported yet. Every number in this repository so far describes the data, the schema or the tests,
 not the comparison.
 
+## The explorer
+
+**[mqcarim.github.io/kg-grounding-lab](https://mqcarim.github.io/kg-grounding-lab/)**: the whole store, 124,237
+quads (the built graph, the 20,976 quads the rules infer, and the ontology) in a 792 kB download, loaded into your
+browser tab. A WebAssembly build of Oxigraph, the same engine the
+Python pipeline uses, answers SPARQL there, so no server answers your questions.
+
+[![The explorer: a question answered in the browser, with one row traced to the file it came from, its licence and its SHA-256](docs/img/explorer-trace.png)](https://mqcarim.github.io/kg-grounding-lab/)
+
+- **Six competency questions, each checked against the build.** For every answer the page computes a SHA-256 over
+  its rows, in a fixed canonical form. It then compares that digest with the one the Python build stored, and
+  shows "Same answer as the Python build" only when they match.
+- **Every row traces to its source.** Click a row to see the file the row's facts came from: where it was
+  published, its licence, SHA-256, size and retrieval time, and everything that file says about the resource.
+- **Your own SPARQL.** The explorer runs SELECT, ASK, CONSTRUCT and DESCRIBE. It refuses updates and `SERVICE`
+  before the engine sees them, so the page never writes and never reaches the network.
+- **Every IRI of the graph resolves.** `/id/...` and `/vocab/...` open the explorer's description of that resource,
+  and `ont#Term` opens [the ontology page](https://mqcarim.github.io/kg-grounding-lab/ont/), with one anchor per
+  class and property and its count in the graph.
+
+```mermaid
+flowchart LR
+    subgraph build["kglab site (Python, at build time)"]
+        G["graph checked against<br/>the build report's SHA-256"] --> Z["graph.nq.gz<br/>sorted, gzip without timestamp"]
+        G --> D["each question answered<br/>by pyoxigraph, digest stored"]
+    end
+    subgraph tab["Your browser tab"]
+        F["fetch and decompress"] --> H{"SHA-256<br/>matches?"}
+        H -->|yes| W["Oxigraph (WebAssembly)<br/>in a Web Worker"]
+        W --> A["answer, digest<br/>recomputed"]
+        A --> T["row: named graph,<br/>prov:wasDerivedFrom file:<br/>URL, licence, SHA-256"]
+    end
+    Z --> F
+    D -.->|"same digest?"| A
+```
+
+Build and check it locally (Node 22 and Chrome for the check):
+
+```bash
+uv run kglab all --offline                      # the graph
+(cd site && npm ci --ignore-scripts)            # the pinned engine; its two files are checked by SHA-256
+uv run kglab site                               # writes _site/ (two builds are byte-identical)
+uv run python -m http.server -d _site 8000      # module workers need HTTP, not file://
+node site/tests/browser.mjs --dir _site --phone # headless Chrome: every answer, trace, refusal and route
+```
+
+**Limits.** The page is a snapshot of the committed build, not a live view. Co-financier, borrower and most
+implementer names appear as each source writes them: they are merged only after the merge rules are measured
+against hand-labelled pairs ([D-010](docs/DECISIONS.md)). GitHub Pages cannot rewrite paths, so an IRI reaches its
+description through `404.html`. A linked-data client that asks for RDF by content negotiation therefore gets a 404;
+the RDF is in `graph.nq.gz` and [`ontology/`](ontology/). The decision record is
+[D-011](docs/DECISIONS.md).
+
 ## The graph so far
 
 ```mermaid
@@ -148,8 +201,9 @@ Every pull request and every push to `main` runs these in CI ([`.github/workflow
 | Graph | `kglab all --offline` on Ubuntu and Windows: the full graph passes SHACL, and its N-Quads hash and counts match the committed build report |
 | Ontology | OWL 2 DL profile and the ROBOT quality report |
 | Shape mutation | Every SHACL constraint, deleted, weakened or inverted, is caught by a test case |
-| Logic mutation | 147 hand-written mutants of the validator, materialiser, store, command line, fetcher, raw cache, normalisers, privacy filter, organisation registry, graph builder, pipeline, SPARQL endpoint, entity resolution, its evaluator and the distribution check are all caught |
+| Logic mutation | 192 hand-written mutants of the validator, materialiser, store, command line, fetcher, raw cache, normalisers, privacy filter, organisation registry, graph builder, pipeline, SPARQL endpoint, entity resolution, its evaluator, the explorer's build, its SPARQL guard, term writer and digest, and the distribution check are all caught |
 | Package | The wheel carries the ontology and validates without a checkout; the source distribution holds nothing private |
+| Explorer | `kglab site`, then headless Chrome on a desktop and a phone profile: every answer matches the build's digest, a trace shows source, licence and SHA-256, updates and `SERVICE` are refused, IRIs resolve, the console stays clean |
 | Secrets | gitleaks over the full history |
 
 ## Repository map
@@ -159,6 +213,7 @@ Every pull request and every push to `main` runs these in CI ([`.github/workflow
 | [`ontology/`](ontology/) | The OWL ontology, SKOS vocabularies, SHACL shapes and materialisation rules |
 | [`src/kglab/`](src/kglab/) | The `kglab` package: fetcher, normalisers, graph builder, validator, store, materialiser, SPARQL endpoint, entity resolution and its evaluator, command line |
 | [`tools/labelling/`](tools/labelling/) | The offline labelling tool for the entity-resolution gold set |
+| [`site/`](site/) | The explorer: its page, questions, pinned engine and the headless-Chrome check |
 | [`tests/`](tests/) | The test suite; [`tests/cq/`](tests/cq/) holds the competency questions |
 | [`scripts/`](scripts/) | Mutation checks, the distribution check and the data profiles |
 | [`config/`](config/) | The study scope (regions, countries, sectors, sources) and the organisation registry |

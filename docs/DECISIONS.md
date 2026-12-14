@@ -383,6 +383,42 @@ sample id, so labels carry over. Labelling follows [LABELLING_GUIDE.md](LABELLIN
   for unlabelled records. Pairs that share a record are not independent, so the intervals are somewhat too
   narrow.
 
+## D-011 The graph explorer: static, in the browser, checked against the build. *Adopted 2026-12-15.*
+
+A reader should be able to ask the graph a question and check where the answer came from without installing
+anything. Three ways were considered:
+
+| Option | For | Against |
+|---|---|---|
+| A hosted SPARQL endpoint | Any query, any size | A server to pay for, run and keep up; the repository's own CI cannot check what it serves |
+| Pre-rendered answers | No engine in the page | Nothing beyond the stored questions; a reader cannot test a doubt with a query of their own |
+| **The store in the browser** | Any read query; free on GitHub Pages; CI checks the published files themselves | A download (792 kB compressed) and about 310 MB of WebAssembly memory |
+
+**Chosen: the store in the browser**, with the same engine as the pipeline (Oxigraph 0.5.14: pyoxigraph at build
+time, its npm WebAssembly build in the page), so both read SPARQL the same way. The rules that keep it honest:
+
+1. **The graph is the checked one.** `kglab site` refuses to publish unless the store's N-Quads hash and quad count
+   match the committed build report. The page refuses to load a download whose SHA-256 differs from the manifest.
+2. **The answers are the build's.** Each question's answer is reduced to a canonical form: one line per row, each
+   cell in N-Triples, the unordered `graphs` lists sorted, and the lines sorted by code point. The build stores the
+   SHA-256 of that form, and the page recomputes it. A JavaScript port of the term writer and the digest is tested
+   for parity with the Python one, under Hypothesis, through a Node bridge.
+3. **The page reads and never reaches out.** Only SELECT, ASK, CONSTRUCT and DESCRIBE run. `SERVICE` is refused
+   before the engine sees the query, because the WebAssembly build answers `SERVICE SILENT` with an empty row
+   instead of an error. The Content Security Policy allows no inline script and connections only to the page's own
+   origin.
+4. **The engine is pinned.** `site/vendor.json` holds the SHA-256 of the two engine files, and a build with any
+   other file stops. A Dependabot bump of the engine therefore fails until the pins are updated by hand.
+5. **Names stay as written.** The trace and the answers show an organisation's name as the source writes it
+   wherever D-009 left the mention unresolved. Merging waits for the gold-labelled evaluation (D-010).
+6. **IRIs resolve without a server.** Pages has no rewrites. Every `/id/...` and `/vocab/...` path therefore
+   reaches `404.html`, whose script (allowed by its hash alone) forwards to the explorer's description of that IRI.
+   The cost: such a path answers with status 404 before forwarding, so content negotiation for RDF is not offered.
+   The page says so. A later host with rewrites could serve Turtle at the same IRIs without changing them.
+
+**Rejected:** a JavaScript SPARQL engine (Comunica). It is a different implementation, so an answer that differed
+from the build would not show which side was wrong.
+
 ---
 
 ## Proposed for the owner's decision (Phase 3 pre-registration)
