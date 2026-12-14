@@ -33,6 +33,23 @@ equal by a test, which also requires a CHANGELOG entry.
   record, typed, as JSON Lines, with the raw file it came from, plus the codes those records use. CI can build
   the full-scope graph from them without the raw cache. 515 World Bank projects and 889 IATI activities; every
   row round-trips exactly through the codec.
+- Organisation registry (`config/organisations.toml`, `kglab.organisations`, decision D-009): the six reporting
+  institutions and funds, their IATI references, and the rules that sort World Bank financing lines into the
+  Bank's own windows, generic categories and co-financiers.
+- Graph builder (`kglab.build`): the normalised tables as RDF, one named graph per raw file, with PROV-O for
+  each graph (source URL, licence, SHA-256, size, retrieval time), qualified participations, classifications,
+  financing and milestones, code-list concepts, and exact organisation matches in `graph:er`. Every mapping
+  rule is in D-009; every value it does not store is counted in the build report. Output is sorted N-Quads, so
+  the same tables give byte-identical output on every OS.
+- `kglab all --offline`: normalised tables → graph → SHACL validation → on-disk Oxigraph store with
+  materialised inferences, writing `data/build/build-report.json` (committed: CI rebuilds on Ubuntu and
+  Windows and fails if the N-Quads hash or any count differs). Full scope: 1,404 projects, 102,081 quads in 38
+  graphs, 0 violations, 0 warnings.
+- `kglab query` (SPARQL to CSV) and `kglab serve`: a read-only SPARQL 1.1 Protocol endpoint on localhost. The
+  store is opened read-only, the update operation is refused (403), and so is any query that uses `SERVICE`
+  (pyoxigraph would otherwise make outbound HTTP requests), including keywords spelt with `\u` escapes.
+- IATI commitment providers: ADB names no funding organisation, only the provider of each commitment, so where
+  an activity names no funder its commitment providers stand in (530 of 557 in-scope ADB activities; D-009).
 - SHACL cases: one generated per property, from the ontology's `rdfs:domain`, so every domain-shape target is
   tested on its own; cases for the provenance nodes the store and rules engine write; datatype cases.
 
@@ -45,6 +62,8 @@ equal by a test, which also requires a CHANGELOG entry.
   cap; mutants for the distribution check.
 - Private working inputs moved under `docs/_input/` (ignored); the distribution check allows in `docs/` only the
   documents `pyproject.toml` lists.
+- `kglab fetch --sources` accepted any name and fetched nothing for an unknown one, exiting 0; names are now
+  checked against the known sources.
 
 ## [0.2.0] - 2026-12-14
 

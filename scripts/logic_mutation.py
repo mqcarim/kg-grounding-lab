@@ -50,6 +50,14 @@ WB = "src/kglab/normalise/worldbank.py"
 IATI = "src/kglab/normalise/iati.py"
 PRIVACY = "src/kglab/normalise/privacy.py"
 TABLES = "src/kglab/tables.py"
+BUILD = "src/kglab/build.py"
+ORGS = "src/kglab/organisations.py"
+PIPE = "src/kglab/pipeline.py"
+SERVE = "src/kglab/serve.py"
+T_BUILD = ("tests/test_build.py",)
+T_ORGS = ("tests/test_organisations.py", "tests/test_build.py")
+T_PIPE = ("tests/test_pipeline.py",)
+T_SERVE = ("tests/test_serve.py", "tests/test_pipeline.py")
 T_WB = "tests/normalise"
 T_SHACL = "tests/test_shacl.py"
 T_MAT = "tests/test_materialise.py"
@@ -208,6 +216,59 @@ MUTANTS = [
         'return name.startswith("docs/") and name not in docs',
         "return False",
         ("tests/test_check_dist.py",),
+    ),
+    # ---------------------------------------------------------------- the builder
+    Mutant(BUILD, '"Active": "2", "Closed": "4"', '"Active": "4", "Closed": "2"', T_BUILD),
+    Mutant(BUILD, '"F": "ea-FI"', '"F": "ea-C"', T_BUILD),
+    Mutant(BUILD, "if t.percent > _HUNDRED:", "if False:", T_BUILD),
+    Mutant(BUILD, "if net < 0:", "if False:", T_BUILD),
+    Mutant(BUILD, "nets[(t.kind, t.currency)] += t.value", "nets[(t.kind, t.currency)] = t.value", T_BUILD),
+    Mutant(BUILD, "org.group == reporter_group", "org.group != reporter_group", T_BUILD),
+    Mutant(BUILD, 'return "borrower" if o.type == _GOVERNMENT else None', 'return "borrower"', T_BUILD),
+    Mutant(BUILD, "if code not in names:", "if False:", T_BUILD),
+    Mutant(BUILD, "key=lambda kv: (-kv[1], kv[0])", "key=lambda kv: (kv[1], kv[0])", T_BUILD),
+    Mutant(BUILD, "if len(self.ds.graph(graph)) == 0:", "if False:", T_BUILD),
+    Mutant(BUILD, "        if c.iri in self.defined:\n            return False", "", T_BUILD),
+    Mutant(
+        BUILD,
+        'self.resolutions[self.mention(w, "lender", name, None)] = (reporter, SOURCE_METHOD)',
+        'self.mention(w, "lender", name, None)',
+        T_BUILD,
+    ),
+    Mutant(BUILD, "if row is None or row.parent is None:", "if row is None:", T_BUILD),
+    Mutant(BUILD, "if not first:\n            return", "if False:\n            return", T_BUILD),
+    Mutant(
+        BUILD,
+        'if a.commitment_providers and not any(o.role == "funding" for o in orgs):',
+        "if a.commitment_providers:",
+        T_BUILD,
+    ),
+    Mutant(IATI, 'kind_el.get("code") != _COMMITMENT or provider is None', "provider is None", (T_WB,)),
+    Mutant(ORGS, "if name in self.generic_names:", "if False:", T_ORGS),
+    Mutant(ORGS, "or name.startswith(self.own_prefixes)", "", T_ORGS),
+    Mutant(ORGS, "if source in o.reports:", "if True:", T_ORGS),
+    # ---------------------------------------------------------------- the pipeline and the endpoint
+    Mutant(PIPE, "if t.scope_sha256 != scope.sha256:", "if False:", T_PIPE),
+    Mutant(PIPE, "if not report.passes(max_violations):", "if False:", T_PIPE),
+    Mutant(PIPE, "if store_dir.exists():\n        shutil.rmtree(store_dir)", "", T_PIPE),
+    Mutant(PIPE, "    materialise.materialise(store)\n", "", T_PIPE),
+    Mutant(SERVE, "return ox.Store.read_only(str(store_dir))", "return ox.Store(str(store_dir))", T_SERVE),
+    Mutant(SERVE, "use_default_graph_as_union=True", "use_default_graph_as_union=False", T_SERVE),
+    Mutant(SERVE, 'if "update" in params:', "if False:", T_SERVE),
+    Mutant(SERVE, "if length > MAX_BODY:", "if False:", T_SERVE),
+    Mutant(SERVE, "if uses_service(text):", "if False:", T_SERVE),
+    Mutant(SERVE, "for t in (text, _ESCAPE.sub(_decode, text))", "for t in (text,)", T_SERVE),
+    Mutant(
+        SERVE,
+        "for t in (text, _ESCAPE.sub(_decode, text))",
+        "for t in (_ESCAPE.sub(_decode, text),)",
+        T_SERVE,
+    ),
+    Mutant(SERVE, 'service(?![\\w:.-])", re.IGNORECASE)', 'service(?![\\w:.-])")', T_SERVE),
+    Mutant(SERVE, "|#[^\\n\\r]*", "", T_SERVE),
+    Mutant(SERVE, "(?<![\\w?$:.-])service", "service", T_SERVE),
+    Mutant(
+        SERVE, "if not (declared.isascii() and declared.isdigit()):", "if not declared.isdigit():", T_SERVE
     ),
     Mutant(DIST, ' or fnmatch("/" + name, p)', "", ("tests/test_check_dist.py",)),
     Mutant(DIST, "if not any(fnmatch(n, g) for n in names)", "if False", ("tests/test_check_dist.py",)),
