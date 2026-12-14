@@ -100,3 +100,26 @@ ts	id	event	commit	hash	note	result
 2026-12-14T23:14:38Z	site-merges	sync	e03f4ea	89c9768c333c40f8	read the diff: the table header string is split over lines; output unchanged	holds
 2026-12-14T23:21:25Z	site-live	run	3edf6eb	31b1a74530191008	exit 0, 7 s	holds
 2026-12-14T23:21:32Z	site-live	sync	3edf6eb	31b1a74530191008	read the diff: style.css only (pass 1 structure: type floor 12px, 44px touch targets on coarse pointers, rail narrows and the source column hides while tracing, ontology and trace names wrap inside their columns, skip link hidden in place); passes desktop and phone	holds
+2026-12-14T23:34:19Z	site-stored	add	00d52f2	498b98365ee26a95	without its engine the page answers the stored questions from answers.json: the build pins it by SHA-256 in the manifest; every cell is the one terms.js makes from the engine's own answer; each answer hashes to the build's digest; it carries the provenance of every graph the rows cite; only SELECT questions are stored; and kglab preview serves the site as Pages does (404.html for a missing path, JavaScript and WebAssembly types)	unchecked
+2026-12-14T23:34:19Z	site-stored	run	00d52f2	498b98365ee26a95	exit 0, 3.7 s	holds
+2026-12-14T23:35:00Z	site-stored	mutate	00d52f2	498b98365ee26a95	killed 8, survived 0, invalid 0. 8 planted. Report in verify/mutation/site-stored.txt	killed 8 of 8
+2026-12-14T23:35:06Z	site-graph-pin	run	00d52f2	498b98365ee26a95	exit 0, 2.6 s	holds
+2026-12-14T23:35:09Z	site-answers	run	00d52f2	f03eaf56ef8768c7	exit 0, 5.1 s	holds
+2026-12-14T23:35:14Z	site-traceable	run	00d52f2	43964b068de9eb15	exit 0, 2 s	holds
+2026-12-14T23:35:16Z	site-offline	run	00d52f2	aa718a919c68154b	exit 0, 2.2 s	holds
+2026-12-14T23:35:18Z	site-folder	run	00d52f2	498b98365ee26a95	exit 0, 2.6 s	holds
+2026-12-14T23:35:21Z	site-live	run	00d52f2	4640089316df98f8	exit 0, 6.8 s	holds
+2026-12-14T23:35:28Z	er-clusters	run	00d52f2	f39db9985b8521b1	exit 0, 2.5 s	holds
+2026-12-14T23:35:30Z	er-estimate	run	00d52f2	d8a00d49c3cda1e1	exit 0, 2.1 s	holds
+2026-12-14T23:35:32Z	cli-exits	run	00d52f2	c7c290496cbef551	exit 0, 5.8 s	holds
+2026-12-14T23:35:38Z	site-iris	run	00d52f2	4362914fb7d8f5b9	exit 0, 2.7 s	holds
+2026-12-14T23:35:41Z	site-merges	run	00d52f2	89c9768c333c40f8	exit 0, 2 s	holds
+2026-12-14T23:35:43Z	site-stored	run	00d52f2	498b98365ee26a95	exit 0, 3.6 s	holds
+2026-12-14T23:35:52Z	site-graph-pin	sync	00d52f2	498b98365ee26a95	read the diff: site.py adds the stored answers (precomputed, cell, answers.json pinned in the manifest) and the preview server; the graph check, dump, digests, router and pages are unchanged; the check passes	holds
+2026-12-14T23:35:53Z	site-answers	sync	00d52f2	f03eaf56ef8768c7	read the diff: site.py adds the stored answers (precomputed, cell, answers.json pinned in the manifest) and the preview server; the graph check, dump, digests, router and pages are unchanged; the check passes	holds
+2026-12-14T23:35:53Z	site-traceable	sync	00d52f2	43964b068de9eb15	read the diff: site.py adds the stored answers (precomputed, cell, answers.json pinned in the manifest) and the preview server; the graph check, dump, digests, router and pages are unchanged; the check passes	holds
+2026-12-14T23:35:54Z	site-iris	sync	00d52f2	4362914fb7d8f5b9	read the diff: site.py adds the stored answers (precomputed, cell, answers.json pinned in the manifest) and the preview server; the graph check, dump, digests, router and pages are unchanged; the check passes	holds
+2026-12-14T23:35:54Z	site-folder	sync	00d52f2	498b98365ee26a95	read the diff: build_site also writes answers.json and pins it in the manifest; the whole-build test lists and checks it; two builds stay byte-identical; passes	holds
+2026-12-14T23:35:55Z	cli-exits	sync	00d52f2	c7c290496cbef551	read the diff: cli.py adds kglab preview (exit 2 without a built site) and the site command prints the preview command; existing exits unchanged; passes	holds
+2026-12-14T23:35:55Z	site-live	sync	00d52f2	4640089316df98f8	read the diff: app.js adds the stored mode (?precomputed, no WebAssembly, or an engine that fails), a first screen that points at question I, a short source cell and a row kept above the sheet on small screens; style.css answers the pass-1 judge (paper contrast token, licence and theme hit areas, header edge, landscape sheet); browser.mjs checks the stored mode; passes desktop and phone	holds
+2026-12-14T23:36:05Z	cli-exits	run	00d52f2	c7c290496cbef551	exit 0, 5.6 s	holds
