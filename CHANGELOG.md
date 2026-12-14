@@ -76,6 +76,8 @@ equal by a test, which also requires a CHANGELOG entry.
   and `ont/` (`kglab.ontology_page`) gives every `kgl:` class and property an anchor, with its count in the graph.
 - CI job "explorer": builds the site and checks it in headless Chrome (`site/tests/browser.mjs`) on a desktop and
   a phone profile. Each answer, trace, refusal and route, and the console, are checked.
+- CI job "pages": on a push to `main`, once every other job has passed, it publishes the site the explorer job
+  checked to GitHub Pages.
 
 ### Fixed
 - The shape mutation check silently skipped every mutant that touched a blank node (every `sh:in` list, `sh:or`
