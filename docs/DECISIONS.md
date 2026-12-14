@@ -196,6 +196,59 @@ projects; it is outside the sector scope, so no scope decision depends on it.
 **Rejected:** using `sector1` .. `sector5` first. They cover at most five sectors, carry a code only in `sector5`, and
 use labels that changed over time.
 
+## D-009 Organisations, roles and the builder's mapping rules. *Adopted 2026-12-14.*
+
+The builder (`kglab.build`) turns the normalised tables into the graph. Every place where a source value has
+to be interpreted is listed here, with how often the rule applied on the full scope (`data/build/build-report.json`
+records each count; `scripts/profile_iati.py` and `scripts/profile_worldbank.py` reproduce the source counts).
+
+**Registry.** `config/organisations.toml` lists the organisations known before entity resolution: the five
+reporting institutions (World Bank, AfDB, ADB, EBRD, GCF) and the African Development Fund, which belongs to
+the AfDB group. A mention resolves to one of them only by an exact rule, with probability 1, recorded in
+`graph:er` with its method (the deterministic step of D-007):
+- `iati-ref-crosswalk-1`: the mention's IATI organisation reference is one the registry lists (1,426 mentions);
+- `source-crosswalk-1`: a World Bank financing line names one of the Bank's own windows (530 mentions).
+
+Every other mention stays unresolved, for the probabilistic step, which is measured against the gold set.
+
+**Roles.**
+
+| Source value | Role in the graph | Count in scope |
+|---|---|---|
+| IATI funding organisation (role 1) of the reporting group | lender | AfDB 145, EBRD 134, GCF 40 |
+| IATI funding organisation from outside the reporting group | co-financier | AfDB 74 |
+| No funding organisation named: the `provider-org` of each commitment, by the same two rules | lender or co-financier | ADB 530 of 557 activities (the other 27 have no commitment) |
+| IATI accountable organisation (role 2) | accountable | ADB 557 |
+| IATI extending organisation (role 3) of type 10, government | borrower | AfDB 87 (87 of 87) |
+| IATI extending organisation of another type | not stored, counted | 0 |
+| IATI implementing organisation (role 4) | implementing | 1,162 |
+| World Bank financing line naming the Bank's own window (`Ida Credit`, `Ibrd Loan`, ...) | lender, resolved to the World Bank | 530 |
+| World Bank financing line naming a category, not an organisation (23 names, such as `Borrower/Recipient`, `Trust Funds`) | not stored, counted | 389 lines |
+| Any other World Bank financing line | co-financier | 217 |
+| World Bank `borrower`, `impagency` | borrower, implementing | 277, 283 |
+
+ADB names no funding organisation at all: it names itself as accountable and as the provider of every
+commitment. Without the provider rule, no ADB activity would have a lender, and "who financed this project?"
+would have no answer in the graph for a third of the projects. The rule uses only what ADB publishes, and it
+applies only where no funding organisation is named, so it changes nothing for the other publishers.
+
+**Other values the builder interprets.**
+- World Bank status is mapped to the IATI ActivityStatus code that matches it (Active → 2 implementation,
+  Closed → 4 post-completion, Pipeline → 1, Dropped → 5); the Bank's own status is kept beside it.
+- World Bank environmental category `F` is read as FI (financial intermediary): the API writes FI as `F`,
+  and the Bank's documented categories are A, B, C and FI (12 projects). `U` is undocumented and not stored
+  (10 projects).
+- A theme share over 100% is a source error: the classification is kept and the share is not stored (1
+  project: P177140, "Energy" at 101%).
+- A World Bank sector share without a code, and a code never published with a name, are not stored (9 and 1).
+- IATI transactions are netted per flow type and currency. A net below zero (more reversals than flows in
+  the file) would not be stored; none occurs in scope.
+- A World Bank concept (sector, theme, instrument) is defined once, in the graph of the first page that uses
+  it. A sector's label is its most frequent name; the other names become `skos:altLabel`.
+
+**Not modelled yet.** IATI document links (the document tier of D-001 comes later in Phase 2) and the amount of
+each World Bank financing line (the project's total commitment is stored).
+
 ---
 
 ## Proposed for the owner's decision (Phase 3 pre-registration)
