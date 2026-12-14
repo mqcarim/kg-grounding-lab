@@ -5,10 +5,14 @@ from __future__ import annotations
 import base64
 import gzip
 import hashlib
+import http.server
 import json
 import re
 import shutil
 import subprocess
+import threading
+import urllib.error
+import urllib.request
 from pathlib import Path
 from urllib.parse import quote
 
@@ -50,6 +54,7 @@ def make_store() -> ox.Store:
         ox.Quad(
             PROJECT, _n("http://purl.org/dc/terms/title"), ox.Literal("Grid\tline", language="en"), SRC_GRAPH
         ),
+        ox.Quad(SRC_GRAPH, RDF_TYPE, _n(f"{KGL}AssertionGraph"), PROV),
         ox.Quad(SRC_GRAPH, _n(f"{PROVNS}wasDerivedFrom"), FILE, PROV),
         ox.Quad(FILE, RDF_TYPE, _n(site.SOURCE_FILE), PROV),
         ox.Quad(FILE, _n(f"{DCAT}downloadURL"), _n("https://example.org/file.json"), PROV),
@@ -339,6 +344,7 @@ def test_the_site_is_written_whole_and_twice_the_same(
     assert names == [
         ".nojekyll",
         "404.html",
+        "answers.json",
         "er/index.html",
         "graph.nq.gz",
         "index.html",
@@ -361,6 +367,18 @@ def test_the_site_is_written_whole_and_twice_the_same(
         "rows": 1,
         "sha256": built.answers["projects"].sha256,
     }
+    stored_bytes = (out / "answers.json").read_bytes()
+    assert manifest["precomputed"] == {
+        "path": "answers.json",
+        "sha256": hashlib.sha256(stored_bytes).hexdigest(),
+        "bytes": len(stored_bytes),
+    }
+    stored = json.loads(stored_bytes)
+    assert stored["questions"]["projects"]["vars"] == ["project", "title", "g"]
+    (row,) = stored["questions"]["projects"]["rows"]
+    graph = row[2]["v"]
+    assert row[2] == {"k": "NamedNode", "v": graph, "s": f"<{graph}>"}
+    assert set(stored["prov"]) == {graph}  # the provenance of exactly the graphs the answers cite
     first = {n: (out / n).read_bytes() for n in names}
     site.build_site(store, i, out)
     assert {n: (out / n).read_bytes() for n in names} == first
@@ -525,3 +543,64 @@ def test_the_router_sends_an_iri_to_its_description(path: str, target: str | Non
     )
     done = subprocess.run([NODE, "-e", harness, path], capture_output=True, text=True, check=True, timeout=30)
     assert json.loads(done.stdout) == target
+
+
+# ------------------------------------------------------------------ stored answers and preview
+
+
+def test_a_cell_is_written_as_the_page_writes_it() -> None:
+    assert site.cell(None) is None
+    assert site.cell(ox.NamedNode("http://e/a")) == {"k": "NamedNode", "v": "http://e/a", "s": "<http://e/a>"}
+    assert site.cell(ox.Literal("x", language="en")) == {"k": "Literal", "v": "x", "l": "en", "s": '"x"@en'}
+    n = ox.Literal("5", datatype=ox.NamedNode("http://www.w3.org/2001/XMLSchema#integer"))
+    assert site.cell(n) == {"k": "Literal", "v": "5", "d": n.datatype.value, "s": str(n)}
+    b = site.cell(ox.BlankNode("b1"))
+    assert b is not None and b["k"] == "BlankNode" and b["s"] == "_:b1"
+
+
+def test_the_stored_answers_carry_the_provenance_of_aggregate_rows(tmp_path: Path) -> None:
+    store = make_store()
+    g1, g2 = (ox.NamedNode(f"{BASE}id/graph/src-{n}") for n in ("a", "b"))
+    prov = ox.NamedNode(site.PROV_GRAPH)
+    for g in (g1, g2):
+        store.add(ox.Quad(g, RDF_TYPE, ox.NamedNode(f"{KGL}AssertionGraph"), prov))
+    both = f"{g2.value} {g1.value}"
+    q = site.Question("agg", "t", "n", 'SELECT ?graphs WHERE {} VALUES ?graphs { "' + both + '" }')
+    stored = site.precomputed(store, [q])
+    prov_records = stored["prov"]
+    assert isinstance(prov_records, dict)
+    assert sorted(prov_records) == sorted([g1.value, g2.value])
+
+
+def test_preview_serves_404_html_for_a_missing_path_as_pages_does(tmp_path: Path) -> None:
+    (tmp_path / "index.html").write_text("home", encoding="utf-8")
+    (tmp_path / "404.html").write_text("router", encoding="utf-8")
+    (tmp_path / "e.wasm").write_bytes(b"\0asm")
+    (tmp_path / "app.js").write_text("export {};", encoding="utf-8")
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), site.pages_handler(tmp_path))
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    base = f"http://127.0.0.1:{server.server_address[1]}"
+    try:
+        with urllib.request.urlopen(f"{base}/") as r:
+            assert r.read() == b"home"
+        with urllib.request.urlopen(f"{base}/e.wasm") as r:
+            assert r.headers["Content-Type"] == "application/wasm"
+        with urllib.request.urlopen(f"{base}/app.js") as r:  # a module script needs a JavaScript type
+            assert r.headers["Content-Type"] == "text/javascript"
+        with pytest.raises(urllib.error.HTTPError) as caught:
+            urllib.request.urlopen(f"{base}/id/organisation/x")
+        assert caught.value.code == 404 and caught.value.read() == b"router"
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+def test_only_select_questions_are_stored() -> None:
+    ask = site.Question("ask", "t", "n", "ASK { ?s ?p ?o }")
+    with pytest.raises(site.SiteError, match="only SELECT"):
+        site.precomputed(make_store(), [ask])
+
+
+def test_preview_refuses_a_folder_with_no_site(tmp_path: Path) -> None:
+    assert cli.main(["preview", "--dir", str(tmp_path)]) == 2

@@ -29,7 +29,7 @@ async function engineAnswer(nquads, sparql) {
   const json = JSON.parse(s.query(sparql, { use_default_graph_as_union: true, results_format: "application/sparql-results+json" }));
   const vars = json.head.vars;
   const rows = json.results.bindings.map((b) => vars.map((v) => terms.fromJson(b[v])));
-  return { vars, rows: rows.length, sha256: await canon.digest(vars, rows), quads: s.size };
+  return { vars, rows: rows.length, cells: rows, sha256: await canon.digest(vars, rows), quads: s.size };
 }
 
 const calls = {

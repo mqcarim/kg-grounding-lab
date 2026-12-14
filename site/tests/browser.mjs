@@ -359,6 +359,20 @@ try {
     report.not_found = await until("document.body && document.body.innerText.includes('nothing at this address')", 10000);
   }
 
+  // without the engine: the stored answers, each hashed against the build's digest, and the trace still works
+  await send("Page.navigate", { url: new URL(`?precomputed#${first}`, url).href });
+  report.stored = await until("window.__explorer && window.__explorer.mode === 'stored' && document.querySelector('.badge') && { why: window.__explorer.why, badge: document.querySelector('.badge').textContent, rows: document.querySelectorAll('#table-wrap tbody tr').length }", 30000);
+  check(/Matches the build's digest/.test(report.stored.badge) && report.stored.rows > 0, `stored answers: ${JSON.stringify(report.stored)}`);
+  check(!(await js("!!document.querySelector('#engine-fill') && performance.getEntriesByType('resource').some((r) => /graph\\.nq\\.gz|web_bg\\.wasm/.test(r.name))")), "the stored mode still downloaded the graph or the engine");
+  await js("document.querySelector('#table-wrap tbody tr').click()");
+  report.stored.trace = await until("(() => { const s = document.querySelector('#trace-body .sha'); return s && s.textContent })()", 10000);
+  check(/^[0-9a-f]{64}$/.test(report.stored.trace), `the stored mode's trace shows no SHA-256: ${report.stored.trace}`);
+  await shot(`${report.profile}-stored`);
+  await js("document.getElementById('own').click()");
+  await js("document.getElementById('run').click()");
+  report.stored.own = await until("(() => { const p = document.querySelector('#table-wrap .empty'); return p && p.textContent })()", 10000);
+  check(/need the query engine/.test(report.stored.own), `the stored mode's own query: ${report.stored.own}`);
+
   // the ontology's IRIs resolve to its page: every class and property has an anchor
   await send("Page.navigate", { url: new URL("ont/#Project", url).href });
   report.ontology = await until(

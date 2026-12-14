@@ -6,6 +6,7 @@ Each command is a thin wrapper: parsing and printing here, policy in pure functi
 from __future__ import annotations
 
 import argparse
+import http.server
 import json
 import sys
 from collections.abc import Callable, Sequence
@@ -248,7 +249,22 @@ def _site(args: argparse.Namespace) -> int:
     print(f"graph: {built.quads} quads from {built.files} files, {built.gzip_bytes} bytes gzipped")
     for qid, ans in built.answers.items():
         print(f"question {qid}: {ans.rows} rows")
-    print(f"preview: uv run python -m http.server -d {args.out} 8000")
+    print(f"preview: uv run kglab preview --dir {args.out}")
+    return 0
+
+
+def _preview(args: argparse.Namespace) -> int:
+    if not (args.dir / "manifest.json").is_file():
+        print(f"error: no site in {args.dir}; run `kglab site` first", file=sys.stderr)
+        return 2
+    server = http.server.ThreadingHTTPServer((args.host, args.port), site.pages_handler(args.dir))
+    print(f"explorer at http://{args.host}:{server.server_address[1]}/ (Ctrl+C to stop)")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
     return 0
 
 
@@ -300,6 +316,11 @@ def build_parser() -> argparse.ArgumentParser:
     w = sub.add_parser("site", help="build the static graph explorer (runs in the browser; for GitHub Pages)")
     w.add_argument("--out", type=Path, default=site.OUT_DIR)
     w.set_defaults(func=_site)
+    pv = sub.add_parser("preview", help="serve the built explorer on localhost as GitHub Pages would")
+    pv.add_argument("--dir", type=Path, default=site.OUT_DIR)
+    pv.add_argument("--host", default="127.0.0.1")
+    pv.add_argument("--port", type=int, default=8000)
+    pv.set_defaults(func=_preview)
     e = sub.add_parser("er", help="organisation entity resolution: Splink model, clusters, gold candidates")
     how = e.add_mutually_exclusive_group()
     how.add_argument(

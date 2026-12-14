@@ -365,3 +365,23 @@ def test_the_engine_comparison_is_not_empty(fixture_graph: tuple[ox.Store, str])
     store, _ = fixture_graph
     answered = [q.id for q in _engine_questions() if site.answer(store, q).rows > 0]
     assert len(answered) >= 12, answered
+
+
+def test_the_stored_answers_are_the_cells_the_page_builds_from_the_engine(
+    js: Bridge, pinned_engine: None, fixture_graph: tuple[ox.Store, str]
+) -> None:
+    """Without its engine the page shows answers.json: each cell must be the one terms.js makes live."""
+    store, nquads = fixture_graph
+    questions = _engine_questions()
+    stored = site.precomputed(store, questions)["questions"]
+    assert isinstance(stored, dict)
+    for q in questions:
+        got = js("engineAnswer", nquads, q.sparql)
+        mine = stored[q.id]
+        assert mine["vars"] == got["vars"], q.id
+
+        def key(row: object) -> str:
+            return json.dumps(row, sort_keys=True)
+
+        assert sorted(map(key, mine["rows"])) == sorted(map(key, got["cells"])), q.id
+        assert js("digest", mine["vars"], mine["rows"]) == site.answer(store, q).sha256, q.id

@@ -22,11 +22,14 @@ from __future__ import annotations
 import base64
 import gzip
 import hashlib
+import http.server
 import json
 import re
 import shutil
 from dataclasses import dataclass
+from http import HTTPStatus
 from pathlib import Path
+from typing import Any
 
 import pyoxigraph as ox
 
@@ -40,6 +43,7 @@ VENDOR_LICENCES = SITE_DIR / "vendor-licences"
 OUT_DIR = paths.REPO / "_site"
 GENERATOR = "kglab site"
 GRAPH_FILE = "graph.nq.gz"
+ANSWERS_FILE = "answers.json"
 PROV_GRAPH = "https://mqcarim.github.io/kg-grounding-lab/id/graph/prov"
 SOURCE_FILE = "https://mqcarim.github.io/kg-grounding-lab/ont#SourceFile"
 GRAPHS_COLUMN = "graphs"
@@ -213,6 +217,75 @@ def check_graph(kg: Path, report: dict[str, object], store: ox.Store) -> str:
     return digest
 
 
+# ------------------------------------------------------------------ precomputed answers
+
+# What the trace needs about one graph, read from graph:prov exactly as the page's openTrace reads it.
+PROV_QUERY = """PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX dcat: <http://www.w3.org/ns/dcat#>
+PREFIX dct: <http://purl.org/dc/terms/>
+PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
+SELECT ?g ?kind ?file ?url ?licence ?sha ?bytes ?when ?activity WHERE {
+  VALUES ?g { %s }
+  GRAPH <%s> {
+    ?g a ?kind .
+    OPTIONAL { ?g prov:wasGeneratedBy ?activity }
+    OPTIONAL {
+      ?g prov:wasDerivedFrom ?file .
+      ?file dcat:downloadURL ?url ; dct:license ?licence ; kgl:sha256 ?sha ;
+            dcat:byteSize ?bytes ; prov:generatedAtTime ?when .
+    }
+  }
+}"""
+
+
+def cell(term: Cell) -> dict[str, str] | None:
+    """A term in the page's shape (``site/src/terms.js``): kind, value, language or datatype, N-Triples."""
+    if term is None:
+        return None
+    if isinstance(term, ox.Triple):  # an RDF 1.2 triple term: shown, never compared (as in terms.js)
+        return {"k": "Other", "v": str(term), "s": str(term)}
+    out = {"k": type(term).__name__, "v": term.value, "s": str(term)}
+    if isinstance(term, ox.Literal):
+        if term.language:
+            out["l"] = term.language
+        else:
+            out["d"] = term.datatype.value
+    return out
+
+
+def precomputed(store: ox.Store, questions: list[Question]) -> dict[str, object]:
+    """Each question's rows and the provenance of the graphs they cite: the answers without the engine."""
+    answers: dict[str, object] = {}
+    graphs: set[str] = set()
+    for q in questions:
+        result = store.query(q.sparql, use_default_graph_as_union=True)
+        if not isinstance(result, ox.QuerySolutions):
+            msg = f"{q.id}: only SELECT questions are published"
+            raise SiteError(msg)
+        names = [v.value for v in result.variables]
+        rows = []
+        for solution in result:
+            terms = [solution[n] for n in names]
+            rows.append([cell(t) for t in terms])
+            for name, t in zip(names, terms, strict=True):
+                if name == "g" and isinstance(t, ox.NamedNode):
+                    graphs.add(t.value)
+                elif name == GRAPHS_COLUMN and isinstance(t, ox.Literal):
+                    graphs.update(g for g in t.value.split(" ") if g)
+        answers[q.id] = {"vars": names, "rows": rows}
+    prov: dict[str, dict[str, str]] = {}
+    ordered = sorted(graphs)
+    for i in range(0, len(ordered), 200):
+        values = " ".join(f"<{g}>" for g in ordered[i : i + 200])
+        result = store.query(PROV_QUERY % (values, PROV_GRAPH))
+        assert isinstance(result, ox.QuerySolutions)
+        names = [v.value for v in result.variables]
+        for solution in result:
+            record = {n: term.value for n in names if (term := solution[n]) is not None}
+            prov[record["g"]] = record
+    return {"questions": answers, "prov": {g: prov[g] for g in sorted(prov)}}
+
+
 def dump(store: ox.Store) -> bytes:
     """Every quad of the store as N-Quads, one per line, lines sorted: the same bytes on every run."""
     raw = store.dump(format=ox.RdfFormat.N_QUADS) or b""
@@ -307,6 +380,7 @@ def build_site(store: ox.Store, inputs: Inputs, out: Path = OUT_DIR) -> Built:
     questions = read_questions(inputs.questions)
     proposals = er_page.render(inputs.er)
     answers = {q.id: answer(store, q) for q in questions}
+    stored = json.dumps(precomputed(store, questions), ensure_ascii=False, separators=(",", ":")).encode()
     nquads = dump(store)
     packed = compress(nquads)
 
@@ -320,6 +394,11 @@ def build_site(store: ox.Store, inputs: Inputs, out: Path = OUT_DIR) -> Built:
             "bytes": len(nquads),
             "quads": len(store),
             "files": files,
+        },
+        "precomputed": {
+            "path": ANSWERS_FILE,
+            "sha256": hashlib.sha256(stored).hexdigest(),
+            "bytes": len(stored),
         },
         "build": {
             "kg_nquads_sha256": kg_sha,
@@ -351,6 +430,7 @@ def build_site(store: ox.Store, inputs: Inputs, out: Path = OUT_DIR) -> Built:
     for path in sorted(inputs.vendor_licences.iterdir()):
         shutil.copyfile(path, vendor / path.name)
     (out / GRAPH_FILE).write_bytes(packed)
+    (out / ANSWERS_FILE).write_bytes(stored)
     (out / ".nojekyll").write_bytes(b"")
     (out / "404.html").write_bytes(not_found_page().encode("utf-8"))
     ont = out / "ont"
@@ -362,3 +442,39 @@ def build_site(store: ox.Store, inputs: Inputs, out: Path = OUT_DIR) -> Built:
     text = json.dumps(manifest, indent=1, ensure_ascii=False) + "\n"
     (out / "manifest.json").write_bytes(text.encode("utf-8"))
     return Built(len(store), files, len(packed), answers)
+
+
+# ------------------------------------------------------------------ preview
+
+
+TYPES = {
+    ".js": "text/javascript",
+    ".wasm": "application/wasm",
+    ".json": "application/json",
+    ".gz": "application/gzip",
+}
+
+
+def pages_handler(root: Path) -> type[http.server.SimpleHTTPRequestHandler]:
+    """A static server that behaves as GitHub Pages does where the explorer depends on it: a missing path gets
+    404.html with status 404, so an IRI of the graph reaches the router locally too."""
+
+    class Handler(http.server.SimpleHTTPRequestHandler):
+        def __init__(self, *args: Any, **kwargs: Any) -> None:
+            self.extensions_map = {**self.extensions_map, **TYPES}  # set before the request is handled
+            super().__init__(*args, directory=str(root), **kwargs)
+
+        def send_error(self, code: int, message: str | None = None, explain: str | None = None) -> None:
+            page = root / "404.html"
+            if code != HTTPStatus.NOT_FOUND or not page.is_file():
+                super().send_error(code, message, explain)
+                return
+            body = page.read_bytes()
+            self.send_response(HTTPStatus.NOT_FOUND)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            if self.command != "HEAD":
+                self.wfile.write(body)
+
+    return Handler
