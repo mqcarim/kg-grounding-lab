@@ -92,7 +92,8 @@ const check = (ok, what) => {
 // ------------------------------------------------------------------ Chrome and the protocol
 
 const profile = mkdtempSync(join(tmpdir(), "kglab-chrome-"));
-// Port 0: Chrome picks a free port and writes it to DevToolsActivePort, so two runs never collide.
+// Port 0: Chrome picks a free port, so two runs never collide. It prints the browser's socket on stderr
+// ("DevTools listening on ws://...") and writes the port to DevToolsActivePort; either is enough.
 const proc = spawn(chrome, [
   "--headless=new",
   "--remote-debugging-port=0",
@@ -103,19 +104,36 @@ const proc = spawn(chrome, [
   "--disable-gpu",
   "--disable-extensions",
   "about:blank",
-], { stdio: "ignore" });
+], { stdio: ["ignore", "ignore", "pipe"] });
+let chromeErr = "";
+proc.stderr.setEncoding("utf8");
+proc.stderr.on("data", (d) => { chromeErr = (chromeErr + d).slice(-4000); });
+
+function devtoolsPort() {
+  const said = /DevTools listening on ws:\/\/[^:]+:(\d+)\//.exec(chromeErr);
+  if (said) return said[1];
+  try {
+    return readFileSync(join(profile, "DevToolsActivePort"), "utf8").split("\n")[0].trim() || null;
+  } catch {
+    return null;
+  }
+}
 
 async function endpoint() {
-  for (let i = 0; i < 100; i++) {
-    try {
-      const port = readFileSync(join(profile, "DevToolsActivePort"), "utf8").split("\n")[0].trim();
-      const list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
-      const page = list.find((t) => t.type === "page");
-      if (page) return page.webSocketDebuggerUrl;
-    } catch {}
+  // A cold runner can take well over ten seconds to start Chrome.
+  for (let i = 0; i < 300; i++) {
+    if (proc.exitCode !== null) break;
+    const port = devtoolsPort();
+    if (port) {
+      try {
+        const list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+        const page = list.find((t) => t.type === "page");
+        if (page) return page.webSocketDebuggerUrl;
+      } catch {}
+    }
     await sleep(100);
   }
-  throw new Error("Chrome did not open its DevTools port");
+  throw new Error(`Chrome did not open its DevTools port (exit ${proc.exitCode}). Chrome said:\n${chromeErr}`);
 }
 
 const ws = new WebSocket(await endpoint());
