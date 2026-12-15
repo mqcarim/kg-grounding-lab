@@ -23,10 +23,23 @@ SCRIPTS = '<script src="../theme.js"></script>\n<script src="../filter.js" defer
 PAGES = (("../", "Explorer"), ("../ont/", "Ontology"), ("../er/", "Proposed merges"))
 
 
+# A link's shorter name, shown instead of the full one on the narrowest screens (style.css, .nav-short).
+NAV_SHORT = {"Proposed merges": "Merges"}
+
+
+def _nav_label(name: str) -> str:
+    short = NAV_SHORT.get(name)
+    if short is None:
+        return name
+    return f'<span class="nav-long">{name}</span><span class="nav-short">{short}</span>'
+
+
 def site_nav(current: str) -> str:
     """The site's pages, as in the explorer's masthead, with the current one marked."""
     mark = ' aria-current="page"'
-    links = "".join(f'<a href="{href}"{mark if name == current else ""}>{name}</a>' for href, name in PAGES)
+    links = "".join(
+        f'<a href="{href}"{mark if name == current else ""}>{_nav_label(name)}</a>' for href, name in PAGES
+    )
     code = '<a href="https://github.com/mqcarim/kg-grounding-lab">Code</a>'
     theme = (
         '<button class="theme" id="theme" type="button" hidden>Theme</button>'  # theme.js shows and runs it

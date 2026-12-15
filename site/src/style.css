@@ -820,6 +820,12 @@ td a.term-link:hover { color: var(--accent); }
 @media (max-width: 20rem) {
   .site-nav { gap: 0.2rem 0.65rem; }
 }
-@media (max-width: 18rem) {
-  .site-nav { gap: 0.2rem 0.5rem; font-size: 0.75rem; }
+.nav-short { display: none; }
+/* On a phone "Proposed merges" becomes "Merges", and the page links never wrap: a wide font (DejaVu, Verdana)
+   that still needs more room scrolls them sideways rather than leaving one link on a line of its own. */
+@media (max-width: 24rem) {
+  .nav-long { display: none; }
+  .nav-short { display: inline; }
+  .site-nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 2px; margin: -2px; }
+  .site-nav a { flex: none; }
 }

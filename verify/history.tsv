@@ -391,3 +391,12 @@ ts	id	event	commit	hash	note	result
 2026-12-15T13:33:13Z	cli-exits	run	4358be3	a687079c4865217d	exit 0, 7.5 s	holds
 2026-12-15T13:33:21Z	site-live	run	4358be3	90c833868885f779	exit 0, 20 s	holds
 2026-12-15T13:33:41Z	site-engines	run	4358be3	90c833868885f779	exit 0, 20.5 s	holds
+2026-12-15T14:04:47Z	site-iris	run	e829e5c	a56bc23de790774c	exit 0, 2.2 s	holds
+2026-12-15T14:04:49Z	site-live	run	e829e5c	b9c3861896e8cad2	exit 0, 20.1 s	holds
+2026-12-15T14:05:10Z	site-engines	run	e829e5c	b9c3861896e8cad2	exit 0, 21 s	holds
+2026-12-15T14:05:38Z	site-iris	run	e829e5c	a56bc23de790774c	exit 0, 2.4 s	holds
+2026-12-15T14:05:44Z	site-iris	sync	e829e5c	a56bc23de790774c	the page links: "Proposed merges" shows as "Merges" up to 24rem and the links never wrap (ontology_page.py NAV_SHORT, index.html, style.css); nothing this property states moved	holds
+2026-12-15T14:05:44Z	site-live	run	e829e5c	b9c3861896e8cad2	exit 0, 19.6 s	holds
+2026-12-15T14:06:04Z	site-live	sync	e829e5c	b9c3861896e8cad2	the page links: "Proposed merges" shows as "Merges" up to 24rem and the links never wrap (ontology_page.py NAV_SHORT, index.html, style.css); nothing this property states moved	holds
+2026-12-15T14:06:04Z	site-engines	run	e829e5c	b9c3861896e8cad2	exit 0, 20.3 s	holds
+2026-12-15T14:06:25Z	site-engines	sync	e829e5c	b9c3861896e8cad2	the page links: "Proposed merges" shows as "Merges" up to 24rem and the links never wrap (ontology_page.py NAV_SHORT, index.html, style.css); nothing this property states moved	holds

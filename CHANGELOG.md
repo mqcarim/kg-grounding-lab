@@ -225,8 +225,10 @@ equal by a test, which also requires a CHANGELOG entry.
     (`toCsv` in `canon.js`, `serve.answer_csv`), and a test compares them for every question.
   - The build refuses a stored text value that begins with `=`, `+`, `-`, `@`, a tab or a carriage return, so no
     cell of a published question's CSV runs as a spreadsheet formula. Today's graph holds none.
-  - On a landscape phone the headline gives way to the answer; the page links keep to one line at 280 px; the
-    download button looks like the page's other buttons; the text grows on screens 2,400 px wide and up.
+  - On a landscape phone the headline gives way to the answer. On a phone "Proposed merges" reads "Merges" and
+    the page links never wrap, in a wide font such as Linux's DejaVu Sans too (checked at 280, 320, 360 and
+    390 px). The download button looks like the page's other buttons; the text grows on screens 2,400 px wide
+    and up.
   - The logic mutation harness: a mutant whose snippet now occurs twice in `canon.js` errored; it is split in
     two, and the CSV sort and the formula refusal have mutants of their own.
 - `kglab query` writes the answer's CSV bytes as they are: on Windows it had re-encoded them to cp1252,

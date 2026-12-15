@@ -447,11 +447,14 @@ try {
       // a card's source line heads it; in a table the source is a cell of the first line, so the row's top counts
       check(m.source < height - 12 && m.wide <= 0, `at ${width}x${height} the first row's source line is not on the first screen: ${JSON.stringify(m)}`);
     }
-    // the narrowest phone: the four page links keep to one line
-    await send("Emulation.setDeviceMetricsOverride", { width: 280, height: 600, deviceScaleFactor: 2, mobile: true });
-    await sleep(150);
-    report.nav_280 = await js("(() => ({ lines: new Set([...document.querySelectorAll('.site-nav a')].map((a) => Math.round(a.getBoundingClientRect().top))).size, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth }))()");
-    check(report.nav_280.lines === 1 && report.nav_280.wide <= 0, `at 280 px the page links: ${JSON.stringify(report.nav_280)}`);
+    // phones: the four page links keep to one line (a font wider than this machine's scrolls them, never wraps them)
+    report.nav = {};
+    for (const width of [280, 320, 360, 390]) {
+      await send("Emulation.setDeviceMetricsOverride", { width, height: 700, deviceScaleFactor: 2, mobile: true });
+      await sleep(150);
+      report.nav[width] = await js("(() => ({ lines: new Set([...document.querySelectorAll('.site-nav a')].map((a) => Math.round(a.getBoundingClientRect().top))).size, merges: document.querySelectorAll('.site-nav a')[2].innerText, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth }))()");
+      check(report.nav[width].lines === 1 && report.nav[width].wide <= 0 && /^(Proposed merges|Merges)$/.test(report.nav[width].merges), `at ${width} px the page links: ${JSON.stringify(report.nav[width])}`);
+    }
     // a touch tablet: the table shows each row's source, and a tap on a link in a row opens the row's trace
     await send("Emulation.setDeviceMetricsOverride", { width: 820, height: 1180, deviceScaleFactor: 2, mobile: true });
     await js(`document.querySelector('.question-list button[data-id="${first}"]').click()`);
