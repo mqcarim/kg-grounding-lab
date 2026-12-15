@@ -33,49 +33,57 @@
           "fix_m_probability": false,
           "fix_u_probability": false,
           "label_for_charts": "Exact match on core_norm",
-          "m_probability": 0.793801015638,
+          "m_probability": 0.461035497785,
           "sql_condition": "\"core_norm_l\" = \"core_norm_r\"",
-          "u_probability": 0.0012873984851
+          "u_probability": 0.00202148015555
         },
         {
           "fix_m_probability": false,
           "fix_u_probability": false,
           "label_for_charts": "Jaro-Winkler distance of core_norm >= 0.95",
-          "m_probability": 0.0351176731122,
+          "m_probability": 0.0169546310069,
           "sql_condition": "jaro_winkler_similarity(\"core_norm_l\", \"core_norm_r\") >= 0.95",
-          "u_probability": 0.000121244720344
+          "u_probability": 0.000105813574118
+        },
+        {
+          "fix_m_probability": false,
+          "fix_u_probability": false,
+          "label_for_charts": "every word of the shorter name, two or more, in the longer",
+          "m_probability": 0.105554283062,
+          "sql_condition": "len(list_intersect(tokens_l, tokens_r)) = least(len(tokens_l), len(tokens_r)) AND least(len(tokens_l), len(tokens_r)) >= 2",
+          "u_probability": 0.00564779951855
         },
         {
           "fix_m_probability": false,
           "fix_u_probability": false,
           "label_for_charts": "(Jaro-Winkler distance of core_norm >= 0.88) OR (Array intersection size >= 3)",
-          "m_probability": 0.12898944195,
+          "m_probability": 0.0426812688068,
           "sql_condition": "(jaro_winkler_similarity(\"core_norm_l\", \"core_norm_r\") >= 0.88) OR (array_length(list_intersect(\"tokens_l\", \"tokens_r\")) >= 3)",
-          "u_probability": 0.00926970998263
+          "u_probability": 0.0082424365339
         },
         {
           "fix_m_probability": false,
           "fix_u_probability": false,
           "label_for_charts": "Array intersection size >= 2",
-          "m_probability": 0.0063775864802,
+          "m_probability": 0.0297695597091,
           "sql_condition": "array_length(list_intersect(\"tokens_l\", \"tokens_r\")) >= 2",
-          "u_probability": 0.0220444946079
+          "u_probability": 0.0167207491601
         },
         {
           "fix_m_probability": false,
           "fix_u_probability": false,
           "label_for_charts": "Array intersection size >= 1",
-          "m_probability": 0.00127550980727,
+          "m_probability": 0.0919192523893,
           "sql_condition": "array_length(list_intersect(\"tokens_l\", \"tokens_r\")) >= 1",
-          "u_probability": 0.125309725149
+          "u_probability": 0.114571851826
         },
         {
           "fix_m_probability": false,
           "fix_u_probability": false,
           "label_for_charts": "All other comparisons",
-          "m_probability": 0.0344387730122,
+          "m_probability": 0.252085507241,
           "sql_condition": "ELSE",
-          "u_probability": 0.841967427055
+          "u_probability": 0.852689869232
         }
       ],
       "output_column_name": "name"
@@ -94,17 +102,17 @@
           "fix_m_probability": false,
           "fix_u_probability": false,
           "label_for_charts": "Array intersection size >= 1",
-          "m_probability": 0.916587221819,
+          "m_probability": 0.68376332667,
           "sql_condition": "array_length(list_intersect(\"abbrevs_l\", \"abbrevs_r\")) >= 1",
-          "u_probability": 0.00100704934542
+          "u_probability": 0.0014005456941
         },
         {
           "fix_m_probability": false,
           "fix_u_probability": false,
           "label_for_charts": "All other comparisons",
-          "m_probability": 0.166825556362,
+          "m_probability": 0.632473346659,
           "sql_condition": "ELSE",
-          "u_probability": 0.998992950655
+          "u_probability": 0.998599454306
         }
       ],
       "output_column_name": "abbrevs"
@@ -123,7 +131,7 @@
           "fix_m_probability": false,
           "fix_u_probability": false,
           "label_for_charts": "Exact match on ref",
-          "m_probability": 0.85714285732,
+          "m_probability": 0.857142857465,
           "sql_condition": "\"ref_l\" = \"ref_r\"",
           "u_probability": 0.0197767769728
         },
@@ -131,12 +139,41 @@
           "fix_m_probability": false,
           "fix_u_probability": false,
           "label_for_charts": "All other comparisons",
-          "m_probability": 0.14285714268,
+          "m_probability": 0.142857142535,
           "sql_condition": "ELSE",
           "u_probability": 0.980223223027
         }
       ],
       "output_column_name": "ref"
+    },
+    {
+      "comparison_description": "ExactMatch",
+      "comparison_levels": [
+        {
+          "fix_m_probability": false,
+          "fix_u_probability": false,
+          "is_null_level": true,
+          "label_for_charts": "country_key is NULL",
+          "sql_condition": "\"country_key_l\" IS NULL OR \"country_key_r\" IS NULL"
+        },
+        {
+          "fix_m_probability": false,
+          "fix_u_probability": false,
+          "label_for_charts": "Exact match on country_key",
+          "m_probability": 0.569387724311,
+          "sql_condition": "\"country_key_l\" = \"country_key_r\"",
+          "u_probability": 0.0979840600094
+        },
+        {
+          "fix_m_probability": false,
+          "fix_u_probability": false,
+          "label_for_charts": "All other comparisons",
+          "m_probability": 0.430612275689,
+          "sql_condition": "ELSE",
+          "u_probability": 0.902015939991
+        }
+      ],
+      "output_column_name": "country_key"
     }
   ],
   "em_convergence": 0.0001,

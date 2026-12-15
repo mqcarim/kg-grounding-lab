@@ -189,28 +189,38 @@ def _serve(args: argparse.Namespace) -> int:
 
 
 def _er_evaluate() -> int:
-    gold = er.ER_DIR / er.GOLD_DIR
-    if not (gold / er.LABELS).is_file():
+    """Score every gold sample that has labels: version 1's (development data) and the current holdout."""
+    scored = 0
+    for sample in er.SAMPLES:
+        gold = er.ER_DIR / sample.folder
+        if not (gold / er.LABELS).is_file():
+            continue
+        try:
+            report = er_eval.evaluate(
+                er.read_jsonl(gold / er.DESIGN), er.read_jsonl(gold / er.LABELS), sample_id=sample.sample_id
+            )
+        except er_eval.LabelError as exc:
+            print(f"error: {sample.folder}: {exc}", file=sys.stderr)
+            return 1
+        (gold / er_eval.REPORT).write_text(
+            json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n"
+        )
+        scored += 1
+        print(f"{sample.sample_id} ({sample.folder}):")
+        head = report["headline_without_exact_names"]
+        for metric in ("precision", "recall", "f1"):
+            value, ci = head[metric], head["ci95"][metric]
+            shown = "n/a" if value is None else f"{value:.3f}"
+            print(f"  {metric}: {shown}" + ("" if ci is None else f" (95% CI {ci[0]:.3f}-{ci[1]:.3f})"))
+        print(f"  intra-rater kappa: {report['intra_rater']['kappa']}")
+        if report["topup_due"] and sample == er.CURRENT:
+            enough = f"{er_eval.ENOUGH_SAME} same or {er_eval.ENOUGH_DIFFERENT} different"
+            print(f"  top-up due: fewer than {enough} labels; run `kglab er --topup`")
+    if not scored:
+        gold = er.ER_DIR / er.CURRENT.folder
         print(f"error: no labels at {gold / er.LABELS}: label the sample first (docs/LABELLING_GUIDE.md)",
               file=sys.stderr)  # fmt: skip
         return 2
-    try:
-        report = er_eval.evaluate(er.read_jsonl(gold / er.DESIGN), er.read_jsonl(gold / er.LABELS))
-    except er_eval.LabelError as exc:
-        print(f"error: {exc}", file=sys.stderr)
-        return 1
-    (gold / er_eval.REPORT).write_text(
-        json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n"
-    )
-    head = report["headline_without_exact_names"]
-    for metric in ("precision", "recall", "f1"):
-        value, ci = head[metric], head["ci95"][metric]
-        shown = "n/a" if value is None else f"{value:.3f}"
-        print(f"{metric}: {shown}" + ("" if ci is None else f" (95% CI {ci[0]:.3f}-{ci[1]:.3f})"))
-    print(f"intra-rater kappa: {report['intra_rater']['kappa']}")
-    if report["topup_due"]:
-        enough = f"{er_eval.ENOUGH_SAME} same or {er_eval.ENOUGH_DIFFERENT} different"
-        print(f"top-up due: fewer than {enough} labels; run `kglab er --topup`")
     return 0
 
 

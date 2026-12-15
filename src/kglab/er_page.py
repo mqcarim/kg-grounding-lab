@@ -1,13 +1,11 @@
 """The proposed-merges page (``er/index.html``): every group of organisation names the resolver would merge.
 
-Nothing on this page is applied to the graph. The groups are the clusters of ``kglab er`` (D-010), read
+Nothing on this page is applied to the graph. The groups are the clusters of ``kglab er`` (D-010, D-013), read
 from the committed files in ``data/er/``. Before it lists any group, the page says how often the resolver is
-right, from the scored gold sample (``gold/evaluation.json``, labelled by two AI models, D-012), or that this
-is not yet known. For each group it shows the names as each publisher
-wrote them and the evidence that joined them: a registry organisation's labels, an exact-name rule, or a
-model score.
-
-Static HTML. Its only scripts are the site's own theme and find-box files; its CSP allows nothing else.
+right, from the scored holdout sample (``gold-v2/evaluation.json``, labelled by two AI models: D-012, D-013),
+or that this is not yet known, with version 1's figures beside it. For each group it shows the names as each
+publisher wrote them and the evidence that joined them: a registry organisation's labels, a rule, or a model
+score. Static HTML. Its only scripts are the site's own theme and find-box files; its CSP allows nothing else.
 """
 
 from __future__ import annotations
@@ -19,6 +17,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import quote
 
+from kglab import er
 from kglab.ontology_page import CSP, SCRIPTS, find_box, site_nav
 
 BASE = "https://mqcarim.github.io/kg-grounding-lab/"
@@ -30,7 +29,6 @@ PUBLISHERS = {
     "gcf": "GCF via IATI",
     "registry": "the lab's registry",
 }
-METHODS = {"exact-name-1": "same name", "splink-1": "model"}
 
 
 class ErPageError(ValueError):
@@ -70,16 +68,28 @@ def _jsonl(path: Path) -> list[dict[str, object]]:
 
 
 DECISIONS = "https://github.com/mqcarim/kg-grounding-lab/blob/main/docs/DECISIONS.md"
+RULES = {  # what each rule that joins two names says, in words (D-013)
+    er.EXACT_METHOD: "the same name once normalised.",
+    er.CANONICAL_METHOD: (
+        "the same name once legal forms, short forms, asides and the state's name are set aside."
+    ),
+    er.SHORT_FORM_METHOD: "one is the short form the other declares, the only such name in its country.",
+    er.PORTFOLIO_METHOD: "a ministry renamed: one portfolio holds the other, and nothing else in the country"
+    " stands between them.",
+}
 
 
-def read_evaluation(er_dir: Path, summary: dict[str, object]) -> dict[str, object] | None:
-    """The scored gold sample, or None before any label. Refused if it scores another sample than the one on
+def read_evaluation(
+    er_dir: Path, summary: dict[str, object], sample: er.Sample = er.CURRENT
+) -> dict[str, object] | None:
+    """A scored gold sample, or None before any label. Refused if it scores another sample than the one on
     disk, so the page never shows the figures of a sample since topped up."""
-    path = er_dir / "gold" / "evaluation.json"
+    path = er_dir / sample.folder / "evaluation.json"
     if not path.is_file():
         return None
     report: dict[str, object] = json.loads(path.read_text(encoding="utf-8"))
-    sample = summary.get("gold_sample")
+    key = "gold_sample" if sample == er.CURRENT else f"gold_sample_{sample.folder.replace('-', '_')}"
+    sample = summary.get(key)  # type: ignore[assignment]
     drawn = sample.get("pairs") if isinstance(sample, dict) else None
     if report.get("pairs_drawn") != drawn or report.get("pairs_labelled") != drawn:
         msg = (
@@ -90,19 +100,34 @@ def read_evaluation(er_dir: Path, summary: dict[str, object]) -> dict[str, objec
     return report
 
 
-def _measured(report: dict[str, object] | None, pairs: object) -> str:
-    """The sentence that says how often the resolver is right, or that nobody knows yet."""
-    if report is None:
-        return (
-            "How often the resolver is right is not yet known: it is measured on"
-            f" {pairs if pairs is not None else 'a sample of'} labelled pairs first"
-            f' (<a href="{DECISIONS}">D-010</a>).'
-        )
+def _finds(report: dict[str, object]) -> str:
+    """How many true matches a scored sample says the resolver finds, with the 95% interval."""
     head = report["headline_without_exact_names"]
     assert isinstance(head, dict)
     ci = head["ci95"]
     assert isinstance(ci, dict)
     lo, hi = ci["recall"]
+    return (
+        f'<span class="num">{head["recall"]:.0%}</span> of the true matches (95% interval'
+        f' <span class="num">{lo:.0%}</span> to <span class="num">{hi:.0%}</span>)'
+    )
+
+
+def _measured(report: dict[str, object] | None, pairs: object, first: dict[str, object] | None = None) -> str:
+    """The sentence that says how often the resolver is right, or that nobody knows yet.
+
+    ``first`` is version 1's scored sample, shown beside version 2's result for comparison."""
+    before = f" Version 1 found {_finds(first)} on its own sample (D-012)." if first is not None else ""
+    if report is None:
+        return (
+            "How often this version of the resolver is right is not yet known: it is measured on"
+            f" {pairs if pairs is not None else 'a sample of'} labelled pairs it was not built on"
+            f' (<a href="{DECISIONS}">D-013</a>).{before}'
+        )
+    head = report["headline_without_exact_names"]
+    assert isinstance(head, dict)
+    ci = head["ci95"]
+    assert isinstance(ci, dict)
     if head["fp"] == 0:
         right = (
             "no merge it proposes was labelled wrong (precision"
@@ -116,11 +141,9 @@ def _measured(report: dict[str, object] | None, pairs: object) -> str:
             f' (95% interval <span class="num">{plo:.2f}</span> to <span class="num">{phi:.2f}</span>)'
         )
     return (
-        f'Measured on <span class="num">{report["pairs_labelled"]}</span> pairs labelled by two AI models,'
-        f' not by hand (<a href="{DECISIONS}">D-012</a>): {right}, and it finds'
-        f' <span class="num">{head["recall"]:.0%}</span> of the true matches (95% interval'
-        f' <span class="num">{lo:.0%}</span> to <span class="num">{hi:.0%}</span>),'
-        " exact-name pairs left out."
+        f'Measured on <span class="num">{report["pairs_labelled"]}</span> pairs it was not built on, labelled'
+        f' by two AI models, not by hand (<a href="{DECISIONS}">D-013</a>): {right}, and it finds'
+        f" {_finds(report)}, exact-name pairs left out.{before}"
     )
 
 
@@ -189,8 +212,8 @@ def _why(g: Group, names: dict[str, str]) -> str:
     for p in g.links:
         left, right = html.escape(names[str(p["left"])]), html.escape(names[str(p["right"])])
         method = str(p["method"])
-        if method == "exact-name-1":
-            items.append(f"<li><q>{left}</q> and <q>{right}</q>: the same name once normalised.</li>")
+        if method in RULES:
+            items.append(f"<li><q>{left}</q> and <q>{right}</q>: {RULES[method]}</li>")
         else:
             prob = float(str(p["match_probability"]))
             items.append(
@@ -238,7 +261,7 @@ def render(er_dir: Path) -> str:
     threshold = float(str(summary["cluster_threshold"]))
     sample = summary.get("gold_sample")
     pairs = sample.get("pairs") if isinstance(sample, dict) else None
-    measured = _measured(read_evaluation(er_dir, summary), pairs)
+    measured = _measured(read_evaluation(er_dir, summary), pairs, read_evaluation(er_dir, summary, er.V1))
     grouped = sum(len(g.members) for g in groups)
     toc = "".join(
         f'<li><a href="#{html.escape(g.id)}">{html.escape(g.title)}</a>'

@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from kglab import er_page
+from kglab import er, er_page
 
 
 def _record(
@@ -37,12 +37,17 @@ RECORDS = [
 ]
 CLUSTERS = {"r-1": "r-1", "r-2": "r-1", "r-3": "r-3", "r-4": "r-4", "r-5": "r-4", "r-6": "r-4"}
 PAIRS = [
-    {"left": "r-1", "right": "r-2", "match_probability": 0.991, "match_weight": 6.8, "method": "splink-1"},
-    {"left": "r-4", "right": "r-6", "match_probability": 1.0, "match_weight": None, "method": "exact-name-1"},
-    {"left": "r-5", "right": "r-6", "match_probability": 0.4, "match_weight": -1.0, "method": "splink-1"},
-    {"left": "r-1", "right": "r-3", "match_probability": 0.99, "match_weight": 6.0, "method": "splink-1"},
+    {"left": "r-1", "right": "r-2", "match_probability": 0.991, "match_weight": 6.8, "method": "splink-2"},
+    {"left": "r-4", "right": "r-6", "match_probability": 1.0, "match_weight": None, "method": "exact-name-2"},
+    {"left": "r-5", "right": "r-6", "match_probability": 0.4, "match_weight": -1.0, "method": "splink-2"},
+    {"left": "r-1", "right": "r-3", "match_probability": 0.99, "match_weight": 6.0, "method": "splink-2"},
 ]
-SUMMARY = {"cluster_threshold": 0.95, "records": len(RECORDS), "gold_sample": {"pairs": 225}}
+SUMMARY = {
+    "cluster_threshold": 0.95,
+    "records": len(RECORDS),
+    "gold_sample": {"pairs": 225},
+    "gold_sample_gold": {"pairs": 360},  # version 1's sample, kept beside the holdout
+}
 
 
 def _write(
@@ -75,7 +80,8 @@ def test_the_page_says_nothing_is_applied_before_any_group(tmp_path: Path) -> No
     page = er_page.render(_write(tmp_path))
     banner = page.index("Proposals, not facts.")
     assert banner < page.index('<section class="term group"')
-    assert "not yet known: it is measured on 225 labelled pairs first" in page and "0.95 or more" in page
+    assert "not yet known: it is measured on 225 labelled pairs it was not built on" in page
+    assert "0.95 or more" in page and "Version 1 found" not in page  # no version 1 figures on disk
     # scripts only from the site's own files: the theme and the find box, nothing inline
     assert re.findall(r"<script[^>]*>", page) == [
         '<script src="../theme.js">',
@@ -84,17 +90,20 @@ def test_the_page_says_nothing_is_applied_before_any_group(tmp_path: Path) -> No
     assert "script-src 'self';" in page and "unsafe-inline" not in page
 
 
-def _evaluation(folder: Path, labelled: int = 225, fp: float = 0.0) -> None:
+def _evaluation(
+    folder: Path, labelled: int = 225, fp: float = 0.0, sample: er.Sample = er.CURRENT, recall: float = 0.4
+) -> None:
     head = {
         "precision": 1.0 if fp == 0 else 0.9,
-        "recall": 0.4,
+        "recall": recall,
         "fp": fp,
         "precision_floor_rule_of_three": 0.93,
-        "ci95": {"precision": [0.8, 1.0], "recall": [0.25, 0.6]},
+        "ci95": {"precision": [0.8, 1.0], "recall": [recall - 0.15, recall + 0.2]},
     }
-    report = {"pairs_drawn": 225, "pairs_labelled": labelled, "headline_without_exact_names": head}
-    (folder / "gold").mkdir(exist_ok=True)
-    (folder / "gold" / "evaluation.json").write_text(json.dumps(report), encoding="utf-8")
+    drawn = 225 if sample == er.CURRENT else 360
+    report = {"pairs_drawn": drawn, "pairs_labelled": labelled, "headline_without_exact_names": head}
+    (folder / sample.folder).mkdir(exist_ok=True)
+    (folder / sample.folder / "evaluation.json").write_text(json.dumps(report), encoding="utf-8")
 
 
 def test_the_page_states_the_measured_figures_and_who_labelled(tmp_path: Path) -> None:
@@ -102,12 +111,16 @@ def test_the_page_states_the_measured_figures_and_who_labelled(tmp_path: Path) -
     _evaluation(folder)
     page = er_page.render(folder)
     banner = page[page.index("Proposals, not facts.") : page.index('<section class="term group"')]
-    assert "labelled by two AI models, not by hand" in banner and "D-012" in banner
+    assert "pairs it was not built on, labelled by two AI models, not by hand" in banner and "D-013" in banner
     assert "no merge it proposes was labelled wrong" in banner
     assert '<span class="num">0.93</span> by the rule of three' in banner
     assert '<span class="num">40%</span> of the true matches' in banner
     assert '25%</span> to <span class="num">60%' in banner
-    assert "not yet known" not in banner
+    assert "not yet known" not in banner and "Version 1" not in banner
+    _evaluation(folder, labelled=360, sample=er.V1, recall=0.23)
+    banner = er_page.render(folder)
+    assert 'Version 1 found <span class="num">23%</span> of the true matches' in banner
+    assert banner.index('<span class="num">40%</span>') < banner.index("Version 1 found")
     _evaluation(folder, fp=3.0)
     banner = er_page.render(folder)
     interval = '(95% interval <span class="num">0.80</span> to <span class="num">1.00</span>)'
@@ -119,6 +132,26 @@ def test_figures_of_another_sample_are_refused(tmp_path: Path) -> None:
     _evaluation(folder, labelled=200)  # a top-up drawn, not yet labelled and scored
     with pytest.raises(er_page.ErPageError, match="label the new pairs"):
         er_page.render(folder)
+    _evaluation(folder)
+    _evaluation(folder, labelled=300, sample=er.V1)  # version 1's figures are checked the same way
+    with pytest.raises(er_page.ErPageError, match="300 of 360"):
+        er_page.render(folder)
+
+
+def test_each_rule_is_explained_in_words(tmp_path: Path) -> None:
+    folder = _write(tmp_path)
+    rules = [
+        {**PAIRS[0], "match_probability": 1.0, "match_weight": None, "method": method}
+        for method in (er.CANONICAL_METHOD, er.SHORT_FORM_METHOD, er.PORTFOLIO_METHOD)
+    ]
+    rows = [*rules, *PAIRS[1:]]
+    (folder / "pairs.jsonl").write_text("".join(json.dumps(p) + "\n" for p in rows), encoding="utf-8")
+    page = er_page.render(folder)
+    assert "the same name once legal forms, short forms, asides and the state&#x27;s name" not in page
+    for words in er_page.RULES.values():
+        if words != er_page.RULES[er.EXACT_METHOD]:
+            assert words in page
+    assert "splink" not in page.split('id="r-1"')[1].split("</section>")[0]  # no model score in that group
 
 
 def test_the_page_shows_names_as_written_and_the_evidence(tmp_path: Path) -> None:
@@ -127,7 +160,7 @@ def test_the_page_shows_names_as_written_and_the_evidence(tmp_path: Path) -> Non
     assert '<td data-label="Name as written">Ministry of &lt;Water&gt;</td>' in page
     assert '<td data-label="Name as written">Ministry of Water &amp; Sanitation</td>' in page
     assert "AfDB via IATI" in page
-    assert '<span class="num">0.991</span>' in page and "(splink-1)" in page
+    assert '<span class="num">0.991</span>' in page and "(splink-2)" in page
     assert "the same name once normalised" in page
     assert "The registry lists these labels as one organisation." in page
     world_bank = "../#describe=" + "%2F".join(

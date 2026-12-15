@@ -487,6 +487,84 @@ that bound. No acceptance criterion changes.
 - D-007's rule that the question-answering gold for the KG arm comes from hand-verified links is not changed by
   this decision.
 
+## D-013 Entity resolution version 2, measured on a fresh holdout. *Approved 2026-12-15: the owner asked for the low recall of D-012 to be fixed before Phase 4. Pre-registered here before any holdout pair is labelled.*
+
+**Why.** Version 1 proposed no wrong merge but found only 23% of the true matches (D-012). Most misses were
+one organisation written two ways: "Nepal" and "Government of Nepal", "M-KAT GREEN LLP" and "M-KAT Green
+Limited Liability Partnership", "Ministry of Finance" and "Ministry of Finance (MoF)" in one country. The
+graph's arm in Phase 4 depends on such names being joined, so low recall would measure this resolver, not
+the method. Lowering the threshold does not help: on version 1's labels it buys little recall and drops
+precision to about 0.84.
+
+**What changed** (`src/kglab/er.py`). The labelling guide (version 2) is unchanged, and the rules follow it.
+1. *Canonical names* (`canonical_name`). Legal forms, a short form or aside in parentheses, "formerly ...",
+   "represented by ..." and the many names of a state are set aside (guide rules 1 and 3). "Government of the
+   Republic of Kenya", "THE REPUBLIC OF KENYA" and "Kenya" all become the state of Kenya. A state is
+   recognised only by a fixed list of country names, so "Government of Sindh" (a province) and "Bank of
+   Tanzania" stay as written. A part that only names the state is dropped beside a body ("Ministry of Finance,
+   United Republic of Tanzania"). A donor's country stays in its name (rule 9). Instrument words ("Grant",
+   "Credit", "Syndicated Loan") are dropped from co-financier lines only.
+2. *Rules decided before the model*, each with the cannot-link rule:
+   - the same canonical name (`canonical-name-2`);
+   - a bare short form and the one name in its country that declares it in parentheses (`short-form-2`):
+     "TANESCO" and "Tanzania Electric Supply Company Limited (TANESCO)";
+   - a renamed ministry (`portfolio-2`, rule 5): two ministries of one country whose portfolios nest, read
+     from a closed list of portfolio words, only where the nesting is unambiguous on both sides. "Ministry of
+     Water" joins "Ministry of Water, Irrigation and Energy" (Ethiopia). Sri Lanka's "Ministry of Ports and
+     Aviation" and "Ministry of Transport and Highways" both sit inside its later merged ministry, so neither
+     is joined to it.
+3. *Siblings* (`siblings`): two names alike but for one word in the same place, where the two words are not
+   spellings of one word, are never the same ("NUR Sherabad Solar PV" and "NUR Samarkand Solar PV"; "Roads and
+   Highways Department" and "... Division"). This holds for whole clusters, so no chain can join them.
+4. *The model* compares canonical names. A missing short form is no evidence, where it used to count against a
+   match. Two comparisons are added: every word of the shorter name in the longer, and the same country. In
+   version 1's fit about 100 pairs sat within 0.05 bits of the threshold, so a tiny change in the fit moved
+   all of them at once; in version 2 the nearest group is 0.45 bits away. The model check (D-010) ranks the
+   similarity levels as before. The word-subset level is another kind of evidence, so it is checked only to
+   favour a match.
+
+The threshold (0.95), the clustering rules, the evaluation code, the weights, the intervals and the top-up
+rule are as D-010 fixed them.
+
+**Development data.** Version 2 was built while reading version 1's 360 labelled pairs and the merges it
+proposes over the whole data (all 31 groups that join different canonical names were read; none looked wrong).
+Those 360 pairs are now development data. On them, in-sample and so optimistic, version 2 scores:
+
+| On version 1's labels (in-sample) | Precision | Recall | F1 |
+|---|---|---|---|
+| Headline: version 1 → version 2 | 1.000 → 1.000 | 0.227 → 0.649 | 0.370 → 0.787 |
+| All strata: version 1 → version 2 | 1.000 → 1.000 | 0.531 → 0.787 | 0.694 → 0.881 |
+
+These figures are not the result. The result comes from the holdout.
+
+**The holdout** (`data/er/gold-v2/`, sample `er-gold-v2-20261215`, seed 20261215).
+- *Population.* The frame as D-010 defines it, computed on version 2's output, less the 360 development pairs.
+  The frame's word test uses version 1's core names, so the frame does not move with the model. Each stratum's
+  size N_h counts only pairs in the population, and each label stands for N_h/n_h of them.
+- *Strata.* As D-010, plus `rule`: pairs joined by a canonical-name, short-form or portfolio rule whose
+  normalised names differ. The headline leaves out only `exact-name` (the same normalised name), as before.
+- *Sizes.* Up to 80 pairs (w<-5), 60 (w-5..0, wt..10, rule, unscored-similar), 40 (w0..t), 30
+  (unscored-cannot-link, unscored-other) and 20 (w>=10, exact-name). Where a stratum is smaller, it is taken
+  whole. 413 pairs were drawn, and 30 of them are shown again later with sides swapped: 443 shown.
+- *Frozen.* The predictions (same cluster or not) were frozen in `design.jsonl` when the sample was drawn, and
+  the code, model and sample are committed with this entry before any holdout label exists.
+
+**Labels.** As in D-012: two models, each in a fresh session with only the guide and the pairs, blind to every
+score, design file and other rater. Round 1 is Claude Sonnet 5.5, round 2 Claude Opus 5.5. Where they agree,
+their label; where they differ, *unsure*. The top-up rule is D-010's: below 100 *same* or 150 *different*, 20
+more pairs per stratum with the next seed, never a development pair.
+
+**Acceptance criteria**, fixed now, on the holdout's headline (exact names left out):
+- precision at least **0.95**, and
+- recall at least **0.60**,
+
+both as point estimates. The 95% intervals and the rule-of-three floors are reported beside them. If either is
+missed, it is reported as missed. Version 2 is not tuned on the holdout. A version 3 would need another
+sample that version 2's work never saw.
+
+**Limits.** The same as D-012: AI labels from one model family, not hand-checked. Version 1's sample, labels
+and scores stay as they were, as the record of version 1.
+
 ## Proposed for the owner's decision (Phase 3 pre-registration)
 
 The figures below are the reviewer's original proposals. [EVAL_DESIGN.md](EVAL_DESIGN.md) develops them and

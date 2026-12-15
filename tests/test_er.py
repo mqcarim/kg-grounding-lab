@@ -146,14 +146,23 @@ def test_a_domestic_public_body() -> None:
 def test_features() -> None:
     f = record("Germany: Kreditanstalt Fur Wiederaufbau (Kfw)", ref="XM-DAC-5-1").features()
     assert f["name_norm"] == "germany kreditanstalt fur wiederaufbau kfw"
-    assert f["core_norm"] == "kreditanstalt fur wiederaufbau"
-    assert f["first_token"] == "kreditanstalt"
-    assert f["tokens"] == ["kreditanstalt", "fur", "wiederaufbau"]
+    # the model compares canonical names, in which a donor's country stays (guide rule 9, D-013)
+    assert f["canonical"] == f["core_norm"] == "germany kreditanstalt fur wiederaufbau"
+    assert f["first_token"] == "germany"
+    assert f["tokens"] == ["germany", "kreditanstalt", "fur", "wiederaufbau"]
+    assert f["frame_tokens"] == [
+        "kreditanstalt",
+        "fur",
+        "wiederaufbau",
+    ]  # version 1's core: the frame's words
     assert f["abbrevs"] == ["KFW"] and f["abbrev_key"] == "KFW"
     assert f["ref"] == "XM-DAC-5-1"
+    assert f["country_key"] == "KEN"
+    assert record("Bank", country=er.MULTI).features()["country_key"] is None  # no one country: no evidence
     empty = record(None, ref="XM-1").features()
     assert empty["name_norm"] is None and empty["core_norm"] is None and empty["first_token"] is None
-    assert empty["tokens"] == [] and empty["abbrevs"] == [] and empty["abbrev_key"] is None
+    assert empty["tokens"] == [] and empty["abbrevs"] is None and empty["abbrev_key"] is None
+    assert record("Water Board").features()["abbrevs"] is None  # no short form is no evidence against one
 
 
 @pytest.mark.parametrize(
@@ -403,7 +412,9 @@ def together(found: dict[str, str], *recs: er.NameRecord) -> bool:
 
 
 def test_clusters_are_joined_at_the_threshold() -> None:
-    a, b, c, d, e = (record(f"Water Agency {x}") for x in "abcde")
+    a, b, c, d, e = (
+        record(x) for x in ("Water", "Water Agency", "Water Agency Board", "Rural Roads", "Roads")
+    )
     found = er.clusters([a, b, c, d, e], [pair(a, b, 0.99), pair(b, c, 0.95), pair(d, e, 0.94)], 0.95)
     assert together(found, a, b, c) and not together(found, d, e)
     assert found[a.record_id] == min(x.record_id for x in (a, b, c))  # named by the least id
@@ -611,7 +622,9 @@ def test_a_topup_adds_new_pairs_under_the_next_draw(
     store: ox.Store, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     reg = organisations.load_registry()
-    monkeypatch.setattr(er, "SAMPLE_SIZES", dict.fromkeys(er.SAMPLE_SIZES, 1))  # leave pairs to top up
+    small = dataclasses.replace(er.CURRENT, sizes=dict.fromkeys(er.HOLDOUT_SIZES, 1))  # leave pairs to top up
+    monkeypatch.setattr(er, "CURRENT", small)
+    monkeypatch.setattr(er, "SAMPLES", (er.V1, small))
     with pytest.raises(er.FrozenSampleError, match="no sample to top up"):
         er.run(store, reg, tmp_path, sample="topup", trainer=fake_trainer)
     er.run(store, reg, tmp_path, sample="new", trainer=fake_trainer)
@@ -694,10 +707,299 @@ def test_splink_trains_and_scores(tmp_path: Path) -> None:
     assert pairs and all(p.left < p.right and p.method == er.SPLINK_METHOD for p in pairs)
     by = {r.record_id: r.features() for r in recs}
     assert all(er.scored_by_model(by[p.left], by[p.right]) for p in pairs)
-    variant = [p.match_probability for p in pairs if by[p.left]["core_norm"] == by[p.right]["core_norm"]]
-    other = [p.match_probability for p in pairs if by[p.left]["core_norm"] != by[p.right]["core_norm"]]
-    assert sum(variant) / len(variant) > sum(other) / len(other)  # the same core name scores higher
+    assert not any(er.same_canonical(by[p.left], by[p.right]) for p in pairs)  # a rule decides those
+
+    def variant(
+        p: er.ScoredPair,
+    ) -> bool:  # two forms of one synthetic organisation: its number and most words
+        a, b = by[p.left]["tokens"], by[p.right]["tokens"]
+        number = {t for t in a if t.isdigit()} & {t for t in b if t.isdigit()}
+        return bool(number) and len(set(a) & set(b)) / len(set(a) | set(b)) >= 0.5
+
+    same = [p.match_probability for p in pairs if variant(p)]
+    other = [p.match_probability for p in pairs if not variant(p)]
+    assert (
+        same and other and sum(same) / len(same) > sum(other) / len(other)
+    )  # one organisation scores higher
     assert "linker_uid" not in (tmp_path / "model.json").read_text(encoding="utf-8")
+
+
+# ------------------------------------------------------------------------------------------------ version 2
+
+
+@pytest.mark.parametrize(
+    ("name", "roles", "expected"),
+    [
+        # rule 3: every name of a state is the state
+        ("Government of the Republic of Kenya", (), "state:KEN"),
+        ("THE REPUBLIC OF KENYA", (), "state:KEN"),
+        ("Nepal", (), "state:NPL"),
+        ("Government Of Tanzania, United Republic of", (), "state:TZA"),
+        ("The People's Republic of Bangladesh", (), "state:BGD"),
+        ("Democratic Socialist Republic of Sri Lanka", (), "state:LKA"),
+        ("KYRGYZ REPUBLIC SOVEREIGN", (), "state:KGZ"),
+        ("Republic of Uganda, Government of Republic of Uganda", (), "state:UGA"),
+        ("Islamic Republic of Pakistan (acting through Economic Affairs Division [EAD])", (), "state:PAK"),
+        ("United Republic of Tanzania represented by the Ministry of Finance and Planning", (), "state:TZA"),
+        ("Government of the United Kingdom (UK)", ("cofinancier",), "state:GBR"),
+        # a province's government, or a body named after its country, is not the state
+        ("Government of Sindh", (), "government of sindh"),
+        ("Bank of Tanzania", (), "bank of tanzania"),
+        # rule 3: a part naming the state qualifies the body beside it
+        ("Ministry of Finance, United Republic of Tanzania", (), "ministry of finance"),
+        ("Republic of Uzbekistan - Ministry of Finance", (), "ministry of finance"),
+        ("Ministry of Finance of the Federal Democratic Republic of Ethiopia", (), "ministry of finance"),
+        (
+            "Ministry of Energy of Kyrgyz Republic (formerly State Committee for Industry)",
+            (),
+            "ministry of energy",
+        ),
+        ("Federal Ministry of Finance", (), "ministry of finance"),
+        (
+            "Government of Uganda, Ministry of Finance, Planning and Economic Development, Uganda",
+            (),
+            "ministry of finance planning and economic development",
+        ),
+        (
+            "Ministry of Finance and Planning of the Revolutionary Government of Zanzibar",
+            (),
+            "ministry of finance and planning of the revolutionary government of zanzibar",
+        ),
+        # rule 1: legal forms, short forms and asides do not matter
+        (
+            "Joint Stock Company Kazakhstan Electricity Grid Operating Company",
+            (),
+            "kazakhstan electricity grid operating company",
+        ),
+        (
+            "KAZAKHSTAN ELECTRICITY GRID OPERATING COMPANY JSC",
+            (),
+            "kazakhstan electricity grid operating company",
+        ),
+        ("M-KAT Green Limited Liability Partnership", (), "m kat green"),
+        ("Lanka Electricity Company (Private) Ltd.", (), "lanka electricity company"),
+        ("North-West Power Generation Co. Ltd.(NWPGCL)", (), "north west power generation company"),
+        ("Ministry of Finance (MoF)", (), "ministry of finance"),
+        (
+            "Infrastructure Development Company Limited (Bangladesh)",
+            (),
+            "infrastructure development company bangladesh",
+        ),
+        (
+            "Ministry of Local Government, Rural Development, and Co-operatives",
+            (),
+            "ministry of local government rural development and cooperatives",
+        ),
+        # rule 9: a donor's country stays, written once
+        (
+            "Korea, Rep Of: Economic Development Cooperation Fund",
+            ("cofinancier",),
+            "korea economic development cooperation fund",
+        ),
+        (
+            "Japan: Japan International Cooperation Agency (Jica)",
+            ("cofinancier",),
+            "japan international cooperation agency",
+        ),
+        (
+            "Switzerland, Govt. Of (Except For Fofea)",
+            ("cofinancier",),
+            "government of switzerland except for fofea",
+        ),
+        ("Ec: European Investment Bank", ("cofinancier",), "ec european investment bank"),
+        # an instrument on a co-financier's line, and only there
+        ("Strategic Climate Fund Grant", ("cofinancier",), "strategic climate fund"),
+        (
+            "International Finance Corporation - Syndicated Loan-Private",
+            ("cofinancier",),
+            "international finance corporation",
+        ),
+        ("Rural Credit", ("implementing",), "rural credit"),
+        ("Credit", ("cofinancier",), "credit"),
+    ],
+)  # fmt: skip
+def test_canonical_names(name: str, roles: tuple[str, ...], expected: str) -> None:
+    assert er.canonical_name(name, roles) == expected
+
+
+@given(st.text(max_size=40))
+def test_a_canonical_name_is_always_made(name: str) -> None:
+    assert isinstance(er.canonical_name(name, ("cofinancier",)), str)
+
+
+@pytest.mark.parametrize(
+    ("a", "b", "expected"),
+    [("sherabad", "samarkand", True), ("department", "division", True), ("ethiopia", "ethiopian", False),
+     ("generating", "generation", False)],
+)  # fmt: skip
+def test_siblings_differ_in_one_word_that_is_not_a_spelling(a: str, b: str, expected: bool) -> None:
+    left, right = record(f"Nur {a} Solar PV"), record(f"Nur {b} Solar PV")
+    assert er.siblings(left.features(), right.features()) is expected
+    assert er.comparable(left.features(), right.features()) is not expected
+
+
+def test_siblings_need_names_of_one_length_differing_once() -> None:
+    f = [record(n).features() for n in ("Water", "Power", "Water Board", "Power Agency", "Water Board North")]
+    assert not er.siblings(f[0], f[1])  # one word each: nothing alike
+    assert not er.siblings(f[2], f[3])  # two words differ
+    assert not er.siblings(f[2], f[4])  # lengths differ
+
+
+@pytest.mark.parametrize(
+    ("a", "b", "expected"),
+    [("martha", "marhta", 0.9611), ("dixon", "dicksonx", 0.8133), ("abc", "abc", 1.0), ("abc", "xyz", 0.0)],
+)
+def test_jaro_winkler(a: str, b: str, expected: float) -> None:
+    assert er._jaro_winkler(a, b) == pytest.approx(expected, abs=1e-4)
+
+
+def test_canonical_and_exact_pairs() -> None:
+    a, b = record("Government of Kenya"), record("The Republic of Kenya", source="afdb")
+    c, d = record("KENYA POWER"), record("Kenya Power", source="afdb")
+    e = record("Government of Kenya", country=er.MULTI)  # on a multi-country project
+    pairs = {frozenset((p.left, p.right)): p.method for p in er.exact_name_pairs([a, b, c, d, e])}
+    assert pairs[frozenset((a.record_id, b.record_id))] == er.CANONICAL_METHOD
+    assert pairs[frozenset((c.record_id, d.record_id))] == er.EXACT_METHOD
+    assert pairs[frozenset((a.record_id, e.record_id))] == er.EXACT_METHOD
+    assert len(pairs) == 4  # a, b and e together; c and d
+
+
+def test_a_short_form_joins_the_one_name_of_its_country_that_declares_it() -> None:
+    bare = record("TANESCO", source="afdb")
+    full = record("Tanzania Electric Supply Company Limited (TANESCO)")
+    full2 = record("Tanzania Electric Supply Co. Ltd (TANESCO)", source="afdb")
+    abroad = record("TANESCO", country="UGA")
+    listing = record("TANESCO Board (TANESCO), Ministry of Energy")  # a list declares no one body
+    pairs = er.short_form_pairs([bare, full, full2, abroad, listing])
+    got = {frozenset((p.left, p.right)) for p in pairs}
+    assert got == {frozenset((bare.record_id, full.record_id)), frozenset((bare.record_id, full2.record_id))}
+    assert {p.method for p in pairs} == {er.SHORT_FORM_METHOD}
+
+
+def test_a_short_form_two_bodies_declare_links_nothing() -> None:
+    bare = record("NWSC")
+    one, two = (
+        record("National Water and Sewerage Corporation (NWSC)"),
+        record("Nile Water Supply Company (NWSC)"),
+    )
+    assert er.short_form_pairs([bare, one, two]) == []
+
+
+def test_portfolios_are_read_only_from_plain_ministry_names() -> None:
+    assert er.portfolio(record("Ministry of Water, Irrigation and Energy")) == {
+        "water",
+        "irrigation",
+        "energy",
+    }
+    assert er.portfolio(record("Ministry of Transport and Communications")) == {"transport", "communication"}
+    assert (
+        er.portfolio(record("Ministry of Finance and Planning of the Revolutionary Government of Zanzibar"))
+        is None
+    )
+    assert (
+        er.portfolio(record("Ministry of Energy and Water Resources, Barqi Tojik")) is None
+    )  # not a portfolio word
+    assert er.portfolio(record("Ministry of Water", roles=("cofinancier",))) is None  # not a domestic body
+    assert er.portfolio(record("Ministry of Water", country=er.MULTI)) is None  # no one country
+    assert er.portfolio(record("Department of Water")) is None
+    # a second "of" names whose ministry it is, even in portfolio words: not a portfolio
+    assert er.portfolio(record("Ministry of Finance of Local Development")) is None
+
+
+def test_a_renamed_ministry_joins_its_successor_when_the_nesting_is_unambiguous() -> None:
+    water = record("Ministry of Water", country="ETH")
+    energy = record("Ministry of Water and Energy", country="ETH")
+    irrigation = record("Ministry of Water, Irrigation and Energy", country="ETH")
+    other = record("Ministry of Water", country="TZA")  # another country: never
+    pairs = er.portfolio_pairs([water, energy, irrigation, other])
+    got = {frozenset((p.left, p.right)) for p in pairs}
+    ids = [water.record_id, energy.record_id, irrigation.record_id]
+    assert got == {frozenset((x, y)) for i, x in enumerate(ids) for y in ids[i + 1 :]}
+    assert {p.method for p in pairs} == {er.PORTFOLIO_METHOD}
+
+
+def test_ministries_that_stood_side_by_side_are_never_chained() -> None:
+    merged = record("Ministry of Transport, Highways, Ports and Civil Aviation", country="LKA")
+    ports = record("Ministry of Ports and Aviation", country="LKA")
+    roads = record("Ministry of Transport and Highways", country="LKA")
+    highways = record("Ministry of Highways", country="LKA")
+    petroleum = record("Ministry of Highways and Petroleum", country="LKA")
+    pairs = er.portfolio_pairs([merged, ports, roads, highways, petroleum])
+    got = {frozenset((p.left, p.right)) for p in pairs}
+    assert frozenset((merged.record_id, ports.record_id)) not in got  # the merged ministry holds two
+    assert frozenset((merged.record_id, roads.record_id)) not in got
+    assert frozenset((highways.record_id, roads.record_id)) not in got  # highways sits in two that differ
+    assert got == set()
+
+
+def test_a_chain_cannot_join_siblings() -> None:
+    sherabad, samarkand = record("Nur Sherabad Solar PV"), record("Nur Samarkand Solar PV")
+    hub = record("Nur Solar PV")
+    found = er.clusters([sherabad, samarkand, hub], [pair(sherabad, hub, 0.99), pair(hub, samarkand, 0.98)])
+    assert together(found, sherabad, hub) and not together(found, samarkand, hub)
+
+
+def test_rule_pairs_fill_the_rule_stratum_and_the_frame_keeps_version_1_words() -> None:
+    a, b = record("Government of Kenya"), record("Republic of Kenya", source="afdb")  # canonical pair
+    c, d = record("Ministry of Water", country="ETH"), record("Ministry of Water and Energy", country="ETH")
+    e, f = record("KPLC"), record("Kenya Power and Lighting Company (KPLC)")  # short form: no word shared
+    recs = [a, b, c, d, e, f]
+    strata = er.frame(recs, er.exact_name_pairs(recs))
+    where = {frozenset(m[:2]): name for name, members in strata.items() for m in members}
+    for x, y in ((a, b), (c, d), (e, f)):
+        assert where[frozenset((x.record_id, y.record_id))] == er.RULE_STRATUM
+    # "Government of Kenya" and "Kenya Power...": the frame's words are version 1's, so they share "kenya"
+    assert where[frozenset((a.record_id, f.record_id))] == er.UNSCORED_OTHER
+
+
+def test_the_holdout_leaves_the_development_pairs_out_of_its_population() -> None:
+    recs, pairs = _many()
+    every = er.sample_candidates(recs, pairs, sizes={"wt..10": 100})
+    development = frozenset(c.pair_id for c in every[:15])
+    held = er.sample_candidates(recs, pairs, sizes={"wt..10": 100}, outside=development)
+    assert len(held) == 25 and not {c.pair_id for c in held} & development
+    assert {c.stratum_size for c in held} == {25}  # the population is the frame less the development pairs
+    more = er.sample_candidates(
+        recs,
+        pairs,
+        sizes={"wt..10": 100},
+        outside=development,
+        exclude=frozenset(c.pair_id for c in held[:5]),
+    )
+    assert len(more) == 20 and {c.stratum_size for c in more} == {25}
+
+
+def test_the_holdout_draw_never_takes_a_development_pair(store: ox.Store, tmp_path: Path) -> None:
+    reg = organisations.load_registry()
+    first = er.run(store, reg, tmp_path, trainer=fake_trainer)
+    assert "gold_sample" not in first
+    v1 = tmp_path / er.V1.folder  # version 1's sample on disk: every pair of the frame was drawn
+    frame_size = sum(first["frame"].values())
+    recs = er.read_records(tmp_path / "records.jsonl")
+    every = er.sample_candidates(
+        recs, er.read_pairs(tmp_path / "pairs.jsonl"), sizes=dict.fromkeys(first["frame"], 10**6)
+    )
+    assert len(every) == frame_size
+    er.write_jsonl(v1 / er.DESIGN, [{"pair_id": c.pair_id, "draw": 1} for c in every[:2]])
+    er.write_jsonl(v1 / er.CANDIDATES, [{"pair_id": c.pair_id} for c in every[:2]])
+    summary = er.run(store, reg, tmp_path, sample="new", trainer=fake_trainer)
+    design = er.read_jsonl(tmp_path / er.CURRENT.folder / er.DESIGN)
+    assert not {d["pair_id"] for d in design} & {c.pair_id for c in every[:2]}
+    assert sum({d["stratum"]: d["stratum_size"] for d in design}.values()) <= frame_size - 2
+    rows = er.read_jsonl(tmp_path / er.CURRENT.folder / er.CANDIDATES)
+    assert {r["sample_id"] for r in rows} == {er.CURRENT.sample_id}
+    assert summary["gold_sample"]["sample_id"] == er.CURRENT.sample_id
+    assert summary["gold_sample_gold"] == {"sample_id": er.V1.sample_id, "pairs": 2, "draws": 1, "shown": 2}
+
+
+def test_the_word_subset_level_must_favour_a_match() -> None:
+    sound = model((0.8, 0.001), (0.1, 0.01), (0.1, 0.989))
+    levels = sound["comparisons"][0]["comparison_levels"]
+    levels.insert(2, {"label_for_charts": er.SUBSET_LABEL, "m_probability": 0.5, "u_probability": 0.001})
+    er.check_model(sound)  # stronger than the first level, and out of the ranking: fine
+    levels[2]["m_probability"] = 0.0005
+    with pytest.raises(er.ModelCheckError, match="word-subset level must favour a match"):
+        er.check_model(sound)
 
 
 # ------------------------------------------------------------------------------------------------ CLI
@@ -753,14 +1055,23 @@ def test_cli_er_evaluate(
     ]
     er.write_jsonl(gold / er.DESIGN, design)
     labels = [
-        {"sample_id": er.SAMPLE_ID, "pair_id": f"p{i}", "repeat": False, "label": "same"} for i in range(4)
+        {"sample_id": er.CURRENT.sample_id, "pair_id": f"p{i}", "repeat": False, "label": "same"}
+        for i in range(4)
     ]
     er.write_jsonl(gold / er.LABELS, labels)
+    v1 = tmp_path / er.V1.folder  # version 1's sample is scored too, as itself
+    er.write_jsonl(v1 / er.DESIGN, design[:2])
+    er.write_jsonl(
+        v1 / er.LABELS, [{**x, "sample_id": er.V1.sample_id, "label": "different"} for x in labels[:2]]
+    )
     assert cli.main(["er", "--evaluate"]) == 0
     out = capsys.readouterr().out
     assert "precision: 1.000" in out and "recall: 1.000" in out and "top-up due" in out
+    assert out.index(er.V1.sample_id) < out.index(er.CURRENT.sample_id) and out.count("top-up due") == 1
     report = json.loads((gold / "evaluation.json").read_text(encoding="utf-8"))
-    assert report["pairs_labelled"] == 4
+    assert report["pairs_labelled"] == 4 and report["sample_id"] == er.CURRENT.sample_id
+    first = json.loads((v1 / "evaluation.json").read_text(encoding="utf-8"))
+    assert first["sample_id"] == er.V1.sample_id and first["labels"]["different"] == 2
     er.write_jsonl(gold / er.LABELS, [*labels, labels[0]])
     assert cli.main(["er", "--evaluate"]) == 1
     assert "labelled twice" in capsys.readouterr().err
