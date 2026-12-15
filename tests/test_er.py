@@ -888,12 +888,10 @@ def test_a_short_form_two_bodies_declare_links_nothing() -> None:
 
 
 def test_portfolios_are_read_only_from_plain_ministry_names() -> None:
-    assert er.portfolio(record("Ministry of Water, Irrigation and Energy")) == {
-        "water",
-        "irrigation",
-        "energy",
-    }
-    assert er.portfolio(record("Ministry of Transport and Communications")) == {"transport", "communication"}
+    water = er.portfolio(record("Ministry of Water, Irrigation and Energy"))
+    assert water == frozenset({"water", "irrigation", "energy"})
+    transport = er.portfolio(record("Ministry of Transport and Communications"))
+    assert transport == frozenset({"transport", "communication"})  # a plural read as its word
     assert (
         er.portfolio(record("Ministry of Finance and Planning of the Revolutionary Government of Zanzibar"))
         is None
