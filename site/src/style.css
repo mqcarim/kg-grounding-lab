@@ -189,6 +189,7 @@ h1 em { font-style: italic; color: var(--accent); }
 .question-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; counter-reset: q; }
 
 .question-list button {
+  position: relative; /* keeps the hidden titles of the numeral row inside it */
   counter-increment: q;
   display: grid;
   grid-template-columns: 1.8rem 1fr;
@@ -551,6 +552,7 @@ details[open] > summary::before { transform: rotate(90deg); }
 }
 /* A short desktop: the masthead gives way to the answer. */
 @media (max-height: 50rem) and (min-width: 52.01rem) {
+  .lede-more { display: none; }
   .masthead { padding: 1.4rem 1.5rem 1rem; }
   h1 { font-size: 2.3rem; }
   .lede { margin: 0.6rem 0 0.8rem; }
@@ -654,9 +656,13 @@ details[open] > summary::before { transform: rotate(90deg); }
 .find { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.8rem; margin: 1rem 0 0; font: 0.9rem var(--sans); color: var(--mute); }
 .find input { flex: 1 1 14rem; max-width: 24rem; min-height: 40px; padding: 0.4rem 0.7rem; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius); font: 0.95rem var(--sans); }
 .nowrap { white-space: nowrap; }
+.lite { margin-left: 0.3rem; color: var(--mute); }
+.from-note { flex-basis: 100%; color: var(--accent); font-size: 0.86rem; }
+.show-more { margin-left: 0.4rem; min-height: 36px; padding: 0 0.9rem; background: transparent; border: 1px solid var(--accent); border-radius: var(--radius); color: var(--accent); font: 600 0.85rem var(--sans); cursor: pointer; }
 .find-none { margin: 1rem 0; color: var(--mute); font-family: var(--serif); }
 @media (max-width: 52rem) { body.searching .ont-toc { display: none; } }
 /* The ontology and merges pages: the same frame as the explorer, the find box in view as the page scrolls. */
+.ont-body > section.term, .ont-body > h2 { scroll-margin-top: 4.5rem; }
 .ont-body > .find { position: sticky; top: 0; z-index: 2; margin: 0 0 0.6rem; padding: 0.6rem 0; background: var(--bg); border-bottom: 1px solid var(--line); }
 .group-names > summary { display: none; }
 @media (max-width: 40rem) {
@@ -695,7 +701,9 @@ td a.term-link:hover { color: var(--accent); }
   #table-wrap tbody tr.selected { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
   #table-wrap tbody td { display: grid; grid-template-columns: minmax(5.5rem, 34%) 1fr; gap: 0.7rem; height: auto; padding: 0.3rem 0; border: 0; text-align: left; white-space: normal; overflow-wrap: anywhere; min-width: 0; }
   #table-wrap tbody td::before { content: attr(data-label); font: 600 0.75rem/1.6 var(--sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); overflow-wrap: anywhere; }
-  #table-wrap tbody td.trace-cell { width: auto; white-space: normal; text-align: left; }
+  /* The source line heads each card: it is what a tap opens. */
+  #table-wrap tbody tr { display: flex; flex-direction: column; }
+  #table-wrap tbody td.trace-cell { order: -1; width: auto; white-space: normal; text-align: left; padding-bottom: 0.45rem; border-bottom: 1px solid var(--line); margin-bottom: 0.2rem; }
   #table-wrap tbody td > a { justify-self: start; }
   /* The page's name gives way to the theme switch; the bar under it marks the page. */
   .kicker-sub, .kicker-tail { display: none; }
@@ -707,6 +715,18 @@ td a.term-link:hover { color: var(--accent); }
   .answer .query { order: 1; margin: 1rem 0 0; }
   .answer-head h2 { font-size: 1.4rem; }
   .note { font-size: 0.88rem; margin-bottom: 0.7rem; }
+  /* The note shows two lines; a tap shows the rest. */
+  .note { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; cursor: pointer; }
+  .note.open { display: block; }
+  .result-meta { gap: 0.3rem 0.7rem; font-size: 0.8rem; margin-bottom: 0.6rem; }
+  .site-nav { gap: 0.2rem 0.9rem; }
+  /* A card's links do not take a tap: the whole card opens its trace, which links the project's page. */
+  #table-wrap tbody td > a { pointer-events: none; text-decoration: none; }
+  .layout { padding-bottom: 4.5rem; }
+}
+/* Phones and landscape phones: the questions as a row of numerals; their titles are one tap away
+   (All 10 questions) and above the answer. */
+@media (max-width: 40rem), (max-width: 70rem) and (max-height: 32rem) {
   /* The questions as a row of numerals; their titles are one tap away (All 10 questions) and above the answer. */
   .question-list:not(.expanded) { grid-auto-columns: 3rem; gap: 0.4rem; }
   .question-list:not(.expanded) button { display: flex; justify-content: center; align-items: center; min-height: 44px; padding: 0; }
@@ -716,6 +736,7 @@ td a.term-link:hover { color: var(--accent); }
   .rail-tools { display: flex; gap: 0.6rem; align-items: stretch; }
   .rail-tools .own { margin: 0; flex: 1; }
   .rail-all { margin: 0; }
+  .engine-bar { margin-top: 0.6rem; }
   #table-wrap tbody td.trace-cell .hint { display: inline; }
   /* The masthead gives the first screen to the questions and the answer. */
   .masthead { padding: 1.3rem 1rem 1rem; }

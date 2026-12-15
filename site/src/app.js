@@ -1,7 +1,7 @@
 // The explorer page: questions on the left, the answer in the middle, the trace on the right. The graph itself
 // lives in worker.js; this file only asks it questions and draws what comes back.
 import { digest } from "./canon.js";
-import { refusal } from "./sparql.js";
+import { FROM_NOTE, refusal, usesFrom } from "./sparql.js";
 
 const BASE = "https://mqcarim.github.io/kg-grounding-lab/";
 const PROV_GRAPH = `${BASE}id/graph/prov`;
@@ -178,7 +178,18 @@ function showReady(r) {
       class: "engine-detail",
       text: (r.reused ? " · engine and graph kept from the first load" : ` · ${fmtBytes(r.bytes)} graph + ${fmtBytes(r.engineBytes)} engine downloaded`) + ` · ${fmtBytes(r.heap)} of engine memory (WebAssembly)`,
     }),
+    storedLink(),
   );
+}
+
+// For a browser short of memory: the same questions from the build's stored answers, with no engine.
+function storedLink() {
+  const a = el("a", { class: "lite", href: "?precomputed", text: "Stored answers only" });
+  a.addEventListener("click", (e) => {
+    e.preventDefault();
+    location.href = `?precomputed${location.hash}`;
+  });
+  return a;
 }
 
 const downloads = {}; // bytes seen and expected, for the engine and for the graph, which download together
@@ -214,6 +225,7 @@ const state = {
   capped: false, // the query asked for one row more than is shown: a full table means there are more
   describing: null, // the describe query of the resource the address names, while it is the one shown
   ownOpened: false, // the box was opened by "Write your own", so picking a question closes it again
+  page: null, // a description's statements: which 500 are shown, of how many
   keepTrace: false, // the engine has just taken over from stored rows while a trace was open
   titled: null, // the query text the title above the answer belongs to; any other text is the reader's own
 };
@@ -342,8 +354,15 @@ function renderTable(result, { interactive = true } = {}) {
     wrap.append(all);
   }
   if (result.rows.length > MAX_ROWS) {
-    const more = state.capped ? "more than " + fmtInt.format(MAX_ROWS) : fmtInt.format(result.rows.length);
-    wrap.append(el("p", { class: "truncated", text: `Showing the first ${fmtInt.format(MAX_ROWS)} of ${more} rows.` }));
+    const page = state.describing && state.page;
+    if (page) {
+      const next = el("button", { type: "button", class: "show-more", text: `Next ${fmtInt.format(MAX_ROWS)} rows` });
+      next.addEventListener("click", () => describe(page.iri, page.offset + MAX_ROWS).then(() => $("answer").scrollIntoView({ block: "start" })));
+      wrap.append(el("p", { class: "truncated" }, `These are ${fmtInt.format(MAX_ROWS)} of ${page.total !== null ? fmtInt.format(page.total) : "more"} statements. `, next));
+    } else {
+      const more = state.capped ? "more than " + fmtInt.format(MAX_ROWS) : fmtInt.format(result.rows.length);
+      wrap.append(el("p", { class: "truncated", text: `Showing the first ${fmtInt.format(MAX_ROWS)} of ${more} rows.` }));
+    }
   }
 }
 
@@ -492,26 +511,35 @@ function choose(id, { push = true } = {}) {
 }
 
 // Everything the graph says about one resource, in both directions, each statement with the graph it sits in.
-export function describeQuery(iri) {
+const ABOUT = (iri) => `{ VALUES ?subject { <${iri}> } GRAPH ?g { ?subject ?property ?object } }
+  UNION
+  { VALUES ?object { <${iri}> } GRAPH ?g { ?subject ?property ?object } }`;
+export function describeQuery(iri, offset = 0) {
   return `# Every statement about this resource, and every statement that points to it.
 SELECT ?subject ?property ?object ?g WHERE {
-  { VALUES ?subject { <${iri}> } GRAPH ?g { ?subject ?property ?object } }
-  UNION
-  { VALUES ?object { <${iri}> } GRAPH ?g { ?subject ?property ?object } }
+  ${ABOUT(iri)}
 }
-ORDER BY ?property ?subject ?object
+ORDER BY ?property ?subject ?object${offset ? `\nOFFSET ${offset}` : ""}
 LIMIT ${MAX_ROWS + 1}`; // one more than is shown, so the page can say when there are more
 }
 
-async function describe(iri) {
+async function describe(iri, offset = 0) {
   state.current = null;
   for (const b of document.querySelectorAll(".question-list button")) b.setAttribute("aria-current", "false");
   $("answer-title").textContent = label(iri);
   $("answer-note").textContent = `Everything the graph says about ${iri}, and what points to it. Click a row for the file each statement came from.`;
-  const query = describeQuery(iri);
+  const query = describeQuery(iri, offset);
   $("sparql").value = query;
   state.titled = query;
   state.describing = query;
+  state.page = { iri, offset, total: null }; // which 500 statements are shown, and of how many
+  if (!state.stored) {
+    try {
+      const n = await ask(`SELECT (COUNT(*) AS ?n) WHERE { ${ABOUT(iri)} }`);
+      if ($("sparql").value !== query) return; // the reader has moved on
+      state.page.total = Number(n.rows[0][0].v);
+    } catch {}
+  }
   // The name first (one cheap lookup), so the title is final before the rows arrive and never changes under them.
   if (!state.stored) {
     try {
@@ -554,7 +582,23 @@ function route({ push = true } = {}) {
     history.replaceState(history.state, "", `#${qs[0].id}`);
     $("answer-note").prepend(el("strong", { class: "moved", text: "No question at this address, so here is the first one. " }));
   }
-  if (known && row > 0) shown.then(() => (state.result && row <= Math.min(state.result.rows.length, MAX_ROWS) ? selectRow(row - 1) : null));
+  if (known && row > 0) {
+    shown.then(() => {
+      const n = state.result ? Math.min(state.result.rows.length, MAX_ROWS) : 0;
+      if (row > n) {
+        history.replaceState(history.state, "", `#${hash}`);
+        $("answer-note").prepend(el("strong", { class: "moved", text: `This answer has no row ${row}. ` }));
+        return;
+      }
+      $("table-wrap").classList.remove("collapsed"); // a phone shows every card, so the row is on the page
+      $("table-wrap").querySelector(".show-all")?.remove();
+      selectRow(row - 1);
+      // At once, not smoothly: a smooth scroll on load gives way to the browser's own scroll restoration. Under a
+      // sheet the row goes to the top, beside a side trace to the middle.
+      const sheet = matchMedia("(max-width: 70rem)").matches;
+      document.querySelector(`#table-wrap tbody tr[data-row="${row - 1}"]`)?.scrollIntoView({ block: sheet ? "start" : "center" });
+    });
+  }
   return shown;
 }
 
@@ -672,11 +716,15 @@ async function metaFor(result, question) {
   const parts = [];
   if (result.kind !== "ask") {
     const n = result.rows.length;
-    const text = n > MAX_ROWS
+    const page = state.describing && state.page && state.page.total !== null ? state.page : null;
+    const text = page && page.total > MAX_ROWS
+      ? `rows ${fmtInt.format(page.offset + 1)}–${fmtInt.format(page.offset + Math.min(n, MAX_ROWS))} of ${fmtInt.format(page.total)}`
+      : n > MAX_ROWS
       ? `first ${fmtInt.format(MAX_ROWS)} of ${state.capped ? `more than ${fmtInt.format(MAX_ROWS)}` : fmtInt.format(n)} rows`
       : `${fmtInt.format(n)} row${n === 1 ? "" : "s"}`;
     parts.push(el("span", { class: "num", text }));
   }
+  if (!question && usesFrom($("sparql").value)) parts.push(el("span", { class: "from-note", text: FROM_NOTE }));
   parts.push(el("span", { class: "num", text: result.stored ? "stored by the Python build" : `computed in your browser in ${fmtMs(result.ms)}` }));
   if (question && result.kind === "select") {
     const mine = await digest(result.vars, result.rows);
@@ -780,6 +828,7 @@ async function showTrace(body, graphs, subjects) {
       ...reads.map(card),
     );
   }
+  if (subjects.length > 0) cards.push(el("p", { class: "more" }, el("a", { href: linkFor(subjects[0]), text: `Everything the graph says about project ${label(subjects[0])} →` })));
   if (shown.length === 1 && subjects.length > 0) {
     const p = byGraph.get(shown[0]);
     cards.push(await factsCard(shown[0], subjects[0], p && p.file ? "file" : "graph"));
@@ -943,7 +992,19 @@ async function main() {
     $("question-list").scrollIntoView({ block: "center" });
     b.focus({ preventScroll: true });
   });
-  new IntersectionObserver(([e]) => up.classList.toggle("show", !e.isIntersecting && e.boundingClientRect.top < 0)).observe($("question-list"));
+  let away = false;
+  let lastY = scrollY;
+  new IntersectionObserver(([e]) => {
+    away = !e.isIntersecting && e.boundingClientRect.top < 0;
+    if (!away) up.classList.remove("show");
+  }).observe($("question-list"));
+  addEventListener("scroll", () => {
+    if (Math.abs(scrollY - lastY) < 8) return;
+    up.classList.toggle("show", away && scrollY < lastY);
+    lastY = scrollY;
+  }, { passive: true });
+  // On a phone the note shows two lines; a tap shows the rest.
+  $("answer-note").addEventListener("click", () => $("answer-note").classList.toggle("open"));
   $("run").addEventListener("click", run);
   $("sparql").addEventListener("keydown", (e) => {
     if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {

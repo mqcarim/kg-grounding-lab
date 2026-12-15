@@ -233,7 +233,10 @@ try {
   if (phone) {
     check(report.first_screen.all === `All ${manifest.questions.length} questions`, `on a phone the button that lists every question is ${JSON.stringify(report.first_screen.all)}`);
     report.first_screen.card = await js("Math.round(document.querySelector('#table-wrap tbody tr').getBoundingClientRect().top + scrollY)");
-    check(report.first_screen.card < 667, `on a phone the first answer card starts ${report.first_screen.card}px down, below a 667px screen`);
+    report.first_screen.source = await js("Math.round(document.querySelector('#table-wrap tbody td.trace-cell').getBoundingClientRect().bottom + scrollY)");
+    report.first_screen.wide = await js("document.documentElement.scrollWidth - document.documentElement.clientWidth");
+    check(report.first_screen.wide <= 0, `on a phone the page is ${report.first_screen.wide}px wider than the screen`);
+    check(report.first_screen.source < 667, `on a phone the first card's source line ends ${report.first_screen.source}px down, below a 667px screen`);
   }
 
   report.questions = [];
@@ -312,6 +315,9 @@ try {
       const r = a.getBoundingClientRect(); const td = a.parentElement.getBoundingClientRect(); const x = Math.min(r.right + 24, td.right - 4);
       const hit = document.elementFromPoint(x, r.top + r.height / 2); return { link: Math.round(r.width), cell: Math.round(td.width), hit: hit && hit.closest('a') ? 'link' : 'row' } })()`);
     check(report.cards.beside.hit === "row" && report.cards.beside.link < report.cards.beside.cell, `a tap beside a card's link: ${JSON.stringify(report.cards.beside)}`);
+    report.cards.centre = await js(`(() => { const a = document.querySelector('#table-wrap tbody td > a'); const r = a.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return hit && hit.closest('a') ? 'link' : 'row' })()`);
+    check(report.cards.centre === "row", "a tap on a card's link opens another page, not the trace");
     report.touch.nav = await js("Math.min(...[...document.querySelectorAll('.site-nav a')].map((a) => a.getBoundingClientRect().height))");
     check(report.touch.nav >= 44, `the page links are ${report.touch.nav}px tall to a finger`);
     for (const sel of [".theme", ".show-all"]) check(report.touch[sel] >= 44, `a finger gets ${report.touch[sel]} px on ${sel}, under 44`);
@@ -443,6 +449,8 @@ try {
     "(() => { const n = document.querySelectorAll('#table-wrap tbody tr').length; return n === 2 ? document.querySelectorAll('#table-wrap tbody td.num').length : null })()",
   );
   check(amounts === 2, `CONSTRUCT amounts set as numbers: ${amounts} of 2`);
+  report.from_note = await own("SELECT (COUNT(*) AS ?n) FROM <http://example.org/none> WHERE { ?s ?p ?o }", "(() => { const n = document.querySelector('#result-meta .from-note'); return n && n.textContent })()");
+  check(/FROM is not applied/.test(report.from_note), `FROM was ignored without a word: ${report.from_note}`);
   const unbound = await own(
     "SELECT ?x ?y WHERE { VALUES ?x { 1 } OPTIONAL { ?x <http://e.org/p> ?y } }",
     "(() => { const td = document.querySelector('#table-wrap tbody td.unbound'); return td && td.textContent })()",
@@ -519,6 +527,17 @@ try {
   await send("Page.reload");
   report.row_address = await until("window.__explorer && !document.getElementById('trace').hidden && document.querySelector('#table-wrap tbody tr.selected') && { row: document.querySelector('#table-wrap tbody tr.selected').dataset.row, file: (document.querySelector('#trace-body h3') || {}).textContent }", 60000);
   check(report.row_address.row === "1", `a row's address opened row ${report.row_address.row}, not row 2`);
+  await js(`history.replaceState(null, "", "#${first}/row=40")`);
+  await send("Page.reload");
+  report.row_address.far = await until("window.__explorer && document.querySelector('#table-wrap tbody tr.selected') && (() => { const tr = document.querySelector('#table-wrap tbody tr.selected'); const r = tr.getBoundingClientRect(); return { row: tr.dataset.row, shown: Boolean(tr.offsetParent), top: Math.round(r.top), bottom: Math.round(r.bottom), height: innerHeight } })()", 60000);
+  await sleep(600); // a phone scrolls the row in smoothly
+  Object.assign(report.row_address.far, await js("(() => { const r = document.querySelector('#table-wrap tbody tr.selected').getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom) } })()"));
+  check(report.row_address.far.row === "39" && report.row_address.far.shown && report.row_address.far.bottom > 0 && report.row_address.far.top < report.row_address.far.height, `row 40's address: ${JSON.stringify(report.row_address.far)}`);
+  await js("document.getElementById('trace-close').click()");
+  await until("document.getElementById('trace').hidden && !(history.state && history.state.trace)", 5000);
+  await js(`location.hash = "#${first}/row=9999"`);
+  report.row_address.past = await until("(() => { const m = document.querySelector('#answer-note .moved'); return m && m.textContent })()", 20000);
+  check(/no row 9999/.test(report.row_address.past), `a row past the end: ${report.row_address.past}`);
   await js("location.hash = '#no-such-question'");
   report.wrong_address = await until("(() => { const m = document.querySelector('#answer-note .moved'); return m && { notice: m.textContent, hash: location.hash } })()", 20000);
   check(report.wrong_address.hash === `#${first}`, `a wrong question address left the address at ${report.wrong_address.hash}`);
@@ -541,7 +560,9 @@ try {
     );
     check(/World Bank/.test(report.describe.title) && report.describe.rows > 100, `the organisation IRI described as ${JSON.stringify(report.describe)}`);
     report.describe.meta = await js("document.getElementById('result-meta').textContent");
-    check(/^first 500 of more than 500 rows/.test(report.describe.meta), `the cut is not said at the top: ${report.describe.meta}`);
+    check(/^rows 1–500 of [\d,]+/.test(report.describe.meta), `the cut is not said at the top: ${report.describe.meta}`);
+    await js("document.querySelector('#table-wrap .show-more').click()");
+    report.describe.next = await until("(() => { const m = document.getElementById('result-meta').textContent; return /^rows 501–/.test(m) && m })()", 20000);
     const here = await js("location.hash");
     await js(`[...document.querySelectorAll('#table-wrap tbody a.term-link')].find((a) => a.hash.startsWith('#describe=') && a.hash !== ${JSON.stringify(here)}).click()`);
     report.follow = await until(
@@ -577,6 +598,8 @@ try {
   );
   check(report.ontology.terms >= 90 && /kgl:Project/.test(report.ontology.label), `ontology page: ${JSON.stringify(report.ontology)}`);
   report.frame.ontology = await js(navLeft);
+  report.ontology.target = await js("(() => { const h = document.querySelector('#Project h3').getBoundingClientRect(); const f = document.getElementById('find').getBoundingClientRect(); return { name_top: Math.round(h.top), bar_bottom: Math.round(f.bottom) } })()");
+  check(report.ontology.target.name_top >= report.ontology.target.bar_bottom, `the term's name is under the find bar: ${JSON.stringify(report.ontology.target)}`);
   check((await js("document.documentElement.dataset.theme")) === "paper", "the paper theme did not follow the reader to the ontology page");
   await js("localStorage.removeItem('kglab-theme')");
   // nothing saved and a light system: the page opens in the paper theme
