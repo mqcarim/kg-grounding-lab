@@ -198,6 +198,25 @@ equal by a test, which also requires a CHANGELOG entry.
   - The merges page counts records and distinct names apart ("3 records · 2 distinct names"); a record is one
     name as one publisher writes it.
   - The README's picture is retaken from the current build.
+- Explorer, after an external review (round 6, ship test):
+  - On a phone "Write your own SPARQL" puts the editor above the answer and brings it to the top; a failed
+    query off the screen scrolls into view.
+  - A row address typed into a tab that already has the page open keeps its row. The browser fires popstate
+    before hashchange, and the trace's close had stripped the row first; Back on the phone's sheet still drops it.
+  - Short screens: at 320x568, 640x360, 667x375 and 844x390 the first row's source line is on the first
+    screen, and landscape phones up to 48rem wide show cards. At 1280x720 the masthead is 247 px and two rows
+    show.
+  - A chosen row lands clear of the table's sticky header on a tablet and a small laptop.
+  - Prefixes the page prints are declared for a query that leaves them out, and the page says which; an
+    undeclared prefix it does not know is named, not reported as a syntax error.
+  - A query of one's own is kept in the address (`#own=…`); "Download CSV" saves every row. `SELECT *`
+    columns follow the order the pattern names them, not the engine's sort.
+  - An edited question takes the own-query note and address; World Bank source labels name the country;
+    `ont/#NoSuchTerm` says that nothing has that name; the trace sheet's head has a rule under it.
+  - Question VII's note said "per institution"; CQ03 sums per currency over every institution.
+  - The merges page counts registry labels apart from publisher records ("1 record · 5 registry labels").
+- `kglab query` writes the answer's CSV bytes as they are: on Windows it had re-encoded them to cp1252,
+  doubled each row end and failed on text outside cp1252.
 - The explorer is tested in Firefox (desktop) and in WebKit, Safari's engine, as an iPhone with touch
   (`site/tests/engines.mjs`, Playwright 1.66.0 pinned by the site's lockfile, run in CI). Both give every
   stored answer, a trace with licence and SHA-256, the refusals and a clean console. The test passes

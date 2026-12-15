@@ -1,19 +1,66 @@
-# seeded by hand in a throwaway copy (git archive HEAD; data/raw, data/store linked in from the project)
-# defect: src/kglab/site.py PROV_QUERY '?g prov:wasDerivedFrom ?file' becomes '?other prov:wasDerivedFrom ?file' (the file is no longer joined to its graph)
-$ uv run python -c "import os, sys, pytest; os.environ['KGLAB_REQUIRE_RAW'] = '1'; sys.exit(pytest.main(['-q', '-p', 'no:randomly', '-p', 'no:cacheprovider', 'tests/test_trace_truth.py']))"
-FAIL  trace-truth. invariant, exhaustive, exit 1
-    tmp_path = WindowsPath('C:/Users/qasim/AppData/Local/Temp/pytest-of-qasim/pytest-1233/test_a_fact_the_file_does_not_0')
-    
-        def test_a_fact_the_file_does_not_hold_is_caught(real: tuple[ox.Store, dict[str, object], dict[str, dict[str, object]]], tmp_path: Path) -> None:
-            """A downloaded file whose record says something else than the graph: the shown fact is refused."""
-            store, stored, manifest = real
-            report = check_trace(store, stored, manifest, RAW)
-    >       assert not report.problems
-    E       AssertionError: assert not ['https://mqcarim.github.io/kg-grounding-lab/id/graph/src-iati--afdb--afdb-ethiopia.xml: 23 of 23 projects are not in .../src-iati--afdb--afdb-uganda.xml: 33 of 33 projects are not in iati/afdb/afdb-kenya.xml, e.g. 46002-P-UG-DB0-035', ...]
-    E        +  where ['https://mqcarim.github.io/kg-grounding-lab/id/graph/src-iati--afdb--afdb-ethiopia.xml: 23 of 23 projects are not in .../src-iati--afdb--afdb-uganda.xml: 33 of 33 projects are not in iati/afdb/afdb-kenya.xml, e.g. 46002-P-UG-DB0-035', ...] = Report(files={'iati/afdb/afdb-kenya.xml'}, rows=566, projects=446, facts=30, identifiers=1035, problems=['https://mqca...', 'uganda-closing: afdb-kenya.xml holds no record P163782', 'uganda-closing: afdb-kenya.xml holds no record P166685']).problems
-    
-    tests\test_trace_truth.py:230: AssertionError
-    =========================== short test summary info ===========================
-    FAILED tests/test_trace_truth.py::test_every_trace_shows_the_true_source_of_its_row
-    FAILED tests/test_trace_truth.py::test_a_fact_the_file_does_not_hold_is_caught
-    2 failed, 1 passed in 2.08s
+# made by 100x verify mutate
+# command: uv run python -c "import os, sys, pytest; os.environ['KGLAB_REQUIRE_RAW'] = '1'; sys.exit(pytest.main(['-q', '-p', 'no:randomly', '-p', 'no:cacheprovider', 'tests/test_trace_truth.py']))"
+# defect: src/kglab/site.py:399 edit: the trace shows a SHA-256 that is not the file's
+# exit: 1
+# digest: 8f9f04d25cad6830
+FAIL  trace-truth. a planted defect made the check fail at src/kglab/site.py:399: edit: the trace shows a SHA-256 that is not the file's (exit 1)
+F.F                                                                      [100%]
+================================== FAILURES ===================================
+______________ test_every_trace_shows_the_true_source_of_its_row ______________
+
+real = (<pyoxigraph.Store object at 0x00000196EAE5D480>, {'questions': {'cofinanciers-east-africa': {'vars': ['cofinancier', ...application/xml', 'key': 'iati/adb/asdb-lk.xml', 'licence': 'https://creativecommons.org/licenses/by/4.0/', ...}, ...})
+
+    def test_every_trace_shows_the_true_source_of_its_row(real: Real) -> None:
+        store, stored, manifest = real
+        report = check_trace(store, stored, manifest, RAW)
+        print(
+            f"rows {report.rows}, files {len(report.files)}, projects {report.projects}, "
+            f"text facts {report.facts}, graph-to-file identifiers {report.identifiers}, "
+            f"problems {len(report.problems)}"
+        )
+        assert report.rows > 0 and report.facts > 0, "nothing was checked"
+>       assert not report.problems, "\n".join(report.problems[:20])
+E       AssertionError: https://mqcarim.github.io/kg-grounding-lab/id/graph/src-iati--afdb--afdb-ethiopia.xml: the trace shows SHA-256 ddbdb3baa68b223a27fa72d95cbab6b6d1b469dce49a57a524d39a6645e07bd4, the file has 4db70e5466a93d425a75a94ecd964b1d6b6babc59d27af72a322b86aab3bdbdd
+E         https://mqcarim.github.io/kg-grounding-lab/id/graph/src-iati--afdb--afdb-tanzania.xml: the trace shows SHA-256 27eccf6e9ed76213e25aa72967273435763dd4881bcb81fffc366d5868eed08c, the file has c80dee8685d663cfff18bcb1884dd36753437276927aa52e31267de9e6fcce72
+E         https://mqcarim.github.io/kg-grounding-lab/id/graph/src-iati--afdb--afdb-tanzania.xml: the trace shows SHA-256 27eccf6e9ed76213e25aa72967273435763dd4881bcb81fffc366d5868eed08c, the file has c80dee8685d663cfff18bcb1884dd36753437276927aa52e31267de9e6fcce72
+E         https://mqcarim.github.io/kg-grounding-lab/id/graph/src-iati--afdb--afdb-uganda.xml: the trace shows SHA-256 c31d88c8e28c55e4430d653b6a05ec096adeee678ac44b1262657c7bd50ebaba, the file has ababe05db7c7562621b44ca876eeeda690ce50a6b356d0344e55c82e8c88d13c
+E         https://mqcarim.github.io/kg-grounding-lab/id/graph/src-worldbank--projects--RW--page-0000.json: the trace shows SHA-256 614b171d12d57966c027b917b87a36ea57a20e1f4331095c32c6d96088301bac, the file has cab10388069d6c23c5901334f1e02a75ae63a78b719b720c66975d21d171b416
+E         https://mqcarim.github.io/kg-grounding-lab/id/graph/src-iati--afdb--afdb-kenya.xml: the trace shows SHA-256 435707c77d7d427563dcc3052c64e3fda23ea64a4cf8746888fe7f7e4d1de1a2, the file has 2a1ed1d4e7f7ef8886478fc4a46ae32adf3e46c2503ccd365724d7d77c707534
+E         https://mqcarim.github.io/kg-grounding-lab/id/graph/src-iati--afdb--afdb-kenya.xml: the trace shows SHA-256 435707c77d7d427563dcc3052c64e3fda23ea64a4cf8746888fe7f7e4d1de1a2, the file has 2a1ed1d4e7f7ef8886478fc4a46ae32adf3e46c2503ccd365724d7d77c707534
+E         https://mqcarim.github.io/kg-grounding-lab/id/graph/src-iati--afdb--afdb-rwanda.xml: the trace shows SHA-256 c32f422194ca9d384ff1eaff905f563f858515d4870077306671897316da2341, the file has 1432ad6137981766037700784d515858f365f509ffae1ff483d9ac491224f23c
+E         https://mqcarim.github.io/kg-grounding-lab/id/graph/src-iati--afdb--afdb-rwanda.xml: the trace shows SHA-256 c32f422194ca9d384ff1eaff905f563f858515d4870077306671897316da2341, the file has 1432ad6137981766037700784d515858f365f509ffae1ff483d9ac491224f23c
+E         https://mqcarim.github.io/kg-grounding-lab/id/graph/src-iati--afdb--afdb-rwanda.xml: the trace shows SHA-256 c32f422194ca9d384ff1eaff905f563f858515d4870077306671897316da2341, the file has 1432ad6137981766037700784d515858f365f509ffae1ff483d9ac491224f23c
+E         https://mqcarim.github.io/kg-grounding-lab/id/graph/src-iati--afdb--afdb-tanzania.xml: the trace shows SHA-256 27eccf6e9ed76213e25aa72967273435763dd4881bcb81fffc366d5868eed08c, the file has c80dee8685d663cfff18bcb1884dd36753437276927aa52e31267de9e6fcce72
+E         https://mqcarim.github.io/kg-grounding-lab/id/graph/src-iati--afdb--afdb-tanzania.xml: the trace shows SHA-256 27eccf6e9ed76213e25aa72967273435763dd4881bcb81fffc366d5868eed08c, the file has c80dee8685d663cfff18bcb1884dd36753437276927aa52e31267de9e6fcce72
+E         https://mqcarim.github.io/kg-grounding-lab/id/graph/src-iati--afdb--afdb-tanzania.xml: the trace shows SHA-256 27eccf6e9ed76213e25aa72967273435763dd4881bcb81fffc366d5868eed08c, the file has c80dee8685d663cfff18bcb1884dd36753437276927aa52e31267de9e6fcce72
+E         https://mqcarim.github.io/kg-grounding-lab/id/graph/src-iati--afdb--afdb-tanzania.xml: the trace shows SHA-256 27eccf6e9ed76213e25aa72967273435763dd4881bcb81fffc366d5868eed08c, the file has c80dee8685d663cfff18bcb1884dd36753437276927aa52e31267de9e6fcce72
+E         https://mqcarim.github.io/kg-grounding-lab/id/graph/src-iati--afdb--afdb-tanzania.xml: the trace shows SHA-256 27eccf6e9ed76213e25aa72967273435763dd4881bcb81fffc366d5868eed08c, the file has c80dee8685d663cfff18bcb1884dd36753437276927aa52e31267de9e6fcce72
+E         https://mqcarim.github.io/kg-grounding-lab/id/graph/src-iati--afdb--afdb-ethiopia.xml: the trace shows SHA-256 ddbdb3baa68b223a27fa72d95cbab6b6d1b469dce49a57a524d39a6645e07bd4, the file has 4db70e5466a93d425a75a94ecd964b1d6b6babc59d27af72a322b86aab3bdbdd
+E         https://mqcarim.github.io/kg-grounding-lab/id/graph/src-iati--afdb--afdb-ethiopia.xml: the trace shows SHA-256 ddbdb3baa68b223a27fa72d95cbab6b6d1b469dce49a57a524d39a6645e07bd4, the file has 4db70e5466a93d425a75a94ecd964b1d6b6babc59d27af72a322b86aab3bdbdd
+E         https://mqcarim.github.io/kg-grounding-lab/id/graph/src-iati--afdb--afdb-ethiopia.xml: the trace shows SHA-256 ddbdb3baa68b223a27fa72d95cbab6b6d1b469dce49a57a524d39a6645e07bd4, the file has 4db70e5466a93d425a75a94ecd964b1d6b6babc59d27af72a322b86aab3bdbdd
+E         https://mqcarim.github.io/kg-grounding-lab/id/graph/src-iati--afdb--afdb-ethiopia.xml: the trace shows SHA-256 ddbdb3baa68b223a27fa72d95cbab6b6d1b469dce49a57a524d39a6645e07bd4, the file has 4db70e5466a93d425a75a94ecd964b1d6b6babc59d27af72a322b86aab3bdbdd
+E         https://mqcarim.github.io/kg-grounding-lab/id/graph/src-iati--afdb--afdb-kenya.xml: the trace shows SHA-256 435707c77d7d427563dcc3052c64e3fda23ea64a4cf8746888fe7f7e4d1de1a2, the file has 2a1ed1d4e7f7ef8886478fc4a46ae32adf3e46c2503ccd365724d7d77c707534
+E       assert not ['https://mqcarim.github.io/kg-grounding-lab/id/graph/src-iati--afdb--afdb-ethiopia.xml: the trace shows SHA-256 ddbdb...da23ea64a4cf8746888fe7f7e4d1de1a2, the file has 2a1ed1d4e7f7ef8886478fc4a46ae32adf3e46c2503ccd365724d7d77c707534', ...]
+E        +  where ['https://mqcarim.github.io/kg-grounding-lab/id/graph/src-iati--afdb--afdb-ethiopia.xml: the trace shows SHA-256 ddbdb...da23ea64a4cf8746888fe7f7e4d1de1a2, the file has 2a1ed1d4e7f7ef8886478fc4a46ae32adf3e46c2503ccd365724d7d77c707534', ...] = Report(files={'worldbank/projects/TJ/page-0000.json', 'iati/afdb/afdb-rwanda.xml', 'worldbank/projects/BD/page-0000.js...73435763dd4881bcb81fffc366d5868eed08c, the file has c80dee8685d663cfff18bcb1884dd36753437276927aa52e31267de9e6fcce72']).problems
+
+tests\test_trace_truth.py:243: AssertionError
+---------------------------- Captured stdout call -----------------------------
+rows 600, files 28, projects 542, text facts 1084, graph-to-file identifiers 1270, problems 652
+________________ test_a_fact_the_file_does_not_hold_is_caught _________________
+
+real = (<pyoxigraph.Store object at 0x00000196EAE5D480>, {'questions': {'cofinanciers-east-africa': {'vars': ['cofinancier', ...application/xml', 'key': 'iati/adb/asdb-lk.xml', 'licence': 'https://creativecommons.org/licenses/by/4.0/', ...}, ...})
+tmp_path = WindowsPath('<tmp>/pytest-of-qasim/pytest-3697/test_a_fact_the_file_does_not_0')
+
+    def test_a_fact_the_file_does_not_hold_is_caught(real: Real, tmp_path: Path) -> None:
+        """A downloaded file whose record says something else than the graph: the shown fact is refused."""
+        store, stored, manifest = real
+        report = check_trace(store, stored, manifest, RAW)
+>       assert not report.problems
+E       AssertionError: assert not ['https://mqcarim.github.io/kg-grounding-lab/id/graph/src-iati--afdb--afdb-ethiopia.xml: the trace shows SHA-256 ddbdb...da23ea64a4cf8746888fe7f7e4d1de1a2, the file has 2a1ed1d4e7f7ef8886478fc4a46ae32adf3e46c2503ccd365724d7d77c707534', ...]
+E        +  where ['https://mqcarim.github.io/kg-grounding-lab/id/graph/src-iati--afdb--afdb-ethiopia.xml: the trace shows SHA-256 ddbdb...da23ea64a4cf8746888fe7f7e4d1de1a2, the file has 2a1ed1d4e7f7ef8886478fc4a46ae32adf3e46c2503ccd365724d7d77c707534', ...] = Report(files={'worldbank/projects/TJ/page-0000.json', 'iati/afdb/afdb-rwanda.xml', 'worldbank/projects/BD/page-0000.js...73435763dd4881bcb81fffc366d5868eed08c, the file has c80dee8685d663cfff18bcb1884dd36753437276927aa52e31267de9e6fcce72']).problems
+
+tests\test_trace_truth.py:261: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_trace_truth.py::test_every_trace_shows_the_true_source_of_its_row
+FAILED tests/test_trace_truth.py::test_a_fact_the_file_does_not_hold_is_caught
+2 failed, 1 passed in 42.02s

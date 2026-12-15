@@ -1,27 +1,45 @@
 # made by 100x verify mutate
-# command: uv run pytest -q -p no:cacheprovider -p no:randomly tests/test_cli.py tests/test_site.py tests/test_er.py tests/test_er_eval.py -k cli
-# defect: src/kglab/cli.py:32 edit: an empty dataset passes validation
+# command: uv run pytest -q -p no:cacheprovider -p no:randomly tests/test_cli.py tests/test_site.py tests/test_er.py tests/test_er_eval.py tests/test_pipeline.py -k cli
+# defect: src/kglab/cli.py:173 edit: a refused query exits 2, not 1
 # exit: 1
-# digest: 8431ee682eda4a7e
-FAIL  cli-exits. a planted defect made the check fail at src/kglab/cli.py:32: edit: an empty dataset passes validation (exit 1)
-....F...............s.                                                   [100%]
+# digest: 1f5e30967b8abcaf
+FAIL  cli-exits. a planted defect made the check fail at src/kglab/cli.py:173: edit: a refused query exits 2, not 1 (exit 1)
+....................s..F...                                              [100%]
 ================================== FAILURES ===================================
-_________________________ test_an_empty_dataset_fails _________________________
+_______________________________ test_cli_query ________________________________
 
-tmp_path = WindowsPath('<tmp>/pytest-of-qasim/pytest-835/test_an_empty_dataset_fails0')
-capsys = <_pytest.capture.CaptureFixture object at 0x000001D9A429F140>
+run = (PipelineResult(ok=True, report={'builder': 'build-1', 'scope_sha256': '4f38c719762a31f098cea7a27088ccbcc8fc3c62c20fed...0/tables'), manifest=WindowsPath('<tmp>/pytest-of-qasim/pytest-3689/pipeline0/raw.jsonl')))
+tmp_path = WindowsPath('<tmp>/pytest-of-qasim/pytest-3689/test_cli_query0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001BEB4616C60>
+capsys = <_pytest.capture.CaptureFixture object at 0x000001BEB4617110>
 
-    def test_an_empty_dataset_fails(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
->       assert cli.main(["validate", str(_write(tmp_path, ""))]) == 1
-E       AssertionError: assert 0 == 1
-E        +  where 0 = <function main at 0x000001D9A3D9BD80>(['validate', 'C:\\Users\\qasim\\AppData\\Local\\Temp\\pytest-of-qasim\\pytest-835\\test_an_empty_dataset_fails0\\data.trig'])
-E        +    where <function main at 0x000001D9A3D9BD80> = cli.main
+    def test_cli_query(
+        run: tuple[pipeline.PipelineResult, pipeline.Locations],
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        monkeypatch.setattr(pipeline, "STORE_DIR", run[1].store_dir)
+        assert cli.main(["query", "SELECT ?x WHERE { VALUES ?x { 1 } }"]) == 0
+        captured = capsys.readouterr()
+        assert captured.out.splitlines() == ["x", "1"] and captured.err == ""
+        # FROM does not narrow the union default graph: the answer stands, and stderr says so
+        assert cli.main(["query", "SELECT ?x FROM <http://example.org/none> WHERE { VALUES ?x { 1 } }"]) == 0
+        captured = capsys.readouterr()
+        assert captured.out.splitlines() == ["x", "1"] and "FROM is not applied" in captured.err
+        q = tmp_path / "q.rq"
+        q.write_text("SELECT ?x WHERE { VALUES ?x { 2 } }", encoding="utf-8")
+        assert cli.main(["query", "--file", str(q)]) == 0
+        assert capsys.readouterr().out.splitlines() == ["x", "2"]
+>       assert cli.main(["query", "SELEC"]) == 1
+E       AssertionError: assert 2 == 1
+E        +  where 2 = <function main at 0x000001BEB42DA160>(['query', 'SELEC'])
+E        +    where <function main at 0x000001BEB42DA160> = cli.main
 
-tests\test_cli.py:72: AssertionError
----------------------------- Captured stdout call -----------------------------
-0 violation(s), 0 warning(s)
-PASS
+tests\test_pipeline.py:242: AssertionError
+---------------------------- Captured stderr call -----------------------------
+error: not a valid SPARQL query (updates are not accepted): error at 1:6: expected [_]
 =========================== short test summary info ===========================
 SKIPPED [1] tests\test_er.py:713: could not import 'splink': No module named 'splink'
-FAILED tests/test_cli.py::test_an_empty_dataset_fails - AssertionError: asser...
-1 failed, 20 passed, 1 skipped, 151 deselected in 3.63s
+FAILED tests/test_pipeline.py::test_cli_query - AssertionError: assert 2 == 1
+1 failed, 25 passed, 1 skipped, 196 deselected in 6.56s
