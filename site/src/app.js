@@ -1,6 +1,6 @@
 // The explorer page: questions on the left, the answer in the middle, the trace on the right. The graph itself
 // lives in worker.js; this file only asks it questions and draws what comes back.
-import { digest } from "./canon.js";
+import { digest, toCsv } from "./canon.js";
 import { FROM_NOTE, refusal, starOrder, undeclaredPrefixes, usesFrom, withKnownPrefixes } from "./sparql.js";
 
 const BASE = "https://mqcarim.github.io/kg-grounding-lab/";
@@ -744,16 +744,6 @@ async function run() {
 function storedAnswer(question) {
   const a = state.stored.questions[question.id];
   return { kind: "select", vars: a.vars, rows: a.rows, ms: null, stored: true };
-}
-
-// Every row the engine returned, not only the 500 on screen, as SPARQL 1.1 CSV results: a header of the
-// variable names, IRIs and literals as their bare values, an unbound cell empty, CRLF row ends.
-export function toCsv(vars, rows) {
-  const cell = (t) => {
-    const v = !t ? "" : t.k === "BlankNode" ? `_:${t.v}` : String(t.v);
-    return /[",\r\n]/.test(v) ? `"${v.replaceAll('"', '""')}"` : v;
-  };
-  return [vars.map((v) => cell({ v })), ...rows.map((r) => r.map(cell))].map((r) => r.join(",")).join("\r\n") + "\r\n";
 }
 
 function csvButton(result, question) {

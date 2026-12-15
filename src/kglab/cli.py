@@ -167,7 +167,7 @@ def _query(args: argparse.Namespace) -> int:
         return 2
     store = serve.open_read_only(pipeline.STORE_DIR)
     try:
-        body, _ = serve.run_query(store, text, "text/csv")
+        body, kind = serve.run_query(store, text, "text/csv")
     except serve.QueryError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
@@ -175,7 +175,7 @@ def _query(args: argparse.Namespace) -> int:
         print(f"note: {serve.FROM_NOTE}", file=sys.stderr)
     # the CSV's own bytes: UTF-8 with CRLF row ends (RFC 4180), never re-encoded or re-ended by the console
     sys.stdout.flush()
-    sys.stdout.buffer.write(body)
+    sys.stdout.buffer.write(serve.answer_csv(body) if kind.startswith("text/csv") else body)
     sys.stdout.buffer.flush()
     return 0
 

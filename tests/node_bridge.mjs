@@ -46,6 +46,7 @@ const calls = {
   fromTerm: (t) => terms.fromTerm(t && { ...t, datatype: t.datatype && { value: t.datatype }, toString: () => t.s }),
   canonicalLines: (vars, rows) => canon.canonicalLines(vars, rows),
   digest: (vars, rows) => canon.digest(vars, rows),
+  toCsv: (vars, rows) => canon.toCsv(vars, rows),
   engineAnswer: (nquads, sparql) => engineAnswer(nquads, sparql),
 };
 

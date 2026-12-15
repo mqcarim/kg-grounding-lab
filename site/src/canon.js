@@ -36,3 +36,16 @@ export async function digest(vars, rows) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
+
+// Every row of an answer as SPARQL 1.1 CSV results, as `kglab query` writes them (kglab.serve.answer_csv): a
+// header of the variable names, IRIs and literals as their bare values, an unbound cell empty, CRLF row ends. A
+// "graphs" cell lists its items sorted, as above, so the page's file and the command's are the same bytes.
+export function toCsv(vars, rows) {
+  const cell = (t, i) => {
+    let v = !t ? "" : t.k === "BlankNode" ? `_:${t.v}` : String(t.v);
+    if (t && vars[i] === "graphs" && t.k === "Literal") v = v.split(" ").sort(byCodePoint).join(" ");
+    return /[",\r\n]/.test(v) ? `"${v.replaceAll('"', '""')}"` : v;
+  };
+  const head = vars.map((v) => (/[",\r\n]/.test(v) ? `"${v.replaceAll('"', '""')}"` : v));
+  return [head, ...rows.map((r) => r.map(cell))].map((r) => r.join(",")).join("\r\n") + "\r\n";
+}

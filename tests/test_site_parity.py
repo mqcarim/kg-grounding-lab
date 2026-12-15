@@ -428,6 +428,32 @@ def test_the_page_engine_answers_every_question_as_pyoxigraph_does(
     assert (tuple(got["vars"]), got["rows"], got["sha256"]) == (want.vars, want.rows, want.sha256)
 
 
+@pytest.mark.parametrize("question", _engine_questions(), ids=lambda q: q.id)
+def test_the_page_csv_is_the_bytes_kglab_query_writes(
+    js: Bridge, pinned_engine: None, fixture_graph: tuple[ox.Store, str], question: site.Question
+) -> None:
+    """Download CSV on the page and `kglab query` give the same file for every question, byte for byte."""
+    store, nquads = fixture_graph
+    got = js("engineAnswer", nquads, question.sparql)
+    body, _ = serve.run_query(store, question.sparql, "text/csv")
+    assert js("toCsv", got["vars"], got["cells"]).encode("utf-8") == serve.answer_csv(body)
+
+
+def test_the_page_writes_a_graphs_cell_sorted_and_quotes_as_csv_does(js: Bridge) -> None:
+    lit = {"k": "Literal", "v": "b a"}
+    said = {"k": "Literal", "v": 'say "hi", then\ngo'}
+    rows = [[{"k": "NamedNode", "v": "http://e.org/x"}, lit], [said, None]]
+    want = 'g,graphs\r\nhttp://e.org/x,a b\r\n"say ""hi"", then\ngo",\r\n'
+    assert js("toCsv", ["g", "graphs"], rows) == want
+
+
+def test_a_graphs_cell_is_written_sorted_and_nothing_else_changes() -> None:
+    body = b'g,graphs\r\nx,"b a"\r\n,c\r\n'
+    assert serve.answer_csv(body) == b"g,graphs\r\nx,a b\r\n,c\r\n"
+    plain = b'x,y\r\n"a,b",c d\r\n'
+    assert serve.answer_csv(plain) == plain
+
+
 def test_the_engine_comparison_is_not_empty(fixture_graph: tuple[ox.Store, str]) -> None:
     """Equal empty answers would prove nothing: most of the questions must find rows in the fixture."""
     store, _ = fixture_graph

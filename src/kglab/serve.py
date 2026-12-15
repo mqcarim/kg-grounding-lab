@@ -13,6 +13,8 @@ internet. Request bodies over 1 MB are refused.
 
 from __future__ import annotations
 
+import csv
+import io
 import re
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -100,6 +102,24 @@ def _pick[F](accept: str, formats: dict[str, F], default: str) -> tuple[F, str]:
         if media in formats:
             return formats[media], media
     return formats[default], default
+
+
+def answer_csv(body: bytes) -> bytes:
+    """A CSV answer with each "graphs" cell's items sorted, as the explorer's Download CSV writes it.
+
+    A column named ``graphs`` holds a space-separated list whose order the engine does not fix (the digest
+    sorts it too, ``site/src/canon.js``). Any other answer is returned as it is.
+    """
+    rows = list(csv.reader(io.StringIO(body.decode("utf-8"), newline="")))
+    if not rows or "graphs" not in rows[0]:
+        return body
+    i = rows[0].index("graphs")
+    for row in rows[1:]:
+        if i < len(row):
+            row[i] = " ".join(sorted(row[i].split(" ")))
+    out = io.StringIO(newline="")
+    csv.writer(out, lineterminator="\r\n").writerows(rows)
+    return out.getvalue().encode("utf-8")
 
 
 def run_query(store: ox.Store, text: str, accept: str = "") -> tuple[bytes, str]:
