@@ -236,6 +236,9 @@ try {
     report.first_screen.source = await js("Math.round(document.querySelector('#table-wrap tbody td.trace-cell').getBoundingClientRect().bottom + scrollY)");
     report.first_screen.wide = await js("document.documentElement.scrollWidth - document.documentElement.clientWidth");
     check(report.first_screen.wide <= 0, `on a phone the page is ${report.first_screen.wide}px wider than the screen`);
+    // The column names stay for screen readers; their cells must not reach past the screen, even clipped.
+    report.first_screen.heads = await js("Math.round(Math.max(0, ...[...document.querySelectorAll('#table-wrap thead th')].map((t) => t.getBoundingClientRect().right)) - innerWidth)");
+    check(report.first_screen.heads <= 0, `on a phone the hidden column names reach ${report.first_screen.heads}px past the screen`);
     check(report.first_screen.source < 667, `on a phone the first card's source line ends ${report.first_screen.source}px down, below a 667px screen`);
   }
 

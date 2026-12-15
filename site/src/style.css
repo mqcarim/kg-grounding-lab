@@ -676,6 +676,7 @@ details[open] > summary::before { transform: rotate(90deg); }
   .table-scroll { overflow: visible; }
   .group-table, .group-table tbody, .group-table tr, .group-table td { display: block; }
   .group-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .group-table thead th { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; white-space: nowrap; }
   .group-table tr { padding: 0.45rem 0; border-bottom: 1px solid var(--line); }
   .group-table td { display: grid; grid-template-columns: minmax(5.5rem, 34%) 1fr; gap: 0.6rem; padding: 0.15rem 0; border: 0; text-align: left; overflow-wrap: anywhere; }
   .group-table .num { text-align: left; }
@@ -697,6 +698,7 @@ td a.term-link:hover { color: var(--accent); }
   #table-wrap { overflow: visible; }
   #table-wrap table, #table-wrap tbody, #table-wrap tr, #table-wrap td { display: block; }
   #table-wrap thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #table-wrap thead th { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; white-space: nowrap; }
   #table-wrap tbody tr { margin: 0 0 0.7rem; padding: 0.55rem 0.8rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
   #table-wrap tbody tr.selected { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
   #table-wrap tbody td { display: grid; grid-template-columns: minmax(5.5rem, 34%) 1fr; gap: 0.7rem; height: auto; padding: 0.3rem 0; border: 0; text-align: left; white-space: normal; overflow-wrap: anywhere; min-width: 0; }
