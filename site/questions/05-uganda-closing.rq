@@ -1,5 +1,5 @@
-# title: Which World Bank projects in Uganda closed in 2022 or later?
-# note: The closing date as the World Bank API reports it.
+# title: Which World Bank projects in Uganda have a closing date in 2022 or later?
+# note: The closing date as the World Bank API reports it: the actual date for a closed project, the planned one for a project still active, so a date after today is a plan.
 PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
 PREFIX kgv: <https://mqcarim.github.io/kg-grounding-lab/vocab/>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
