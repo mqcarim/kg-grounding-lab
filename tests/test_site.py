@@ -577,6 +577,7 @@ def test_preview_serves_404_html_for_a_missing_path_as_pages_does(tmp_path: Path
     (tmp_path / "404.html").write_text("router", encoding="utf-8")
     (tmp_path / "e.wasm").write_bytes(b"\0asm")
     (tmp_path / "app.js").write_text("export {};", encoding="utf-8")
+    (tmp_path / "graph.nq.gz").write_bytes(b"\x1f\x8b")
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), site.pages_handler(tmp_path))
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
@@ -588,6 +589,9 @@ def test_preview_serves_404_html_for_a_missing_path_as_pages_does(tmp_path: Path
             assert r.headers["Content-Type"] == "application/wasm"
         with urllib.request.urlopen(f"{base}/app.js") as r:  # a module script needs a JavaScript type
             assert r.headers["Content-Type"] == "text/javascript"
+        # Pages serves the graph as gzip bytes and the page inflates it; no system MIME table says so
+        with urllib.request.urlopen(f"{base}/graph.nq.gz") as r:
+            assert r.headers["Content-Type"] == "application/gzip"
         with pytest.raises(urllib.error.HTTPError) as caught:
             urllib.request.urlopen(f"{base}/id/organisation/x")
         assert caught.value.code == 404 and caught.value.read() == b"router"

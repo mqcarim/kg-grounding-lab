@@ -12,9 +12,11 @@ on:
 permissions:
   contents: read
 
+# A newer push cancels an older run of the same pull request, never one on main: on main each run is the one that
+# would publish that commit to GitHub Pages, so cancelling it left the site several commits behind.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
   UV_VERSION: "0.11.8"
