@@ -1,4 +1,4 @@
-# Ontology (KGL) v0.2.0
+# Ontology (KGL) v0.3.0
 
 The kg-grounding-lab ontology models open development-finance project records so that an LLM can be grounded
 in them and evaluated against them. Every fact in the graph can be traced to the source file it came from,
@@ -106,8 +106,8 @@ per named graph (§4, R5).
 | `Document` | `foaf:Document`, `prov:Entity` | A project document, with source URL, licence, access tier and checksum |
 | `Chunk` | `prov:Entity` | A span of a document's canonical text: offsets and a hash; the text itself only if the document is open-tier |
 | `SourceFile` | `dcat:Distribution`, `prov:Entity` | One retrieved upstream file, with URL, licence, SHA-256, size and retrieval time |
-| `NamedGraph` | `prov:Entity` | A named graph; specialised as `AssertionGraph` (from one source file), `DerivedGraph` (from rules or entity resolution) and `SchemaGraph` (from one ontology file) |
-| `IngestActivity`, `RuleActivity`, `EntityResolutionActivity` | `prov:Activity` | The runs that produce named graphs; a rule run is identified by the SHA-256 of the rule set |
+| `NamedGraph` | `prov:Entity` | A named graph; specialised as `AssertionGraph` (from one source file), `DerivedGraph` (from rules, entity resolution or enrichment) and `SchemaGraph` (from one ontology file) |
+| `IngestActivity`, `RuleActivity`, `EntityResolutionActivity`, `EnrichmentActivity` | `prov:Activity` | The runs that produce named graphs; a rule run is identified by the SHA-256 of the rule set, an enrichment run by the SHA-256 of its links |
 
 Concept classes for the controlled vocabularies: `OrganisationRole` (also an `org:Role`), `PolicySignificance`,
 `Currency`, `FinancingInstrument`, `FlowType`, `MilestoneType`, `DocumentType`, `AccessTier`, `Visibility` and
@@ -162,7 +162,7 @@ hierarchy.
 
 **R5. Provenance by named graph.**
 - **Chosen:**
-  - one `AssertionGraph` per source file and ingest run; `DerivedGraph`s for `inferred` and `er`; one
+  - one `AssertionGraph` per source file and ingest run; `DerivedGraph`s for `inferred`, `er` and `enrich`; one
     `SchemaGraph` per ontology or vocabulary file;
   - the `prov` graph describes every other graph: what it was derived from (a `SourceFile` with URL, licence
     and SHA-256, or an ontology file and its hash) and which activity generated it;
@@ -284,8 +284,11 @@ class's shape.
 ## 8. Open questions for later phases
 
 1. **FX conversion source and licence**, if any aggregation question needs cross-currency totals (R7).
-2. **World Bank sector and theme → DAC and Rio marker mapping.** This is the SKOS enrichment; its accuracy will be
-   measured in Phase 2. The two mappings in `ontology/vocab/mappings.ttl` are placeholders for it.
+2. **World Bank sector and theme → DAC mapping.** Done in Phase 2 (decision D-014): every World Bank sector and
+   theme in scope gets at most one `skos:closeMatch` to a DAC purpose code or `skos:broadMatch` to a DAC
+   category or group, in the `enrich` graph. The two hand-written mappings in `ontology/vocab/mappings.ttl`
+   stay as the fixture's examples. A mapping to the Rio markers is still open: a marker is a policy objective
+   scored per activity, not a class, so it is not a SKOS match.
 3. **Multi-country projects.** `locatedIn` allows several countries. Aggregation by country must decide whether
    to apportion amounts; the default is not to, and to say so.
 4. **Country authority licence.** The Publications Office dataset page states "European Commission reuse

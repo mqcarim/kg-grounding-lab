@@ -22,7 +22,7 @@ from typing import Any
 import pyoxigraph as ox
 import rdflib
 
-from kglab import build, materialise, organisations, paths, shacl, tables
+from kglab import build, enrich, materialise, organisations, paths, shacl, tables
 from kglab.config import load_scope
 from kglab.fetch.cache import RawCache
 from kglab.namespaces import INFERRED_GRAPH
@@ -64,6 +64,7 @@ class Locations:
     store_dir: Path = STORE_DIR
     tables_dir: Path = tables.TABLES_DIR
     manifest: Path = build.RAW_MANIFEST
+    enrich_dir: Path = enrich.ENRICH_DIR  # the frozen enrichment links, if any (D-014)
 
 
 def run_all(
@@ -87,13 +88,18 @@ def run_all(
     holder: dict[str, Any] = {}
 
     def do_build() -> str:
-        ds, stats = build.build(t, organisations.load_registry(), build.read_manifest(where.manifest))
+        links, targets = enrich.frozen_links(where.enrich_dir)
+        registry, manifest = organisations.load_registry(), build.read_manifest(where.manifest)
+        ds, stats = build.build(t, registry, manifest, links=links, targets=targets)
         nquads = build.to_nquads(ds)
         path = out_dir / "kg.nq"
         path.write_text(nquads, encoding="utf-8", newline="\n")
         holder.update(ds=ds, stats=stats, sha=hashlib.sha256(nquads.encode("utf-8")).hexdigest())
         holder["quads"] = nquads.count("\n")
-        return f"{holder['quads']} quads in {len(list(ds.graphs()))} graphs; projects {dict(stats.projects)}"
+        return (
+            f"{holder['quads']} quads in {len(list(ds.graphs()))} graphs; projects {dict(stats.projects)};"
+            f" {sum(stats.links.values())} enrichment links"
+        )
 
     _timed(log, "build", do_build)
 
@@ -134,6 +140,7 @@ def run_all(
         "projects": dict(sorted(stats.projects.items())),
         "mentions": stats.mentions,
         "resolved_mentions": dict(sorted(stats.resolved_mentions.items())),
+        "enrichment_links": dict(sorted(stats.links.items())),
         "not_stored": dict(sorted(stats.skipped.items())),
         "rules_applied": dict(sorted(stats.rules.items())),
         "shacl": {"violations": len(report.violations), "warnings": len(report.warnings)},

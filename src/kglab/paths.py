@@ -41,3 +41,11 @@ RULES_DIR = ONTOLOGY_DIR / "rules"
 def vocab_files() -> list[Path]:
     """The lab's vocabulary files, in a stable order."""
     return sorted(VOCAB_DIR.glob("*.ttl"))
+
+
+def model_cache() -> Path:
+    """Where local models are kept: KGLAB_MODELS, else a folder in the user's cache, never in the repo."""
+    if env := os.environ.get("KGLAB_MODELS"):
+        return Path(env)
+    base = os.environ.get("LOCALAPPDATA") or os.environ.get("XDG_CACHE_HOME") or str(Path.home() / ".cache")
+    return Path(base) / "kglab" / "models"

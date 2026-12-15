@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Offline by construction: no request of any kind can leave this page. -->
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>kg-grounding-lab · enrichment spot-check</title>
+<style>
+  :root {
+    --bg: #f6f5f1; --card: #ffffff; --ink: #1d1d1b; --muted: #5f5d57; --line: #dedbd2;
+    --same: #1f6f43; --diff: #9b2c2c; --unsure: #7a5c00; --focus: #2b59c3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161614; --card: #22221f; --ink: #f0eee8; --muted: #a9a69c; --line: #3a3934;
+            --same: #5cc08a; --diff: #f08080; --unsure: #e2b84a; --focus: #8fb0ff; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
+  header { display: flex; gap: 1rem; align-items: center; justify-content: space-between; padding: .8rem 1.4rem;
+           border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  header h1 { font-size: 1rem; margin: 0; font-weight: 600; letter-spacing: .01em; }
+  header .tools { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+  main { max-width: 1180px; margin: 0 auto; padding: 1.2rem 1.4rem 3rem; }
+  button, label.file { font: inherit; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+           border-radius: 8px; padding: .45rem .8rem; cursor: pointer; }
+  button:focus-visible, textarea:focus-visible, label.file:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+  button[disabled] { opacity: .45; cursor: default; }
+  label.file input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .progress { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin: .2rem 0 1rem; }
+  .progress > div { height: 100%; background: var(--focus); width: 0; transition: width .2s; }
+  .meta { color: var(--muted); font-size: .9rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+  @media (max-width: 760px) { .pair { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1.1rem 1.2rem; }
+  .card .side { font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .card .name { font-size: 1.35rem; font-weight: 650; margin: .25rem 0 .8rem; overflow-wrap: anywhere; }
+  .question { font-size: 1.05rem; margin: .4rem 0 .2rem; }
+  .question strong { font-weight: 650; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: .3rem .9rem; margin: 0; font-size: .95rem; }
+  dt { color: var(--muted); }
+  dd { margin: 0; overflow-wrap: anywhere; }
+  dd ul { margin: 0; padding-left: 1.1rem; max-height: 14rem; overflow-y: auto; }
+  code { font: .9em ui-monospace, "Cascadia Mono", Consolas, monospace; }
+  .actions { display: flex; gap: .7rem; flex-wrap: wrap; align-items: center; margin-top: .5rem; }
+  .actions button.choice { font-weight: 600; padding: .7rem 1.2rem; border-width: 2px; }
+  .choice.correct { border-color: var(--same); color: var(--same); }
+  .choice.wrong { border-color: var(--diff); color: var(--diff); }
+  .choice.unsure { border-color: var(--unsure); color: var(--unsure); }
+  .choice.chosen { color: var(--card); }
+  .choice.correct.chosen { background: var(--same); }
+  .choice.wrong.chosen { background: var(--diff); }
+  .choice.unsure.chosen { background: var(--unsure); }
+  kbd { font: .8em ui-monospace, Consolas, monospace; border: 1px solid var(--line); border-bottom-width: 2px;
+        border-radius: 4px; padding: 0 .3em; margin-left: .35em; }
+  textarea { width: 100%; min-height: 3.2rem; margin-top: .8rem; font: inherit; padding: .5rem .7rem; border-radius: 8px;
+             border: 1px solid var(--line); background: var(--card); color: var(--ink); resize: vertical; }
+  .empty { text-align: center; padding: 4rem 1rem; color: var(--muted); }
+  .empty strong { color: var(--ink); }
+  .status { min-height: 1.4em; font-size: .9rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Enrichment links · is the link right?</h1>
+  <div class="tools">
+    <label class="file" title="the drawn links: data/enrich/spot-check/sample.jsonl">Open sample…
+      <input type="file" id="open" accept=".jsonl,application/json"></label>
+    <label class="file" title="checks exported earlier, to resume on another machine">Import checks…
+      <input type="file" id="import" accept=".jsonl,application/json"></label>
+    <button id="export" disabled>Export checks.jsonl<kbd>E</kbd></button>
+  </div>
+</header>
+<main>
+  <section id="empty" class="empty">
+    <p><strong>Open <code>data/enrich/spot-check/sample.jsonl</code></strong> to start.</p>
+    <p>Read section 6 of <code>docs/ENRICHMENT_GUIDE.md</code> first. Verdicts are kept in this browser as you go;<br>
+       export them to <code>data/enrich/spot-check/checks.jsonl</code> when you finish or pause.</p>
+  </section>
+  <section id="work" hidden>
+    <div class="meta"><span id="position"></span><span id="counts"></span></div>
+    <div class="progress" aria-hidden="true"><div id="bar"></div></div>
+    <p class="question" id="question"></p>
+    <div class="pair">
+      <article class="card" id="cardA" aria-label="World Bank concept"></article>
+      <article class="card" id="cardB" aria-label="DAC code it is linked to"></article>
+    </div>
+    <div class="actions" role="group" aria-label="Your verdict">
+      <button class="choice correct" data-verdict="correct" aria-pressed="false">Correct<kbd>C</kbd></button>
+      <button class="choice wrong" data-verdict="wrong" aria-pressed="false">Wrong<kbd>W</kbd></button>
+      <button class="choice unsure" data-verdict="unsure" aria-pressed="false">Unsure<kbd>U</kbd></button>
+      <span style="flex:1"></span>
+      <button id="prev">← Back<kbd>B</kbd></button>
+      <button id="next">Skip →<kbd>N</kbd></button>
+    </div>
+    <textarea id="note" aria-label="Note" placeholder="Note (optional; / to write, Esc to leave). For Wrong: what the link should be, if you know."></textarea>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+  </section>
+</main>
+<script>
+"use strict";
+const VERDICTS = ["correct", "wrong", "unsure"];
+
+let items = [];        // the rows of the sample file, in file order
+let sampleId = null;
+let checks = {};       // concept -> {verdict, note, checked_at}
+let pos = 0;
+const $ = (id) => document.getElementById(id);
+const today = () => new Date().toISOString().slice(0, 10);  // the date only: no time of day is kept
+
+// ------------------------------------------------------------------ pure functions (tested under Node)
+
+function parseJsonl(text) {
+  return text.split(/\r?\n/).filter((l) => l.trim()).map((l, i) => {
+    try { return JSON.parse(l); } catch (e) { throw new Error("line " + (i + 1) + " is not JSON"); }
+  });
+}
+
+function parseSample(text) {
+  const rows = parseJsonl(text);
+  if (!rows.length) throw new Error("the sample file is empty");
+  const seen = new Set();
+  rows.forEach((r, i) => {
+    const where = "line " + (i + 1) + ": ";
+    if (typeof r.sample_id !== "string" || typeof r.concept !== "string" || typeof r.link !== "string"
+        || typeof r.name !== "string" || typeof r.target_name !== "string" || !Array.isArray(r.codes_under))
+      throw new Error(where + "not a sample row (it needs sample_id, concept, name, link, target_name and codes_under)");
+    if (r.sample_id !== rows[0].sample_id) throw new Error(where + "a second sample in one file");
+    if (seen.has(r.concept)) throw new Error(where + "the same concept twice");
+    seen.add(r.concept);
+  });
+  return { sampleId: rows[0].sample_id, items: rows };
+}
+
+// Every row is checked before any is applied: a bad file changes nothing. The later date wins.
+function mergeChecks(current, rows, sample, links) {
+  rows.forEach((r, i) => {
+    const where = "line " + (i + 1) + ": ";
+    if (r.sample_id !== sample) throw new Error(where + "checks for sample " + JSON.stringify(r.sample_id) + ", not " + sample);
+    if (!(r.concept in links)) throw new Error(where + "not a concept of the open sample");
+    if (r.link !== links[r.concept]) throw new Error(where + "checked a different link (" + r.link + ")");
+    if (!VERDICTS.includes(r.verdict)) throw new Error(where + "unknown verdict " + JSON.stringify(r.verdict));
+    if (typeof r.checked_at !== "string" || !/^\d{4}-\d{2}-\d{2}/.test(r.checked_at)) throw new Error(where + "no date");
+  });
+  const merged = { ...current };
+  let added = 0, replaced = 0;
+  for (const r of rows) {
+    const incoming = { verdict: r.verdict, note: r.note || "", checked_at: r.checked_at.slice(0, 10) };
+    const mine = merged[r.concept];
+    if (!mine) { merged[r.concept] = incoming; added++; }
+    else if (incoming.checked_at > mine.checked_at) { merged[r.concept] = incoming; replaced++; }
+  }
+  return { checks: merged, added, replaced };
+}
+
+function exportRows(rows, done, sample) {
+  return rows.filter((it) => done[it.concept]).map((it) => {
+    const c = done[it.concept];
+    return JSON.stringify({ sample_id: sample, concept: it.concept, link: it.link, verdict: c.verdict, note: c.note,
+      checked_at: c.checked_at });
+  });
+}
+
+function question(it) {
+  return it.relation === "close match"
+    ? "Does this DAC code mean what the World Bank concept means, for most of the projects that use it?"
+    : "Does the World Bank concept fall inside this DAC category or group: are most of its projects about one of the codes listed under it?";
+}
+
+// ------------------------------------------------------------------ storage
+
+const storageKey = () => "kglab-spot-" + sampleId;
+function readStored() {
+  try { return JSON.parse(localStorage.getItem(storageKey()) || "{}"); }
+  catch (e) { status("This browser cannot keep verdicts: export often (E)."); return {}; }
+}
+function save() {
+  try { localStorage.setItem(storageKey(), JSON.stringify(checks)); return true; }
+  catch (e) { status("Could not save in this browser: export now (E)."); return false; }
+}
+function status(text) { $("status").textContent = text; }
+
+// ------------------------------------------------------------------ the page
+
+function load(text) {
+  const parsed = parseSample(text);
+  sampleId = parsed.sampleId; items = parsed.items; checks = readStored();
+  $("empty").hidden = true; $("work").hidden = false; $("export").disabled = false;
+  pos = firstUnchecked(); render();
+  status(items.length + " links loaded.");
+}
+
+function firstUnchecked() { const i = items.findIndex((it) => !checks[it.concept]); return i < 0 ? items.length - 1 : i; }
+
+function field(dl, term, value) {
+  const dt = document.createElement("dt"); dt.textContent = term;
+  const dd = document.createElement("dd");
+  if (Array.isArray(value)) {
+    const ul = document.createElement("ul");
+    for (const v of value) { const li = document.createElement("li"); li.textContent = v; ul.append(li); }
+    dd.append(ul);
+  } else dd.textContent = value;
+  dl.append(dt, dd);
+}
+
+function card(el, side, title, rows) {
+  el.replaceChildren();
+  const s = document.createElement("div"); s.className = "side"; s.textContent = side;
+  const n = document.createElement("div"); n.className = "name"; n.textContent = title;
+  const dl = document.createElement("dl");
+  for (const [term, value] of rows) if (value && (!Array.isArray(value) || value.length)) field(dl, term, value);
+  el.append(s, n, dl);
+}
+
+function render() {
+  const it = items[pos];
+  card($("cardA"), "World Bank " + it.kind, it.name, [
+    ["Under", (it.broader || []).join(" › ")], ["Projects using it", String(it.projects_using_it)],
+    ["For example", it.example_projects]]);
+  card($("cardB"), "DAC · " + it.relation, it.target_name, [
+    ["Code", it.link], ["In category", it.target_category], ["Codes under it", it.codes_under]]);
+  $("question").textContent = question(it);
+  const done = items.filter((x) => checks[x.concept]).length;
+  $("position").textContent = "Link " + (pos + 1) + " of " + items.length;
+  const tally = { correct: 0, wrong: 0, unsure: 0 };
+  for (const x of items) { const c = checks[x.concept]; if (c) tally[c.verdict]++; }
+  $("counts").textContent = done + " checked · " + tally.correct + " correct · " + tally.wrong + " wrong · " + tally.unsure + " unsure";
+  $("bar").style.width = (100 * done / items.length) + "%";
+  const current = checks[it.concept];
+  for (const b of document.querySelectorAll(".choice")) {
+    const on = !!current && current.verdict === b.dataset.verdict;
+    b.classList.toggle("chosen", on); b.setAttribute("aria-pressed", String(on));
+  }
+  $("note").value = current ? current.note : "";
+  $("prev").disabled = pos === 0; $("next").disabled = pos === items.length - 1;
+}
+
+function choose(verdict) {
+  const it = items[pos], n = pos + 1;
+  checks[it.concept] = { verdict, note: $("note").value.trim(), checked_at: today() };
+  const saved = save();
+  if (pos < items.length - 1) pos++;
+  render();
+  if (!saved) return;
+  status(items.every((x) => checks[x.concept])
+    ? "All links checked. Export (E) and save the file as data/enrich/spot-check/checks.jsonl."
+    : "Link " + n + " marked " + verdict + ". B goes back to change it.");
+}
+
+function exportChecks() {
+  const lines = exportRows(items, checks, sampleId);
+  const blob = new Blob([lines.join("\n") + (lines.length ? "\n" : "")], { type: "application/x-ndjson" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "checks.jsonl"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  status(lines.length + " verdicts exported. Save the file as data/enrich/spot-check/checks.jsonl.");
+}
+
+function importChecks(text) {
+  const links = Object.fromEntries(items.map((it) => [it.concept, it.link]));
+  const result = mergeChecks(checks, parseJsonl(text), sampleId, links);
+  checks = result.checks; save(); pos = firstUnchecked(); render();
+  status(result.added + " verdicts added, " + result.replaced + " replaced by later ones.");
+}
+
+function readFile(input, then) {
+  const f = input.files[0]; if (!f) return;
+  f.text().then((t) => { try { then(t); } catch (e) { status("Error: " + e.message + ". Nothing was changed."); } input.value = ""; });
+}
+
+$("open").addEventListener("change", (e) => readFile(e.target, load));
+$("import").addEventListener("change", (e) => { if (!sampleId) { status("Open the sample file first."); return; } readFile(e.target, importChecks); });
+$("export").addEventListener("click", () => { exportChecks(); $("export").blur(); });
+for (const b of document.querySelectorAll(".choice")) b.addEventListener("click", () => { choose(b.dataset.verdict); b.blur(); });
+$("prev").addEventListener("click", () => { if (pos > 0) { pos--; render(); } });
+$("next").addEventListener("click", () => { if (pos < items.length - 1) { pos++; render(); } });
+$("note").addEventListener("input", (e) => {
+  const c = checks[items[pos].concept]; if (c) { c.note = e.target.value.trim(); save(); }
+});
+$("note").addEventListener("keydown", (e) => { if (e.key === "Escape") e.target.blur(); e.stopPropagation(); });
+document.addEventListener("keydown", (e) => {
+  if (!items.length || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;  // a held key judges nothing
+  const k = e.key.toLowerCase();
+  const act = { c: () => choose("correct"), w: () => choose("wrong"), u: () => choose("unsure"),
+    b: () => $("prev").click(), arrowleft: () => $("prev").click(), n: () => $("next").click(),
+    arrowright: () => $("next").click(), e: () => exportChecks(), "/": () => $("note").focus() }[k];
+  if (act) { e.preventDefault(); act(); }
+});
+window.addEventListener("beforeunload", () => { if (items.length) save(); });
+</script>
+</body>
+</html>

@@ -9,12 +9,27 @@ import argparse
 import http.server
 import json
 import sys
-from collections.abc import Callable, Sequence
+from collections import Counter
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
+from typing import Any
 
 import rdflib
 
-from kglab import __version__, build, er, er_eval, organisations, paths, pipeline, serve, shacl, site, tables
+from kglab import (
+    __version__,
+    build,
+    enrich,
+    er,
+    er_eval,
+    organisations,
+    paths,
+    pipeline,
+    serve,
+    shacl,
+    site,
+    tables,
+)
 from kglab.config import load_scope
 from kglab.fetch import codelists, iati, worldbank
 from kglab.fetch.cache import RawCache
@@ -230,6 +245,171 @@ def _er_evaluate() -> int:
     return 0
 
 
+def _enrich_frame(folder: Path) -> int:
+    """The concepts in scope, split, and the DAC targets; refused once the links are frozen (D-014)."""
+    wb_table = tables.TABLES_DIR / "worldbank.jsonl"
+    lists = enrich.CODELISTS_DIR
+    if not wb_table.is_file() or not (lists / "Sector.json").is_file():
+        print("error: needs the normalised tables and the cached IATI code lists (kglab fetch, normalise)",
+              file=sys.stderr)  # fmt: skip
+        return 2
+    items = enrich.with_splits(enrich.concepts(r["project"] for r in enrich.read_jsonl(wb_table)))
+    tgts = enrich.targets(
+        json.loads((lists / "Sector.json").read_text(encoding="utf-8"))["data"],
+        json.loads((lists / "SectorCategory.json").read_text(encoding="utf-8"))["data"],
+    )
+    rows = [enrich.as_row(c) for c in items], [enrich.as_row(t) for t in tgts]
+    if (folder / enrich.PREDICTIONS).is_file() and (
+        enrich.read_jsonl(folder / enrich.CONCEPTS),
+        enrich.read_jsonl(folder / enrich.TARGETS),
+    ) != (json.loads(json.dumps(rows[0])), json.loads(json.dumps(rows[1]))):
+        print("error: the links are frozen and the frame on disk differs; a new frame needs a new decision",
+              file=sys.stderr)  # fmt: skip
+        return 1
+    enrich.write_jsonl(folder / enrich.CONCEPTS, rows[0])
+    enrich.write_jsonl(folder / enrich.TARGETS, rows[1])
+    splits = Counter(c.split for c in items)
+    print(
+        f"{len(items)} concepts ({splits[enrich.DEV]} development, {splits[enrich.TEST]} test),"
+        f" {len(tgts)} targets"
+    )
+    return 0
+
+
+def _enrich_pack(folder: Path, split: str, out: Path) -> int:
+    """A labelling pack for one split: the guide, the items and the DAC list; no score, no prediction."""
+    items = [c for c in enrich.read_concepts(folder / enrich.CONCEPTS) if c.split == split]
+    tgts = enrich.read_targets(folder / enrich.TARGETS)
+    out.mkdir(parents=True, exist_ok=True)
+    enrich.write_jsonl(out / f"items-{split}.jsonl", enrich.labelling_items(items))
+    (out / "dac-codes.txt").write_bytes(enrich.dac_list(tgts).encode("utf-8"))
+    (out / "ENRICHMENT_GUIDE.md").write_bytes((paths.REPO / "docs" / "ENRICHMENT_GUIDE.md").read_bytes())
+    print(f"{len(items)} {split} items -> {out}")
+    return 0
+
+
+def _enrich_predict(folder: Path) -> int:
+    """Freeze the links of every concept with the recorded method; refused once test labels exist."""
+    if any((enrich.gold_dir(enrich.TEST, folder) / r).is_file() for r in enrich.ROUNDS):
+        print("error: test labels exist, so the links are frozen (D-014)", file=sys.stderr)
+        return 1
+    if not (folder / enrich.METHOD).is_file():
+        print(
+            f"error: no method at {folder / enrich.METHOD}: choose it on the development split",
+            file=sys.stderr,
+        )
+        return 2
+    try:
+        embed = enrich.fastembed_model(paths.model_cache())
+    except ImportError:
+        print("error: enrichment needs fastembed: run `uv sync --group enrich`", file=sys.stderr)
+        return 2
+    method = enrich.Method.from_json(json.loads((folder / enrich.METHOD).read_text(encoding="utf-8")))
+    items = enrich.read_concepts(folder / enrich.CONCEPTS)
+    tgts = list(enrich.read_targets(folder / enrich.TARGETS).values())
+    sims = enrich.similarities(embed, items, tgts, method)
+    preds = [enrich.predict(row, tgts, method.thresholds, c.id) for c, row in zip(items, sims, strict=True)]
+    enrich.write_jsonl(folder / enrich.PREDICTIONS, [enrich.as_row(p) for p in preds])
+    print(f"{len(preds)} links frozen: {dict(Counter(p.label.split(':')[0] for p in preds))}")
+    return 0
+
+
+def _enrich_evaluate(folder: Path) -> int:
+    """Build each labelled split's key from its two rounds, publish the links they agree on, score the frozen
+    baseline against each key, and draw (or score) the owner's spot-check of the published links."""
+    items = enrich.read_concepts(folder / enrich.CONCEPTS)
+    tgts = enrich.read_targets(folder / enrich.TARGETS)
+    preds = (
+        enrich.read_jsonl(folder / enrich.PREDICTIONS) if (folder / enrich.PREDICTIONS).is_file() else None
+    )
+    keys: list[dict[str, object]] = []
+    for split in (enrich.DEV, enrich.TEST):
+        gold = enrich.gold_dir(split, folder)
+        if not all((gold / r).is_file() for r in enrich.ROUNDS):
+            continue
+        rounds = [enrich.read_jsonl(gold / r) for r in enrich.ROUNDS]
+        try:
+            key = enrich.key_from_rounds(rounds[0], rounds[1], [c for c in items if c.split == split], tgts)
+        except enrich.LabelError as exc:
+            print(f"error: {split}: {exc}", file=sys.stderr)
+            return 1
+        enrich.write_jsonl(gold / enrich.LABELS, key)
+        keys += key
+        report: dict[str, object] = {"split": split, "agreement": enrich.agreement(key, tgts)}
+        if preds is not None:
+            mine = {c.id for c in items if c.split == split}
+            report.update(enrich.evaluate([p for p in preds if p["concept"] in mine], key, tgts))
+        _write_json(gold / enrich.REPORT, report)
+        print(f"{split}: rounds agree {report['agreement']}")
+        if preds is not None:
+            print("  baseline (embedding matcher) against the key:")
+            _print_rates(report, ("exact", "category", "group", "precision", "coverage"))
+    if not keys:
+        print("error: no split has both labelling rounds (docs/ENRICHMENT_GUIDE.md)", file=sys.stderr)
+        return 2
+    links = enrich.links_from_keys(keys, tgts)
+    enrich.write_jsonl(folder / enrich.LINKS, links)
+    summary: dict[str, object] = {
+        "concepts": len(items),
+        "labelled": len(links),
+        "links": dict(sorted(Counter(r["label"].split(":")[0] for r in links).items())),
+        "basis": dict(sorted(Counter(r["basis"] for r in links).items())),
+        "links_id": enrich.links_id(links),
+    }
+    print(f"published: {summary['links']} by {summary['basis']} -> {folder / enrich.LINKS}")
+    try:
+        summary["spot_check"] = _enrich_spot(folder, links, items, tgts)
+    except enrich.LabelError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    _write_json(folder / enrich.REPORT, summary)
+    return 0
+
+
+def _enrich_spot(
+    folder: Path, links: list[dict[str, Any]], items: list[enrich.Concept], tgts: dict[str, enrich.Target]
+) -> dict[str, object]:
+    """Draw the owner's spot-check once every concept is labelled; score it once the owner has done it."""
+    spot = folder / enrich.SPOT_DIR
+    if len(links) < len(items):
+        return {"status": "waits for every concept to be labelled"}
+    sample = enrich.spot_sample(links, {c.id: c for c in items}, tgts)
+    enrich.write_jsonl(spot / enrich.SPOT_SAMPLE, sample)
+    if not (spot / enrich.SPOT_CHECKS).is_file():
+        print(f"spot-check pending: {len(sample)} links drawn to {spot / enrich.SPOT_SAMPLE};"
+              " judge them in tools/labelling/spot-check.html")  # fmt: skip
+        return {"status": "pending", "drawn": len(sample)}
+    result = enrich.spot_score(enrich.read_jsonl(spot / enrich.SPOT_CHECKS), sample)
+    print(f"owner's spot-check: {result['checked']} of {result['drawn']} judged"
+          f" ({result['correct']} correct, {result['wrong']} wrong, {result['unsure']} unsure)")  # fmt: skip
+    _print_rates(result, ("precision",))
+    return {"status": "done" if result["complete"] else "partial", **result}
+
+
+def _write_json(path: Path, data: object) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+
+
+def _print_rates(report: Mapping[str, object], metrics: tuple[str, ...]) -> None:
+    for metric in metrics:
+        r = report.get(metric)
+        if isinstance(r, dict) and r["rate"] is not None:
+            lo, hi = r["ci95"]
+            print(f"  {metric}: {r['rate']:.3f} ({r['k']}/{r['n']}; 95% CI {lo:.3f}-{hi:.3f})")
+
+
+def _enrich(args: argparse.Namespace) -> int:
+    folder = enrich.ENRICH_DIR
+    if args.evaluate:
+        return _enrich_evaluate(folder)
+    if args.pack:
+        return _enrich_pack(folder, args.pack[0], Path(args.pack[1]))
+    if args.predict:
+        return _enrich_predict(folder)
+    return _enrich_frame(folder)
+
+
 def _er(args: argparse.Namespace) -> int:
     if args.evaluate:
         return _er_evaluate()
@@ -289,7 +469,7 @@ def _preview(args: argparse.Namespace) -> int:
     return 0
 
 
-def build_parser() -> argparse.ArgumentParser:
+def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915 - one block per subcommand
     parser = argparse.ArgumentParser(prog="kglab", description=__doc__)
     parser.add_argument("--version", action="version", version=f"kglab {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -353,6 +533,14 @@ def build_parser() -> argparse.ArgumentParser:
         "--evaluate", action="store_true", help="score the clusters against the gold labels (no retraining)"
     )
     e.set_defaults(func=_er)
+    n2 = sub.add_parser("enrich", help="link World Bank sectors and themes to DAC purpose codes (D-014)")
+    how2 = n2.add_mutually_exclusive_group()
+    how2.add_argument(
+        "--pack", nargs=2, metavar=("SPLIT", "DIR"), help="write a labelling pack for dev or test"
+    )
+    how2.add_argument("--predict", action="store_true", help="freeze the links with the recorded method")
+    how2.add_argument("--evaluate", action="store_true", help="build the keys and score the frozen links")
+    n2.set_defaults(func=_enrich)
     return parser
 
 

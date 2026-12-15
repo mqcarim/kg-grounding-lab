@@ -1,11 +1,11 @@
-$ uv run pytest -q -p no:cacheprovider -p no:randomly tests/test_build.py tests/test_tables.py tests/test_organisations.py tests/test_namespaces.py
+$ uv run pytest -q -p no:cacheprovider -p no:randomly tests/test_build.py tests/test_tables.py tests/test_organisations.py tests/test_namespaces.py tests/test_enrich.py
 mutate build-graph
-files src/kglab/tables.py, src/kglab/build.py, src/kglab/organisations.py
-planted 20 edits from the list you wrote.
-killed    20. The check failed on a planted defect.
+files src/kglab/build.py
+planted 5 edits from the list you wrote.
+killed    5. The check failed on a planted defect.
 survived  0. The check passed with the defect in place.
 invalid   0. The edit left code that does not parse, so it was not run.
-score     20 of 20 caught of the defects that ran, 100%.
+score     5 of 5 caught of the defects that ran, 100%.
 
 What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
 A count is about the defects planted and says nothing about the ones that were not.
@@ -13,23 +13,8 @@ Edits are single and come from a fixed list, so a defect that needs two is not m
 The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
 
 every defect
-  killed    src/kglab/tables.py:310  edit: harness mutant (scripts/logic_mutation.py). exit 1
-  killed    src/kglab/tables.py:219  edit: harness mutant (scripts/logic_mutation.py). exit 1
-  killed    src/kglab/tables.py:88  edit: harness mutant (scripts/logic_mutation.py). exit 1
-  killed    src/kglab/tables.py:189  edit: harness mutant (scripts/logic_mutation.py). exit 1
-  killed    src/kglab/build.py:61  edit: harness mutant (scripts/logic_mutation.py). exit 1
-  killed    src/kglab/build.py:62  edit: harness mutant (scripts/logic_mutation.py). exit 1
-  killed    src/kglab/build.py:397  edit: harness mutant (scripts/logic_mutation.py). exit 1
-  killed    src/kglab/build.py:438  edit: harness mutant (scripts/logic_mutation.py). exit 1
-  killed    src/kglab/build.py:436  edit: harness mutant (scripts/logic_mutation.py). exit 1
-  killed    src/kglab/build.py:464  edit: harness mutant (scripts/logic_mutation.py). exit 1
-  killed    src/kglab/build.py:467  edit: harness mutant (scripts/logic_mutation.py). exit 1
-  killed    src/kglab/build.py:316  edit: harness mutant (scripts/logic_mutation.py). exit 1
-  killed    src/kglab/build.py:320  edit: harness mutant (scripts/logic_mutation.py). exit 1
-  killed    src/kglab/build.py:550  edit: harness mutant (scripts/logic_mutation.py). exit 1
-  killed    src/kglab/build.py:408  edit: harness mutant (scripts/logic_mutation.py). exit 1
-  killed    src/kglab/build.py:261  edit: harness mutant (scripts/logic_mutation.py). exit 1
-  killed    src/kglab/build.py:450  edit: harness mutant (scripts/logic_mutation.py). exit 1
-  killed    src/kglab/organisations.py:56  edit: harness mutant (scripts/logic_mutation.py). exit 1
-  killed    src/kglab/organisations.py:54  edit: harness mutant (scripts/logic_mutation.py). exit 1
-  killed    src/kglab/organisations.py:47  edit: harness mutant (scripts/logic_mutation.py). exit 1
+  killed    src/kglab/build.py:534  edit: a link for a concept the graph lacks. exit 1
+  killed    src/kglab/build.py:535  edit: an empty enrichment graph described. exit 1
+  killed    src/kglab/build.py:541  edit: a category written as a close match. exit 1
+  killed    src/kglab/build.py:548  edit: a category put under an unlinked group. exit 1
+  killed    src/kglab/build.py:540  edit: a linked DAC concept left undefined. exit 1

@@ -14,7 +14,7 @@
 <https://mqcarim.github.io/kg-grounding-lab/vocab/mappings>
     a owl:Ontology ;
     dcterms:title "kg-grounding-lab cross-scheme concept mappings"@en ;
-    owl:versionInfo "0.2.0" ;
+    owl:versionInfo "0.3.0" ;
     dcterms:license <https://www.apache.org/licenses/LICENSE-2.0> .
 
 # Rio marker "Climate change adaptation" (IATI PolicyMarker 7) and the World Bank theme "Adaptation" (812,

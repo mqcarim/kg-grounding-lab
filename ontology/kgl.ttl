@@ -33,12 +33,12 @@
     a owl:Ontology ;
     dcterms:title "kg-grounding-lab ontology"@en ;
     dcterms:description "An ontology for open development-finance project data: projects, organisations and their roles, financing, geography, sector and theme classifications, safeguard categories, documents, chunks and provenance. Built to ground and evaluate LLM question answering."@en ;
-    owl:versionIRI <https://mqcarim.github.io/kg-grounding-lab/ont/0.2.0> ;
-    owl:priorVersion <https://mqcarim.github.io/kg-grounding-lab/ont/0.1.0> ;
-    owl:versionInfo "0.2.0" ;
+    owl:versionIRI <https://mqcarim.github.io/kg-grounding-lab/ont/0.3.0> ;
+    owl:priorVersion <https://mqcarim.github.io/kg-grounding-lab/ont/0.2.0> ;
+    owl:versionInfo "0.3.0" ;
     dcterms:license <https://www.apache.org/licenses/LICENSE-2.0> ;
     dcterms:created "2026-12-14"^^xsd:date ;
-    dcterms:modified "2026-12-14"^^xsd:date ;
+    dcterms:modified "2026-12-15"^^xsd:date ;
     vann:preferredNamespacePrefix "kgl" ;
     vann:preferredNamespaceUri "https://mqcarim.github.io/kg-grounding-lab/ont#" .
 
@@ -243,7 +243,7 @@ kgl:AssertionGraph a owl:Class ;
 kgl:DerivedGraph a owl:Class ;
     rdfs:subClassOf kgl:NamedGraph ;
     rdfs:label "Derived graph"@en ;
-    rdfs:comment "A named graph computed from other graphs: materialised inferences or entity-resolution decisions."@en ;
+    rdfs:comment "A named graph computed from other graphs: materialised inferences, entity-resolution decisions or enrichment links."@en ;
     rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
 
 kgl:SchemaGraph a owl:Class ;
@@ -268,6 +268,12 @@ kgl:EntityResolutionActivity a owl:Class ;
     rdfs:subClassOf prov:Activity ;
     rdfs:label "Entity-resolution activity"@en ;
     rdfs:comment "One run of entity resolution (deterministic crosswalk and probabilistic linkage)."@en ;
+    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+
+kgl:EnrichmentActivity a owl:Class ;
+    rdfs:subClassOf prov:Activity ;
+    rdfs:label "Enrichment activity"@en ;
+    rdfs:comment "One frozen run of the semantic enrichment that links World Bank sectors and themes to OECD DAC purpose codes (decision D-014), identified by the hash of its links."@en ;
     rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
 
 # -----------------------------------------------------------------------------------------------------

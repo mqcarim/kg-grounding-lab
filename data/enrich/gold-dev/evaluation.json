@@ -1,0 +1,172 @@
+{
+  "agreement": {
+    "category": 60,
+    "exact": 56,
+    "group": 61,
+    "items": 65,
+    "kappa_exact": 0.8545499751367479
+  },
+  "category": {
+    "ci95": [
+      0.5576623287169538,
+      0.7869413251704964
+    ],
+    "k": 41,
+    "n": 60,
+    "rate": 0.6833333333333333
+  },
+  "concepts": 65,
+  "coverage": {
+    "ci95": [
+      0.5973771091399935,
+      0.8378871792981364
+    ],
+    "k": 36,
+    "n": 49,
+    "rate": 0.7346938775510204
+  },
+  "errors": [
+    {
+      "concept": "wb-sector-AZ",
+      "key": "dac3:310",
+      "key_category": "310",
+      "predicted": "dac5:31165"
+    },
+    {
+      "concept": "wb-sector-EW",
+      "key": "dac5:11330",
+      "key_category": "113",
+      "predicted": "dac5:12281"
+    },
+    {
+      "concept": "wb-sector-FP",
+      "key": "dac5:24010",
+      "key_category": "240",
+      "predicted": "dac5:15111"
+    },
+    {
+      "concept": "wb-sector-HG",
+      "key": "dac3:120",
+      "key_category": "120",
+      "predicted": "dac5:12196"
+    },
+    {
+      "concept": "wb-sector-YF",
+      "key": "none",
+      "key_category": "none",
+      "predicted": "dac5:33110"
+    },
+    {
+      "concept": "wb-theme-111",
+      "key": "dac5:15111",
+      "key_category": "151",
+      "predicted": "none"
+    },
+    {
+      "concept": "wb-theme-121",
+      "key": "unsure",
+      "key_category": "151",
+      "predicted": "dac5:24030"
+    },
+    {
+      "concept": "wb-theme-135",
+      "key": "none",
+      "key_category": "none",
+      "predicted": "dac5:24050"
+    },
+    {
+      "concept": "wb-theme-241",
+      "key": "dac5:25030",
+      "key_category": "250",
+      "predicted": "none"
+    },
+    {
+      "concept": "wb-theme-333",
+      "key": "none",
+      "key_category": "none",
+      "predicted": "dac5:24030"
+    },
+    {
+      "concept": "wb-theme-441",
+      "key": "dac5:16062",
+      "key_category": "160",
+      "predicted": "none"
+    },
+    {
+      "concept": "wb-theme-442",
+      "key": "dac5:15110",
+      "key_category": "151",
+      "predicted": "dac5:16062"
+    },
+    {
+      "concept": "wb-theme-50",
+      "key": "none",
+      "key_category": "none",
+      "predicted": "dac5:16010"
+    },
+    {
+      "concept": "wb-theme-633",
+      "key": "dac5:12110",
+      "key_category": "121",
+      "predicted": "dac5:12220"
+    },
+    {
+      "concept": "wb-theme-65",
+      "key": "dac3:110",
+      "key_category": "110",
+      "predicted": "dac5:11420"
+    },
+    {
+      "concept": "wb-theme-657",
+      "key": "dac5:11110",
+      "key_category": "111",
+      "predicted": "dac5:15144"
+    },
+    {
+      "concept": "wb-theme-67",
+      "key": "none",
+      "key_category": "none",
+      "predicted": "dac5:43071"
+    },
+    {
+      "concept": "wb-theme-82",
+      "key": "none",
+      "key_category": "none",
+      "predicted": "dac5:41010"
+    },
+    {
+      "concept": "wb-theme-86",
+      "key": "dac3:230",
+      "key_category": "230",
+      "predicted": "dac5:23112"
+    }
+  ],
+  "exact": {
+    "ci95": [
+      0.340198528222902,
+      0.5929581816104167
+    ],
+    "k": 26,
+    "n": 56,
+    "rate": 0.4642857142857143
+  },
+  "group": {
+    "ci95": [
+      0.6456372951896278,
+      0.855604383192118
+    ],
+    "k": 46,
+    "n": 60,
+    "rate": 0.7666666666666667
+  },
+  "precision": {
+    "ci95": [
+      0.5573041106535797,
+      0.8008527212177841
+    ],
+    "k": 36,
+    "n": 52,
+    "rate": 0.6923076923076923
+  },
+  "split": "dev"
+}

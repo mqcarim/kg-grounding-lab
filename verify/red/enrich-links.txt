@@ -1,0 +1,41 @@
+# made by 100x verify mutate
+# command: uv run pytest -q -p no:cacheprovider -p no:randomly tests/test_enrich.py
+# defect: src/kglab/enrich.py:308 edit: a grab-bag category published as a cover
+# exit: 1
+# digest: ef5546977f8c59a2
+FAIL  enrich-links. a planted defect made the check fail at src/kglab/enrich.py:308: edit: a grab-bag category published as a cover (exit 1)
+..................F..............                                        [100%]
+================================== FAILURES ===================================
+_ test_the_published_link_is_the_narrowest_dac_concept_holding_both_labels[dac5:43040-dac5:43041-none-split] _
+
+first = 'dac5:43040', second = 'dac5:43041', link = 'none', basis = 'split'
+
+    @pytest.mark.parametrize(
+        ("first", "second", "link", "basis"),
+        [
+            ("dac5:12110", "dac5:12110", "dac5:12110", enrich.AGREED),
+            (enrich.NONE, enrich.NONE, enrich.NONE, enrich.AGREED),
+            (enrich.UNSURE, enrich.UNSURE, enrich.NONE, enrich.NO_LINK),
+            ("dac5:12110", "dac3:121", "dac3:121", enrich.CATEGORY),  # a code and its own category
+            ("dac5:12110", "dac5:12220", "dac3:120", enrich.GROUP),  # two categories of the Health group
+            ("dac3:120", "dac5:12220", "dac3:120", enrich.GROUP),  # the group itself and a code under it
+            ("dac5:14020", "dac5:23630", enrich.NONE, enrich.SPLIT),  # nothing holds both
+            ("dac5:14020", enrich.NONE, enrich.NONE, enrich.SPLIT),
+            (enrich.UNSURE, "dac5:14020", enrich.NONE, enrich.SPLIT),
+            ("dac5:43040", "dac5:43041", enrich.NONE, enrich.SPLIT),  # 430 is a grab-bag: never the link
+        ],
+    )
+    def test_the_published_link_is_the_narrowest_dac_concept_holding_both_labels(
+        first: str, second: str, link: str, basis: str
+    ) -> None:
+        tgts = {**TGTS, "dac5-43041": enrich.Target("dac5-43041", 5, "43041", "Rural land policy", "430", "x")}
+>       assert enrich.published(first, second, tgts) == (link, basis)
+E       AssertionError: assert ('dac3:430', 'category') == ('none', 'split')
+E         
+E         At index 0 diff: 'dac3:430' != 'none'
+E         Use -v to get more diff
+
+tests\test_enrich.py:233: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_enrich.py::test_the_published_link_is_the_narrowest_dac_concept_holding_both_labels[dac5:43040-dac5:43041-none-split]
+1 failed, 32 passed in 2.35s

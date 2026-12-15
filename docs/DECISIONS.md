@@ -604,6 +604,87 @@ Both criteria are **met**: headline precision **1.000** (at least 0.905 by the r
 only over all strata. `er_eval.evaluate` now gives them for each section, the headline included, and `kglab er
 --evaluate` prints the headline's. No estimate, label or criterion changed.
 
+## D-014 Semantic enrichment: World Bank sectors and themes linked to DAC purpose codes. *Approved 2026-12-15 (labels: two AI models, then an owner spot-check). The published links were changed from a matcher's to the labellers' consensus after the development split was scored and before the test split was labelled; marked below.*
+
+**Why.** The World Bank classifies projects by its own sectors and themes, and the IATI publishers (ADB, AfDB,
+EBRD, GCF) by the OECD DAC purpose codes. Without a link between the two, a question such as "which projects,
+in any source, are about renewable energy?" sees only the IATI half (the explorer said so until now). The
+Phase 4 comparison asks such questions, so the link has to exist and its accuracy has to be known.
+
+**The frame** (`src/kglab/enrich.py`, `kglab enrich`).
+- *Concepts:* every World Bank sector and every theme at each of its three levels that a project in scope
+  uses: 223 (62 sectors, 161 themes), each shown with its broader themes and up to three project titles.
+- *Targets:* the active DAC 5-digit purpose codes (296) and 3-digit categories and groups (49) of the IATI
+  code lists, by name only (RESEARCH_NOTES O2: the OECD long descriptions are not copied). 7-digit codes and
+  withdrawn codes are left out.
+- *Answers:* at most one link per concept. `dac5:<code>` (`skos:closeMatch`) when one purpose code covers
+  most of the concept; `dac3:<code>` (`skos:broadMatch`) when only the narrowest category or group does;
+  `none` when nothing does (gender, fragility, a concept spanning groups). The grab-bag categories 430, 910,
+  930 and 998 are never a cover. The rules are in [ENRICHMENT_GUIDE.md](ENRICHMENT_GUIDE.md).
+- *Split:* a seeded hash (seed 20261216) puts a third of the concepts in a development split (65) and the rest
+  in a test split (158). Everything was chosen on development; the test split was labelled last.
+
+**The labels.** As in D-012, two AI models label every concept blind to each other, to any score and to the
+matcher: Claude Sonnet 5.5 (round 1) and Claude Opus 5.5 (round 2), each from the guide, the item file and
+the DAC list only. Lookups were allowed and are marked in the notes; round 2 used the IATI Sector code list
+page on 48 items, round 1 none.
+- *Guide version 1 to 2, on development only (post-hoc, before any test label).* The first development rounds
+  agreed on 55 of 65 exact labels. Their disagreements showed gaps in the guide: codes DAC has for jobs and
+  rural development, how much of a concept one code must cover, the "Public Administration - X" sectors and
+  the grab-bag categories. Version 1 also had a wrong example. Version 2 fixed these (guide §5) and both models
+  labelled development again; version 1's rounds are kept in `data/enrich/gold-dev/guide-1/`.
+
+**The published links (changed before the test labels).** The plan was to publish an embedding matcher's
+links and measure them against the labels. On development the matcher (BAAI/bge-small-en-v1.5 on CPU, names
+only, method and thresholds chosen by 5-fold cross-validation over 18 variants) put the labellers' DAC category
+first only 68% of the time (41 of 60); the right code was in its top 10 for 97% of concepts but first for 59%.
+Links that wrong about a third of the time would make the graph's arm in Phase 4 worse than the data. So:
+1. *Published links are the labellers' consensus* (`enrich.published`): the label both rounds gave; else the
+   category, or the group, that both labels fall in, as a broad match; else no link. A grab-bag category is
+   never published. A concept the rounds split on between a code and `none` gets no link.
+2. *The matcher is kept as a baseline*, frozen (`data/enrich/baseline.jsonl`, written 22:58, before either
+   test round existed; `kglab enrich --predict` refuses once a test round exists) and scored on the test split.
+   It answers "how far does a small local model get on its own?", which Phase 4 can reuse.
+3. *The consensus links cannot be scored against the labels they come from.* Their accuracy is measured by
+   the owner: a seeded random 30 of the written links, judged correct, wrong or unsure in an offline page
+   (`tools/labelling/spot-check.html`, guide §6), scored by `kglab enrich --evaluate` as the share correct with
+   a Wilson 95% interval. The agreement between the two rounds is reported beside it.
+
+**Results** (from `data/enrich/evaluation.json` and `data/enrich/gold-*/evaluation.json`).
+
+| | Development (65) | Test (158) |
+|---|---|---|
+| Rounds agree on the exact label | 56 (86%) | 123 (78%) |
+| ... on the DAC category | 60 (92%) | 136 (86%) |
+| Cohen's kappa, exact label | 0.85 | 0.77 |
+| Agreement where both rounds were at least medium confidence | 47 of 51 | 104 of 118 |
+| Agreement where either round was low confidence | 9 of 14 | 19 of 40 |
+
+- *Published:* 167 of 223 concepts linked: 113 close matches and 54 broad matches. 148 links are labels both
+  rounds gave, 17 the shared category and 2 the shared group. 56 concepts get no link: 31 that both rounds
+  called `none` and 25 the rounds split on.
+- *Baseline on test* (frozen matcher against the key, unsure left out): exact label 0.447 (55/123, 95% interval
+  0.362 to 0.535); DAC category 0.706 (96/136, 0.624 to 0.776); precision of the links it would write 0.748
+  (89/119, 0.663 to 0.817); coverage 0.767 (89/116, 0.683 to 0.835). On development: category 0.683 (41/60).
+  The two splits agree, so the development tuning did not overfit much, and the matcher stays a baseline.
+- *Owner's spot-check:* **pending.** 30 links are drawn to `data/enrich/spot-check/sample.jsonl`. Until they
+  are judged, the links' accuracy rests on the agreement of two models of one family.
+- *In the graph:* the links sit in their own derived graph, `graph:enrich`, generated by a
+  `kgl:EnrichmentActivity` named by the SHA-256 of the links. The explorer's renewable-energy question now
+  counts World Bank projects through them: Kenya has 30 such projects, not the 19 the IATI sources show alone.
+
+**Limits.**
+- Both raters are Claude models, so they share blind spots; a disagreement shows doubt, but an agreement does
+  not prove a link right. The owner's spot-check is the only human measure, and it covers 30 links.
+- What the raters found ambiguous, and where they split: how much of a concept "most" means (rule 3); which
+  of two near-identical DAC codes to choose (16061 or 16066; 43040 or 16020 for rural employment); whether a
+  "Public Administration - X" sector that spans groups has a policy code; pollution and disaster themes that
+  DAC has no single code for; and whether a theme's sub-parts (reproductive health under health systems) push
+  it to `none`.
+- Names only: the DAC long descriptions were not used by the matcher and only consulted on the web by one
+  rater. A link judges the concept's meaning, not each project's.
+- Mapping to the Rio markers is out of scope: a marker scores an activity's objective, not its class.
+
 ## Proposed for the owner's decision (Phase 3 pre-registration)
 
 The figures below are the reviewer's original proposals. [EVAL_DESIGN.md](EVAL_DESIGN.md) develops them and

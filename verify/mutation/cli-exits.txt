@@ -1,11 +1,11 @@
-$ uv run pytest -q -p no:cacheprovider -p no:randomly tests/test_cli.py tests/test_site.py tests/test_er.py tests/test_er_eval.py tests/test_pipeline.py -k cli
+$ uv run pytest -q -p no:cacheprovider -p no:randomly tests/test_cli.py tests/test_site.py tests/test_er.py tests/test_er_eval.py tests/test_pipeline.py tests/test_enrich.py -k cli
 mutate cli-exits
 files src/kglab/cli.py
-planted 6 edits from the list you wrote.
-killed    6. The check failed on a planted defect.
+planted 4 edits from the list you wrote.
+killed    4. The check failed on a planted defect.
 survived  0. The check passed with the defect in place.
 invalid   0. The edit left code that does not parse, so it was not run.
-score     6 of 6 caught of the defects that ran, 100%.
+score     4 of 4 caught of the defects that ran, 100%.
 
 What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
 A count is about the defects planted and says nothing about the ones that were not.
@@ -13,9 +13,7 @@ Edits are single and come from a fixed list, so a defect that needs two is not m
 The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
 
 every defect
-  killed    src/kglab/cli.py:173  edit: a refused query exits 2, not 1. exit 1
-  killed    src/kglab/cli.py:165  edit: no query exits 0. exit 1
-  killed    src/kglab/cli.py:174  edit: the FROM note goes into the CSV. exit 1
-  killed    src/kglab/cli.py:178  edit: the round-6 defect: text write, re-encoded by the console. exit 1
-  killed    src/kglab/cli.py:178  edit: row ends lost. exit 1
-  killed    src/kglab/cli.py:178  edit: last row end dropped. exit 1
+  killed    src/kglab/cli.py:293  edit: the baseline re-predicted after test labels. exit 1
+  killed    src/kglab/cli.py:262  edit: a frozen frame rewritten. exit 1
+  killed    src/kglab/cli.py:348  edit: missing rounds reported as success. exit 1
+  killed    src/kglab/cli.py:362  edit: a stale spot-check reported as success. exit 1

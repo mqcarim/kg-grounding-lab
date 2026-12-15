@@ -1,24 +1,47 @@
 # made by 100x verify mutate
-# command: uv run pytest -q -p no:cacheprovider -p no:randomly tests/test_build.py tests/test_tables.py tests/test_organisations.py tests/test_namespaces.py
-# defect: src/kglab/tables.py:310 edit: harness mutant (scripts/logic_mutation.py)
+# command: uv run pytest -q -p no:cacheprovider -p no:randomly tests/test_build.py tests/test_tables.py tests/test_organisations.py tests/test_namespaces.py tests/test_enrich.py
+# defect: src/kglab/build.py:534 edit: a link for a concept the graph lacks
 # exit: 1
-# digest: b12df0c88343ab06
-FAIL  build-graph. a planted defect made the check fail at src/kglab/tables.py:310: edit: harness mutant (scripts/logic_mutation.py) (exit 1)
-............................................F........................... [ 94%]
-....                                                                     [100%]
+# digest: 3b4df89dfb57aaef
+FAIL  build-graph. a planted defect made the check fail at src/kglab/build.py:534: edit: a link for a concept the graph lacks (exit 1)
+........................................................................ [ 66%]
+.............................F.F.....                                    [100%]
 ================================== FAILURES ===================================
-_____________ test_a_run_over_the_error_threshold_writes_nothing ______________
+______________ test_links_enter_their_own_graph_with_provenance _______________
 
-cache = <kglab.fetch.cache.RawCache object at 0x000001792DEF61E0>
-tmp_path = WindowsPath('<tmp>/pytest-of-qasim/pytest-3504/test_a_run_over_the_error_thre0')
+    def test_links_enter_their_own_graph_with_provenance() -> None:
+        ds, stats = _built({
+            "wb-sector-LT": "dac5:23630",  # a purpose code no record uses: defined from its code list
+            "wb-theme-80": "dac3:120",  # a group: a broadMatch, and 121 put under it if 121 is in the graph
+            "wb-theme-81": "none",
+            "wb-sector-ZZ": "dac5:12110",  # not in the graph: skipped
+        })  # fmt: skip
+        g = ds.graph(URIRef(str(ENRICH_GRAPH)))  # type: ignore[attr-defined]
+>       assert set(g) == {
+            (KGV["wb-sector-LT"], SKOS.closeMatch, KGV["dac5-23630"]),
+            (KGV["wb-theme-80"], SKOS.broadMatch, KGV["dac3-120"]),
+        }
+E       AssertionError: assert {(rdflib.term...b/dac3-120'))} == {(rdflib.term...b/dac3-120'))}
+E         
+E         Extra items in the left set:
+E         (rdflib.term.URIRef('https://mqcarim.github.io/kg-grounding-lab/vocab/dac3-121'), rdflib.term.URIRef('http://www.w3.org/2004/02/skos/core#broader'), rdflib.term.URIRef('https://mqcarim.github.io/kg-grounding-lab/vocab/dac3-120'))
+E         (rdflib.term.URIRef('https://mqcarim.github.io/kg-grounding-lab/vocab/wb-sector-ZZ'), rdflib.term.URIRef('http://www.w3.org/2004/02/skos/core#closeMatch'), rdflib.term.URIRef('https://mqcarim.github.io/kg-grounding-lab/vocab/dac5-12110'))
+E         Use -v to get more diff
 
-    def test_a_run_over_the_error_threshold_writes_nothing(cache: RawCache, tmp_path: Path) -> None:
-        out = tmp_path / "tables"
->       with pytest.raises(ValueError, match="1 records failed to normalise"):
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-E       Failed: DID NOT RAISE ValueError
+tests\test_enrich.py:350: AssertionError
+________________ test_no_links_no_graph_and_links_need_targets ________________
 
-tests\test_tables.py:241: Failed
+    def test_no_links_no_graph_and_links_need_targets() -> None:
+        ds, _ = build.build(tables(WbRow(PAGE_KE, wb_project())), REG, MANIFEST)
+        assert len(ds.graph(URIRef(str(ENRICH_GRAPH)))) == 0
+        ds, _ = _built({"wb-theme-81": "none", "wb-sector-ZZ": "dac5:12110"})  # nothing to write
+        prov = ds.graph(URIRef(str(PROV_GRAPH)))  # type: ignore[attr-defined]
+>       assert (URIRef(str(ENRICH_GRAPH)), None, None) not in prov  # no empty graph described
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert (rdflib.term.URIRef('https://mqcarim.github.io/kg-grounding-lab/id/graph/enrich'), None, None) not in <Graph identifier=https://mqcarim.github.io/kg-grounding-lab/id/graph/prov (<class 'rdflib.graph.Graph'>)>
+
+tests\test_enrich.py:379: AssertionError
 =========================== short test summary info ===========================
-FAILED tests/test_tables.py::test_a_run_over_the_error_threshold_writes_nothing
-1 failed, 75 passed in 12.90s
+FAILED tests/test_enrich.py::test_links_enter_their_own_graph_with_provenance
+FAILED tests/test_enrich.py::test_no_links_no_graph_and_links_need_targets - ...
+2 failed, 107 passed in 13.70s

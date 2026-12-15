@@ -1,6 +1,6 @@
 # title: Where are the renewable-energy projects?
-# note: Projects under any DAC renewable-energy code, in each of the 13 countries in scope; a project in several counts once in each. World Bank sectors use their own taxonomy, not yet mapped to DAC, so they do not appear.
-# reads: graph:codelist-iati--codelists--Sector.json graph:vocab-geography
+# note: Projects under any DAC renewable-energy code (category 232), in each of the 13 countries in scope; a project in several counts once in each. World Bank projects count through their sectors, which the enrichment links to DAC codes (decision D-014): Hydro to 23220, Wind to 23240, Solar and "Renewable energy" to category 232 as a whole.
+# reads: graph:codelist-iati--codelists--Sector.json graph:enrich graph:vocab-geography
 PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
 PREFIX kgv: <https://mqcarim.github.io/kg-grounding-lab/vocab/>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
@@ -11,7 +11,9 @@ SELECT ?country (COUNT(DISTINCT ?project) AS ?projects)
   VALUES ?place { kgv:country-KEN kgv:country-TZA kgv:country-UGA kgv:country-ETH kgv:country-RWA
                   kgv:country-BGD kgv:country-NPL kgv:country-LKA kgv:country-PAK
                   kgv:country-UZB kgv:country-KGZ kgv:country-TJK kgv:country-KAZ }
-  ?code skos:broader kgv:dac3-232 .
+  { ?code skos:broader kgv:dac3-232 }
+  UNION { ?code skos:closeMatch/skos:broader kgv:dac3-232 }  # a World Bank sector linked to a 232 code
+  UNION { ?code skos:broadMatch kgv:dac3-232 }               # or to the category as a whole
   GRAPH ?g {
     ?project kgl:hasClassification ?c .
     ?c kgl:classifiedAs ?code .

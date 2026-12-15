@@ -14,7 +14,24 @@ equal by a test, which also requires a CHANGELOG entry.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-15
+
 ### Added
+- Semantic enrichment, `kglab enrich` (`kglab.enrich`, decision D-014): the 223 World Bank sectors and themes in
+  scope linked to DAC purpose codes (`skos:closeMatch`) or categories and groups (`skos:broadMatch`) in a new
+  derived graph, `graph:enrich`. The links are what two blind AI labelling rounds agree on, under a new guide
+  (`docs/ENRICHMENT_GUIDE.md`, version 2): 167 links, 56 concepts left unlinked. `--evaluate` builds each
+  split's key, publishes `data/enrich/links.jsonl`, scores the frozen embedding baseline (fastembed with
+  bge-small-en-v1.5, the optional `enrich` dependency group) on the held-out test split, and draws and scores
+  the owner's spot-check.
+- Ontology 0.3.0: `kgl:EnrichmentActivity`; the derived-graph shape accepts it. A minor version: an addition.
+- `tools/labelling/spot-check.html`: an offline page for the owner to judge 30 random enrichment links, with
+  its import, export and refusals tested under Node against what the evaluator reads.
+- 43 logic mutants of the enrichment, its graph links, command and spot-check page (307 in all, with the one for the U+FFFE fix below); the harness
+  now copies single files into folders it has not made. The pipeline tests read their own enrichment folder,
+  never the repository's.
+- The build report counts the enrichment links by kind; the explorer's renewable-energy question counts World
+  Bank projects through them (Kenya: 30 projects, where the IATI sources alone show 19).
 - World Bank normaliser (`kglab.normalise.worldbank`): typed project records from the cached API pages, with
   every format rule measured on the data and pinned by a test (RESEARCH_NOTES F3, F5). Sector shares follow a
   fixed precedence (decision D-008). All 2,909 cached projects normalise without error.
@@ -95,6 +112,9 @@ equal by a test, which also requires a CHANGELOG entry.
   project appears in that project's own record. Local only: `data/raw` is not in the repository.
 
 ### Fixed
+- The explorer wrote the noncharacters U+FFFE and U+FFFF as themselves where Oxigraph escapes them, so an answer
+  holding one would not have matched the build's digest. Found by a property test; a new test now checks every
+  code point Oxigraph escapes (37 of the 1,112,064), and a mutant pins it.
 - The shape mutation check silently skipped every mutant that touched a blank node (every `sh:in` list, `sh:or`
   member and qualified value shape): each worker re-parsed the shapes, and rdflib gives blank nodes new
   identifiers on every parse. Workers now share one parse, and a mutant that does not apply is an error, never a

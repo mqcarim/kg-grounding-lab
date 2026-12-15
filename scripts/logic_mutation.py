@@ -34,6 +34,9 @@ COPY = (
     "scripts",
     "data/normalised",
     "data/er",
+    "data/enrich",
+    "docs/ENRICHMENT_GUIDE.md",
+    "tools/labelling",
     "pyproject.toml",
     "CHANGELOG.md",
     "site/src",
@@ -89,6 +92,10 @@ T_PARITY = ("tests/test_site_parity.py",)
 T_WB = "tests/normalise"
 T_SHACL = "tests/test_shacl.py"
 T_MAT = "tests/test_materialise.py"
+ENRICH = "src/kglab/enrich.py"
+T_ENRICH = ("tests/test_enrich.py", "tests/test_spot_check_tool.py")
+SPOT = "tools/labelling/spot-check.html"
+T_SPOT = ("tests/test_spot_check_tool.py",)
 
 MUTANTS = [
     # ---------------------------------------------------------------- the explorer: kglab site
@@ -533,6 +540,118 @@ MUTANTS = [
     Mutant(ER_PAGE, '{bound["recall"]:.0%}', '{head["recall"]:.0%}', T_ER_PAGE),
     Mutant(DIST, ' or fnmatch("/" + name, p)', "", ("tests/test_check_dist.py",)),
     Mutant(DIST, "if not any(fnmatch(n, g) for n in names)", "if False", ("tests/test_check_dist.py",)),
+    Mutant(JS_TERMS, " || c === 0xfffe || c === 0xffff)", ")", T_PARITY),
+    # semantic enrichment (D-014): frame, matcher, key, published links, spot-check, graph, CLI
+    Mutant(ENRICH, 'and len(str(r["code"])) == 5', "", T_ENRICH),
+    Mutant(
+        ENRICH,
+        "    return DEV if h < DEV_SHARE else TEST",
+        "    return TEST if h < DEV_SHARE else DEV",
+        T_ENRICH,
+    ),
+    Mutant(ENRICH, "if t.level == 3 and t.code not in GRAB_BAGS), key", "if t.level == 3), key", T_ENRICH),
+    Mutant(ENRICH, "if t is None or (t.level == 3 and t.code in GRAB_BAGS):", "if t is None:", T_ENRICH),
+    Mutant(ENRICH, "not any(t.level == 5 and t.category == head for t in tgts.values())", "True", T_ENRICH),
+    Mutant(ENRICH, "    return exact, (c1 if c1 == c2 else UNSURE)", "    return exact, c1", T_ENRICH),
+    Mutant(ENRICH, '        if k["label"] != UNSURE:', "        if True:", T_ENRICH),
+    Mutant(ENRICH, "            if p != NONE:", "            if True:", T_ENRICH),
+    Mutant(ENRICH, '            if k["category"] != NONE:', "            if True:", T_ENRICH),
+    Mutant(ENRICH, "        if got != want:", "        if False:", T_ENRICH),
+    Mutant(
+        ENRICH,
+        "return (first, AGREED) if first != UNSURE else (NONE, NO_LINK)",
+        "return (first, AGREED)",
+        T_ENRICH,
+    ),
+    Mutant(ENRICH, "    if c1 == c2 and c1 not in GRAB_BAGS:", "    if c1 == c2:", T_ENRICH),
+    Mutant(ENRICH, "    if c1 != c2 and group(c1, tgts) == group(c2, tgts):", "    if c1 != c2:", T_ENRICH),
+    Mutant(
+        ENRICH,
+        "    if c1 != c2 and group(c1, tgts) == group(c2, tgts):",
+        "    if group(c1, tgts) == group(c2, tgts):",
+        T_ENRICH,
+    ),
+    Mutant(
+        ENRICH,
+        "    if not (folder / LINKS).is_file():",
+        "    if not (folder / PREDICTIONS).is_file():",
+        T_ENRICH,
+    ),
+    Mutant(
+        ENRICH,
+        'json.dumps(sorted((r["concept"], r["label"]) for r in links)',
+        'json.dumps([(r["concept"], r["label"]) for r in links]',
+        T_ENRICH,
+    ),
+    Mutant(
+        ENRICH,
+        '    written = [r for r in links if r["label"] != NONE]',
+        "    written = list(links)",
+        T_ENRICH,
+    ),
+    Mutant(ENRICH, "    for r in drawn[:n]:", "    for r in drawn[: n + 1]:", T_ENRICH),
+    Mutant(ENRICH, "f\"{seed}|spot|{r['concept']}\"", "f\"|spot|{r['concept']}\"", T_ENRICH),
+    Mutant(
+        ENRICH,
+        '"close match" if t.level == 5 else "broad match"',
+        '"broad match" if t.level == 5 else "close match"',
+        T_ENRICH,
+    ),
+    Mutant(
+        ENRICH,
+        '        if d is None or c.get("sample_id") != d["sample_id"]:',
+        "        if d is None:",
+        T_ENRICH,
+    ),
+    Mutant(ENRICH, '        if c.get("link") != d["link"]:', "        if False:", T_ENRICH),
+    Mutant(ENRICH, '        if c.get("verdict") not in VERDICTS:', "        if False:", T_ENRICH),
+    Mutant(ENRICH, '        if d["concept"] in seen:', "        if False:", T_ENRICH),
+    Mutant(ENRICH, '"complete": len(seen) == len(drawn)', '"complete": True', T_ENRICH),
+    Mutant(ENRICH, 'tally["correct"] + tally["wrong"])', "len(seen))", T_ENRICH),
+    Mutant(
+        CLI,
+        "    if any((enrich.gold_dir(enrich.TEST, folder) / r).is_file() for r in enrich.ROUNDS):",
+        "    if False:",
+        T_ENRICH,
+    ),
+    Mutant(CLI, "    if (folder / enrich.PREDICTIONS).is_file() and (", "    if False and (", T_ENRICH),
+    Mutant(CLI, "        keys += key\n", "        keys = key\n", T_ENRICH),
+    Mutant(CLI, "    if len(links) < len(items):", "    if False:", T_ENRICH),
+    Mutant(CLI, '"done" if result["complete"] else "partial"', '"done"', T_ENRICH),
+    Mutant(
+        CLI,
+        'enrich.evaluate([p for p in preds if p["concept"] in mine], key, tgts)',
+        "enrich.evaluate(preds, key, tgts)",
+        T_ENRICH,
+    ),
+    Mutant(
+        BUILD, "if label != enrich.NONE and KGV[cid] in self.defined]", "if label != enrich.NONE]", T_ENRICH
+    ),
+    Mutant(
+        BUILD,
+        "        if not written:\n            return",
+        "        if False:\n            return",
+        T_ENRICH,
+    ),
+    Mutant(BUILD, "SKOS.closeMatch if target.level == 5 else SKOS.broadMatch", "SKOS.closeMatch", T_ENRICH),
+    Mutant(
+        BUILD,
+        "                if head != t.code and head in groups:",
+        "                if head != t.code:",
+        T_ENRICH,
+    ),
+    Mutant(BUILD, "            self._dac_concept(target, targets)\n", "", T_ENRICH),
+    Mutant(
+        PIPE,
+        "        links, targets = enrich.frozen_links(where.enrich_dir)",
+        "        links, targets = {}, None",
+        T_PIPE,
+    ),
+    Mutant(SPOT, "    if (r.link !== links[r.concept]) throw", "    if (false) throw", T_SPOT),
+    Mutant(SPOT, "    if (seen.has(r.concept)) throw", "    if (false) throw", T_SPOT),
+    Mutant(SPOT, "    else if (incoming.checked_at > mine.checked_at)", "    else if (true)", T_SPOT),
+    Mutant(SPOT, "link: it.link, verdict: c.verdict", "link: it.target_name, verdict: c.verdict", T_SPOT),
+    Mutant(SPOT, "connect-src 'none'", "connect-src *", T_SPOT),
 ]
 
 
@@ -542,6 +661,7 @@ def _prepare(dest: Path) -> None:
         if src.is_dir():
             shutil.copytree(src, dest / name, ignore=shutil.ignore_patterns("__pycache__", ".hypothesis"))
         else:
+            (dest / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, dest / name)
 
 

@@ -30,6 +30,7 @@ ACTIVITY = Namespace(ID + "activity/")
 PROV_GRAPH = GRAPH["prov"]
 INFERRED_GRAPH = GRAPH["inferred"]
 ER_GRAPH = GRAPH["er"]
+ENRICH_GRAPH = GRAPH["enrich"]  # World Bank sectors and themes linked to DAC codes (D-014)
 ONTOLOGY_GRAPH = GRAPH["ontology"]
 
 PREFIXES: dict[str, str] = {

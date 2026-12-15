@@ -1,0 +1,7 @@
+{
+  "concept_texts": ["leaf"],
+  "model": "BAAI/bge-small-en-v1.5",
+  "query_prefix": true,
+  "target_texts": ["name"],
+  "thresholds": {"dac3": 0.70, "dac5": 0.67}
+}

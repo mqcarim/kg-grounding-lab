@@ -19,6 +19,7 @@ from __future__ import annotations
 import hashlib
 import json
 from collections import Counter, defaultdict
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
@@ -29,10 +30,11 @@ import rdflib
 from rdflib import RDF, SKOS, XSD, Literal, URIRef
 from rdflib.namespace import DCAT, DCTERMS, OWL, PROV
 
-from kglab import paths
+from kglab import enrich, paths
 from kglab.config import load_scope
 from kglab.namespaces import (
     ACTIVITY,
+    ENRICH_GRAPH,
     ER_GRAPH,
     GRAPH,
     KGL,
@@ -115,6 +117,7 @@ class BuildStats:
     skipped: Counter[str] = field(default_factory=Counter)
     rules: Counter[str] = field(default_factory=Counter)  # how often a documented mapping rule applied
     resolved_mentions: Counter[str] = field(default_factory=Counter)
+    links: Counter[str] = field(default_factory=Counter)  # enrichment links written, by kind (D-014)
     mentions: int = 0
 
 
@@ -514,6 +517,57 @@ class _Builder:
         if self.concept(g, spec, top=top) and c.withdrawn:
             g.add((spec.iri, OWL.deprecated, Literal(True)))
 
+    # ------------------------------------------------------------------ enrichment (D-014)
+
+    def enrichment(
+        self, links: Mapping[str, str], targets: Mapping[str, enrich.Target], activity: URIRef
+    ) -> None:
+        """The frozen links of World Bank sectors and themes to DAC codes, in their own derived graph.
+
+        A purpose code is a ``skos:closeMatch``; a category or group, which is broader than the World Bank
+        concept, a ``skos:broadMatch``. A linked DAC concept that no record uses is defined in the graph of
+        its code list, as the records' codes are; a category is put under its group (121 under 120 Health)
+        when a link reaches that group. Links of concepts not in the graph are skipped."""
+        g = self.ds.graph(URIRef(str(ENRICH_GRAPH)))
+        groups: set[str] = set()
+        written = [(cid, label) for cid, label in sorted(links.items())
+                   if label != enrich.NONE and KGV[cid] in self.defined]  # fmt: skip
+        if not written:
+            return  # no graph, so nothing for the provenance graph to describe
+        for cid, label in written:
+            level, _, code = label.partition(":")
+            target = targets[f"{level}-{code}"]
+            self._dac_concept(target, targets)
+            g.add((KGV[cid], SKOS.closeMatch if target.level == 5 else SKOS.broadMatch, KGV[target.id]))
+            self.stats.links[f"{cid.split('-')[1]} to {level}"] += 1
+            if target.level == 3 and enrich.group(target.code, targets) == target.code:
+                groups.add(target.code)
+        for t in sorted(targets.values(), key=lambda t: t.id):
+            if t.level == 3 and KGV[t.id] in self.defined and t.code not in groups:
+                head = enrich.group(t.code, targets)
+                if head != t.code and head in groups:
+                    g.add((KGV[t.id], SKOS.broader, KGV[f"dac3-{head}"]))
+        prov = self.ds.graph(URIRef(str(PROV_GRAPH)))
+        prov.add((URIRef(str(ENRICH_GRAPH)), RDF.type, KGL.DerivedGraph))
+        prov.add((URIRef(str(ENRICH_GRAPH)), PROV.wasGeneratedBy, activity))
+        prov.add((activity, RDF.type, KGL.EnrichmentActivity))
+
+    def _dac_concept(self, t: enrich.Target, targets: Mapping[str, enrich.Target]) -> None:
+        if KGV[t.id] in self.defined:
+            return
+        name, prefix = ("Sector", "dac5") if t.level == 5 else ("SectorCategory", "dac3")
+        g = self.codelist(f"iati/codelists/{name}.json")
+        label = (
+            "OECD DAC 5-digit purpose codes (IATI Sector)"
+            if t.level == 5
+            else ("OECD DAC 3-digit sector categories (IATI SectorCategory)")
+        )
+        self.scheme(g, KGV[prefix], label)
+        broader = KGV[f"dac3-{t.category}"] if t.level == 5 else None
+        if broader is not None:
+            self._dac_concept(targets[f"dac3-{t.category}"], targets)
+        self.concept(g, ConceptSpec(KGV[t.id], (KGL.Sector,), KGV[prefix], t.name, t.code, broader))
+
     # ------------------------------------------------------------------ entity resolution and provenance
 
     def entity_resolution(self, activity: URIRef) -> None:
@@ -566,9 +620,14 @@ def read_manifest(path: Path = RAW_MANIFEST) -> dict[str, dict[str, object]]:
 
 
 def build(
-    tables: Tables, registry: Registry, manifest: dict[str, dict[str, object]]
+    tables: Tables,
+    registry: Registry,
+    manifest: dict[str, dict[str, object]],
+    links: Mapping[str, str] | None = None,
+    targets: Mapping[str, enrich.Target] | None = None,
 ) -> tuple[rdflib.Dataset, BuildStats]:
-    """The knowledge graph of the normalised tables, with provenance for every named graph."""
+    """The knowledge graph of the normalised tables, with provenance for every named graph; with ``links``
+    (concept id to frozen label, D-014), the enrichment graph too."""
     b = _Builder(tables, registry, manifest)
     b.code_lists()
     b.worldbank_concepts()
@@ -583,6 +642,12 @@ def build(
         ).encode()
     ).hexdigest()
     b.entity_resolution(ACTIVITY[f"er-exact-{inputs[:16]}"])
+    if links:
+        if targets is None:
+            msg = "enrichment links need the DAC targets they name"
+            raise ValueError(msg)
+        digest = hashlib.sha256(json.dumps(sorted(links.items())).encode()).hexdigest()
+        b.enrichment(links, targets, ACTIVITY[f"enrich-{digest[:16]}"])
     b.provenance(ACTIVITY[f"ingest-{inputs[:16]}"])
     return b.ds, b.stats
 

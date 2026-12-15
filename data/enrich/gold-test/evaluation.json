@@ -1,0 +1,298 @@
+{
+  "agreement": {
+    "category": 136,
+    "exact": 123,
+    "group": 137,
+    "items": 158,
+    "kappa_exact": 0.768425460636516
+  },
+  "category": {
+    "ci95": [
+      0.6244961631305359,
+      0.7759573250409186
+    ],
+    "k": 96,
+    "n": 136,
+    "rate": 0.7058823529411765
+  },
+  "concepts": 158,
+  "coverage": {
+    "ci95": [
+      0.6825321917307261,
+      0.8348179855681963
+    ],
+    "k": 89,
+    "n": 116,
+    "rate": 0.7672413793103449
+  },
+  "errors": [
+    {
+      "concept": "wb-sector-BC",
+      "key": "unsure",
+      "key_category": "151",
+      "predicted": "none"
+    },
+    {
+      "concept": "wb-sector-EZ",
+      "key": "dac3:110",
+      "key_category": "110",
+      "predicted": "dac5:11420"
+    },
+    {
+      "concept": "wb-sector-FK",
+      "key": "unsure",
+      "key_category": "240",
+      "predicted": "dac5:53030"
+    },
+    {
+      "concept": "wb-sector-FL",
+      "key": "dac3:240",
+      "key_category": "240",
+      "predicted": "dac5:15156"
+    },
+    {
+      "concept": "wb-sector-LD",
+      "key": "dac3:230",
+      "key_category": "230",
+      "predicted": "none"
+    },
+    {
+      "concept": "wb-sector-TI",
+      "key": "dac5:21020",
+      "key_category": "210",
+      "predicted": "dac5:43040"
+    },
+    {
+      "concept": "wb-sector-YS",
+      "key": "none",
+      "key_category": "none",
+      "predicted": "dac5:12191"
+    },
+    {
+      "concept": "wb-sector-YZ",
+      "key": "none",
+      "key_category": "none",
+      "predicted": "dac5:32172"
+    },
+    {
+      "concept": "wb-theme-113",
+      "key": "dac5:15119",
+      "key_category": "151",
+      "predicted": "dac5:60010"
+    },
+    {
+      "concept": "wb-theme-20",
+      "key": "none",
+      "key_category": "none",
+      "predicted": "dac5:99820"
+    },
+    {
+      "concept": "wb-theme-212",
+      "key": "dac5:25010",
+      "key_category": "250",
+      "predicted": "dac5:21013"
+    },
+    {
+      "concept": "wb-theme-22",
+      "key": "dac5:16020",
+      "key_category": "160",
+      "predicted": "none"
+    },
+    {
+      "concept": "wb-theme-222",
+      "key": "dac5:16070",
+      "key_category": "160",
+      "predicted": "none"
+    },
+    {
+      "concept": "wb-theme-25",
+      "key": "none",
+      "key_category": "none",
+      "predicted": "dac5:33130"
+    },
+    {
+      "concept": "wb-theme-323",
+      "key": "dac3:240",
+      "key_category": "240",
+      "predicted": "none"
+    },
+    {
+      "concept": "wb-theme-42",
+      "key": "dac5:15130",
+      "key_category": "151",
+      "predicted": "none"
+    },
+    {
+      "concept": "wb-theme-422",
+      "key": "dac5:15130",
+      "key_category": "151",
+      "predicted": "dac5:24020"
+    },
+    {
+      "concept": "wb-theme-433",
+      "key": "dac5:15110",
+      "key_category": "151",
+      "predicted": "none"
+    },
+    {
+      "concept": "wb-theme-437",
+      "key": "dac5:15185",
+      "key_category": "151",
+      "predicted": "none"
+    },
+    {
+      "concept": "wb-theme-51",
+      "key": "none",
+      "key_category": "none",
+      "predicted": "dac5:16015"
+    },
+    {
+      "concept": "wb-theme-511",
+      "key": "none",
+      "key_category": "none",
+      "predicted": "dac5:16061"
+    },
+    {
+      "concept": "wb-theme-53",
+      "key": "none",
+      "key_category": "none",
+      "predicted": "dac5:15220"
+    },
+    {
+      "concept": "wb-theme-60",
+      "key": "none",
+      "key_category": "none",
+      "predicted": "dac5:13081"
+    },
+    {
+      "concept": "wb-theme-626",
+      "key": "unsure",
+      "key_category": "122",
+      "predicted": "dac5:74020"
+    },
+    {
+      "concept": "wb-theme-631",
+      "key": "dac5:12110",
+      "key_category": "121",
+      "predicted": "dac5:12230"
+    },
+    {
+      "concept": "wb-theme-632",
+      "key": "dac3:120",
+      "key_category": "120",
+      "predicted": "dac5:72011"
+    },
+    {
+      "concept": "wb-theme-651",
+      "key": "dac3:110",
+      "key_category": "110",
+      "predicted": "dac5:11420"
+    },
+    {
+      "concept": "wb-theme-652",
+      "key": "dac5:11110",
+      "key_category": "111",
+      "predicted": "dac5:11320"
+    },
+    {
+      "concept": "wb-theme-659",
+      "key": "dac3:110",
+      "key_category": "110",
+      "predicted": "none"
+    },
+    {
+      "concept": "wb-theme-66",
+      "key": "dac5:16020",
+      "key_category": "160",
+      "predicted": "dac5:15142"
+    },
+    {
+      "concept": "wb-theme-661",
+      "key": "dac5:11330",
+      "key_category": "113",
+      "predicted": "dac5:11231"
+    },
+    {
+      "concept": "wb-theme-662",
+      "key": "dac3:160",
+      "key_category": "160",
+      "predicted": "dac5:24020"
+    },
+    {
+      "concept": "wb-theme-663",
+      "key": "dac5:16020",
+      "key_category": "160",
+      "predicted": "none"
+    },
+    {
+      "concept": "wb-theme-70",
+      "key": "none",
+      "key_category": "none",
+      "predicted": "dac5:43040"
+    },
+    {
+      "concept": "wb-theme-712",
+      "key": "dac5:43030",
+      "key_category": "430",
+      "predicted": "dac5:16040"
+    },
+    {
+      "concept": "wb-theme-726",
+      "key": "none",
+      "key_category": "none",
+      "predicted": "dac5:22013"
+    },
+    {
+      "concept": "wb-theme-751",
+      "key": "none",
+      "key_category": "none",
+      "predicted": "dac5:74020"
+    },
+    {
+      "concept": "wb-theme-80",
+      "key": "none",
+      "key_category": "none",
+      "predicted": "dac5:41010"
+    },
+    {
+      "concept": "wb-theme-811",
+      "key": "none",
+      "key_category": "none",
+      "predicted": "dac5:16064"
+    },
+    {
+      "concept": "wb-theme-863",
+      "key": "dac3:230",
+      "key_category": "230",
+      "predicted": "dac5:23310"
+    }
+  ],
+  "exact": {
+    "ci95": [
+      0.36221381791339885,
+      0.5352960332452354
+    ],
+    "k": 55,
+    "n": 123,
+    "rate": 0.44715447154471544
+  },
+  "group": {
+    "ci95": [
+      0.6710366589992314,
+      0.8152282909232489
+    ],
+    "k": 102,
+    "n": 136,
+    "rate": 0.75
+  },
+  "precision": {
+    "ci95": [
+      0.6629702073656738,
+      0.8173236652186042
+    ],
+    "k": 89,
+    "n": 119,
+    "rate": 0.7478991596638656
+  },
+  "split": "test"
+}

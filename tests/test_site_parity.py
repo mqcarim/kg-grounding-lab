@@ -220,13 +220,23 @@ _TEXT = st.text(alphabet=st.characters(exclude_categories=["Cs"]), max_size=20)
 
 
 # each character with an escape of its own, other control characters, DEL, and characters kept as they are
-_SPECIAL = "".join(map(chr, (8, 9, 10, 12, 13, 34, 92, 0, 1, 31, 127, 128, 0xE9, 0x2028, 0xFFFD, 0x1F600)))
+_SPECIAL = "".join(
+    map(chr, (8, 9, 10, 12, 13, 34, 92, 0, 1, 31, 127, 128, 0xE9, 0x2028, 0xFFFD, 0xFFFE, 0xFFFF, 0x1F600))
+)
 
 
 @given(value=_TEXT)
 @example(value=_SPECIAL)
 def test_a_literal_is_quoted_as_oxigraph_quotes_it(js: Bridge, value: str) -> None:
     assert js("quoted", value) == str(ox.Literal(value))
+
+
+def test_every_character_oxigraph_escapes_is_escaped_alike(js: Bridge) -> None:
+    """Every code point but the surrogates, one string per plane. Oxigraph escapes 37 of them: the control
+    characters, DEL, quote, backslash, and the noncharacters U+FFFE and U+FFFF that Hypothesis found."""
+    for plane in range(17):
+        text = "".join(chr(c) for c in range(plane << 16, (plane + 1) << 16) if not 0xD800 <= c <= 0xDFFF)
+        assert js("quoted", text) == str(ox.Literal(text)), f"plane {plane}"
 
 
 _LITERALS = st.one_of(

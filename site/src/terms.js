@@ -3,8 +3,8 @@
 // The N-Triples form is what pyoxigraph's str() gives, byte for byte, so the page and the Python build reduce
 // an answer to the same lines (canon.js). quoted() follows Oxigraph's own writer: the short escapes for
 // backspace, tab, newline, form feed, carriage return, quote and backslash; \uXXXX (upper-case hex) for every
-// other control character and DEL; everything else as itself. A test compares it with Oxigraph's toString()
-// on generated strings.
+// other control character, DEL and the two noncharacters U+FFFE and U+FFFF; everything else as itself. A test
+// compares it with Oxigraph's toString() on generated strings and on every code point Oxigraph escapes.
 
 const XSD_STRING = "http://www.w3.org/2001/XMLSchema#string";
 const SHORT = new Map([
@@ -22,7 +22,7 @@ export function quoted(text) {
   for (const ch of text) {
     const c = ch.codePointAt(0);
     if (SHORT.has(c)) out += SHORT.get(c);
-    else if (c <= 0x1f || c === 0x7f) out += "\\u" + c.toString(16).toUpperCase().padStart(4, "0");
+    else if (c <= 0x1f || c === 0x7f || c === 0xfffe || c === 0xffff) out += "\\u" + c.toString(16).toUpperCase().padStart(4, "0");
     else out += ch;
   }
   return out + '"';

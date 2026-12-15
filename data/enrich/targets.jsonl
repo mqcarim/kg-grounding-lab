@@ -1,0 +1,345 @@
+{"category": "110", "category_name": "I.1. Education", "code": "110", "id": "dac3-110", "level": 3, "name": "I.1. Education"}
+{"category": "111", "category_name": "I.1.a. Education, level nnspecified", "code": "111", "id": "dac3-111", "level": 3, "name": "I.1.a. Education, level nnspecified"}
+{"category": "112", "category_name": "I.1.b. Basic education", "code": "112", "id": "dac3-112", "level": 3, "name": "I.1.b. Basic education"}
+{"category": "113", "category_name": "I.1.c. Upper secondary education", "code": "113", "id": "dac3-113", "level": 3, "name": "I.1.c. Upper secondary education"}
+{"category": "114", "category_name": "I.1.d. Post-secondary education", "code": "114", "id": "dac3-114", "level": 3, "name": "I.1.d. Post-secondary education"}
+{"category": "120", "category_name": "I.2. Health", "code": "120", "id": "dac3-120", "level": 3, "name": "I.2. Health"}
+{"category": "121", "category_name": "I.2.a. Health, general", "code": "121", "id": "dac3-121", "level": 3, "name": "I.2.a. Health, general"}
+{"category": "122", "category_name": "I.2.b. Basic health", "code": "122", "id": "dac3-122", "level": 3, "name": "I.2.b. Basic health"}
+{"category": "123", "category_name": "I.2.c. Non-communicable diseases (NCDs)", "code": "123", "id": "dac3-123", "level": 3, "name": "I.2.c. Non-communicable diseases (NCDs)"}
+{"category": "130", "category_name": "I.3. Population policies/programmes and reproductive health", "code": "130", "id": "dac3-130", "level": 3, "name": "I.3. Population policies/programmes and reproductive health"}
+{"category": "140", "category_name": "I.4. Water supply and sanitation", "code": "140", "id": "dac3-140", "level": 3, "name": "I.4. Water supply and sanitation"}
+{"category": "150", "category_name": "I.5. Government and civil society", "code": "150", "id": "dac3-150", "level": 3, "name": "I.5. Government and civil society"}
+{"category": "151", "category_name": "I.5.a. Government and civil society, general", "code": "151", "id": "dac3-151", "level": 3, "name": "I.5.a. Government and civil society, general"}
+{"category": "152", "category_name": "I.5.b. Conflict, peace and security", "code": "152", "id": "dac3-152", "level": 3, "name": "I.5.b. Conflict, peace and security"}
+{"category": "160", "category_name": "I.6. Other social infrastructure and services", "code": "160", "id": "dac3-160", "level": 3, "name": "I.6. Other social infrastructure and services"}
+{"category": "210", "category_name": "II.1. Transport and storage", "code": "210", "id": "dac3-210", "level": 3, "name": "II.1. Transport and storage"}
+{"category": "220", "category_name": "II.2. Communications", "code": "220", "id": "dac3-220", "level": 3, "name": "II.2. Communications"}
+{"category": "230", "category_name": "II.3. Energy", "code": "230", "id": "dac3-230", "level": 3, "name": "II.3. Energy"}
+{"category": "231", "category_name": "II.3.a. Energy policy", "code": "231", "id": "dac3-231", "level": 3, "name": "II.3.a. Energy policy"}
+{"category": "232", "category_name": "II.3.b. Energy generation, renewable sources", "code": "232", "id": "dac3-232", "level": 3, "name": "II.3.b. Energy generation, renewable sources"}
+{"category": "233", "category_name": "II.3.c. Energy generation, non-renewable sources", "code": "233", "id": "dac3-233", "level": 3, "name": "II.3.c. Energy generation, non-renewable sources"}
+{"category": "234", "category_name": "II.3.d. Hybrid energy plants", "code": "234", "id": "dac3-234", "level": 3, "name": "II.3.d. Hybrid energy plants"}
+{"category": "235", "category_name": "II.3.e. Nuclear energy plants", "code": "235", "id": "dac3-235", "level": 3, "name": "II.3.e. Nuclear energy plants"}
+{"category": "236", "category_name": "II.3.f. Energy distribution", "code": "236", "id": "dac3-236", "level": 3, "name": "II.3.f. Energy distribution"}
+{"category": "240", "category_name": "II.4. Banking and financial services", "code": "240", "id": "dac3-240", "level": 3, "name": "II.4. Banking and financial services"}
+{"category": "250", "category_name": "II.5. Business and other services", "code": "250", "id": "dac3-250", "level": 3, "name": "II.5. Business and other services"}
+{"category": "310", "category_name": "III.1. Agriculture, forestry, fishing", "code": "310", "id": "dac3-310", "level": 3, "name": "III.1. Agriculture, forestry, fishing"}
+{"category": "311", "category_name": "III.1.a. Agriculture", "code": "311", "id": "dac3-311", "level": 3, "name": "III.1.a. Agriculture"}
+{"category": "312", "category_name": "III.1.b. Forestry", "code": "312", "id": "dac3-312", "level": 3, "name": "III.1.b. Forestry"}
+{"category": "313", "category_name": "III.1.c. Fishing", "code": "313", "id": "dac3-313", "level": 3, "name": "III.1.c. Fishing"}
+{"category": "320", "category_name": "III.2. Industry, mining, construction", "code": "320", "id": "dac3-320", "level": 3, "name": "III.2. Industry, mining, construction"}
+{"category": "321", "category_name": "III.2.a. Industry", "code": "321", "id": "dac3-321", "level": 3, "name": "III.2.a. Industry"}
+{"category": "322", "category_name": "III.2.b. Mineral resources and mining", "code": "322", "id": "dac3-322", "level": 3, "name": "III.2.b. Mineral resources and mining"}
+{"category": "323", "category_name": "III.2.c. Construction", "code": "323", "id": "dac3-323", "level": 3, "name": "III.2.c. Construction"}
+{"category": "330", "category_name": "III.3.a. Trade Policies and Regulations", "code": "330", "id": "dac3-330", "level": 3, "name": "III.3.a. Trade Policies and Regulations"}
+{"category": "331", "category_name": "III.3.a. Trade Policies and Regulations", "code": "331", "id": "dac3-331", "level": 3, "name": "III.3.a. Trade Policies and Regulations"}
+{"category": "332", "category_name": "III.3.b. Tourism", "code": "332", "id": "dac3-332", "level": 3, "name": "III.3.b. Tourism"}
+{"category": "410", "category_name": "IV.1. General Environment Protection", "code": "410", "id": "dac3-410", "level": 3, "name": "IV.1. General Environment Protection"}
+{"category": "430", "category_name": "IV.2. Other Multisector", "code": "430", "id": "dac3-430", "level": 3, "name": "IV.2. Other Multisector"}
+{"category": "510", "category_name": "VI.1. General Budget Support", "code": "510", "id": "dac3-510", "level": 3, "name": "VI.1. General Budget Support"}
+{"category": "520", "category_name": "VI.2. Development Food Assistance", "code": "520", "id": "dac3-520", "level": 3, "name": "VI.2. Development Food Assistance"}
+{"category": "530", "category_name": "VI.3. Other Commodity Assistance", "code": "530", "id": "dac3-530", "level": 3, "name": "VI.3. Other Commodity Assistance"}
+{"category": "600", "category_name": "VII. Action Relating to Debt", "code": "600", "id": "dac3-600", "level": 3, "name": "VII. Action Relating to Debt"}
+{"category": "720", "category_name": "VIII.1. Emergency Response", "code": "720", "id": "dac3-720", "level": 3, "name": "VIII.1. Emergency Response"}
+{"category": "730", "category_name": "VIII.2. Reconstruction and Rehabilitation", "code": "730", "id": "dac3-730", "level": 3, "name": "VIII.2. Reconstruction and Rehabilitation"}
+{"category": "740", "category_name": "VIII.3. Disaster Preparedness", "code": "740", "id": "dac3-740", "level": 3, "name": "VIII.3. Disaster Preparedness"}
+{"category": "910", "category_name": "IX. Administrative Costs of Donors", "code": "910", "id": "dac3-910", "level": 3, "name": "IX. Administrative Costs of Donors"}
+{"category": "930", "category_name": "XI. Refugees/Asylum Seekers in Donor Countries", "code": "930", "id": "dac3-930", "level": 3, "name": "XI. Refugees/Asylum Seekers in Donor Countries"}
+{"category": "998", "category_name": "XII. Unallocated / Unspecified", "code": "998", "id": "dac3-998", "level": 3, "name": "XII. Unallocated / Unspecified"}
+{"category": "111", "category_name": "I.1.a. Education, level nnspecified", "code": "11110", "id": "dac5-11110", "level": 5, "name": "Education policy and administrative management"}
+{"category": "111", "category_name": "I.1.a. Education, level nnspecified", "code": "11120", "id": "dac5-11120", "level": 5, "name": "Education facilities and training"}
+{"category": "111", "category_name": "I.1.a. Education, level nnspecified", "code": "11130", "id": "dac5-11130", "level": 5, "name": "Teacher training"}
+{"category": "111", "category_name": "I.1.a. Education, level nnspecified", "code": "11182", "id": "dac5-11182", "level": 5, "name": "Educational research"}
+{"category": "112", "category_name": "I.1.b. Basic education", "code": "11220", "id": "dac5-11220", "level": 5, "name": "Primary education"}
+{"category": "112", "category_name": "I.1.b. Basic education", "code": "11230", "id": "dac5-11230", "level": 5, "name": "Basic life skills for adults"}
+{"category": "112", "category_name": "I.1.b. Basic education", "code": "11231", "id": "dac5-11231", "level": 5, "name": "Basic life skills for youth"}
+{"category": "112", "category_name": "I.1.b. Basic education", "code": "11232", "id": "dac5-11232", "level": 5, "name": "Primary education equivalent for adults"}
+{"category": "112", "category_name": "I.1.b. Basic education", "code": "11240", "id": "dac5-11240", "level": 5, "name": "Early childhood education"}
+{"category": "112", "category_name": "I.1.b. Basic education", "code": "11250", "id": "dac5-11250", "level": 5, "name": "School feeding"}
+{"category": "112", "category_name": "I.1.b. Basic education", "code": "11260", "id": "dac5-11260", "level": 5, "name": "Lower secondary education"}
+{"category": "113", "category_name": "I.1.c. Upper secondary education", "code": "11320", "id": "dac5-11320", "level": 5, "name": "Upper Secondary Education (modified and includes data from 11322)"}
+{"category": "113", "category_name": "I.1.c. Upper secondary education", "code": "11330", "id": "dac5-11330", "level": 5, "name": "Vocational training"}
+{"category": "114", "category_name": "I.1.d. Post-secondary education", "code": "11420", "id": "dac5-11420", "level": 5, "name": "Higher education"}
+{"category": "114", "category_name": "I.1.d. Post-secondary education", "code": "11430", "id": "dac5-11430", "level": 5, "name": "Advanced technical and managerial training"}
+{"category": "121", "category_name": "I.2.a. Health, general", "code": "12110", "id": "dac5-12110", "level": 5, "name": "Health policy and administrative management"}
+{"category": "121", "category_name": "I.2.a. Health, general", "code": "12181", "id": "dac5-12181", "level": 5, "name": "Medical education/training"}
+{"category": "121", "category_name": "I.2.a. Health, general", "code": "12182", "id": "dac5-12182", "level": 5, "name": "Medical research"}
+{"category": "121", "category_name": "I.2.a. Health, general", "code": "12191", "id": "dac5-12191", "level": 5, "name": "Medical services"}
+{"category": "121", "category_name": "I.2.a. Health, general", "code": "12196", "id": "dac5-12196", "level": 5, "name": "Health statistics and data"}
+{"category": "122", "category_name": "I.2.b. Basic health", "code": "12220", "id": "dac5-12220", "level": 5, "name": "Basic health care"}
+{"category": "122", "category_name": "I.2.b. Basic health", "code": "12230", "id": "dac5-12230", "level": 5, "name": "Basic health infrastructure"}
+{"category": "122", "category_name": "I.2.b. Basic health", "code": "12240", "id": "dac5-12240", "level": 5, "name": "Basic nutrition"}
+{"category": "122", "category_name": "I.2.b. Basic health", "code": "12250", "id": "dac5-12250", "level": 5, "name": "Infectious disease control"}
+{"category": "122", "category_name": "I.2.b. Basic health", "code": "12261", "id": "dac5-12261", "level": 5, "name": "Health education"}
+{"category": "122", "category_name": "I.2.b. Basic health", "code": "12262", "id": "dac5-12262", "level": 5, "name": "Malaria control"}
+{"category": "122", "category_name": "I.2.b. Basic health", "code": "12263", "id": "dac5-12263", "level": 5, "name": "Tuberculosis control"}
+{"category": "122", "category_name": "I.2.b. Basic health", "code": "12264", "id": "dac5-12264", "level": 5, "name": "COVID-19 control"}
+{"category": "122", "category_name": "I.2.b. Basic health", "code": "12281", "id": "dac5-12281", "level": 5, "name": "Health personnel development"}
+{"category": "123", "category_name": "I.2.c. Non-communicable diseases (NCDs)", "code": "12310", "id": "dac5-12310", "level": 5, "name": "NCDs control, general"}
+{"category": "123", "category_name": "I.2.c. Non-communicable diseases (NCDs)", "code": "12320", "id": "dac5-12320", "level": 5, "name": "Tobacco use control"}
+{"category": "123", "category_name": "I.2.c. Non-communicable diseases (NCDs)", "code": "12330", "id": "dac5-12330", "level": 5, "name": "Control of harmful use of alcohol and drugs"}
+{"category": "123", "category_name": "I.2.c. Non-communicable diseases (NCDs)", "code": "12340", "id": "dac5-12340", "level": 5, "name": "Promotion of mental health and well-being"}
+{"category": "123", "category_name": "I.2.c. Non-communicable diseases (NCDs)", "code": "12350", "id": "dac5-12350", "level": 5, "name": "Other prevention and treatment of NCDs"}
+{"category": "123", "category_name": "I.2.c. Non-communicable diseases (NCDs)", "code": "12382", "id": "dac5-12382", "level": 5, "name": "Research for prevention and control of NCDs"}
+{"category": "130", "category_name": "I.3. Population policies/programmes and reproductive health", "code": "13010", "id": "dac5-13010", "level": 5, "name": "Population policy and administrative management"}
+{"category": "130", "category_name": "I.3. Population policies/programmes and reproductive health", "code": "13020", "id": "dac5-13020", "level": 5, "name": "Reproductive health care"}
+{"category": "130", "category_name": "I.3. Population policies/programmes and reproductive health", "code": "13030", "id": "dac5-13030", "level": 5, "name": "Family planning"}
+{"category": "130", "category_name": "I.3. Population policies/programmes and reproductive health", "code": "13040", "id": "dac5-13040", "level": 5, "name": "STD control including HIV/AIDS"}
+{"category": "130", "category_name": "I.3. Population policies/programmes and reproductive health", "code": "13081", "id": "dac5-13081", "level": 5, "name": "Personnel development for population and reproductive health"}
+{"category": "130", "category_name": "I.3. Population policies/programmes and reproductive health", "code": "13096", "id": "dac5-13096", "level": 5, "name": "Population statistics and data"}
+{"category": "140", "category_name": "I.4. Water supply and sanitation", "code": "14010", "id": "dac5-14010", "level": 5, "name": "Water sector policy and administrative management"}
+{"category": "140", "category_name": "I.4. Water supply and sanitation", "code": "14015", "id": "dac5-14015", "level": 5, "name": "Water resources conservation (including data collection)"}
+{"category": "140", "category_name": "I.4. Water supply and sanitation", "code": "14020", "id": "dac5-14020", "level": 5, "name": "Water supply and sanitation - large systems"}
+{"category": "140", "category_name": "I.4. Water supply and sanitation", "code": "14021", "id": "dac5-14021", "level": 5, "name": "Water supply - large systems"}
+{"category": "140", "category_name": "I.4. Water supply and sanitation", "code": "14022", "id": "dac5-14022", "level": 5, "name": "Sanitation - large systems"}
+{"category": "140", "category_name": "I.4. Water supply and sanitation", "code": "14030", "id": "dac5-14030", "level": 5, "name": "Basic drinking water supply and basic sanitation"}
+{"category": "140", "category_name": "I.4. Water supply and sanitation", "code": "14031", "id": "dac5-14031", "level": 5, "name": "Basic drinking water supply"}
+{"category": "140", "category_name": "I.4. Water supply and sanitation", "code": "14032", "id": "dac5-14032", "level": 5, "name": "Basic sanitation"}
+{"category": "140", "category_name": "I.4. Water supply and sanitation", "code": "14040", "id": "dac5-14040", "level": 5, "name": "River basins development"}
+{"category": "140", "category_name": "I.4. Water supply and sanitation", "code": "14050", "id": "dac5-14050", "level": 5, "name": "Waste management/disposal"}
+{"category": "140", "category_name": "I.4. Water supply and sanitation", "code": "14081", "id": "dac5-14081", "level": 5, "name": "Education and training in water supply and sanitation"}
+{"category": "151", "category_name": "I.5.a. Government and civil society, general", "code": "15110", "id": "dac5-15110", "level": 5, "name": "Public sector policy and administrative management"}
+{"category": "151", "category_name": "I.5.a. Government and civil society, general", "code": "15111", "id": "dac5-15111", "level": 5, "name": "Public finance management (PFM)"}
+{"category": "151", "category_name": "I.5.a. Government and civil society, general", "code": "15112", "id": "dac5-15112", "level": 5, "name": "Decentralisation and support to subnational government"}
+{"category": "151", "category_name": "I.5.a. Government and civil society, general", "code": "15113", "id": "dac5-15113", "level": 5, "name": "Anti-corruption organisations and institutions"}
+{"category": "151", "category_name": "I.5.a. Government and civil society, general", "code": "15114", "id": "dac5-15114", "level": 5, "name": "Domestic revenue mobilisation"}
+{"category": "151", "category_name": "I.5.a. Government and civil society, general", "code": "15116", "id": "dac5-15116", "level": 5, "name": "Tax collection"}
+{"category": "151", "category_name": "I.5.a. Government and civil society, general", "code": "15117", "id": "dac5-15117", "level": 5, "name": "Budget planning"}
+{"category": "151", "category_name": "I.5.a. Government and civil society, general", "code": "15118", "id": "dac5-15118", "level": 5, "name": "National audit"}
+{"category": "151", "category_name": "I.5.a. Government and civil society, general", "code": "15119", "id": "dac5-15119", "level": 5, "name": "Debt and aid management"}
+{"category": "151", "category_name": "I.5.a. Government and civil society, general", "code": "15121", "id": "dac5-15121", "level": 5, "name": "Foreign affairs"}
+{"category": "151", "category_name": "I.5.a. Government and civil society, general", "code": "15122", "id": "dac5-15122", "level": 5, "name": "Diplomatic missions"}
+{"category": "151", "category_name": "I.5.a. Government and civil society, general", "code": "15123", "id": "dac5-15123", "level": 5, "name": "Administration of developing countries' foreign aid"}
+{"category": "151", "category_name": "I.5.a. Government and civil society, general", "code": "15124", "id": "dac5-15124", "level": 5, "name": "General personnel services"}
+{"category": "151", "category_name": "I.5.a. Government and civil society, general", "code": "15125", "id": "dac5-15125", "level": 5, "name": "Public Procurement"}
+{"category": "151", "category_name": "I.5.a. Government and civil society, general", "code": "15126", "id": "dac5-15126", "level": 5, "name": "Other general public services"}
+{"category": "151", "category_name": "I.5.a. Government and civil society, general", "code": "15127", "id": "dac5-15127", "level": 5, "name": "National monitoring and evaluation"}
+{"category": "151", "category_name": "I.5.a. Government and civil society, general", "code": "15128", "id": "dac5-15128", "level": 5, "name": "Local government finance"}
+{"category": "151", "category_name": "I.5.a. Government and civil society, general", "code": "15129", "id": "dac5-15129", "level": 5, "name": "Other central transfers to institutions"}
+{"category": "151", "category_name": "I.5.a. Government and civil society, general", "code": "15130", "id": "dac5-15130", "level": 5, "name": "Legal and judicial development"}
+{"category": "151", "category_name": "I.5.a. Government and civil society, general", "code": "15131", "id": "dac5-15131", "level": 5, "name": "Justice, law and order policy, planning and administration"}
+{"category": "151", "category_name": "I.5.a. Government and civil society, general", "code": "15132", "id": "dac5-15132", "level": 5, "name": "Police"}
+{"category": "151", "category_name": "I.5.a. Government and civil society, general", "code": "15133", "id": "dac5-15133", "level": 5, "name": "Fire and rescue services"}
+{"category": "151", "category_name": "I.5.a. Government and civil society, general", "code": "15134", "id": "dac5-15134", "level": 5, "name": "Judicial affairs"}
+{"category": "151", "category_name": "I.5.a. Government and civil society, general", "code": "15135", "id": "dac5-15135", "level": 5, "name": "Ombudsman"}
+{"category": "151", "category_name": "I.5.a. Government and civil society, general", "code": "15136", "id": "dac5-15136", "level": 5, "name": "Immigration"}
+{"category": "151", "category_name": "I.5.a. Government and civil society, general", "code": "15137", "id": "dac5-15137", "level": 5, "name": "Prisons"}
+{"category": "151", "category_name": "I.5.a. Government and civil society, general", "code": "15142", "id": "dac5-15142", "level": 5, "name": "Macroeconomic policy"}
+{"category": "151", "category_name": "I.5.a. Government and civil society, general", "code": "15143", "id": "dac5-15143", "level": 5, "name": "Meteorological services"}
+{"category": "151", "category_name": "I.5.a. Government and civil society, general", "code": "15144", "id": "dac5-15144", "level": 5, "name": "National standards development"}
+{"category": "151", "category_name": "I.5.a. Government and civil society, general", "code": "15150", "id": "dac5-15150", "level": 5, "name": "Democratic participation and civil society"}
+{"category": "151", "category_name": "I.5.a. Government and civil society, general", "code": "15151", "id": "dac5-15151", "level": 5, "name": "Elections"}
+{"category": "151", "category_name": "I.5.a. Government and civil society, general", "code": "15152", "id": "dac5-15152", "level": 5, "name": "Legislatures and political parties"}
+{"category": "151", "category_name": "I.5.a. Government and civil society, general", "code": "15153", "id": "dac5-15153", "level": 5, "name": "Media and free flow of information"}
+{"category": "151", "category_name": "I.5.a. Government and civil society, general", "code": "15154", "id": "dac5-15154", "level": 5, "name": "Executive office"}
+{"category": "151", "category_name": "I.5.a. Government and civil society, general", "code": "15155", "id": "dac5-15155", "level": 5, "name": "Tax policy and administration support"}
+{"category": "151", "category_name": "I.5.a. Government and civil society, general", "code": "15156", "id": "dac5-15156", "level": 5, "name": "Other non-tax revenue mobilisation"}
+{"category": "151", "category_name": "I.5.a. Government and civil society, general", "code": "15160", "id": "dac5-15160", "level": 5, "name": "Human rights"}
+{"category": "151", "category_name": "I.5.a. Government and civil society, general", "code": "15170", "id": "dac5-15170", "level": 5, "name": "Women's rights organisations and movements, and government institutions"}
+{"category": "151", "category_name": "I.5.a. Government and civil society, general", "code": "15180", "id": "dac5-15180", "level": 5, "name": "Ending violence against women and girls"}
+{"category": "151", "category_name": "I.5.a. Government and civil society, general", "code": "15185", "id": "dac5-15185", "level": 5, "name": "Local government administration"}
+{"category": "151", "category_name": "I.5.a. Government and civil society, general", "code": "15190", "id": "dac5-15190", "level": 5, "name": "Facilitation of orderly, safe, regular and responsible migration and mobility"}
+{"category": "151", "category_name": "I.5.a. Government and civil society, general", "code": "15196", "id": "dac5-15196", "level": 5, "name": "Government and civil society statistics and data"}
+{"category": "152", "category_name": "I.5.b. Conflict, peace and security", "code": "15210", "id": "dac5-15210", "level": 5, "name": "Security system management and reform"}
+{"category": "152", "category_name": "I.5.b. Conflict, peace and security", "code": "15220", "id": "dac5-15220", "level": 5, "name": "Civilian peace-building, conflict prevention and resolution"}
+{"category": "152", "category_name": "I.5.b. Conflict, peace and security", "code": "15230", "id": "dac5-15230", "level": 5, "name": "Participation in international peacekeeping operations"}
+{"category": "152", "category_name": "I.5.b. Conflict, peace and security", "code": "15240", "id": "dac5-15240", "level": 5, "name": "Reintegration and SALW control"}
+{"category": "152", "category_name": "I.5.b. Conflict, peace and security", "code": "15250", "id": "dac5-15250", "level": 5, "name": "Removal of land mines and explosive remnants of war"}
+{"category": "152", "category_name": "I.5.b. Conflict, peace and security", "code": "15261", "id": "dac5-15261", "level": 5, "name": "Child soldiers (prevention and demobilisation)"}
+{"category": "160", "category_name": "I.6. Other social infrastructure and services", "code": "16010", "id": "dac5-16010", "level": 5, "name": "Social Protection"}
+{"category": "160", "category_name": "I.6. Other social infrastructure and services", "code": "16011", "id": "dac5-16011", "level": 5, "name": "Social protection and welfare services policy, planning and administration"}
+{"category": "160", "category_name": "I.6. Other social infrastructure and services", "code": "16012", "id": "dac5-16012", "level": 5, "name": "Social security (excl pensions)"}
+{"category": "160", "category_name": "I.6. Other social infrastructure and services", "code": "16013", "id": "dac5-16013", "level": 5, "name": "General pensions"}
+{"category": "160", "category_name": "I.6. Other social infrastructure and services", "code": "16014", "id": "dac5-16014", "level": 5, "name": "Civil service pensions"}
+{"category": "160", "category_name": "I.6. Other social infrastructure and services", "code": "16015", "id": "dac5-16015", "level": 5, "name": "Social services (incl youth development and women+ children)"}
+{"category": "160", "category_name": "I.6. Other social infrastructure and services", "code": "16020", "id": "dac5-16020", "level": 5, "name": "Employment creation"}
+{"category": "160", "category_name": "I.6. Other social infrastructure and services", "code": "16030", "id": "dac5-16030", "level": 5, "name": "Housing policy and administrative management"}
+{"category": "160", "category_name": "I.6. Other social infrastructure and services", "code": "16040", "id": "dac5-16040", "level": 5, "name": "Low-cost housing"}
+{"category": "160", "category_name": "I.6. Other social infrastructure and services", "code": "16050", "id": "dac5-16050", "level": 5, "name": "Multisector aid for basic social services"}
+{"category": "160", "category_name": "I.6. Other social infrastructure and services", "code": "16061", "id": "dac5-16061", "level": 5, "name": "Culture and cultural diversity"}
+{"category": "160", "category_name": "I.6. Other social infrastructure and services", "code": "16062", "id": "dac5-16062", "level": 5, "name": "Statistical capacity building"}
+{"category": "160", "category_name": "I.6. Other social infrastructure and services", "code": "16063", "id": "dac5-16063", "level": 5, "name": "Narcotics control"}
+{"category": "160", "category_name": "I.6. Other social infrastructure and services", "code": "16064", "id": "dac5-16064", "level": 5, "name": "Social mitigation of HIV/AIDS"}
+{"category": "160", "category_name": "I.6. Other social infrastructure and services", "code": "16065", "id": "dac5-16065", "level": 5, "name": "Recreation and sport"}
+{"category": "160", "category_name": "I.6. Other social infrastructure and services", "code": "16066", "id": "dac5-16066", "level": 5, "name": "Culture"}
+{"category": "160", "category_name": "I.6. Other social infrastructure and services", "code": "16070", "id": "dac5-16070", "level": 5, "name": "Labour rights"}
+{"category": "160", "category_name": "I.6. Other social infrastructure and services", "code": "16080", "id": "dac5-16080", "level": 5, "name": "Social dialogue"}
+{"category": "210", "category_name": "II.1. Transport and storage", "code": "21010", "id": "dac5-21010", "level": 5, "name": "Transport policy and administrative management"}
+{"category": "210", "category_name": "II.1. Transport and storage", "code": "21011", "id": "dac5-21011", "level": 5, "name": "Transport policy, planning and administration"}
+{"category": "210", "category_name": "II.1. Transport and storage", "code": "21012", "id": "dac5-21012", "level": 5, "name": "Public transport services"}
+{"category": "210", "category_name": "II.1. Transport and storage", "code": "21013", "id": "dac5-21013", "level": 5, "name": "Transport regulation"}
+{"category": "210", "category_name": "II.1. Transport and storage", "code": "21020", "id": "dac5-21020", "level": 5, "name": "Road transport"}
+{"category": "210", "category_name": "II.1. Transport and storage", "code": "21021", "id": "dac5-21021", "level": 5, "name": "Feeder road construction"}
+{"category": "210", "category_name": "II.1. Transport and storage", "code": "21022", "id": "dac5-21022", "level": 5, "name": "Feeder road maintenance"}
+{"category": "210", "category_name": "II.1. Transport and storage", "code": "21023", "id": "dac5-21023", "level": 5, "name": "National road construction"}
+{"category": "210", "category_name": "II.1. Transport and storage", "code": "21024", "id": "dac5-21024", "level": 5, "name": "National road maintenance"}
+{"category": "210", "category_name": "II.1. Transport and storage", "code": "21030", "id": "dac5-21030", "level": 5, "name": "Rail transport"}
+{"category": "210", "category_name": "II.1. Transport and storage", "code": "21040", "id": "dac5-21040", "level": 5, "name": "Water transport"}
+{"category": "210", "category_name": "II.1. Transport and storage", "code": "21050", "id": "dac5-21050", "level": 5, "name": "Air transport"}
+{"category": "210", "category_name": "II.1. Transport and storage", "code": "21061", "id": "dac5-21061", "level": 5, "name": "Storage"}
+{"category": "210", "category_name": "II.1. Transport and storage", "code": "21081", "id": "dac5-21081", "level": 5, "name": "Education and training in transport and storage"}
+{"category": "220", "category_name": "II.2. Communications", "code": "22010", "id": "dac5-22010", "level": 5, "name": "Communications policy and administrative management"}
+{"category": "220", "category_name": "II.2. Communications", "code": "22011", "id": "dac5-22011", "level": 5, "name": "Communications policy, planning and administration"}
+{"category": "220", "category_name": "II.2. Communications", "code": "22012", "id": "dac5-22012", "level": 5, "name": "Postal services"}
+{"category": "220", "category_name": "II.2. Communications", "code": "22013", "id": "dac5-22013", "level": 5, "name": "Information services"}
+{"category": "220", "category_name": "II.2. Communications", "code": "22020", "id": "dac5-22020", "level": 5, "name": "Telecommunications"}
+{"category": "220", "category_name": "II.2. Communications", "code": "22030", "id": "dac5-22030", "level": 5, "name": "Radio, television, print and online media"}
+{"category": "220", "category_name": "II.2. Communications", "code": "22040", "id": "dac5-22040", "level": 5, "name": "Information and communication technology (ICT)"}
+{"category": "220", "category_name": "II.2. Communications", "code": "22081", "id": "dac5-22081", "level": 5, "name": "Education and training in ICT, telecommunications and media"}
+{"category": "231", "category_name": "II.3.a. Energy policy", "code": "23110", "id": "dac5-23110", "level": 5, "name": "Energy policy and administrative management"}
+{"category": "231", "category_name": "II.3.a. Energy policy", "code": "23111", "id": "dac5-23111", "level": 5, "name": "Energy sector policy, planning and administration"}
+{"category": "231", "category_name": "II.3.a. Energy policy", "code": "23112", "id": "dac5-23112", "level": 5, "name": "Energy regulation"}
+{"category": "231", "category_name": "II.3.a. Energy policy", "code": "23181", "id": "dac5-23181", "level": 5, "name": "Energy education/training"}
+{"category": "231", "category_name": "II.3.a. Energy policy", "code": "23182", "id": "dac5-23182", "level": 5, "name": "Energy research"}
+{"category": "231", "category_name": "II.3.a. Energy policy", "code": "23183", "id": "dac5-23183", "level": 5, "name": "Energy conservation and demand-side efficiency"}
+{"category": "232", "category_name": "II.3.b. Energy generation, renewable sources", "code": "23210", "id": "dac5-23210", "level": 5, "name": "Energy generation, renewable sources - multiple technologies"}
+{"category": "232", "category_name": "II.3.b. Energy generation, renewable sources", "code": "23220", "id": "dac5-23220", "level": 5, "name": "Hydro-electric power plants"}
+{"category": "232", "category_name": "II.3.b. Energy generation, renewable sources", "code": "23230", "id": "dac5-23230", "level": 5, "name": "Solar energy for centralised grids"}
+{"category": "232", "category_name": "II.3.b. Energy generation, renewable sources", "code": "23231", "id": "dac5-23231", "level": 5, "name": "Solar energy for isolated grids and standalone systems"}
+{"category": "232", "category_name": "II.3.b. Energy generation, renewable sources", "code": "23232", "id": "dac5-23232", "level": 5, "name": "Solar energy - thermal applications"}
+{"category": "232", "category_name": "II.3.b. Energy generation, renewable sources", "code": "23240", "id": "dac5-23240", "level": 5, "name": "Wind energy"}
+{"category": "232", "category_name": "II.3.b. Energy generation, renewable sources", "code": "23250", "id": "dac5-23250", "level": 5, "name": "Marine energy"}
+{"category": "232", "category_name": "II.3.b. Energy generation, renewable sources", "code": "23260", "id": "dac5-23260", "level": 5, "name": "Geothermal energy"}
+{"category": "232", "category_name": "II.3.b. Energy generation, renewable sources", "code": "23270", "id": "dac5-23270", "level": 5, "name": "Biofuel-fired power plants"}
+{"category": "233", "category_name": "II.3.c. Energy generation, non-renewable sources", "code": "23310", "id": "dac5-23310", "level": 5, "name": "Energy generation, non-renewable sources, unspecified"}
+{"category": "233", "category_name": "II.3.c. Energy generation, non-renewable sources", "code": "23320", "id": "dac5-23320", "level": 5, "name": "Coal-fired electric power plants"}
+{"category": "233", "category_name": "II.3.c. Energy generation, non-renewable sources", "code": "23330", "id": "dac5-23330", "level": 5, "name": "Oil-fired electric power plants"}
+{"category": "233", "category_name": "II.3.c. Energy generation, non-renewable sources", "code": "23340", "id": "dac5-23340", "level": 5, "name": "Natural gas-fired electric power plants"}
+{"category": "233", "category_name": "II.3.c. Energy generation, non-renewable sources", "code": "23350", "id": "dac5-23350", "level": 5, "name": "Fossil fuel electric power plants with carbon capture and storage (CCS)"}
+{"category": "233", "category_name": "II.3.c. Energy generation, non-renewable sources", "code": "23360", "id": "dac5-23360", "level": 5, "name": "Non-renewable waste-fired electric power plants"}
+{"category": "234", "category_name": "II.3.d. Hybrid energy plants", "code": "23410", "id": "dac5-23410", "level": 5, "name": "Hybrid energy electric power plants"}
+{"category": "235", "category_name": "II.3.e. Nuclear energy plants", "code": "23510", "id": "dac5-23510", "level": 5, "name": "Nuclear energy electric power plants and nuclear safety"}
+{"category": "236", "category_name": "II.3.f. Energy distribution", "code": "23610", "id": "dac5-23610", "level": 5, "name": "Heat plants"}
+{"category": "236", "category_name": "II.3.f. Energy distribution", "code": "23620", "id": "dac5-23620", "level": 5, "name": "District heating and cooling"}
+{"category": "236", "category_name": "II.3.f. Energy distribution", "code": "23630", "id": "dac5-23630", "level": 5, "name": "Electric power transmission and distribution (centralised grids)"}
+{"category": "236", "category_name": "II.3.f. Energy distribution", "code": "23631", "id": "dac5-23631", "level": 5, "name": "Electric power transmission and distribution (isolated mini-grids)"}
+{"category": "236", "category_name": "II.3.f. Energy distribution", "code": "23640", "id": "dac5-23640", "level": 5, "name": "Retail gas distribution"}
+{"category": "236", "category_name": "II.3.f. Energy distribution", "code": "23641", "id": "dac5-23641", "level": 5, "name": "Retail distribution of liquid or solid fossil fuels"}
+{"category": "236", "category_name": "II.3.f. Energy distribution", "code": "23642", "id": "dac5-23642", "level": 5, "name": "Electric mobility infrastructures"}
+{"category": "240", "category_name": "II.4. Banking and financial services", "code": "24010", "id": "dac5-24010", "level": 5, "name": "Financial policy and administrative management"}
+{"category": "240", "category_name": "II.4. Banking and financial services", "code": "24020", "id": "dac5-24020", "level": 5, "name": "Monetary institutions"}
+{"category": "240", "category_name": "II.4. Banking and financial services", "code": "24030", "id": "dac5-24030", "level": 5, "name": "Formal sector financial intermediaries"}
+{"category": "240", "category_name": "II.4. Banking and financial services", "code": "24040", "id": "dac5-24040", "level": 5, "name": "Informal/semi-formal financial intermediaries"}
+{"category": "240", "category_name": "II.4. Banking and financial services", "code": "24050", "id": "dac5-24050", "level": 5, "name": "Remittance facilitation, promotion and optimisation"}
+{"category": "240", "category_name": "II.4. Banking and financial services", "code": "24081", "id": "dac5-24081", "level": 5, "name": "Education/training in banking and financial services"}
+{"category": "250", "category_name": "II.5. Business and other services", "code": "25010", "id": "dac5-25010", "level": 5, "name": "Business policy and administration"}
+{"category": "250", "category_name": "II.5. Business and other services", "code": "25020", "id": "dac5-25020", "level": 5, "name": "Privatisation"}
+{"category": "250", "category_name": "II.5. Business and other services", "code": "25030", "id": "dac5-25030", "level": 5, "name": "Business development services"}
+{"category": "250", "category_name": "II.5. Business and other services", "code": "25040", "id": "dac5-25040", "level": 5, "name": "Responsible business conduct"}
+{"category": "311", "category_name": "III.1.a. Agriculture", "code": "31110", "id": "dac5-31110", "level": 5, "name": "Agricultural policy and administrative management"}
+{"category": "311", "category_name": "III.1.a. Agriculture", "code": "31120", "id": "dac5-31120", "level": 5, "name": "Agricultural development"}
+{"category": "311", "category_name": "III.1.a. Agriculture", "code": "31130", "id": "dac5-31130", "level": 5, "name": "Agricultural land resources"}
+{"category": "311", "category_name": "III.1.a. Agriculture", "code": "31140", "id": "dac5-31140", "level": 5, "name": "Agricultural water resources"}
+{"category": "311", "category_name": "III.1.a. Agriculture", "code": "31150", "id": "dac5-31150", "level": 5, "name": "Agricultural inputs"}
+{"category": "311", "category_name": "III.1.a. Agriculture", "code": "31161", "id": "dac5-31161", "level": 5, "name": "Food crop production"}
+{"category": "311", "category_name": "III.1.a. Agriculture", "code": "31162", "id": "dac5-31162", "level": 5, "name": "Industrial crops/export crops"}
+{"category": "311", "category_name": "III.1.a. Agriculture", "code": "31163", "id": "dac5-31163", "level": 5, "name": "Livestock"}
+{"category": "311", "category_name": "III.1.a. Agriculture", "code": "31164", "id": "dac5-31164", "level": 5, "name": "Agrarian reform"}
+{"category": "311", "category_name": "III.1.a. Agriculture", "code": "31165", "id": "dac5-31165", "level": 5, "name": "Agricultural alternative development"}
+{"category": "311", "category_name": "III.1.a. Agriculture", "code": "31166", "id": "dac5-31166", "level": 5, "name": "Agricultural extension"}
+{"category": "311", "category_name": "III.1.a. Agriculture", "code": "31181", "id": "dac5-31181", "level": 5, "name": "Agricultural education/training"}
+{"category": "311", "category_name": "III.1.a. Agriculture", "code": "31182", "id": "dac5-31182", "level": 5, "name": "Agricultural research"}
+{"category": "311", "category_name": "III.1.a. Agriculture", "code": "31191", "id": "dac5-31191", "level": 5, "name": "Agricultural services"}
+{"category": "311", "category_name": "III.1.a. Agriculture", "code": "31192", "id": "dac5-31192", "level": 5, "name": "Plant and post-harvest protection and pest control"}
+{"category": "311", "category_name": "III.1.a. Agriculture", "code": "31193", "id": "dac5-31193", "level": 5, "name": "Agricultural financial services"}
+{"category": "311", "category_name": "III.1.a. Agriculture", "code": "31194", "id": "dac5-31194", "level": 5, "name": "Agricultural co-operatives"}
+{"category": "311", "category_name": "III.1.a. Agriculture", "code": "31195", "id": "dac5-31195", "level": 5, "name": "Livestock/veterinary services"}
+{"category": "312", "category_name": "III.1.b. Forestry", "code": "31210", "id": "dac5-31210", "level": 5, "name": "Forestry policy and administrative management"}
+{"category": "312", "category_name": "III.1.b. Forestry", "code": "31220", "id": "dac5-31220", "level": 5, "name": "Forestry development"}
+{"category": "312", "category_name": "III.1.b. Forestry", "code": "31261", "id": "dac5-31261", "level": 5, "name": "Fuelwood/charcoal"}
+{"category": "312", "category_name": "III.1.b. Forestry", "code": "31281", "id": "dac5-31281", "level": 5, "name": "Forestry education/training"}
+{"category": "312", "category_name": "III.1.b. Forestry", "code": "31282", "id": "dac5-31282", "level": 5, "name": "Forestry research"}
+{"category": "312", "category_name": "III.1.b. Forestry", "code": "31291", "id": "dac5-31291", "level": 5, "name": "Forestry services"}
+{"category": "313", "category_name": "III.1.c. Fishing", "code": "31310", "id": "dac5-31310", "level": 5, "name": "Fishing policy and administrative management"}
+{"category": "313", "category_name": "III.1.c. Fishing", "code": "31320", "id": "dac5-31320", "level": 5, "name": "Fishery development"}
+{"category": "313", "category_name": "III.1.c. Fishing", "code": "31381", "id": "dac5-31381", "level": 5, "name": "Fishery education/training"}
+{"category": "313", "category_name": "III.1.c. Fishing", "code": "31382", "id": "dac5-31382", "level": 5, "name": "Fishery research"}
+{"category": "313", "category_name": "III.1.c. Fishing", "code": "31391", "id": "dac5-31391", "level": 5, "name": "Fishery services"}
+{"category": "321", "category_name": "III.2.a. Industry", "code": "32110", "id": "dac5-32110", "level": 5, "name": "Industrial policy and administrative management"}
+{"category": "321", "category_name": "III.2.a. Industry", "code": "32120", "id": "dac5-32120", "level": 5, "name": "Industrial development"}
+{"category": "321", "category_name": "III.2.a. Industry", "code": "32130", "id": "dac5-32130", "level": 5, "name": "Small and medium-sized enterprises (SME) development"}
+{"category": "321", "category_name": "III.2.a. Industry", "code": "32140", "id": "dac5-32140", "level": 5, "name": "Cottage industries and handicraft"}
+{"category": "321", "category_name": "III.2.a. Industry", "code": "32161", "id": "dac5-32161", "level": 5, "name": "Agro-industries"}
+{"category": "321", "category_name": "III.2.a. Industry", "code": "32162", "id": "dac5-32162", "level": 5, "name": "Forest industries"}
+{"category": "321", "category_name": "III.2.a. Industry", "code": "32163", "id": "dac5-32163", "level": 5, "name": "Textiles, leather and substitutes"}
+{"category": "321", "category_name": "III.2.a. Industry", "code": "32164", "id": "dac5-32164", "level": 5, "name": "Chemicals"}
+{"category": "321", "category_name": "III.2.a. Industry", "code": "32165", "id": "dac5-32165", "level": 5, "name": "Fertilizer plants"}
+{"category": "321", "category_name": "III.2.a. Industry", "code": "32166", "id": "dac5-32166", "level": 5, "name": "Cement/lime/plaster"}
+{"category": "321", "category_name": "III.2.a. Industry", "code": "32167", "id": "dac5-32167", "level": 5, "name": "Energy manufacturing (fossil fuels)"}
+{"category": "321", "category_name": "III.2.a. Industry", "code": "32168", "id": "dac5-32168", "level": 5, "name": "Pharmaceutical production"}
+{"category": "321", "category_name": "III.2.a. Industry", "code": "32169", "id": "dac5-32169", "level": 5, "name": "Basic metal industries"}
+{"category": "321", "category_name": "III.2.a. Industry", "code": "32170", "id": "dac5-32170", "level": 5, "name": "Non-ferrous metal industries"}
+{"category": "321", "category_name": "III.2.a. Industry", "code": "32171", "id": "dac5-32171", "level": 5, "name": "Engineering"}
+{"category": "321", "category_name": "III.2.a. Industry", "code": "32172", "id": "dac5-32172", "level": 5, "name": "Transport equipment industry"}
+{"category": "321", "category_name": "III.2.a. Industry", "code": "32173", "id": "dac5-32173", "level": 5, "name": "Modern biofuels manufacturing"}
+{"category": "321", "category_name": "III.2.a. Industry", "code": "32174", "id": "dac5-32174", "level": 5, "name": "Clean cooking appliances manufacturing, market development and distribution"}
+{"category": "321", "category_name": "III.2.a. Industry", "code": "32182", "id": "dac5-32182", "level": 5, "name": "Technological research and development"}
+{"category": "322", "category_name": "III.2.b. Mineral resources and mining", "code": "32210", "id": "dac5-32210", "level": 5, "name": "Mineral/mining policy and administrative management"}
+{"category": "322", "category_name": "III.2.b. Mineral resources and mining", "code": "32220", "id": "dac5-32220", "level": 5, "name": "Mineral prospection and exploration"}
+{"category": "322", "category_name": "III.2.b. Mineral resources and mining", "code": "32261", "id": "dac5-32261", "level": 5, "name": "Coal"}
+{"category": "322", "category_name": "III.2.b. Mineral resources and mining", "code": "32262", "id": "dac5-32262", "level": 5, "name": "Oil and gas (upstream)"}
+{"category": "322", "category_name": "III.2.b. Mineral resources and mining", "code": "32263", "id": "dac5-32263", "level": 5, "name": "Ferrous metals"}
+{"category": "322", "category_name": "III.2.b. Mineral resources and mining", "code": "32264", "id": "dac5-32264", "level": 5, "name": "Nonferrous metals"}
+{"category": "322", "category_name": "III.2.b. Mineral resources and mining", "code": "32265", "id": "dac5-32265", "level": 5, "name": "Precious metals/materials"}
+{"category": "322", "category_name": "III.2.b. Mineral resources and mining", "code": "32266", "id": "dac5-32266", "level": 5, "name": "Industrial minerals"}
+{"category": "322", "category_name": "III.2.b. Mineral resources and mining", "code": "32267", "id": "dac5-32267", "level": 5, "name": "Fertilizer minerals"}
+{"category": "322", "category_name": "III.2.b. Mineral resources and mining", "code": "32268", "id": "dac5-32268", "level": 5, "name": "Offshore minerals"}
+{"category": "323", "category_name": "III.2.c. Construction", "code": "32310", "id": "dac5-32310", "level": 5, "name": "Construction policy and administrative management"}
+{"category": "331", "category_name": "III.3.a. Trade Policies and Regulations", "code": "33110", "id": "dac5-33110", "level": 5, "name": "Trade policy and administrative management"}
+{"category": "331", "category_name": "III.3.a. Trade Policies and Regulations", "code": "33120", "id": "dac5-33120", "level": 5, "name": "Trade facilitation"}
+{"category": "331", "category_name": "III.3.a. Trade Policies and Regulations", "code": "33130", "id": "dac5-33130", "level": 5, "name": "Regional trade agreements (RTAs)"}
+{"category": "331", "category_name": "III.3.a. Trade Policies and Regulations", "code": "33140", "id": "dac5-33140", "level": 5, "name": "Multilateral trade negotiations"}
+{"category": "331", "category_name": "III.3.a. Trade Policies and Regulations", "code": "33150", "id": "dac5-33150", "level": 5, "name": "Trade-related adjustment"}
+{"category": "331", "category_name": "III.3.a. Trade Policies and Regulations", "code": "33181", "id": "dac5-33181", "level": 5, "name": "Trade education/training"}
+{"category": "332", "category_name": "III.3.b. Tourism", "code": "33210", "id": "dac5-33210", "level": 5, "name": "Tourism policy and administrative management"}
+{"category": "410", "category_name": "IV.1. General Environment Protection", "code": "41010", "id": "dac5-41010", "level": 5, "name": "Environmental policy and administrative management"}
+{"category": "410", "category_name": "IV.1. General Environment Protection", "code": "41020", "id": "dac5-41020", "level": 5, "name": "Biosphere protection"}
+{"category": "410", "category_name": "IV.1. General Environment Protection", "code": "41030", "id": "dac5-41030", "level": 5, "name": "Biodiversity"}
+{"category": "410", "category_name": "IV.1. General Environment Protection", "code": "41040", "id": "dac5-41040", "level": 5, "name": "Site preservation"}
+{"category": "410", "category_name": "IV.1. General Environment Protection", "code": "41081", "id": "dac5-41081", "level": 5, "name": "Environmental education/training"}
+{"category": "410", "category_name": "IV.1. General Environment Protection", "code": "41082", "id": "dac5-41082", "level": 5, "name": "Environmental research"}
+{"category": "430", "category_name": "IV.2. Other Multisector", "code": "43010", "id": "dac5-43010", "level": 5, "name": "Multisector aid"}
+{"category": "430", "category_name": "IV.2. Other Multisector", "code": "43030", "id": "dac5-43030", "level": 5, "name": "Urban development and management"}
+{"category": "430", "category_name": "IV.2. Other Multisector", "code": "43031", "id": "dac5-43031", "level": 5, "name": "Urban land policy and management"}
+{"category": "430", "category_name": "IV.2. Other Multisector", "code": "43032", "id": "dac5-43032", "level": 5, "name": "Urban development"}
+{"category": "430", "category_name": "IV.2. Other Multisector", "code": "43040", "id": "dac5-43040", "level": 5, "name": "Rural development"}
+{"category": "430", "category_name": "IV.2. Other Multisector", "code": "43041", "id": "dac5-43041", "level": 5, "name": "Rural land policy and management"}
+{"category": "430", "category_name": "IV.2. Other Multisector", "code": "43042", "id": "dac5-43042", "level": 5, "name": "Rural development"}
+{"category": "430", "category_name": "IV.2. Other Multisector", "code": "43050", "id": "dac5-43050", "level": 5, "name": "Non-agricultural alternative development"}
+{"category": "430", "category_name": "IV.2. Other Multisector", "code": "43060", "id": "dac5-43060", "level": 5, "name": "Disaster Risk Reduction"}
+{"category": "430", "category_name": "IV.2. Other Multisector", "code": "43071", "id": "dac5-43071", "level": 5, "name": "Food security policy and administrative management"}
+{"category": "430", "category_name": "IV.2. Other Multisector", "code": "43072", "id": "dac5-43072", "level": 5, "name": "Household food security programmes"}
+{"category": "430", "category_name": "IV.2. Other Multisector", "code": "43073", "id": "dac5-43073", "level": 5, "name": "Food safety and quality"}
+{"category": "430", "category_name": "IV.2. Other Multisector", "code": "43081", "id": "dac5-43081", "level": 5, "name": "Multisector education/training"}
+{"category": "430", "category_name": "IV.2. Other Multisector", "code": "43082", "id": "dac5-43082", "level": 5, "name": "Research/scientific institutions"}
+{"category": "510", "category_name": "VI.1. General Budget Support", "code": "51010", "id": "dac5-51010", "level": 5, "name": "General budget support-related aid"}
+{"category": "520", "category_name": "VI.2. Development Food Assistance", "code": "52010", "id": "dac5-52010", "level": 5, "name": "Food assistance"}
+{"category": "530", "category_name": "VI.3. Other Commodity Assistance", "code": "53030", "id": "dac5-53030", "level": 5, "name": "Import support (capital goods)"}
+{"category": "530", "category_name": "VI.3. Other Commodity Assistance", "code": "53040", "id": "dac5-53040", "level": 5, "name": "Import support (commodities)"}
+{"category": "600", "category_name": "VII. Action Relating to Debt", "code": "60010", "id": "dac5-60010", "level": 5, "name": "Action relating to debt"}
+{"category": "600", "category_name": "VII. Action Relating to Debt", "code": "60020", "id": "dac5-60020", "level": 5, "name": "Debt forgiveness"}
+{"category": "600", "category_name": "VII. Action Relating to Debt", "code": "60030", "id": "dac5-60030", "level": 5, "name": "Relief of multilateral debt"}
+{"category": "600", "category_name": "VII. Action Relating to Debt", "code": "60040", "id": "dac5-60040", "level": 5, "name": "Rescheduling and refinancing"}
+{"category": "600", "category_name": "VII. Action Relating to Debt", "code": "60061", "id": "dac5-60061", "level": 5, "name": "Debt for development swap"}
+{"category": "600", "category_name": "VII. Action Relating to Debt", "code": "60062", "id": "dac5-60062", "level": 5, "name": "Other debt swap"}
+{"category": "600", "category_name": "VII. Action Relating to Debt", "code": "60063", "id": "dac5-60063", "level": 5, "name": "Debt buy-back"}
+{"category": "720", "category_name": "VIII.1. Emergency Response", "code": "72010", "id": "dac5-72010", "level": 5, "name": "Material relief assistance and services"}
+{"category": "720", "category_name": "VIII.1. Emergency Response", "code": "72011", "id": "dac5-72011", "level": 5, "name": "Basic Health Care Services in Emergencies"}
+{"category": "720", "category_name": "VIII.1. Emergency Response", "code": "72012", "id": "dac5-72012", "level": 5, "name": "Education in emergencies"}
+{"category": "720", "category_name": "VIII.1. Emergency Response", "code": "72040", "id": "dac5-72040", "level": 5, "name": "Emergency food assistance"}
+{"category": "720", "category_name": "VIII.1. Emergency Response", "code": "72050", "id": "dac5-72050", "level": 5, "name": "Relief co-ordination and support services"}
+{"category": "730", "category_name": "VIII.2. Reconstruction and Rehabilitation", "code": "73010", "id": "dac5-73010", "level": 5, "name": "Immediate post-emergency reconstruction and rehabilitation"}
+{"category": "740", "category_name": "VIII.3. Disaster Preparedness", "code": "74020", "id": "dac5-74020", "level": 5, "name": "Multi-hazard response preparedness"}
+{"category": "910", "category_name": "IX. Administrative Costs of Donors", "code": "91010", "id": "dac5-91010", "level": 5, "name": "Administrative costs (non-sector allocable)"}
+{"category": "930", "category_name": "XI. Refugees/Asylum Seekers in Donor Countries", "code": "93010", "id": "dac5-93010", "level": 5, "name": "Refugees/asylum seekers in donor countries (non-sector allocable)"}
+{"category": "930", "category_name": "XI. Refugees/Asylum Seekers in Donor Countries", "code": "93011", "id": "dac5-93011", "level": 5, "name": "Refugees/asylum seekers in donor countries - food and shelter"}
+{"category": "930", "category_name": "XI. Refugees/Asylum Seekers in Donor Countries", "code": "93012", "id": "dac5-93012", "level": 5, "name": "Refugees/asylum seekers in donor countries - training"}
+{"category": "930", "category_name": "XI. Refugees/Asylum Seekers in Donor Countries", "code": "93013", "id": "dac5-93013", "level": 5, "name": "Refugees/asylum seekers in donor countries - health"}
+{"category": "930", "category_name": "XI. Refugees/Asylum Seekers in Donor Countries", "code": "93014", "id": "dac5-93014", "level": 5, "name": "Refugees/asylum seekers in donor countries - other temporary sustenance"}
+{"category": "930", "category_name": "XI. Refugees/Asylum Seekers in Donor Countries", "code": "93015", "id": "dac5-93015", "level": 5, "name": "Refugees/asylum seekers in donor countries - voluntary repatriation"}
+{"category": "930", "category_name": "XI. Refugees/Asylum Seekers in Donor Countries", "code": "93016", "id": "dac5-93016", "level": 5, "name": "Refugees/asylum seekers in donor countries - transport"}
+{"category": "930", "category_name": "XI. Refugees/Asylum Seekers in Donor Countries", "code": "93017", "id": "dac5-93017", "level": 5, "name": "Refugees/asylum seekers in donor countries - rescue at sea"}
+{"category": "930", "category_name": "XI. Refugees/Asylum Seekers in Donor Countries", "code": "93018", "id": "dac5-93018", "level": 5, "name": "Refugees/asylum seekers in donor countries - administrative costs"}
+{"category": "998", "category_name": "XII. Unallocated / Unspecified", "code": "99810", "id": "dac5-99810", "level": 5, "name": "Sectors not specified"}
+{"category": "998", "category_name": "XII. Unallocated / Unspecified", "code": "99820", "id": "dac5-99820", "level": 5, "name": "Promotion of development awareness (non-sector allocable)"}

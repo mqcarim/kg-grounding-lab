@@ -1,0 +1,65 @@
+{"concept": "wb-sector-AH", "label": "dac3:311", "confidence": "medium", "note": "rule 3: food and industrial crops split 31161/31162, so category", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-sector-AZ", "label": "dac3:310", "confidence": "high", "note": "rule 4: residual of the agriculture/fishing/forestry group", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-sector-CZ", "label": "dac3:220", "confidence": "medium", "note": "rule 4: residual ICT, category communications", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-sector-EW", "label": "dac5:11330", "confidence": "medium", "note": "rule 1: skills and workforce training = vocational training", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-sector-FP", "label": "dac5:24010", "confidence": "high", "note": "rule 5: public administration of financial sector", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-sector-HG", "label": "dac3:120", "confidence": "high", "note": "section 2: health as a whole is group 120", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-sector-HQ", "label": "dac3:120", "confidence": "medium", "note": "hospitals and clinics span 12230 and 12191, so group", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-sector-LE", "label": "dac5:23210", "confidence": "high", "note": "rule 1: renewables, multiple technologies", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-sector-LM", "label": "dac3:322", "confidence": "high", "note": "mining as a sector is category 322", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-sector-LZ", "label": "none", "confidence": "medium", "note": "rule 4: residual spans energy 230 and mining 320", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-sector-SG", "label": "dac5:16011", "confidence": "high", "note": "rule 5: public administration of social protection", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-sector-TP", "label": "dac5:21040", "confidence": "high", "note": "rule 1: ports and waterways = water transport", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-sector-TZ", "label": "dac3:210", "confidence": "high", "note": "rule 4: residual transport, category 210", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-sector-WS", "label": "dac5:14022", "confidence": "high", "note": "rule 1: sewerage = sanitation large systems", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-sector-YF", "label": "none", "confidence": "low", "note": "rule 5 but X spans industry 32110, trade 33110 and services 25010; no common code", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-10", "label": "dac5:15142", "confidence": "medium", "note": "rule 2: economic policy as macroeconomic policy; broad theme", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-111", "label": "dac5:15111", "confidence": "high", "note": "rule 7: fiscal sustainability is public finance", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-114", "label": "dac5:15155", "confidence": "high", "note": "rule 1: tax policy and administration support", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-12", "label": "dac5:15142", "confidence": "medium", "note": "rule 2: macro-financial policy as macroeconomic policy", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-121", "label": "dac5:15119", "confidence": "low", "note": "external finance read as debt and aid management; weak name", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-122", "label": "dac5:24020", "confidence": "medium", "note": "rule 1: monetary policy = monetary institutions", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-133", "label": "none", "confidence": "medium", "note": "rule 2 check: green growth is a cross-cutting objective", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-135", "label": "none", "confidence": "medium", "note": "rule 3: migration 15190 and remittances 24050 in different categories", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-211", "label": "dac5:25010", "confidence": "medium", "note": "rule 2: business climate = business policy and administration", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-223", "label": "dac5:16020", "confidence": "high", "note": "rule 2: youth employment = employment creation", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-241", "label": "dac5:25030", "confidence": "medium", "note": "rule 1: entrepreneurship support = business development services", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-30", "label": "dac3:240", "confidence": "medium", "note": "finance as a whole is banking and financial services", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-311", "label": "dac5:24010", "confidence": "high", "note": "rule 1: financial sector policy and regulation", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-32", "label": "dac3:240", "confidence": "medium", "note": "rule 3: payments, credit infrastructure and access spread over 24030/24040", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-324", "label": "dac3:240", "confidence": "medium", "note": "rule 3: 24030 and 24040 each cover a large part, so category", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-332", "label": "dac5:31193", "confidence": "high", "note": "rule 1: agricultural financial services", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-333", "label": "none", "confidence": "medium", "note": "rule 3: infrastructure finance spans energy, transport, water", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-413", "label": "dac5:15119", "confidence": "high", "note": "rule 1: debt management = debt and aid management", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-432", "label": "dac5:15110", "confidence": "medium", "note": "rule 1: governance and accountability = public sector policy and admin", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-434", "label": "dac5:15126", "confidence": "low", "note": "civil registration is a general public service; no exact code", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-441", "label": "dac5:16062", "confidence": "medium", "note": "rule 1: data production = statistical capacity building", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-442", "label": "dac5:15110", "confidence": "low", "note": "rule 1: generic public institution strengthening; sector unspecified", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-50", "label": "none", "confidence": "medium", "note": "rule 3: spans social protection, inclusion, gender, community development", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-533", "label": "none", "confidence": "medium", "note": "refugees and host communities span emergency, social and livelihoods", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-621", "label": "dac5:13040", "confidence": "high", "note": "rule 1: HIV/AIDS = STD control including HIV/AIDS", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-622", "label": "dac5:12262", "confidence": "high", "note": "rule 1: malaria control", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-633", "label": "dac5:12110", "confidence": "medium", "note": "rule 7: health financing is health policy and administration", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-635", "label": "dac5:13020", "confidence": "medium", "note": "rule 3: reproductive health care is the core; maternal care a smaller part", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-636", "label": "none", "confidence": "low", "note": "adolescent health spans general health 120 and reproductive health 130", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-65", "label": "dac3:110", "confidence": "high", "note": "education as a whole is group 110", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-654", "label": "dac5:11130", "confidence": "medium", "note": "rule 1: teachers = teacher training", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-657", "label": "dac5:11110", "confidence": "medium", "note": "rule 1: curriculum and standards = education policy and admin", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-67", "label": "none", "confidence": "medium", "note": "nutrition 12240 and food security 43071 lie in different groups", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-672", "label": "dac5:43071", "confidence": "low", "note": "rule 8: no dac3 allowed; food security policy chosen over 43072 household programmes", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-711", "label": "dac5:43032", "confidence": "medium", "note": "rule 1: urban infrastructure and services = urban development", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-713", "label": "dac5:21012", "confidence": "high", "note": "rule 1: public transport services", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-715", "label": "dac5:15128", "confidence": "high", "note": "rule 1: municipal finance = local government finance", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-721", "label": "dac5:43040", "confidence": "low", "note": "rule 2: rural markets under rural development; could be agriculture", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-723", "label": "dac5:43040", "confidence": "medium", "note": "rule 2: rural infrastructure and service delivery under rural development", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-724", "label": "dac5:14030", "confidence": "high", "note": "rule 1: rural = basic drinking water and basic sanitation", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-725", "label": "dac5:43041", "confidence": "medium", "note": "rule 1: land administration under rural development = rural land policy", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-727", "label": "dac5:43041", "confidence": "medium", "note": "rule 1: land policy and tenure under rural development = rural land policy", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-75", "label": "dac5:43060", "confidence": "medium", "note": "rule 1: DRM, mostly reduction; preparedness 74020 a smaller part", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-752", "label": "dac5:43060", "confidence": "high", "note": "rule 1: Disaster Risk Reduction", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-754", "label": "dac5:43060", "confidence": "medium", "note": "rule 1: flood and drought risk is disaster risk reduction", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-81", "label": "none", "confidence": "high", "note": "climate change as a whole has no DAC purpose code", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-82", "label": "none", "confidence": "medium", "note": "pollution spans environment 410, health and waste 14050", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-831", "label": "dac5:31210", "confidence": "high", "note": "rule 1: forest policy = forestry policy and admin", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-84", "label": "dac5:41010", "confidence": "high", "note": "rule 1: environmental policy and admin management", "labeller": "claude-sonnet-5-5", "guide_version": 2}
+{"concept": "wb-theme-86", "label": "dac3:230", "confidence": "high", "note": "rule 6: energy as a whole is group 230", "labeller": "claude-sonnet-5-5", "guide_version": 2}

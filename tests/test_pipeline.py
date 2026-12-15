@@ -18,9 +18,10 @@ from pathlib import Path
 import pyoxigraph as ox
 import pytest
 
-from kglab import cli, pipeline, serve, tables
+from kglab import cli, enrich, pipeline, serve, tables
 from kglab.config import load_scope
 from kglab.fetch.cache import RawCache
+from tests import test_enrich
 from tests.test_build import AFDB, MANIFEST
 from tests.test_build import tables as synthetic_tables
 
@@ -37,7 +38,7 @@ def _locations(root: Path, t: tables.Tables) -> pipeline.Locations:
     tables.save_tables(t, root / "tables")
     manifest = root / "raw.jsonl"
     manifest.write_text("".join(json.dumps(e) + "\n" for e in MANIFEST.values()), encoding="utf-8")
-    return pipeline.Locations(root / "build", root / "store", root / "tables", manifest)
+    return pipeline.Locations(root / "build", root / "store", root / "tables", manifest, root / "enrich")
 
 
 def test_the_pipeline_builds_validates_stores_and_infers(
@@ -53,6 +54,23 @@ def test_the_pipeline_builds_validates_stores_and_infers(
     assert len(report["kg_nquads_sha256"]) == 64
     assert [line.split()[0] for line in result.log] == ["build", "validate", "store"]
     assert (where.out_dir / "shacl-report.json").is_file()
+
+
+def test_the_pipeline_builds_the_published_enrichment_links(tmp_path: Path) -> None:
+    where = _locations(tmp_path, dataclasses.replace(synthetic_tables(), scope_sha256=load_scope().sha256))
+    tgts = test_enrich.TGTS
+    enrich.write_jsonl(where.enrich_dir / enrich.TARGETS, [enrich.as_row(t) for t in tgts.values()])
+    links = [{"concept": "wb-sector-LT", "label": "dac5:23630"}, {"concept": "wb-theme-80", "label": "none"}]
+    enrich.write_jsonl(where.enrich_dir / enrich.LINKS, links)
+    result = pipeline.run_all(where)
+    assert result.ok, result.log
+    assert result.report["enrichment_links"] == {"sector to dac5": 1}
+    assert "1 enrichment links" in result.log[0]
+    found = ox.Store(str(where.store_dir)).query(
+        "ASK { GRAPH ?g { <https://mqcarim.github.io/kg-grounding-lab/vocab/wb-sector-LT> "
+        "<http://www.w3.org/2004/02/skos/core#closeMatch> ?dac } }"
+    )
+    assert bool(found)
 
 
 def test_the_store_answers_through_inferred_shortcuts(

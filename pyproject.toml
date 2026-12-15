@@ -1,6 +1,6 @@
 [project]
 name = "kg-grounding-lab"
-version = "0.2.0"
+version = "0.3.0"
 description = "When does vector RAG, KG querying or a hybrid best ground LLM answers over institutional knowledge? A reproducible lab on open development-finance data."
 readme = "README.md"
 license = "Apache-2.0"
@@ -42,6 +42,9 @@ dev = [
     "mypy>=1.13",
     "pytest-cov>=6",
     "pytest-xdist>=3.6",
+]
+enrich = [
+    "fastembed==0.10.0",
 ]
 
 [build-system]
