@@ -149,12 +149,15 @@ def _section(g: Group, names: dict[str, str]) -> str:
     reach = f" · reaches {_org_link(org)}" if org else ""
     # The find box matches a group by its names, not by the publishers and roles its table also lists.
     find = " ".join([g.title, *(str(m["name"]) for m in g.members)])
+    # A record is one name as one publisher writes it, so two publishers' records can share a name.
+    n, distinct = len(g.members), len({str(m["name"]) for m in g.members})
+    spelled = "1 distinct name" if distinct == 1 else f"{distinct} distinct names"
     return (
         f'<section class="term group" id="{html.escape(g.id)}" data-find="{html.escape(find)}">\n'
         f'<h3><a class="anchor" href="#{html.escape(g.id)}">{html.escape(g.title)}</a></h3>\n'
-        f'<p class="group-meta">{len(g.members)} names · {g.mentions:,} mentions{reach}</p>\n'
+        f'<p class="group-meta">{n} records · {spelled} · {g.mentions:,} mentions{reach}</p>\n'
         # On a phone filter.js closes the names until the reader opens them; elsewhere the summary is hidden.
-        f'<details class="group-names" open><summary>Show the {len(g.members)} names</summary>\n'
+        f'<details class="group-names" open><summary>Show the {n} records</summary>\n'
         '<div class="table-scroll"><table class="group-table"><thead><tr>'
         "<th>Name as written</th><th>Publisher</th><th>Role</th>"
         '<th>Country</th><th class="num">Mentions</th></tr></thead><tbody>'
@@ -200,7 +203,8 @@ def render(er_dir: Path) -> str:
     <h1>Which names are the same organisation?</h1>
     <p class="lede">The sources name one organisation many ways. The resolver proposes
     <strong class="num">{len(groups)}</strong> groups of names that it would merge, covering
-    <strong class="num">{grouped:,}</strong> of {int(str(summary["records"])):,} names.</p>
+    <strong class="num">{grouped:,}</strong> of {int(str(summary["records"])):,} records.
+    A record is one name as one publisher writes it.</p>
     <p class="proposal" role="note"><strong>Proposals, not facts.</strong> None of these merges is applied to
     the graph, and the explorer shows each name as written. How often the resolver is right is not yet known:
     it is measured on {pairs if pairs is not None else "a sample of"} hand-labelled pairs first

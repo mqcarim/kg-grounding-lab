@@ -100,6 +100,16 @@ def test_the_page_shows_names_as_written_and_the_evidence(tmp_path: Path) -> Non
     assert "Alone Agency" not in page
 
 
+def test_a_group_counts_records_and_distinct_names_apart(tmp_path: Path) -> None:
+    """Two publishers writing one name are two records but one distinct name."""
+    records = [*RECORDS[:2], _record("r-7", "Ministry of <Water>", source="afdb", mentions=1)]
+    clusters = {"r-1": "r-1", "r-2": "r-1", "r-7": "r-1"}
+    page = er_page.render(_write(tmp_path, records=records, clusters=clusters))
+    assert '<p class="group-meta">3 records · 2 distinct names · 8 mentions</p>' in page
+    assert "<summary>Show the 3 records</summary>" in page
+    assert "3</strong> of 6 records.\n    A record is one name as one publisher" in page
+
+
 def test_missing_files_are_refused(tmp_path: Path) -> None:
     folder = _write(tmp_path / "er")
     (folder / "pairs.jsonl").unlink()
