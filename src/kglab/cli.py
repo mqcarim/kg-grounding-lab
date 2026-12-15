@@ -173,7 +173,10 @@ def _query(args: argparse.Namespace) -> int:
         return 1
     if serve.uses_from(text):
         print(f"note: {serve.FROM_NOTE}", file=sys.stderr)
-    sys.stdout.write(body.decode("utf-8"))
+    # the CSV's own bytes: UTF-8 with CRLF row ends (RFC 4180), never re-encoded or re-ended by the console
+    sys.stdout.flush()
+    sys.stdout.buffer.write(body)
+    sys.stdout.buffer.flush()
     return 0
 
 

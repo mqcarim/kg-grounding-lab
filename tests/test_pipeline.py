@@ -5,6 +5,9 @@ from __future__ import annotations
 import dataclasses
 import http.client
 import json
+import os
+import subprocess
+import sys
 import threading
 import urllib.error
 import urllib.parse
@@ -238,6 +241,24 @@ def test_cli_query(
     assert capsys.readouterr().out.splitlines() == ["x", "2"]
     assert cli.main(["query", "SELEC"]) == 1
     assert cli.main(["query"]) == 2
+
+
+def test_cli_query_writes_the_csv_bytes_as_they_are(
+    run: tuple[pipeline.PipelineResult, pipeline.Locations],
+) -> None:
+    # UTF-8 whatever the console's encoding, and CRLF row ends written once. A real process, because pytest's
+    # capture neither re-encodes nor translates line ends: here stdout is cp1252, which cannot encode this
+    # text, and on Windows a text stream would double each row end into \r\r\n.
+    code = (
+        "import sys; from kglab import cli, pipeline; from pathlib import Path; "
+        f"pipeline.STORE_DIR = Path({str(run[1].store_dir)!r}); "
+        "sys.exit(cli.main(['query', sys.argv[1]]))"
+    )
+    query = 'SELECT ?x WHERE { VALUES ?x { "Жك—é" "a" } }'
+    env = {**os.environ, "PYTHONIOENCODING": "cp1252", "PYTHONUTF8": "0"}
+    done = subprocess.run([sys.executable, "-c", code, query], capture_output=True, env=env, check=False)
+    assert done.returncode == 0, done.stderr.decode(errors="replace")
+    assert done.stdout == "x\r\nЖك—é\r\na\r\n".encode()
 
 
 def test_cli_all_reports_each_step(
