@@ -1,5 +1,6 @@
 # title: Where are the renewable-energy projects?
-# note: Projects under any DAC purpose code below 232 (energy generation, renewable sources), found by walking skos:broader. World Bank sectors use their own taxonomy, which the lab has not mapped to DAC yet. Only projects in the lab's scope: see "Not complete" at the foot of the page.
+# note: Projects under any DAC purpose code below 232 (energy generation, renewable sources), found by walking skos:broader, in each of the 13 countries of the lab's scope. A project in several of them counts once in each; countries outside the scope are left out, because the graph holds only the projects that also touch one inside it. World Bank sectors use their own taxonomy, which the lab has not mapped to DAC yet.
+# reads: graph:codelist-iati--codelists--Sector.json graph:vocab-geography
 PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
 PREFIX kgv: <https://mqcarim.github.io/kg-grounding-lab/vocab/>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
@@ -7,6 +8,9 @@ PREFIX dct: <http://purl.org/dc/terms/>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 SELECT ?country (COUNT(DISTINCT ?project) AS ?projects)
        (GROUP_CONCAT(DISTINCT STR(?g); separator=" ") AS ?graphs) WHERE {
+  VALUES ?place { kgv:country-KEN kgv:country-TZA kgv:country-UGA kgv:country-ETH kgv:country-RWA
+                  kgv:country-BGD kgv:country-NPL kgv:country-LKA kgv:country-PAK
+                  kgv:country-UZB kgv:country-KGZ kgv:country-TJK kgv:country-KAZ }
   ?code skos:broader kgv:dac3-232 .
   GRAPH ?g {
     ?project kgl:hasClassification ?c .

@@ -1,0 +1,26 @@
+# title: CQ10 · Which East African projects ended before 2019?
+# note: Competency question 10 of the lab (tests/cq/cq10), with each project's title and graph: the actual end date, and the planned one where the source gives it. Planned and actual dates are different properties and are never mixed. A project that two sources report appears once per source.
+# reads: graph:vocab-geography graph:vocab-schemes
+PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
+PREFIX kgv: <https://mqcarim.github.io/kg-grounding-lab/vocab/>
+PREFIX dct: <http://purl.org/dc/terms/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+# The rule behind kgl:actualEndDate and kgl:plannedEndDate (ontology/rules/shortcut-milestone.rq), read from
+# the source records, so each row traces to the file that reports the dates.
+SELECT DISTINCT ?project ?title ?actualEnd ?plannedEnd ?g WHERE {
+  GRAPH ?g {
+    ?project kgl:hasMilestone ?m ;
+             kgl:locatedIn ?country .
+    ?m kgl:milestoneType ?actual ;
+       kgl:milestoneDate ?actualEnd .
+    OPTIONAL { ?project dct:title ?title }
+  }
+  ?actual kgl:shortcutProperty kgl:actualEndDate .
+  ?country kgl:inRegion kgv:region-eastern-africa .
+  FILTER (?actualEnd < "2019-01-01"^^xsd:date)
+  OPTIONAL {
+    GRAPH ?g { ?project kgl:hasMilestone ?n . ?n kgl:milestoneType ?planned ; kgl:milestoneDate ?plannedEnd }
+    ?planned kgl:shortcutProperty kgl:plannedEndDate .
+  }
+}
+ORDER BY ?actualEnd ?project

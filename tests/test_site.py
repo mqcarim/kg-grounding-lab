@@ -32,6 +32,7 @@ SRC_GRAPH = ox.NamedNode(f"{BASE}id/graph/src-test--file.json")
 FILE = ox.NamedNode(f"{BASE}id/file/test--file.json")
 PROJECT = ox.NamedNode(f"{BASE}id/project/wb-P1")
 KGL = f"{BASE}ont#"
+DCT = "http://purl.org/dc/terms/"
 DCAT = "http://www.w3.org/ns/dcat#"
 PROVNS = "http://www.w3.org/ns/prov#"
 XSD = "http://www.w3.org/2001/XMLSchema#"
@@ -182,6 +183,76 @@ def test_the_published_questions_are_traceable_select_queries() -> None:
         ans = site.answer(store, q)  # parses and runs; the fixture has no rows for most of them
         assert {"g", "graphs"} & set(ans.vars), f"{q.id} cannot be traced"
         assert not serve.uses_service(q.sparql)
+
+
+# ------------------------------------------------------------------ graphs a question reads
+
+VOCAB = ox.NamedNode(f"{BASE}id/graph/vocab-test")
+LABELLED = """# title: t
+# note: n
+SELECT ?title ?label ?g WHERE {
+  GRAPH ?g { ?p <http://purl.org/dc/terms/title> ?title }
+  ?p <http://www.w3.org/2004/02/skos/core#prefLabel> ?label .
+}
+"""
+
+
+def labelled_store() -> ox.Store:
+    """The fixture, plus the project's name in a vocabulary graph that no row cites."""
+    store = make_store()
+    pref = _n("http://www.w3.org/2004/02/skos/core#prefLabel")
+    store.add(ox.Quad(PROJECT, pref, ox.Literal("Grid"), VOCAB))
+    store.add(ox.Quad(_n(f"{BASE}vocab/x"), pref, ox.Literal("x"), VOCAB))
+    return store
+
+
+def _question(tmp_path: Path, header: str = "") -> site.Question:
+    path = tmp_path / "01-labelled.rq"
+    path.write_text(LABELLED.replace("# note: n\n", "# note: n\n" + header), encoding="utf-8")
+    return site.read_question(path)
+
+
+def test_a_question_names_the_graphs_it_reads(tmp_path: Path) -> None:
+    q = _question(tmp_path, "# reads: graph:vocab-test graph:er\n")
+    assert q.reads == (VOCAB.value, f"{BASE}id/graph/er")
+    with pytest.raises(site.SiteError, match="graph:<name>"):
+        _question(tmp_path, "# reads: <http://e.org/g>\n")
+    with pytest.raises(site.SiteError, match="graph:<name>"):
+        _question(tmp_path, "# reads: graph:\n")
+
+
+def test_a_graph_the_answer_reads_but_no_row_cites_must_be_declared(tmp_path: Path) -> None:
+    """The trace shows the row's graphs and the declared ones; an undeclared graph would be left out of it."""
+    store = labelled_store()
+    q = _question(tmp_path)
+    full = site.answer(store, q)
+    assert full.rows == 1 and full.cited == {SRC_GRAPH.value}
+    with pytest.raises(site.SiteError, match="name the other graphs"):
+        site.check_reads(store, q, full)
+    declared = _question(tmp_path, "# reads: graph:vocab-test\n")
+    site.check_reads(store, declared, site.answer(store, declared))
+
+
+def test_a_declared_graph_must_exist_and_be_needed(tmp_path: Path) -> None:
+    store = labelled_store()
+    store.add(ox.Quad(PROJECT, _n(f"{KGL}note"), ox.Literal("unused"), ox.NamedNode(f"{BASE}id/graph/er")))
+    padded = _question(tmp_path, "# reads: graph:vocab-test graph:er\n")
+    with pytest.raises(site.SiteError, match="the same without it"):
+        site.check_reads(store, padded, site.answer(store, padded))
+    unknown = _question(tmp_path, "# reads: graph:vocab-test graph:nowhere\n")
+    with pytest.raises(site.SiteError, match="does not hold"):
+        site.check_reads(store, unknown, site.answer(store, unknown))
+
+
+def test_the_published_questions_declare_every_graph_they_read() -> None:
+    """On the fixture most questions have no rows, but each still parses its reads and passes the check."""
+    store = make_store()
+    for q in site.read_questions(site.QUESTIONS_DIR):
+        assert all(g.startswith(site.GRAPH_NS) for g in q.reads), q.id
+        try:
+            site.check_reads(store, q, site.answer(store, q))
+        except site.SiteError as e:
+            assert "does not hold" in str(e), e  # the fixture lacks the vocabulary graphs, not the check
 
 
 def test_no_question_lists_distinct_values_in_hash_order() -> None:
@@ -356,6 +427,25 @@ def test_a_tampered_engine_refuses_the_build(inputs: tuple[ox.Store, site.Inputs
     with pytest.raises(site.SiteError, match="not to its pin"):
         site.build_site(store, i, out)
     assert not out.exists()
+
+
+def test_a_question_that_reads_an_undeclared_graph_refuses_the_build(
+    inputs: tuple[ox.Store, site.Inputs], tmp_path: Path
+) -> None:
+    """Each row cites its source graph, but the answer also reads the provenance graph, unnamed."""
+    store, i = inputs
+    path = i.questions / "02-asserted.rq"
+    body = f"SELECT ?title ?g WHERE {{ GRAPH ?g {{ ?p <{DCT}title> ?title }} ?g a <{KGL}AssertionGraph> }}\n"
+    path.write_text("# title: t\n# note: n\n" + body, encoding="utf-8")
+    out = tmp_path / "out"
+    with pytest.raises(site.SiteError, match="asserted: the answer changes"):
+        site.build_site(store, i, out)
+    assert not out.exists()
+    path.write_text("# title: t\n# note: n\n# reads: graph:prov\n" + body, encoding="utf-8")
+    built = site.build_site(store, i, out)
+    manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+    assert [q["reads"] for q in manifest["questions"]] == [[], [site.PROV_GRAPH]]
+    assert built.answers["asserted"].rows == 1
 
 
 def test_the_pinned_engine_is_the_one_the_lockfile_installs() -> None:

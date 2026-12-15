@@ -24,8 +24,10 @@ import gzip
 import hashlib
 import http.server
 import json
+import os
 import re
 import shutil
+import subprocess
 from dataclasses import dataclass
 from http import HTTPStatus
 from pathlib import Path
@@ -50,7 +52,8 @@ PROV_GRAPH = "https://mqcarim.github.io/kg-grounding-lab/id/graph/prov"
 SOURCE_FILE = "https://mqcarim.github.io/kg-grounding-lab/ont#SourceFile"
 GRAPHS_COLUMN = "graphs"
 
-_HEADER = re.compile(r"#\s*(title|note):\s*(.*\S)\s*$")
+_HEADER = re.compile(r"#\s*(title|note|reads):\s*(.*\S)\s*$")
+GRAPH_NS = "https://mqcarim.github.io/kg-grounding-lab/id/graph/"
 _ID = re.compile(r"^(?:\d+-)?([a-z0-9]+(?:-[a-z0-9]+)*)$")
 
 
@@ -111,6 +114,7 @@ class Question:
     title: str
     note: str
     sparql: str
+    reads: tuple[str, ...] = ()  # graphs the answer reads but no row cites: names, code lists ("# reads:")
 
 
 @dataclass(frozen=True)
@@ -118,6 +122,7 @@ class Answer:
     vars: tuple[str, ...]
     rows: int
     sha256: str
+    cited: frozenset[str] = frozenset()  # the graphs the rows name, in ?g or ?graphs
 
 
 # ------------------------------------------------------------------ questions
@@ -146,7 +151,13 @@ def read_question(path: Path) -> Question:
     if serve.uses_service(text):
         msg = f"{path.name}: uses SERVICE, which the explorer refuses"
         raise SiteError(msg)
-    return Question(match.group(1), header["title"], header["note"], text)
+    reads = []
+    for name in header.get("reads", "").split():
+        if not name.startswith("graph:") or len(name) == len("graph:"):
+            msg = f"{path.name}: '# reads:' lists graphs as graph:<name>, not {name!r}"
+            raise SiteError(msg)
+        reads.append(GRAPH_NS + name.removeprefix("graph:"))
+    return Question(match.group(1), header["title"], header["note"], text, tuple(reads))
 
 
 def read_questions(folder: Path) -> list[Question]:
@@ -184,10 +195,17 @@ def canonical_lines(variables: list[str], rows: list[list[Cell]]) -> list[str]:
     return sorted(lines)
 
 
-def answer(store: ox.Store, question: Question) -> Answer:
-    """The answer pyoxigraph gives, reduced to the variables, the row count and the canonical digest."""
+def answer(store: ox.Store, question: Question, visible: set[str] | None = None) -> Answer:
+    """The answer pyoxigraph gives, reduced to the variables, the row count, the canonical digest and the
+    graphs the rows cite. With ``visible``, the query sees those named graphs only, as named graphs and as
+    the default graph."""
     try:
-        result = store.query(question.sparql, use_default_graph_as_union=True)
+        if visible is None:
+            result = store.query(question.sparql, use_default_graph_as_union=True)
+        else:
+            named: list[ox.NamedNode | ox.BlankNode] = [ox.NamedNode(g) for g in sorted(visible)]
+            default: list[ox.NamedNode | ox.BlankNode | ox.DefaultGraph] = list(named)
+            result = store.query(question.sparql, default_graph=default, named_graphs=named)
         if not isinstance(result, ox.QuerySolutions):
             msg = f"{question.id}: only SELECT questions are published (their answers can be compared)"
             raise SiteError(msg)
@@ -197,7 +215,45 @@ def answer(store: ox.Store, question: Question) -> Answer:
         msg = f"{question.id}: {e}"
         raise SiteError(msg) from e
     text = "\n".join(canonical_lines(variables, rows))
-    return Answer(tuple(variables), len(rows), hashlib.sha256(text.encode("utf-8")).hexdigest())
+    digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
+    return Answer(tuple(variables), len(rows), digest, frozenset(cited_graphs(variables, rows)))
+
+
+def cited_graphs(variables: list[str], rows: list[list[Cell]]) -> set[str]:
+    """The graphs the rows name: an IRI in ?g, or the items of the ?graphs list."""
+    graphs: set[str] = set()
+    for row in rows:
+        for name, t in zip(variables, row, strict=True):
+            if name == "g" and isinstance(t, ox.NamedNode):
+                graphs.add(t.value)
+            elif name == GRAPHS_COLUMN and isinstance(t, ox.Literal):
+                graphs.update(g for g in t.value.split(" ") if g)
+    return graphs
+
+
+def check_reads(store: ox.Store, question: Question, full: Answer) -> None:
+    """Refuse a question whose trace would leave out a graph the answer rests on.
+
+    A trace shows the graphs a row cites and the question's ``# reads:`` graphs. Run with only those graphs
+    visible, the question must give the same answer, so no quad it uses sits anywhere else; and each
+    ``# reads:`` graph must be needed, so the list names nothing for show.
+    """
+    held = {g.value for g in store.named_graphs()}
+    for g in question.reads:
+        if g not in held:
+            msg = f"{question.id}: '# reads:' names {g}, which the store does not hold"
+            raise SiteError(msg)
+    visible = set(full.cited) | set(question.reads)
+    if answer(store, question, visible).sha256 != full.sha256:
+        msg = (
+            f"{question.id}: the answer changes when only the graphs its rows cite and its '# reads:' graphs "
+            "are visible; name the other graphs it reads in '# reads:'"
+        )
+        raise SiteError(msg)
+    for g in question.reads:
+        if answer(store, question, visible - {g}).sha256 == full.sha256:
+            msg = f"{question.id}: '# reads:' names {g}, but the answer is the same without it"
+            raise SiteError(msg)
 
 
 # ------------------------------------------------------------------ the graph
@@ -283,16 +339,9 @@ def precomputed(store: ox.Store, questions: list[Question]) -> dict[str, object]
             msg = f"{q.id}: only SELECT questions are published"
             raise SiteError(msg)
         names = [v.value for v in result.variables]
-        rows = []
-        for solution in result:
-            terms = [solution[n] for n in names]
-            rows.append([cell(t) for t in terms])
-            for name, t in zip(names, terms, strict=True):
-                if name == "g" and isinstance(t, ox.NamedNode):
-                    graphs.add(t.value)
-                elif name == GRAPHS_COLUMN and isinstance(t, ox.Literal):
-                    graphs.update(g for g in t.value.split(" ") if g)
-        answers[q.id] = {"vars": names, "rows": rows}
+        terms = [[solution[n] for n in names] for solution in result]
+        graphs |= cited_graphs(names, terms) | set(q.reads)
+        answers[q.id] = {"vars": names, "rows": [[cell(t) for t in row] for row in terms]}
     prov: dict[str, dict[str, str]] = {}
     ordered = sorted(graphs)
     for i in range(0, len(ordered), 200):
@@ -304,6 +353,25 @@ def precomputed(store: ox.Store, questions: list[Question]) -> dict[str, object]
             record = {n: term.value for n in names if (term := solution[n]) is not None}
             prov[record["g"]] = record
     return {"questions": answers, "prov": {g: prov[g] for g in sorted(prov)}}
+
+
+def source_commit() -> str | None:
+    """The commit the site is built from: CI's GITHUB_SHA, else the checkout's HEAD; None outside git."""
+    sha = os.environ.get("GITHUB_SHA", "").strip()
+    if not sha:
+        try:
+            done = subprocess.run(
+                ["git", "rev-parse", "HEAD"],
+                cwd=paths.REPO,
+                capture_output=True,
+                text=True,
+                check=False,
+                timeout=10,
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            return None
+        sha = done.stdout.strip() if done.returncode == 0 else ""
+    return sha if re.fullmatch(r"[0-9a-f]{40}", sha) else None
 
 
 def scope_of(path: Path, report: dict[str, object]) -> dict[str, object]:
@@ -325,7 +393,9 @@ def dump(store: ox.Store) -> bytes:
 
 
 def compress(data: bytes) -> bytes:
-    """Gzip with no file name and a zero timestamp, so equal input gives equal bytes."""
+    """Gzip with no file name and a zero timestamp. Equal input gives equal bytes with one zlib build only:
+    zlib builds differ (CI's file and a Windows build differ at the same size), so the manifest pins the
+    unpacked bytes (``graph.sha256``), and the page checks those."""
     return gzip.compress(data, compresslevel=9, mtime=0)
 
 
@@ -412,6 +482,8 @@ def build_site(store: ox.Store, inputs: Inputs, out: Path = OUT_DIR) -> Built:
     questions = read_questions(inputs.questions)
     proposals = er_page.render(inputs.er)
     answers = {q.id: answer(store, q) for q in questions}
+    for q in questions:
+        check_reads(store, q, answers[q.id])
     stored = json.dumps(precomputed(store, questions), ensure_ascii=False, separators=(",", ":")).encode()
     nquads = checked.nquads
     packed = compress(nquads)
@@ -438,6 +510,7 @@ def build_site(store: ox.Store, inputs: Inputs, out: Path = OUT_DIR) -> Built:
             "store_nquads_sha256": report.get("store_nquads_sha256"),
             "scope_sha256": report.get("scope_sha256"),
             "engine": f"oxigraph {pins.get('version')}",
+            "commit": source_commit(),
         },
         "questions": [
             {
@@ -445,6 +518,7 @@ def build_site(store: ox.Store, inputs: Inputs, out: Path = OUT_DIR) -> Built:
                 "title": q.title,
                 "note": q.note,
                 "sparql": q.sparql,
+                "reads": list(q.reads),
                 "expected": {
                     "vars": list(answers[q.id].vars),
                     "rows": answers[q.id].rows,

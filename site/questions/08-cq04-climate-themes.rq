@@ -1,0 +1,20 @@
+# title: CQ04 · Which projects target a theme under climate change?
+# note: Competency question 4 of the lab (tests/cq/cq04), with each project's title and graph. It walks the World Bank theme hierarchy (skos:broader) and the lab's mapping of IATI policy markers onto it (skos:closeMatch), so a project from any source counts when its theme sits under "Climate change". Only projects in the lab's scope.
+# reads: graph:codelist-iati--codelists--PolicyMarker.json graph:vocab-mappings
+PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
+PREFIX kgv: <https://mqcarim.github.io/kg-grounding-lab/vocab/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX dct: <http://purl.org/dc/terms/>
+# The rule behind kgl:hasTheme (ontology/rules/shortcut-theme.rq), read from the source records, so each row
+# traces to the file that classifies the project rather than to the derived graph.
+SELECT DISTINCT ?project ?title ?g WHERE {
+  GRAPH ?g {
+    ?project kgl:hasClassification ?c .
+    ?c kgl:classifiedAs ?theme .
+    FILTER NOT EXISTS { ?c kgl:significance kgv:significance-0 }
+    OPTIONAL { ?project dct:title ?title }
+  }
+  ?theme a kgl:Theme ;
+         (skos:closeMatch|^skos:closeMatch)?/skos:broader* kgv:wb-theme-81 .
+}
+ORDER BY ?title ?project

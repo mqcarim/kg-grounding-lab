@@ -1,0 +1,14 @@
+# title: CQ07 · Under which names does the World Bank appear?
+# note: Competency question 7 of the lab (tests/cq/cq07), counted per name: each way a source writes the World Bank, the method that resolved it to the one organisation, the match probability, and how many records use it. Only exact rules resolve names so far; the probabilistic model waits for the gold labels.
+# reads: graph:er
+PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
+PREFIX organisation: <https://mqcarim.github.io/kg-grounding-lab/id/organisation/>
+SELECT ?name ?method ?probability (COUNT(DISTINCT ?m) AS ?mentions)
+       (GROUP_CONCAT(DISTINCT STR(?g); separator=" ") AS ?graphs) WHERE {
+  ?m kgl:resolvedTo organisation:world-bank ;
+     kgl:matchProbability ?probability ;
+     kgl:matchMethod ?method .
+  GRAPH ?g { ?m kgl:mentionName ?name }
+}
+GROUP BY ?name ?method ?probability
+ORDER BY DESC(?mentions) ?name
