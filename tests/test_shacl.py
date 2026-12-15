@@ -239,3 +239,25 @@ def test_sector_share_warning_iff_sum_over_tolerance(
     assert report.violations == (), report.summary()
     expected = frozenset({"Project-sectorShareSum"}) if sum(shares) > Decimal("100.5") else frozenset()
     assert _keys(report.warnings) == expected
+
+
+def test_results_are_deduplicated_and_sorted_whatever_order_the_validator_gives(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Two result nodes with the same fields are one result, and the report is in sorted order.
+
+    pySHACL's order depends on hashing, so a run of the real validator shows an unsorted or repeated list
+    only sometimes; this results graph holds a repeat and a reverse order on every run."""
+    sh = rdflib.Namespace("http://www.w3.org/ns/shacl#")
+    results = rdflib.Graph()
+    for focus in ("z", "a", "a"):  # reverse order, and "a" twice on two result nodes
+        node = rdflib.BNode()
+        results.add((node, rdflib.RDF.type, sh.ValidationResult))
+        results.add((node, sh.resultSeverity, sh.Violation))
+        results.add((node, sh.focusNode, rdflib.URIRef(f"http://example.org/{focus}")))
+        results.add((node, sh.sourceConstraintComponent, sh.MinCountConstraintComponent))
+        results.add((node, sh.resultMessage, rdflib.Literal("missing")))
+    monkeypatch.setattr(shacl, "_pyshacl_validate", lambda *_a, **_k: (False, results, ""))
+    report = shacl.validate_graph(rdflib.Graph(), shapes=rdflib.Graph())
+    assert len(report.results) == 2
+    assert list(report.results) == sorted(report.results)
