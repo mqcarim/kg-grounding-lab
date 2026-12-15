@@ -70,8 +70,15 @@ ROUTER = (
 )
 
 
+# The site's two themes, inline (404.html is served at any depth, so a relative stylesheet would not load).
 NOT_FOUND_STYLE = (
-    "body{background:#1f1611;color:#f0e4cf;font:18px/1.6 Georgia,serif;padding:3rem}a{color:#c9a24d}"
+    "body{margin:0;background:#1f1611;color:#f0e4cf;font:18px/1.6 'Iowan Old Style',Palatino,Georgia,serif}"
+    "main{max-width:42rem;padding:3.2rem 1.5rem}"
+    ".kicker{margin:0;font:600 .78rem/1.4 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;"
+    "color:#b7a78c}h1{font-weight:400;font-size:2.6rem;line-height:1.1;margin:.7rem 0 1.2rem}a{color:#c9a24d}"
+    "code{font:.85em ui-monospace,Consolas,monospace}"
+    "@media (prefers-color-scheme:light){body{background:#f6f0e4;color:#2a1e15}.kicker{color:#6b5a45}"
+    "a{color:#8a6419}}"
 )
 
 
@@ -96,9 +103,13 @@ def not_found_page() -> str:
 <script>{ROUTER}</script>
 </head>
 <body>
+<main>
+<p class="kicker">kg-grounding-lab · graph explorer</p>
+<h1>Nothing at this address.</h1>
 <p>There is nothing at this address. Resources of the graph live under <code>/id/</code> and
 <code>/vocab/</code>, and the ontology under <code>/ont</code>.</p>
 <p><a href="https://mqcarim.github.io/kg-grounding-lab/">Open the graph explorer</a></p>
+</main>
 </body>
 </html>
 """

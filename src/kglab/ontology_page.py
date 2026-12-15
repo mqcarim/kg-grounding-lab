@@ -14,7 +14,32 @@ from dataclasses import dataclass, field
 import pyoxigraph as ox
 
 ONT = "https://mqcarim.github.io/kg-grounding-lab/ont#"
-CSP = "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'"
+# Scripts only from the site's own files (the theme, and the find box), never inline or from elsewhere.
+CSP = (
+    "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none';"
+    " form-action 'none'"
+)
+SCRIPTS = '<script src="../theme.js"></script>\n<script src="../filter.js" defer></script>'
+PAGES = (("../", "Explorer"), ("../ont/", "Ontology"), ("../er/", "Proposed merges"))
+
+
+def site_nav(current: str) -> str:
+    """The site's pages, as in the explorer's masthead, with the current one marked."""
+    mark = ' aria-current="page"'
+    links = "".join(f'<a href="{href}"{mark if name == current else ""}>{name}</a>' for href, name in PAGES)
+    code = '<a href="https://github.com/mqcarim/kg-grounding-lab">Code</a>'
+    return f'<nav class="site-nav" aria-label="Pages">{links}{code}</nav>'
+
+
+def find_box(what: str) -> str:
+    """A box that narrows the page to the sections that mention a word; filter.js shows and runs it."""
+    return (
+        f'<p class="find" id="find" hidden><label for="find-input">Find {what}</label>'
+        '<input id="find-input" type="search" autocomplete="off" spellcheck="false">'
+        '<span id="find-count" class="num" aria-live="polite"></span></p>'
+    )
+
+
 ONTOLOGY_IRI = "https://mqcarim.github.io/kg-grounding-lab/ont"
 ONTOLOGY_GRAPH = "https://mqcarim.github.io/kg-grounding-lab/id/graph/ontology"
 OWL = "http://www.w3.org/2002/07/owl#"
@@ -129,7 +154,7 @@ def _section(t: Term) -> str:
 
 
 def render(store: ox.Store, *, quads: int) -> str:
-    """The whole page. Static HTML: it needs no script, so the CSP forbids all of it."""
+    """The whole page: static HTML, with the site's own theme and find-box scripts and no other."""
     terms = read_terms(store)
     about = f"SELECT ?p ?o WHERE {{ GRAPH <{ONTOLOGY_GRAPH}> {{ <{ONTOLOGY_IRI}> ?p ?o }} }}"
     meta = {r["p"]: r["o"] for r in _rows(store, about)}
@@ -157,6 +182,7 @@ def render(store: ox.Store, *, quads: int) -> str:
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../style.css">
 <link rel="alternate" type="text/turtle" href="kgl.ttl">
+{SCRIPTS}
 </head>
 <body class="ontology">
 <header class="masthead">
@@ -164,10 +190,12 @@ def render(store: ox.Store, *, quads: int) -> str:
     <p class="kicker"><a href="../">kg-grounding-lab<span class="kicker-sub">
       · graph explorer</span></a>
       <span class="kicker-tail">· ontology</span></p>
+    {site_nav("Ontology")}
     <h1>{html.escape(title)}</h1>
     <p class="lede">{html.escape(description)}</p>
     <p class="ont-meta"><code>{ONTOLOGY_IRI}</code> · version {html.escape(version)} · {len(terms)} terms ·
     <a href="kgl.ttl">Turtle</a> · the published graph holds {quads:,} quads</p>
+    {find_box("a term")}
   </div>
 </header>
 <main class="ont-layout">

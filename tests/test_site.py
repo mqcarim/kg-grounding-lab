@@ -604,7 +604,11 @@ def test_the_ontology_page_has_an_anchor_per_term_and_counts_the_graph() -> None
     assert "<code>prov:Entity</code>" in page and "<code>http://example.org/Thing</code>" in page
     assert '<dt>In the graph</dt><dd class="num">1</dd>' in page  # one kgl:Project in the fixture
     assert "An operation &amp; its &lt;parts&gt;." in page and "The &lt;test&gt; ontology" in page
-    assert "<script" not in page and "script-src" not in page  # no script, and none allowed
+    assert re.findall(r"<script[^>]*>", page) == [
+        '<script src="../theme.js">',
+        '<script src="../filter.js" defer>',
+    ]
+    assert "script-src 'self';" in page and "unsafe-inline" not in page  # the site's own scripts, none inline
     assert '<span class="term-label">development project</span>' in page
     assert "Other" not in page
 

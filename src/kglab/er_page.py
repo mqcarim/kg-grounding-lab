@@ -6,7 +6,7 @@ scored, and the page says so before it lists any group. For each group it shows 
 wrote them and the evidence that joined them: a registry organisation's labels, an exact-name rule, or a
 model score.
 
-Static HTML with no script; its CSP forbids all of it.
+Static HTML. Its only scripts are the site's own theme and find-box files; its CSP allows nothing else.
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import quote
 
-from kglab.ontology_page import CSP
+from kglab.ontology_page import CSP, SCRIPTS, find_box, site_nav
 
 BASE = "https://mqcarim.github.io/kg-grounding-lab/"
 PUBLISHERS = {
@@ -112,15 +112,17 @@ def _member_row(m: dict[str, object]) -> str:
     name = html.escape(str(m["name"]))
     if m.get("source") == "registry":
         link = _org_link(str(m["organisation"]))
-        cell = f'<td colspan="4">a label of {link} in the registry</td>'
-        return f'<tr class="registry"><td>{name}</td>{cell}</tr>'
+        cell = f'<td colspan="4" data-label="Registry">a label of {link} in the registry</td>'
+        return f'<tr class="registry"><td data-label="Name as written">{name}</td>{cell}</tr>'
     raw_roles = m.get("roles")
     roles = ", ".join(str(r) for r in raw_roles) if isinstance(raw_roles, list) and raw_roles else "—"
     country = str(m.get("country") or "—")
     publisher = PUBLISHERS.get(str(m["source"]), str(m["source"]))
     return (
-        f"<tr><td>{name}</td><td>{html.escape(publisher)}</td><td>{html.escape(roles)}</td>"
-        f'<td>{html.escape(country)}</td><td class="num">{int(str(m["mentions"])):,}</td></tr>'
+        f'<tr><td data-label="Name as written">{name}</td>'
+        f'<td data-label="Publisher">{html.escape(publisher)}</td>'
+        f'<td data-label="Role">{html.escape(roles)}</td><td data-label="Country">{html.escape(country)}</td>'
+        f'<td class="num" data-label="Mentions">{int(str(m["mentions"])):,}</td></tr>'
     )
 
 
@@ -182,6 +184,7 @@ def render(er_dir: Path) -> str:
 <meta name="description" content="Organisation names the entity resolver would merge. None is applied yet.">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../style.css">
+{SCRIPTS}
 </head>
 <body class="ontology">
 <header class="masthead">
@@ -189,6 +192,7 @@ def render(er_dir: Path) -> str:
     <p class="kicker"><a href="../">kg-grounding-lab<span class="kicker-sub">
       · graph explorer</span></a>
       <span class="kicker-tail">· proposed merges</span></p>
+    {site_nav("Proposed merges")}
     <h1>Which names are the same organisation?</h1>
     <p class="lede">The sources name one organisation many ways. The resolver proposes
     <strong class="num">{len(groups)}</strong> groups of names that it would merge, covering
@@ -198,6 +202,7 @@ def render(er_dir: Path) -> str:
     it is measured on {pairs if pairs is not None else "a sample of"} hand-labelled pairs first
     (<a href="https://github.com/mqcarim/kg-grounding-lab/blob/main/docs/DECISIONS.md">D-010</a>). A model
     pair joins a group at a match probability of {threshold:g} or more.</p>
+    {find_box("a name")}
   </div>
 </header>
 <main class="ont-layout">

@@ -76,14 +76,19 @@ def test_the_page_says_nothing_is_applied_before_any_group(tmp_path: Path) -> No
     banner = page.index("Proposals, not facts.")
     assert banner < page.index('<section class="term group"')
     assert "225 hand-labelled pairs" in page and "0.95 or more" in page
-    assert "<script" not in page and "script-src" not in page
+    # scripts only from the site's own files: the theme and the find box, nothing inline
+    assert re.findall(r"<script[^>]*>", page) == [
+        '<script src="../theme.js">',
+        '<script src="../filter.js" defer>',
+    ]
+    assert "script-src 'self';" in page and "unsafe-inline" not in page
 
 
 def test_the_page_shows_names_as_written_and_the_evidence(tmp_path: Path) -> None:
     page = er_page.render(_write(tmp_path))
     assert re.findall(r'<section class="term group" id="([^"]+)"', page) == ["r-1", "r-4"]
-    assert "<td>Ministry of &lt;Water&gt;</td>" in page
-    assert "<td>Ministry of Water &amp; Sanitation</td>" in page
+    assert '<td data-label="Name as written">Ministry of &lt;Water&gt;</td>' in page
+    assert '<td data-label="Name as written">Ministry of Water &amp; Sanitation</td>' in page
     assert "AfDB via IATI" in page
     assert '<span class="num">0.991</span>' in page and "(splink-1)" in page
     assert "the same name once normalised" in page
