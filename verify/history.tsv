@@ -400,3 +400,19 @@ ts	id	event	commit	hash	note	result
 2026-12-15T14:06:04Z	site-live	sync	e829e5c	b9c3861896e8cad2	the page links: "Proposed merges" shows as "Merges" up to 24rem and the links never wrap (ontology_page.py NAV_SHORT, index.html, style.css); nothing this property states moved	holds
 2026-12-15T14:06:04Z	site-engines	run	e829e5c	b9c3861896e8cad2	exit 0, 20.3 s	holds
 2026-12-15T14:06:25Z	site-engines	sync	e829e5c	b9c3861896e8cad2	the page links: "Proposed merges" shows as "Merges" up to 24rem and the links never wrap (ontology_page.py NAV_SHORT, index.html, style.css); nothing this property states moved	holds
+2026-12-15T14:51:16Z	er-estimate	amend	a7c9e79	5b4df1a198e5e1c1	was {"property":"each label stands for its stratum's N_h/n_h pairs, unsure labels bound the estimate both ways, the bootstrap is seeded and brackets the estimate, and a top-up is due below 100 same or 150 different labels","covers":"src/kglab/er_eval.py","command":"uv run pytest -q -p no:cacheprovider -p no:randomly tests/test_er_eval.py","level":"sampled"} evidence: D-012: precision_floor added after the first scores (rule of three for precision)	unchecked
+2026-12-15T14:51:16Z	site-merges	amend	a7c9e79	fa6bd960c0475570	was {"property":"the proposed-merges page lists every resolver group of two or more names and nothing else, largest first, under a banner that says no merge is applied; each group shows its names escaped and as written, counts publisher records apart from registry labels, and shows only the evidence inside it at or above the cluster threshold (registry labels, exact names, model scores); missing or inconsistent resolver files are refused","covers":"src/kglab/er_page.py","command":"uv run pytest -q -p no:cacheprovider -p no:randomly tests/test_er_page.py","level":"sampled"} evidence: D-012: the banner states the measured figures and who labelled, and a report of another sample is refused	unchecked
+2026-12-15T14:51:39Z	er-estimate	mutate	a7c9e79	5b4df1a198e5e1c1	killed 5, survived 0, invalid 0. 5 planted. Report in verify/mutation/er-estimate.txt	killed 5 of 5
+2026-12-15T14:51:57Z	site-merges	mutate	a7c9e79	fa6bd960c0475570	killed 5, survived 0, invalid 0. 5 planted. Report in verify/mutation/site-merges.txt	killed 5 of 5
+2026-12-15T14:52:05Z	er-estimate	run	a7c9e79	5b4df1a198e5e1c1	exit 0, 1.7 s	holds
+2026-12-15T14:52:07Z	site-merges	run	a7c9e79	fa6bd960c0475570	exit 0, 1.4 s	holds
+2026-12-15T14:52:09Z	site-traceable	run	a7c9e79	64e86eb37830f96d	exit 0, 1.7 s	holds
+2026-12-15T14:52:11Z	site-reads	run	a7c9e79	64e86eb37830f96d	exit 0, 2.1 s	holds
+2026-12-15T14:52:14Z	er-clusters	run	a7c9e79	d36b09aa479a66a0	exit 0, 1.8 s	holds
+2026-12-15T14:52:16Z	site-live	run	a7c9e79	9580a9f83ef99984	exit 0, 19.4 s	holds
+2026-12-15T14:52:36Z	site-engines	run	a7c9e79	9580a9f83ef99984	exit 0, 20.3 s	holds
+2026-12-15T14:53:00Z	site-traceable	sync	a7c9e79	64e86eb37830f96d	question I and IX notes now say the resolver's merges are measured and listed as proposals, not applied (D-012); their queries are unchanged	holds
+2026-12-15T14:53:00Z	site-reads	sync	a7c9e79	64e86eb37830f96d	question I and IX notes now say the resolver's merges are measured and listed as proposals, not applied (D-012); their queries are unchanged	holds
+2026-12-15T14:53:01Z	er-clusters	sync	a7c9e79	d36b09aa479a66a0	er.py: only the comment on LABELS changed (D-012); no clustering code moved	holds
+2026-12-15T14:53:01Z	site-live	sync	a7c9e79	9580a9f83ef99984	index.html: the deduplication note says the merges are measured but not applied (D-012); no script or style changed	holds
+2026-12-15T14:53:01Z	site-engines	sync	a7c9e79	9580a9f83ef99984	index.html: the deduplication note says the merges are measured but not applied (D-012); no script or style changed	holds

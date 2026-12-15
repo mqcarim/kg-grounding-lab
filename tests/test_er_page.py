@@ -75,13 +75,50 @@ def test_the_page_says_nothing_is_applied_before_any_group(tmp_path: Path) -> No
     page = er_page.render(_write(tmp_path))
     banner = page.index("Proposals, not facts.")
     assert banner < page.index('<section class="term group"')
-    assert "225 hand-labelled pairs" in page and "0.95 or more" in page
+    assert "not yet known: it is measured on 225 labelled pairs first" in page and "0.95 or more" in page
     # scripts only from the site's own files: the theme and the find box, nothing inline
     assert re.findall(r"<script[^>]*>", page) == [
         '<script src="../theme.js">',
         '<script src="../filter.js" defer>',
     ]
     assert "script-src 'self';" in page and "unsafe-inline" not in page
+
+
+def _evaluation(folder: Path, labelled: int = 225, fp: float = 0.0) -> None:
+    head = {
+        "precision": 1.0 if fp == 0 else 0.9,
+        "recall": 0.4,
+        "fp": fp,
+        "precision_floor_rule_of_three": 0.93,
+        "ci95": {"precision": [0.8, 1.0], "recall": [0.25, 0.6]},
+    }
+    report = {"pairs_drawn": 225, "pairs_labelled": labelled, "headline_without_exact_names": head}
+    (folder / "gold").mkdir(exist_ok=True)
+    (folder / "gold" / "evaluation.json").write_text(json.dumps(report), encoding="utf-8")
+
+
+def test_the_page_states_the_measured_figures_and_who_labelled(tmp_path: Path) -> None:
+    folder = _write(tmp_path)
+    _evaluation(folder)
+    page = er_page.render(folder)
+    banner = page[page.index("Proposals, not facts.") : page.index('<section class="term group"')]
+    assert "labelled by two AI models, not by hand" in banner and "D-012" in banner
+    assert "no merge it proposes was labelled wrong" in banner
+    assert '<span class="num">0.93</span> by the rule of three' in banner
+    assert '<span class="num">40%</span> of the true matches' in banner
+    assert '25%</span> to <span class="num">60%' in banner
+    assert "not yet known" not in banner
+    _evaluation(folder, fp=3.0)
+    banner = er_page.render(folder)
+    interval = '(95% interval <span class="num">0.80</span> to <span class="num">1.00</span>)'
+    assert f'<span class="num">0.90</span> {interval}' in banner
+
+
+def test_figures_of_another_sample_are_refused(tmp_path: Path) -> None:
+    folder = _write(tmp_path)
+    _evaluation(folder, labelled=200)  # a top-up drawn, not yet labelled and scored
+    with pytest.raises(er_page.ErPageError, match="label the new pairs"):
+        er_page.render(folder)
 
 
 def test_the_page_shows_names_as_written_and_the_evidence(tmp_path: Path) -> None:

@@ -74,7 +74,7 @@
     <ul>
       <li><strong>Not complete.</strong> <span id="scope-text">The graph is a slice of development finance: some countries, sectors and years only.</span> A total on this page is a total over that slice, not over all development finance.</li>
       <li><strong>Not live.</strong> It is a snapshot of the graph the repository's build report describes. The build checked it against that report's SHA-256 before publishing it. A later change at a source shows here only after the next build.</li>
-      <li><strong>Not yet deduplicated.</strong> Co-financier, borrower and most implementer names appear as each source writes them. The lab merges them only after it has measured its merge rules against hand-labelled pairs. Until then you can read <a href="er/">the merges the resolver proposes</a>.</li>
+      <li><strong>Not yet deduplicated.</strong> Co-financier, borrower and most implementer names appear as each source writes them. The resolver's merges are measured but not applied: see <a href="er/">the merges it proposes</a> and how often they are right.</li>
       <li><strong>Not all from the sources.</strong> The graph <code>inferred</code> holds facts the lab's own rules derive from the source facts, such as a project's broader sector. A trace says when a row rests on it, and which rule activity made it.</li>
       <li><strong>Not content-negotiated.</strong> An identifier such as <code>/id/organisation/world-bank</code> opens its description here, but GitHub Pages answers it with status 404 first, so a linked-data client gets no RDF from it. The RDF is in <a href="graph.nq.gz">graph.nq.gz</a> and the <a href="ont/">ontology</a>.</li>
     </ul>

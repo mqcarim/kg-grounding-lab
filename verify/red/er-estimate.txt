@@ -1,111 +1,31 @@
 # made by 100x verify mutate
 # command: uv run pytest -q -p no:cacheprovider -p no:randomly tests/test_er_eval.py
-# defect: src/kglab/er_eval.py:114 edit: labels are not weighted by stratum
+# defect: src/kglab/er_eval.py:193 edit: a stratum with a seen false merge still widens the precision floor
 # exit: 1
-# digest: f694462782a4867d
-FAIL  er-estimate. a planted defect made the check fail at src/kglab/er_eval.py:114: edit: labels are not weighted by stratum (exit 1)
-........FFF....F.....FF.                                                 [100%]
+# digest: 86044971f1548d18
+FAIL  er-estimate. a planted defect made the check fail at src/kglab/er_eval.py:193: edit: a stratum with a seen false merge still widens the precision floor (exit 1)
+................F........                                                [100%]
 ================================== FAILURES ===================================
-_____________________ test_counts_are_weighted_by_stratum _____________________
+_________________ test_the_rule_of_three_floor_for_precision __________________
 
-    def test_counts_are_weighted_by_stratum() -> None:
-        found = er_eval.estimate(ITEMS)
->       assert (found["tp"], found["fp"], found["fn"]) == (50, 25, 25)
-E       assert (2.0, 1.0, 1.0) == (50, 25, 25)
-E         
-E         At index 0 diff: 2.0 != 50
-E         Use -v to get more diff
-
-tests\test_er_eval.py:86: AssertionError
-____________________ test_unsure_labels_bound_the_estimate ____________________
-
-    def test_unsure_labels_bound_the_estimate() -> None:
-        same = er_eval.estimate(ITEMS, unsure="same")
->       assert (same["tp"], same["fp"], same["fn"]) == (55, 25, 25)  # B now has 2 decided: 5 each
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-E       assert (3.0, 1.0, 1.0) == (55, 25, 25)
-E         
-E         At index 0 diff: 3.0 != 55
-E         Use -v to get more diff
-
-tests\test_er_eval.py:93: AssertionError
-_________________________ test_strata_can_be_left_out _________________________
-
-    def test_strata_can_be_left_out() -> None:
-        found = er_eval.estimate(ITEMS, include=lambda s: s == "B", unsure="same")
->       assert (found["tp"], found["fp"], found["fn"]) == (5, 0, 0)
-E       assert (1.0, 0.0, 0.0) == (5, 0, 0)
-E         
-E         At index 0 diff: 1.0 != 5
-E         Use -v to get more diff
-
-tests\test_er_eval.py:100: AssertionError
-________________________ test_the_rule_of_three_floor _________________________
-
-    def test_the_rule_of_three_floor() -> None:
-        items = [item("A", 100, True, "same")] * 4 + [item("B", 1000, False, "different")] * 30
-        found = er_eval.estimate(items)
-        assert found["recall"] == 1  # no miss seen in B
-        floor = er_eval.recall_floor(items)
->       assert floor == pytest.approx(100 / (100 + 1000 * 3 / 30))  # B might hide 3 / 30 of its pairs
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-E       assert 0.038461538461538464 == 0.5 � 5.0e-07
+    def test_the_rule_of_three_floor_for_precision() -> None:
+        # A: 10 labelled, 5 merged and all right; B: 20 labelled, none merged
+        items = [item("A", 100, i < 5, "same") for i in range(10)]
+        items += [item("B", 1000, False, "different") for _ in range(20)]
+        assert er_eval.estimate(items)["precision"] == 1
+        # A's merges might hold 3 false ones among the 5 seen: 100 * 3 / 10 = 30 false merges in the frame
+        assert er_eval.precision_floor(items) == pytest.approx(50 / (50 + 30))
+        few = [item("A", 100, i < 2, "same") for i in range(10)]
+        assert er_eval.precision_floor(few) == pytest.approx(20 / (20 + 20))  # only 2 merged: at most both wrong
+        seen = [*items[:9], item("A", 100, True, "different")]
+>       assert er_eval.precision_floor(seen) == pytest.approx(er_eval.estimate(seen)["precision"])
+E       assert 0.5555555555555556 == 0.8333333333333334 � 8.3e-07
 E         
 E         comparison failed
-E         Obtained: 0.038461538461538464
-E         Expected: 0.5 � 5.0e-07
+E         Obtained: 0.5555555555555556
+E         Expected: 0.8333333333333334 � 8.3e-07
 
-tests\test_er_eval.py:152: AssertionError
-________________ test_the_pr_curve_trades_precision_for_recall ________________
-
-    def test_the_pr_curve_trades_precision_for_recall() -> None:
-        items = [
-            item(er.EXACT_STRATUM, 50, True, "same"),
-            item("w>=10", 20, True, "same", 12.0),
-            item("wt..10", 20, True, "different", 7.0),
-            item("w0..t", 20, False, "same", 2.0),
-            item(er.UNSCORED_SIMILAR, 500, False, "same"),
-        ]
-        curve = er_eval.pr_curve(items)
-        assert [c["match_weight"] for c in curve] == list(er_eval.PR_WEIGHTS)
-        recalls = [c["recall"] for c in curve]
-        assert recalls == sorted(recalls, reverse=True)  # a higher bar never finds more
-        at = {c["match_weight"]: c for c in curve}
->       assert at[12.0]["precision"] == 1 and at[12.0]["recall"] == pytest.approx(70 / 590)
-E       assert (1.0 == 1 and 0.5 == 0.11864406779661017 � 1.2e-07
-E         
-E         comparison failed
-E         Obtained: 0.5
-E         Expected: 0.11864406779661017 � 1.2e-07)
-
-tests\test_er_eval.py:195: AssertionError
-_______________________________ test_the_report _______________________________
-
-    def test_the_report() -> None:
-        design = [design_row(f"e{i}", er.EXACT_STRATUM, 300, True) for i in range(5)]
-        design += [design_row(f"h{i}", "w>=10", 40, True, 11.0) for i in range(5)]
-        design += [design_row(f"s{i}", er.UNSCORED_SIMILAR, 400, False) for i in range(5)]
-        labels = [label(f"e{i}", "same") for i in range(5)]
-        labels += [label(f"h{i}", "same" if i else "different") for i in range(5)]
-        labels += [label(f"s{i}", ("unsure", "same", "different", "different")[i]) for i in range(4)]  # s4 not
-        labels += [label("h1", "same", repeat=True), label("h0", "same", repeat=True)]
-        report = er_eval.evaluate(design, labels, resamples=200)
-        assert report["pairs_drawn"] == 15 and report["pairs_labelled"] == 14
-        assert report["labels"] == {"same": 10, "different": 3, "unsure": 1}
-        head = report["headline_without_exact_names"]
->       assert head["tp"] == pytest.approx(32) and head["fp"] == pytest.approx(8)
-E       assert (4.0 == 32 � 3.2e-05
-E         
-E         comparison failed
-E         Obtained: 4.0
-E         Expected: 32 � 3.2e-05)
-
-tests\test_er_eval.py:215: AssertionError
+tests\test_er_eval.py:169: AssertionError
 =========================== short test summary info ===========================
-FAILED tests/test_er_eval.py::test_counts_are_weighted_by_stratum - assert (2...
-FAILED tests/test_er_eval.py::test_unsure_labels_bound_the_estimate - assert ...
-FAILED tests/test_er_eval.py::test_strata_can_be_left_out - assert (1.0, 0.0,...
-FAILED tests/test_er_eval.py::test_the_rule_of_three_floor - assert 0.0384615...
-FAILED tests/test_er_eval.py::test_the_pr_curve_trades_precision_for_recall
-FAILED tests/test_er_eval.py::test_the_report - assert (4.0 == 32 � 3.2e-05
-6 failed, 18 passed in 0.63s
+FAILED tests/test_er_eval.py::test_the_rule_of_three_floor_for_precision - as...
+1 failed, 24 passed in 0.48s

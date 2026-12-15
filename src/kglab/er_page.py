@@ -1,8 +1,9 @@
 """The proposed-merges page (``er/index.html``): every group of organisation names the resolver would merge.
 
 Nothing on this page is applied to the graph. The groups are the clusters of ``kglab er`` (D-010), read
-from the committed files in ``data/er/``. Their precision is unknown until the hand-labelled gold sample is
-scored, and the page says so before it lists any group. For each group it shows the names as each publisher
+from the committed files in ``data/er/``. Before it lists any group, the page says how often the resolver is
+right, from the scored gold sample (``gold/evaluation.json``, labelled by two AI models, D-012), or that this
+is not yet known. For each group it shows the names as each publisher
 wrote them and the evidence that joined them: a registry organisation's labels, an exact-name rule, or a
 model score.
 
@@ -66,6 +67,61 @@ def _jsonl(path: Path) -> list[dict[str, object]]:
         msg = f"{path} is missing: run `uv run kglab er`"
         raise ErPageError(msg)
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+DECISIONS = "https://github.com/mqcarim/kg-grounding-lab/blob/main/docs/DECISIONS.md"
+
+
+def read_evaluation(er_dir: Path, summary: dict[str, object]) -> dict[str, object] | None:
+    """The scored gold sample, or None before any label. Refused if it scores another sample than the one on
+    disk, so the page never shows the figures of a sample since topped up."""
+    path = er_dir / "gold" / "evaluation.json"
+    if not path.is_file():
+        return None
+    report: dict[str, object] = json.loads(path.read_text(encoding="utf-8"))
+    sample = summary.get("gold_sample")
+    drawn = sample.get("pairs") if isinstance(sample, dict) else None
+    if report.get("pairs_drawn") != drawn or report.get("pairs_labelled") != drawn:
+        msg = (
+            f"{path} scores {report.get('pairs_labelled')} of {report.get('pairs_drawn')} pairs, but the"
+            f" sample holds {drawn}: label the new pairs and run `uv run kglab er --evaluate`"
+        )
+        raise ErPageError(msg)
+    return report
+
+
+def _measured(report: dict[str, object] | None, pairs: object) -> str:
+    """The sentence that says how often the resolver is right, or that nobody knows yet."""
+    if report is None:
+        return (
+            "How often the resolver is right is not yet known: it is measured on"
+            f" {pairs if pairs is not None else 'a sample of'} labelled pairs first"
+            f' (<a href="{DECISIONS}">D-010</a>).'
+        )
+    head = report["headline_without_exact_names"]
+    assert isinstance(head, dict)
+    ci = head["ci95"]
+    assert isinstance(ci, dict)
+    lo, hi = ci["recall"]
+    if head["fp"] == 0:
+        right = (
+            "no merge it proposes was labelled wrong (precision"
+            f' <span class="num">{head["precision"]:.2f}</span>; at least'
+            f' <span class="num">{head["precision_floor_rule_of_three"]:.2f}</span> by the rule of three)'
+        )
+    else:
+        plo, phi = ci["precision"]
+        right = (
+            f'its precision is <span class="num">{head["precision"]:.2f}</span>'
+            f' (95% interval <span class="num">{plo:.2f}</span> to <span class="num">{phi:.2f}</span>)'
+        )
+    return (
+        f'Measured on <span class="num">{report["pairs_labelled"]}</span> pairs labelled by two AI models,'
+        f' not by hand (<a href="{DECISIONS}">D-012</a>): {right}, and it finds'
+        f' <span class="num">{head["recall"]:.0%}</span> of the true matches (95% interval'
+        f' <span class="num">{lo:.0%}</span> to <span class="num">{hi:.0%}</span>),'
+        " exact-name pairs left out."
+    )
 
 
 def read_groups(er_dir: Path) -> tuple[list[Group], dict[str, object]]:
@@ -182,6 +238,7 @@ def render(er_dir: Path) -> str:
     threshold = float(str(summary["cluster_threshold"]))
     sample = summary.get("gold_sample")
     pairs = sample.get("pairs") if isinstance(sample, dict) else None
+    measured = _measured(read_evaluation(er_dir, summary), pairs)
     grouped = sum(len(g.members) for g in groups)
     toc = "".join(
         f'<li><a href="#{html.escape(g.id)}">{html.escape(g.title)}</a>'
@@ -214,10 +271,8 @@ def render(er_dir: Path) -> str:
     <strong class="num">{grouped:,}</strong> of {int(str(summary["records"])):,} records.
     A record is one name as one publisher writes it.</p>
     <p class="proposal" role="note"><strong>Proposals, not facts.</strong> None of these merges is applied to
-    the graph, and the explorer shows each name as written. How often the resolver is right is not yet known:
-    it is measured on {pairs if pairs is not None else "a sample of"} hand-labelled pairs first
-    (<a href="https://github.com/mqcarim/kg-grounding-lab/blob/main/docs/DECISIONS.md">D-010</a>). A model
-    pair joins a group at a match probability of {threshold:g} or more.</p>
+    the graph, and the explorer shows each name as written. {measured} A model pair joins a group at a match
+    probability of {threshold:g} or more.</p>
   </div>
 </header>
 <main class="ont-layout">

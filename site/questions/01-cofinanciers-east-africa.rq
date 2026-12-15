@@ -1,5 +1,5 @@
 # title: Who co-finances projects in East Africa?
-# note: Co-financier names exactly as each source writes them, so one organisation can appear under several names. The lab merges them only once it has measured its merge rules against hand-checked pairs.
+# note: Co-financier names exactly as each source writes them, so one organisation can appear under several names. The resolver's merges are measured but not applied; they are listed under Proposed merges.
 # reads: graph:vocab-geography
 PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
 PREFIX kgv: <https://mqcarim.github.io/kg-grounding-lab/vocab/>

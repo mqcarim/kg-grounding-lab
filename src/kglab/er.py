@@ -731,7 +731,7 @@ SampleMode = Literal["none", "new", "again", "topup"]
 GOLD_DIR = "gold"
 CANDIDATES = "candidates.jsonl"  # what the labeller sees
 DESIGN = "design.jsonl"  # each drawn pair's stratum and the stratum's size; never shown to the labeller
-LABELS = "labels.jsonl"  # the owner's labels, exported by the labelling tool
+LABELS = "labels.jsonl"  # the gold labels: the labelling tool's format (D-012: two AI models agreeing)
 
 
 class FrozenSampleError(RuntimeError):

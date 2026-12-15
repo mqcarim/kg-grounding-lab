@@ -215,6 +215,17 @@ equal by a test, which also requires a CHANGELOG entry.
     `ont/#NoSuchTerm` says that nothing has that name; the trace sheet's head has a rule under it.
   - Question VII's note said "per institution"; CQ03 sums per currency over every institution.
   - The merges page counts registry labels apart from publisher records ("1 record · 5 registry labels").
+- The entity-resolution gold set is labelled and scored (D-012, a post-hoc change to D-007 and D-010): two AI
+  models (Claude Sonnet 5.5 and Opus 5.5) labelled every pair blind to each other and to every score; where they
+  agree the label stands, where they differ the pair is unsure. They agree on 355 of 360 pairs (kappa 0.97). The
+  first 225 pairs held too few matches, so the top-up D-010 fixed drew 135 more. Headline: precision 1.000 (at
+  least 0.893 by the rule of three), recall 0.227 (95% interval 0.151 to 0.372). Both rounds, the key and the
+  report are in `data/er/gold/`.
+  - `er_eval.precision_floor`: a rule-of-three lower bound for precision, added after the first scores because
+    the bootstrap has nothing to resample when no false merge is seen.
+  - The merges page states the measured figures and that the pairs were labelled by AI models, not by hand; it
+    refuses a report that scores another sample than the one on disk. "Hand-checked" is gone from the explorer,
+    the question notes, the README and the guide.
 - Explorer, after an external review (round 7, ship test):
   - Question V asked which projects "closed" in 2022 or later, over five the World Bank lists as Active (one
     closes in 2027). It now asks which have a closing date in 2022 or later, and the note says a date after today
