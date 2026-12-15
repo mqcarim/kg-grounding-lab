@@ -252,6 +252,7 @@ try {
   await js(`document.querySelector('.question-list button[data-id="${first}"]').click()`);
   await until("document.querySelector('#table-wrap tbody tr') && document.querySelector('.badge')");
   await shot(`${report.profile}-answer`);
+  check(await js("document.querySelector('#table-wrap tbody tr').classList.contains('invite')"), "the first row does not invite a first trace");
   await js("document.querySelector('#table-wrap tbody tr').click()");
   const trace = await until(
     `(() => { const s = document.querySelector('#trace-body .sha'); const h = document.querySelector('#trace-body h3');
@@ -262,6 +263,11 @@ try {
   report.trace = trace;
   check(Boolean(trace.licence), "trace shows no licence");
   check(trace.facts > 0, "trace shows no facts from the file");
+  check(!(await js("document.querySelector('tr.invite')")), "the invitation stays after a trace was opened");
+  // a fixed file: the trace gives the command that fetches it from its publisher and hashes it
+  const command = await js("(() => { const c = document.querySelector('#trace-body .check-it code'); return c && c.textContent })()");
+  report.trace.check_it = command;
+  check(Boolean(command) && command.includes("bulk-data.iatistandard.org") && command.endsWith("| shasum -a 256"), `no fetch-and-hash command in the trace: ${command}`);
   await shot(`${report.profile}-trace`);
 
   // an aggregate row: numbers set as numbers, and a trace that lists every file the row rests on

@@ -80,6 +80,9 @@ equal by a test, which also requires a CHANGELOG entry.
 - Stored answers (`answers.json`, pinned in the manifest): the explorer answers its questions and traces their
   rows without WebAssembly, when the engine fails, or on request (`?precomputed`).
 - `kglab preview`: serves the built explorer on localhost as GitHub Pages does, `404.html` included.
+- Explorer trace, "Check it yourself": for a fixed file, the command that fetches it from its publisher and
+  hashes it, with a copy button. A live API response gets a note instead: it changes, so a fresh fetch
+  rarely hashes the same. Until a reader opens a trace once, the first row invites them to.
 - CI job "explorer": builds the site and checks it in headless Chrome (`site/tests/browser.mjs`) on a desktop and
   a phone profile. Each answer, trace, refusal and route, and the console, are checked.
 - CI job "pages": on a push to `main`, once every other job has passed, it publishes the site the explorer job

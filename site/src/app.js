@@ -192,6 +192,7 @@ function renderTable(result) {
     );
     body.append(tr);
   });
+  if (traceable && !traced()) body.querySelector("tr")?.classList.add("invite");
   if (traceable) {
     body.addEventListener("click", (e) => {
       if (e.target.closest("a")) return; // a link goes where it says; the row's trace is the rest of the row
@@ -219,14 +220,23 @@ function renderTable(result) {
   }
 }
 
+// Whether this reader has opened a trace before; until then the first row invites them to.
+function traced() {
+  try {
+    return localStorage.getItem("kglab-traced") === "1";
+  } catch {
+    return false;
+  }
+}
+
 function sourceHint(row, vars) {
   const graphs = graphsOf(row, vars);
   if (graphs.length === 1) {
     const parts = label(graphs[0]).split(" / ");
     const publisher = parts[0] === "iati" ? parts[1] : parts[0];
-    return [el("span", { class: "hint", text: `${publisher} · ${parts[parts.length - 1]} ` }), "→"];
+    return [el("span", { class: "hint", text: `${publisher} · ${parts[parts.length - 1]} ` }), el("span", { class: "arrow", text: "→" })];
   }
-  return [el("span", { class: "hint", text: `${fmtInt.format(graphs.length)} files ` }), "→"];
+  return [el("span", { class: "hint", text: `${fmtInt.format(graphs.length)} files ` }), el("span", { class: "arrow", text: "→" })];
 }
 
 function graphsOf(row, vars) {
@@ -468,6 +478,10 @@ function closeTrace() {
 
 async function openTrace(graphs, subjects) {
   const body = $("trace-body");
+  for (const tr of document.querySelectorAll("tr.invite")) tr.classList.remove("invite");
+  try {
+    localStorage.setItem("kglab-traced", "1");
+  } catch {}
   $("trace").hidden = false;
   document.querySelector(".layout").classList.add("tracing");
   if (graphs.length === 0) {
@@ -551,6 +565,39 @@ function sourceCard(p) {
       el("dt", { text: "Graph" }),
       el("dd", { class: "sha", text: shorten(p.g) }),
     ),
+    checkIt(p),
+  );
+}
+
+// The reader need not trust this page: the command fetches the file from its publisher and hashes it.
+function checkIt(p) {
+  const command = `curl -sL '${p.url.replaceAll("'", "'\\''")}' | shasum -a 256`;
+  const copy = el("button", { type: "button", class: "copy", text: "Copy" });
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(command);
+      copy.textContent = "Copied";
+    } catch {
+      copy.textContent = "Select and copy";
+    }
+    setTimeout(() => (copy.textContent = "Copy"), 1600);
+  });
+  const day = p.when.slice(0, 10);
+  if (new URL(p.url).search) {
+    // An API response changes whenever the publisher updates a project: a fresh fetch rarely hashes the same.
+    return el(
+      "details",
+      { class: "check-it" },
+      el("summary", { text: "Check it yourself" }),
+      el("p", { text: `This is a live API response, not a fixed file. The publisher updates it, so a fresh fetch usually hashes differently. The SHA-256 above names the bytes the build read on ${day}.` }),
+    );
+  }
+  return el(
+    "details",
+    { class: "check-it" },
+    el("summary", { text: "Check it yourself" }),
+    el("p", { text: `Fetch the file from its publisher and hash it. If the publisher still serves the bytes it served on ${day}, you get the SHA-256 above.` }),
+    el("div", { class: "command" }, el("code", { text: command }), copy),
   );
 }
 

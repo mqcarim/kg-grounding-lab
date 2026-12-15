@@ -334,6 +334,11 @@ td .lang { margin-left: 0.3rem; font: 0.75rem var(--mono); color: var(--faint); 
 td.trace-cell { width: 1%; white-space: nowrap; color: var(--accent); font: 0.76rem var(--mono); }
 th.trace-head { text-align: right; }
 td.trace-cell { text-align: right; }
+td.trace-cell .arrow { display: inline-block; }
+/* Until the reader opens a trace once, the first row says it can be opened. */
+tr.invite td.trace-cell .arrow { animation: nudge var(--arrive) var(--ease) 0.8s 4 alternate; }
+tr.invite td.trace-cell { font-weight: 600; }
+@keyframes nudge { to { transform: translateX(4px); } }
 .truncated { padding: 0.7rem 0.9rem; color: var(--mute); font-size: 0.85rem; }
 
 .empty {
@@ -385,6 +390,17 @@ td.trace-cell { text-align: right; }
 .source dl { display: grid; grid-template-columns: 6.2rem 1fr; gap: 0.35rem 0.7rem; margin: 0; font-size: 0.86rem; }
 .source dt { color: var(--faint); }
 .source dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+/* One disclosure arrow on every device (a flex summary loses the browser's own marker). */
+details > summary { list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary::before { content: "▸"; display: inline-block; margin-right: 0.5rem; color: var(--accent); transition: transform var(--quick) var(--ease); }
+details[open] > summary::before { transform: rotate(90deg); }
+.check-it { margin-top: 0.8rem; font-size: 0.84rem; }
+.check-it summary { cursor: pointer; color: var(--accent); }
+.check-it p { margin: 0.5rem 0; color: var(--mute); }
+.check-it .command { display: flex; gap: 0.5rem; align-items: flex-start; background: var(--bg-deep); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.5rem 0.6rem; }
+.check-it code { flex: 1; min-width: 0; font: 0.74rem/1.5 var(--mono); color: var(--ink); overflow-wrap: anywhere; }
+.copy { flex: none; background: transparent; color: var(--accent); border: 1px solid var(--accent); border-radius: 3px; padding: 0.1rem 0.5rem; font: 0.74rem var(--sans); cursor: pointer; }
 .sha { font: 0.76rem/1.45 var(--mono); color: var(--ink); }
 /* A SHA-256 always breaks into two rows of 32, at every width; a copy is still one string. */
 .sha.hash { max-width: 32ch; word-break: break-all; }
@@ -486,7 +502,8 @@ td.trace-cell { text-align: right; }
   .theme::after { content: ""; position: absolute; inset: -8px -4px; }
   summary .hint { display: none; }
   .close { min-width: 44px; min-height: 44px; }
-  .licence { position: relative; }
+  .licence, .copy { position: relative; }
+  .copy::after { content: ""; position: absolute; inset: -10px -6px; }
   .licence::after { content: ""; position: absolute; inset: -12px -6px; }
   details > summary { display: flex; align-items: center; }
   td { padding-top: 0.8rem; padding-bottom: 0.8rem; }
