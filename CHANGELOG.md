@@ -151,6 +151,18 @@ equal by a test, which also requires a CHANGELOG entry.
   - Decimals show their own digits, cut at six places, never rounded (0.005 no longer reads 0.01).
   - The title "Your own query, edited from …" no longer sticks to later queries; an empty box and a syntax
     error are said in words; a derived graph's trace says "graph", not "file", and shortens its activity.
+- Explorer, after an external review (round 3, interface):
+  - On a phone each answer row is a card, its column names beside its values, so no column hides off the side;
+    25 cards show before a "Show all N rows" button. The merges table does the same. Touch targets are 44 px,
+    measured in the browser check with touch emulated.
+  - The stored answers show while the engine loads, so a slow phone sees rows at once; they become
+    interactive when the engine is ready. The engine and the graph download in parallel.
+  - The three pages share a navigation bar; the ontology and merges pages get a find box; the chosen theme
+    follows to every page, and a light system with nothing saved opens Paper.
+  - The answer table is one tab stop with arrow keys inside it, and each row says what choosing it does. On a
+    phone the trace is a sheet that Back closes, keeping the question in the address.
+  - The faint text colour passes 4.5:1 in both themes; the trace header stays in view as the trace scrolls;
+    the 404 page matches the site.
 - The preview's content-type test now holds on every host: Ubuntu's tables agree with the site's own, so a
   mutant that dropped the site's table survived there.
 

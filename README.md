@@ -61,6 +61,9 @@ Python pipeline uses, answers SPARQL there, so no server answers your questions.
 - **Answers without the engine.** With no WebAssembly, or with `?precomputed` in the address (useful on a phone
   short of memory or data), the page shows the answers the build stored, pinned by SHA-256 in the manifest. It
   still hashes each one against the build's digest and still traces every row to its file.
+- **Rows first, on any screen.** The stored answer shows while the engine loads. On a phone each row is a card
+  with its column names, and the trace is a sheet that Back closes. The table is one tab stop with arrow keys
+  inside it. The ontology and merges pages have a find box, and the chosen theme follows to every page.
 - **Every IRI of the graph resolves.** `/id/...` and `/vocab/...` open the explorer's description of that resource,
   and `ont#Term` opens [the ontology page](https://mqcarim.github.io/kg-grounding-lab/ont/), with one anchor per
   class and property and its count in the graph.
