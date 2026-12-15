@@ -843,6 +843,8 @@ def test_siblings_need_names_of_one_length_differing_once() -> None:
     assert not er.siblings(f[0], f[1])  # one word each: nothing alike
     assert not er.siblings(f[2], f[3])  # two words differ
     assert not er.siblings(f[2], f[4])  # lengths differ
+    two = [record(n).features() for n in ("Water Board", "Power Board")]
+    assert er.siblings(two[0], two[1])  # two words, the shortest names that can be siblings
 
 
 @pytest.mark.parametrize(
@@ -1058,6 +1060,7 @@ def test_cli_er_evaluate(
         {"sample_id": er.CURRENT.sample_id, "pair_id": f"p{i}", "repeat": False, "label": "same"}
         for i in range(4)
     ]
+    labels[3] = {**labels[3], "label": "unsure"}  # merged, but the raters disagreed
     er.write_jsonl(gold / er.LABELS, labels)
     v1 = tmp_path / er.V1.folder  # version 1's sample is scored too, as itself
     er.write_jsonl(v1 / er.DESIGN, design[:2])
@@ -1068,6 +1071,8 @@ def test_cli_er_evaluate(
     out = capsys.readouterr().out
     assert "precision: 1.000" in out and "recall: 1.000" in out and "top-up due" in out
     assert out.index(er.V1.sample_id) < out.index(er.CURRENT.sample_id) and out.count("top-up due") == 1
+    bounds = "unsure counted as same, then as different: precision 1.000, 0.750; recall 1.000, 1.000"
+    assert bounds in out and out.count("unsure counted") == 1  # version 1's sample here has no unsure label
     report = json.loads((gold / "evaluation.json").read_text(encoding="utf-8"))
     assert report["pairs_labelled"] == 4 and report["sample_id"] == er.CURRENT.sample_id
     first = json.loads((v1 / "evaluation.json").read_text(encoding="utf-8"))

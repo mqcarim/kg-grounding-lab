@@ -1,11 +1,11 @@
 $ uv run pytest -q -p no:cacheprovider -p no:randomly tests/test_er_page.py
 mutate site-merges
-files src/kglab/er_page.py
-planted 5 edits from the list you wrote.
-killed    5. The check failed on a planted defect.
+files src/kglab/er_page.py (lines 143 to 151)
+planted 14 edits, every one this command can make here.
+killed    14. The check failed on a planted defect.
 survived  0. The check passed with the defect in place.
 invalid   0. The edit left code that does not parse, so it was not run.
-score     5 of 5 caught of the defects that ran, 100%.
+score     14 of 14 caught of the defects that ran, 100%.
 
 What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
 A count is about the defects planted and says nothing about the ones that were not.
@@ -13,8 +13,17 @@ Edits are single and come from a fixed list, so a defect that needs two is not m
 The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
 
 every defect
-  killed    src/kglab/er_page.py:84  edit: a report of a topped-up sample not yet labelled is shown. exit 1
-  killed    src/kglab/er_page.py:106  edit: false merges seen, yet the page says none was labelled wrong. exit 1
-  killed    src/kglab/er_page.py:120  edit: the page says the pairs were labelled by hand. exit 1
-  killed    src/kglab/er_page.py:79  edit: the measured figures are never shown. exit 1
-  killed    src/kglab/er_page.py:273  edit: the banner loses its warning. exit 1
+  killed    src/kglab/er_page.py:143  word: "labels" becomes "unsure". exit 1
+  killed    src/kglab/er_page.py:143  word: "labels" becomes "unsure_as_same". exit 1
+  killed    src/kglab/er_page.py:143  word: "labels" becomes "recall". exit 1
+  killed    src/kglab/er_page.py:144  word: "unsure" becomes "labels". exit 1
+  killed    src/kglab/er_page.py:144  word: "unsure" becomes "unsure_as_same". exit 1
+  killed    src/kglab/er_page.py:144  word: "unsure" becomes "recall". exit 1
+  killed    src/kglab/er_page.py:144  number: 0 becomes 1. exit 1
+  killed    src/kglab/er_page.py:144  number: 0 becomes 1. exit 1
+  killed    src/kglab/er_page.py:145  word: "unsure_as_same" becomes "labels". exit 1
+  killed    src/kglab/er_page.py:145  word: "unsure_as_same" becomes "unsure". exit 1
+  killed    src/kglab/er_page.py:145  word: "unsure_as_same" becomes "recall". exit 1
+  killed    src/kglab/er_page.py:147  word: "recall" becomes "labels". exit 1
+  killed    src/kglab/er_page.py:147  word: "recall" becomes "unsure". exit 1
+  killed    src/kglab/er_page.py:147  word: "recall" becomes "unsure_as_same". exit 1

@@ -1,25 +1,37 @@
 # made by 100x verify mutate
-# command: uv run pytest -q -p no:cacheprovider -p no:randomly tests/test_er.py -k "cluster or cannot or list or registry or domestic or chain"
-# defect: src/kglab/er.py:545 edit: two registry organisations may share a cluster
-# exit: 1
-# digest: 022c630f99fc851d
-FAIL  er-clusters. a planted defect made the check fail at src/kglab/er.py:545: edit: two registry organisations may share a cluster (exit 1)
-........................F...                                             [100%]
-================================== FAILURES ===================================
-____ test_registry_labels_start_together_and_two_organisations_never_merge ____
-
-    def test_registry_labels_start_together_and_two_organisations_never_merge() -> None:
-        afdb, afdb2 = registry("African Development Bank", "afdb"), registry("AfDB", "afdb")
-        adb = registry("Asian Development Bank", "adb")
-        x = record("African Development Bank (ADB)", roles=("cofinancier",))
-        found = er.clusters([afdb, afdb2, adb, x], [pair(x, afdb, 0.999), pair(x, adb, 0.99)])
-        assert together(found, afdb, afdb2, x)
->       assert not together(found, x, adb)  # the weaker pair is refused, not the stronger
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-E       AssertionError: assert not True
-E        +  where True = together({'r-96b10bc94cf54ebe': 'r-96b10bc94cf54ebe', 'r-9d6c13fad1ff8c41': 'r-96b10bc94cf54ebe', 'r-b284835d4573b66a': 'r-96b10bc94cf54ebe', 'r-fadfbab8bcddca80': 'r-96b10bc94cf54ebe'}, NameRecord(record_id='r-96b10bc94cf54ebe', source='world-bank', name='African Development Bank (ADB)', ref=None, country='KEN', roles=('cofinancier',), mentions=1, titles=('A project',), organisation=None), NameRecord(record_id='r-9d6c13fad1ff8c41', source='registry', name='Asian Development Bank', ref=None, country='any', roles=(), mentions=1, titles=('A project',), organisation='adb'))
-
-tests\test_er.py:419: AssertionError
+# command: uv run pytest -q -p no:cacheprovider -p no:randomly tests/test_er.py -k "cluster or cannot or list or registry or domestic or chain or sibling"
+# defect: src/kglab/er.py:574 arithmetic: - becomes +
+# exit: 2
+# digest: f9860f514dfe5f07
+FAIL  er-clusters. a planted defect made the check fail at src/kglab/er.py:574: arithmetic: - becomes + (exit 2)
+=================================== ERRORS ====================================
+______________________ ERROR collecting tests/test_er.py ______________________
+.venv\Lib\site-packages\_pytest\python.py:528: in importtestmodule
+    mod = import_path(
+.venv\Lib\site-packages\_pytest\pathlib.py:640: in import_path
+    importlib.import_module(module_name)
+..\..\..\..\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1331: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+.venv\Lib\site-packages\_pytest\assertion\rewrite.py:185: in exec_module
+    exec(co, module.__dict__)
+tests\test_er.py:17: in <module>
+    from kglab import cli, er, organisations, pipeline, serve
+src\kglab\cli.py:17: in <module>
+    from kglab import __version__, build, er, er_eval, organisations, paths, pipeline, serve, shacl, site, tables
+E     File "<project>\src\kglab\er.py", line 574
+E       def siblings(a: dict[str, Any], b: dict[str, Any]) +> bool:
+E                                                          ^
+E   SyntaxError: expected ':'
 =========================== short test summary info ===========================
-FAILED tests/test_er.py::test_registry_labels_start_together_and_two_organisations_never_merge
-1 failed, 27 passed, 72 deselected in 1.01s
+ERROR tests/test_er.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 1.15s

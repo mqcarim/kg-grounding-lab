@@ -212,6 +212,12 @@ def _er_evaluate() -> int:
             value, ci = head[metric], head["ci95"][metric]
             shown = "n/a" if value is None else f"{value:.3f}"
             print(f"  {metric}: {shown}" + ("" if ci is None else f" (95% CI {ci[0]:.3f}-{ci[1]:.3f})"))
+        if report["labels"]["unsure"]:
+            ways = ("same", "different")
+            bounds = [head[f"unsure_as_{way}"][m] for m in ("precision", "recall") for way in ways]
+            p_same, p_diff, r_same, r_diff = ("n/a" if v is None else f"{v:.3f}" for v in bounds)
+            print(f"  unsure counted as same, then as different: precision {p_same}, {p_diff}; "
+                  f"recall {r_same}, {r_diff}")  # fmt: skip
         print(f"  intra-rater kappa: {report['intra_rater']['kappa']}")
         if report["topup_due"] and sample == er.CURRENT:
             enough = f"{er_eval.ENOUGH_SAME} same or {er_eval.ENOUGH_DIFFERENT} different"

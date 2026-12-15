@@ -87,6 +87,9 @@ def join(
 
 
 def _decided(label: str, unsure: Unsure) -> str | None:
+    if unsure not in ("drop", "same", "different"):
+        msg = f"unsure labels are dropped, or counted as same or different, not {unsure!r}"
+        raise ValueError(msg)
     if label != "unsure":
         return label
     return None if unsure == "drop" else unsure
@@ -250,6 +253,9 @@ def evaluate(
             "ci95": bootstrap(items, resamples=resamples, **options),
             "recall_floor_rule_of_three": recall_floor(items, **options),
             "precision_floor_rule_of_three": precision_floor(items, **options),
+            # the same section with every unsure label counted one way, then the other (D-010)
+            "unsure_as_same": estimate(items, unsure="same", **options),
+            "unsure_as_different": estimate(items, unsure="different", **options),
         }
 
     return {

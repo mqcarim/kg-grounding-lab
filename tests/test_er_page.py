@@ -90,8 +90,14 @@ def test_the_page_says_nothing_is_applied_before_any_group(tmp_path: Path) -> No
     assert "script-src 'self';" in page and "unsafe-inline" not in page
 
 
-def _evaluation(
-    folder: Path, labelled: int = 225, fp: float = 0.0, sample: er.Sample = er.CURRENT, recall: float = 0.4
+def _evaluation(  # noqa: PLR0913, PLR0917 - one knob for each figure the banner states
+    folder: Path,
+    labelled: int = 225,
+    fp: float = 0.0,
+    sample: er.Sample = er.CURRENT,
+    recall: float = 0.4,
+    unsure: int = 0,
+    recall_if_same: float | None = None,
 ) -> None:
     head = {
         "precision": 1.0 if fp == 0 else 0.9,
@@ -99,9 +105,15 @@ def _evaluation(
         "fp": fp,
         "precision_floor_rule_of_three": 0.93,
         "ci95": {"precision": [0.8, 1.0], "recall": [recall - 0.15, recall + 0.2]},
+        "unsure_as_same": {"recall": recall if recall_if_same is None else recall_if_same},
     }
     drawn = 225 if sample == er.CURRENT else 360
-    report = {"pairs_drawn": drawn, "pairs_labelled": labelled, "headline_without_exact_names": head}
+    report = {
+        "pairs_drawn": drawn,
+        "pairs_labelled": labelled,
+        "labels": {"same": 100, "different": 116, "unsure": unsure},
+        "headline_without_exact_names": head,
+    }
     (folder / sample.folder).mkdir(exist_ok=True)
     (folder / sample.folder / "evaluation.json").write_text(json.dumps(report), encoding="utf-8")
 
@@ -117,6 +129,18 @@ def test_the_page_states_the_measured_figures_and_who_labelled(tmp_path: Path) -
     assert '<span class="num">40%</span> of the true matches' in banner
     assert '25%</span> to <span class="num">60%' in banner
     assert "not yet known" not in banner and "Version 1" not in banner
+    assert "disagreed" not in banner  # no unsure label, no bound to state
+    _evaluation(folder, unsure=9, recall_if_same=0.58)
+    banner = er_page.render(folder)
+    disagreed = (
+        'If the <span class="num">9</span> pairs the two models disagreed on are all the same organisation'
+    )
+    assert f'{disagreed}, it finds <span class="num">58%</span>.' in banner
+    path = folder / er.CURRENT.folder / "evaluation.json"
+    report = json.loads(path.read_text(encoding="utf-8"))
+    for counts in ({"same": 100}, None):  # a report written before labels were counted states no bound
+        path.write_text(json.dumps({**report, "labels": counts}), encoding="utf-8")
+        assert "disagreed" not in er_page.render(folder)
     _evaluation(folder, labelled=360, sample=er.V1, recall=0.23)
     banner = er_page.render(folder)
     assert 'Version 1 found <span class="num">23%</span> of the true matches' in banner
@@ -135,6 +159,12 @@ def test_figures_of_another_sample_are_refused(tmp_path: Path) -> None:
     _evaluation(folder)
     _evaluation(folder, labelled=300, sample=er.V1)  # version 1's figures are checked the same way
     with pytest.raises(er_page.ErPageError, match="300 of 360"):
+        er_page.render(folder)
+    _evaluation(folder, labelled=360, sample=er.V1)
+    path = folder / er.CURRENT.folder / "evaluation.json"
+    report = json.loads(path.read_text(encoding="utf-8"))
+    path.write_text(json.dumps({**report, "pairs_drawn": 200}), encoding="utf-8")  # every pair labelled, but
+    with pytest.raises(er_page.ErPageError, match="225 of 200"):  # of a sample drawn before a top-up
         er_page.render(folder)
 
 

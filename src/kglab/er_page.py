@@ -140,10 +140,19 @@ def _measured(report: dict[str, object] | None, pairs: object, first: dict[str, 
             f'its precision is <span class="num">{head["precision"]:.2f}</span>'
             f' (95% interval <span class="num">{plo:.2f}</span> to <span class="num">{phi:.2f}</span>)'
         )
+    labels = report.get("labels")
+    unsure = labels.get("unsure", 0) if isinstance(labels, dict) else 0
+    bound = head.get("unsure_as_same")
+    caveat = ""
+    if unsure and isinstance(bound, dict) and bound.get("recall") is not None:
+        caveat = (
+            f' If the <span class="num">{unsure}</span> pairs the two models disagreed on are all the same'
+            f' organisation, it finds <span class="num">{bound["recall"]:.0%}</span>.'
+        )
     return (
         f'Measured on <span class="num">{report["pairs_labelled"]}</span> pairs it was not built on, labelled'
         f' by two AI models, not by hand (<a href="{DECISIONS}">D-013</a>): {right}, and it finds'
-        f" {_finds(report)}, exact-name pairs left out.{before}"
+        f" {_finds(report)}, exact-name pairs left out.{caveat}{before}"
     )
 
 

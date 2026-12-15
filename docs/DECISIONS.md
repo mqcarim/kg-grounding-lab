@@ -565,6 +565,45 @@ sample that version 2's work never saw.
 **Limits.** The same as D-012: AI labels from one model family, not hand-checked. Version 1's sample, labels
 and scores stay as they were, as the record of version 1.
 
+**Results** (added 2026-12-15, after the holdout was labelled and scored; nothing above this line changed).
+Both criteria are **met**: headline precision **1.000** (at least 0.905 by the rule of three) and recall
+**0.728** (95% interval 0.628 to 0.842), from `data/er/gold-v2/evaluation.json`.
+
+| | Precision | Recall | F1 |
+|---|---|---|---|
+| Headline (exact names left out) | 1.000 | 0.728 (0.628 to 0.842) | 0.843 (0.771 to 0.914) |
+| All strata | 1.000 | 0.844 (0.775 to 0.913) | 0.915 (0.873 to 0.955) |
+| Scored strata only (recall given blocking) | 1.000 | 0.855 (0.784 to 0.926) | 0.922 (0.879 to 0.961) |
+| *Version 1, on its own sample (D-012)* | *1.000* | *0.227 (0.151 to 0.372)* | *0.370 (0.262 to 0.542)* |
+
+- *Labels.* The two rounds agree on 404 of the 413 distinct pairs (Cohen's kappa 0.95), and each model gave all
+  30 repeats the label it gave the first time (intra-rater kappa 1.0 for each; a model may remember its first
+  answer within a session, so this says little). The key holds 125 same, 279 different and 9 unsure pairs; no
+  top-up is due. Each round looked one fact up, as the guide allows: the World Bank's carbon funds (round 1)
+  and the 2015 renaming of Sri Lanka's Ministry of Economic Development (round 2).
+- *No false merge.* None of the 111 holdout pairs the resolver merges was labelled different, including all 60
+  pairs the new rules join. One of them is unsure: "International Finance Corporation" and its "Syndicated
+  Loan-Private" line.
+- *Misses.* 15 labelled pairs are the same organisation but not merged: 8 are Ethiopia's finance ministry under
+  its successive names (MoFED, MoFEC, MoF, written with and without the state), 4 are Sri Lankan ministries
+  renamed or merged, and 3 are a listing of two Pakistani utilities in the other order, "Kenya Electricity
+  Generation Company" against "Generating Company Limited", and Sindh's planning department written two ways.
+  They are reported, not fixed: version 2 is not tuned on its holdout.
+- *Unsure labels counted either way* (D-010). Counted as different, headline precision is 0.986 and recall
+  0.730; counted as same, precision 1.000 and recall **0.577, below the 0.60 target**. Two pairs carry most
+  of that fall because each stands for many: the World Bank's "Global Environment – Associated IBRD Fund"
+  against "… IDA Fund" (cannot-link stratum, about 37 pairs) and Sri Lanka's Ministry of Economic Development
+  against its 2015 successor (about 20 pairs). The criterion is the point estimate with unsure pairs left out,
+  as fixed above, so it is met; the bound is stated here and in the README so nobody reads more into it.
+- *Development against holdout.* On version 1's labels, which version 2 was built against, its headline
+  recall was 0.649; on the holdout it is 0.728. Both intervals hold both figures.
+- *Floors.* The rule-of-three recall floor is 0.031, as low as before, because 67,534 never-scored pairs that
+  share a word stand behind 30 labels, none of them the same organisation.
+
+**Added after the first holdout score (descriptive only).** The evaluation report printed the unsure bounds
+only over all strata. `er_eval.evaluate` now gives them for each section, the headline included, and `kglab er
+--evaluate` prints the headline's. No estimate, label or criterion changed.
+
 ## Proposed for the owner's decision (Phase 3 pre-registration)
 
 The figures below are the reviewer's original proposals. [EVAL_DESIGN.md](EVAL_DESIGN.md) develops them and

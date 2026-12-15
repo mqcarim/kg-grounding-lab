@@ -226,6 +226,22 @@ equal by a test, which also requires a CHANGELOG entry.
   - The merges page states the measured figures and that the pairs were labelled by AI models, not by hand; it
     refuses a report that scores another sample than the one on disk. "Hand-checked" is gone from the explorer,
     the question notes, the README and the guide.
+- Entity resolution version 2 (D-013), built because version 1 found only 23% of true matches, and measured on
+  a fresh holdout it never saw. Version 1's sample, labels and scores stay as its record.
+  - Canonical names (`er.canonical_name`): one key per state however it is written, legal forms, asides and
+    spellings dropped, a name inverted around its state put back. Rules join canonical twins, declared short
+    forms, and a ministry renamed within one country whose portfolio nests in the other's (`exact-name-2`, `canonical-name-2`, `short-form-2`,
+    `portfolio-2`); the model adds a word-subset level and the country, and sibling names never share a cluster.
+  - Pre-registered before the draw: precision at least 0.95 and recall at least 0.60 on the holdout's headline.
+    Holdout of 413 pairs plus 30 repeats (`data/er/gold-v2/`), labelled by Claude Sonnet 5.5 and Opus 5.5 as in
+    D-012; they agree on 404 of 413 pairs (kappa 0.95). Headline: precision 1.000 (at least 0.905 by the rule
+    of three), recall 0.728 (95% interval 0.628 to 0.842). Both targets met. With the 9 unsure pairs counted
+    as same, recall is 0.577; the D-013 entry and the merges page say so.
+  - `kglab er --evaluate` scores every sample with labels; each section of the report gives its own unsure
+    bounds (added after the first holdout score, descriptive only), and the command prints the headline's.
+    An unknown unsure mode is refused.
+  - The merges page states the holdout figures beside version 1's, the recall if every disputed pair is a
+    match, and each rule in words.
 - Explorer, after an external review (round 7, ship test):
   - Question V asked which projects "closed" in 2022 or later, over five the World Bank lists as Active (one
     closes in 2027). It now asks which have a closing date in 2022 or later, and the note says a date after today

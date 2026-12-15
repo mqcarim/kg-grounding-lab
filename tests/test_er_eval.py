@@ -237,6 +237,14 @@ def test_the_report() -> None:
     assert report["by_stratum"][er.UNSCORED_SIMILAR]["labelled"] == 4
     assert report["topup_due"]
     assert report["unsure_as_same"]["fn"] == pytest.approx(2 * 400 / 4)
+    bounds = report["headline_without_exact_names"]  # the unsure bounds of the headline itself
+    assert bounds["unsure_as_same"]["tp"] == pytest.approx(32)
+    assert bounds["unsure_as_same"]["fn"] == pytest.approx(200)
+    assert bounds["unsure_as_different"]["fn"] == pytest.approx(100)
+    assert report["all_strata"]["unsure_as_same"]["tp"] == pytest.approx(332)
+    items, _ = er_eval.join(design, labels, er.SAMPLE_ID)
+    with pytest.raises(ValueError, match="not 'maybe'"):
+        er_eval.estimate(items, unsure="maybe")  # type: ignore[arg-type]
     assert len(report["pr_curve"]) == len(er_eval.PR_WEIGHTS)
 
 

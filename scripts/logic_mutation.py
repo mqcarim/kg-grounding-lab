@@ -513,6 +513,24 @@ MUTANTS = [
     Mutant(EVAL, "return stratum != er.EXACT_STRATUM", "return True", T_EVAL),
     Mutant(EVAL, "return stratum not in er.UNSCORED", "return True", T_EVAL),
     Mutant(EVAL, ' or counts["different"] < ENOUGH_DIFFERENT', "", T_EVAL),
+    # unsure bounds in every section of the report (D-013 results), and an unknown mode refused
+    Mutant(
+        EVAL,
+        '"unsure_as_same": estimate(items, unsure="same", **options)',
+        '"unsure_as_same": estimate(items, unsure="same")',
+        T_EVAL,
+    ),
+    Mutant(
+        EVAL,
+        '"unsure_as_different": estimate(items, unsure="different", **options)',
+        '"unsure_as_different": estimate(items, unsure="same", **options)',
+        T_EVAL,
+    ),
+    Mutant(EVAL, '    if unsure not in ("drop", "same", "different"):', "    if False:", T_EVAL),
+    Mutant(CLI, '        if report["labels"]["unsure"]:', "        if False:", T_ER),
+    Mutant(CLI, '            ways = ("same", "different")', '            ways = ("different", "same")', T_ER),
+    Mutant(ER_PAGE, "    if unsure and isinstance(bound, dict)", "    if isinstance(bound, dict)", T_ER_PAGE),
+    Mutant(ER_PAGE, '{bound["recall"]:.0%}', '{head["recall"]:.0%}', T_ER_PAGE),
     Mutant(DIST, ' or fnmatch("/" + name, p)', "", ("tests/test_check_dist.py",)),
     Mutant(DIST, "if not any(fnmatch(n, g) for n in names)", "if False", ("tests/test_check_dist.py",)),
 ]

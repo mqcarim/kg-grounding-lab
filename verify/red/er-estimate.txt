@@ -1,31 +1,35 @@
 # made by 100x verify mutate
 # command: uv run pytest -q -p no:cacheprovider -p no:randomly tests/test_er_eval.py
-# defect: src/kglab/er_eval.py:193 edit: a stratum with a seen false merge still widens the precision floor
-# exit: 1
-# digest: 86044971f1548d18
-FAIL  er-estimate. a planted defect made the check fail at src/kglab/er_eval.py:193: edit: a stratum with a seen false merge still widens the precision floor (exit 1)
-................F........                                                [100%]
-================================== FAILURES ===================================
-_________________ test_the_rule_of_three_floor_for_precision __________________
-
-    def test_the_rule_of_three_floor_for_precision() -> None:
-        # A: 10 labelled, 5 merged and all right; B: 20 labelled, none merged
-        items = [item("A", 100, i < 5, "same") for i in range(10)]
-        items += [item("B", 1000, False, "different") for _ in range(20)]
-        assert er_eval.estimate(items)["precision"] == 1
-        # A's merges might hold 3 false ones among the 5 seen: 100 * 3 / 10 = 30 false merges in the frame
-        assert er_eval.precision_floor(items) == pytest.approx(50 / (50 + 30))
-        few = [item("A", 100, i < 2, "same") for i in range(10)]
-        assert er_eval.precision_floor(few) == pytest.approx(20 / (20 + 20))  # only 2 merged: at most both wrong
-        seen = [*items[:9], item("A", 100, True, "different")]
->       assert er_eval.precision_floor(seen) == pytest.approx(er_eval.estimate(seen)["precision"])
-E       assert 0.5555555555555556 == 0.8333333333333334 � 8.3e-07
-E         
-E         comparison failed
-E         Obtained: 0.5555555555555556
-E         Expected: 0.8333333333333334 � 8.3e-07
-
-tests\test_er_eval.py:169: AssertionError
+# defect: src/kglab/er_eval.py:89 arithmetic: - becomes +
+# exit: 2
+# digest: 04af589931e9a941
+FAIL  er-estimate. a planted defect made the check fail at src/kglab/er_eval.py:89: arithmetic: - becomes + (exit 2)
+=================================== ERRORS ====================================
+___________________ ERROR collecting tests/test_er_eval.py ____________________
+.venv\Lib\site-packages\_pytest\python.py:528: in importtestmodule
+    mod = import_path(
+.venv\Lib\site-packages\_pytest\pathlib.py:640: in import_path
+    importlib.import_module(module_name)
+..\..\..\..\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\importlib\__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen importlib._bootstrap>:1387: in _gcd_import
+    ???
+<frozen importlib._bootstrap>:1360: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1331: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:935: in _load_unlocked
+    ???
+.venv\Lib\site-packages\_pytest\assertion\rewrite.py:185: in exec_module
+    exec(co, module.__dict__)
+tests\test_er_eval.py:11: in <module>
+    from kglab import er, er_eval
+E     File "<project>\src\kglab\er_eval.py", line 89
+E       def _decided(label: str, unsure: Unsure) +> str | None:
+E                                                ^
+E   SyntaxError: expected ':'
 =========================== short test summary info ===========================
-FAILED tests/test_er_eval.py::test_the_rule_of_three_floor_for_precision - as...
-1 failed, 24 passed in 0.48s
+ERROR tests/test_er_eval.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.36s

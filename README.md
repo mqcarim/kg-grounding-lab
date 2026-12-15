@@ -25,7 +25,7 @@ test questions; until then it is a proposal ([docs/EVAL_DESIGN.md](docs/EVAL_DES
 |---|---|---|
 | 0 | Sources, licences, data policy | Done: [DATA_SOURCES.md](DATA_SOURCES.md), [decisions D-001 to D-005](docs/DECISIONS.md) |
 | 1 | Ontology, SHACL shapes, rules, regression suite | Done: ontology 0.2.0, [docs/ONTOLOGY.md](docs/ONTOLOGY.md) |
-| 2 | Ingestion, entity resolution, SKOS enrichment, document chunks, store | In progress: fetch, normalise, graph build, validation, store and SPARQL endpoint done ([D-009](docs/DECISIONS.md)); entity-resolution model, gold sample, AI labels and evaluation done ([D-010, D-012](docs/DECISIONS.md)): precision 1.000, recall 0.23; version 2 pre-registered with a fresh holdout ([D-013](docs/DECISIONS.md)), being labelled; enrichment and chunks next |
+| 2 | Ingestion, entity resolution, SKOS enrichment, document chunks, store | In progress: fetch, normalise, graph build, validation, store and SPARQL endpoint done ([D-009](docs/DECISIONS.md)); entity resolution done: version 2 met its pre-registered targets on a fresh holdout, precision 1.000 and recall 0.73 (version 1: 0.23) ([D-010, D-012, D-013](docs/DECISIONS.md)); enrichment and chunks next |
 | 3 | Pre-registered question set and acceptance criteria | Not started; draft design in [docs/EVAL_DESIGN.md](docs/EVAL_DESIGN.md) |
 | 4 | The three arms, across local and API models | Not started |
 | 5 | Metrics, scorecard, methodology | Not started |
@@ -131,7 +131,7 @@ node site/tests/engines.mjs --dir _site         # Firefox and WebKit (npx playwr
 
 **Limits.** The page is a snapshot of the committed build, not a live view. Co-financier, borrower and most
 implementer names appear as each source writes them: the resolver's merges are measured, on pairs labelled by two
-AI models, and listed as proposals, not applied ([D-010, D-012](docs/DECISIONS.md)). GitHub Pages cannot rewrite paths, so an IRI reaches its
+AI models, and listed as proposals, not applied ([D-010, D-012, D-013](docs/DECISIONS.md)). GitHub Pages cannot rewrite paths, so an IRI reaches its
 description through `404.html`. A linked-data client that asks for RDF by content negotiation therefore gets a 404;
 the RDF is in `graph.nq.gz` and [`ontology/`](ontology/). The decision record is
 [D-011](docs/DECISIONS.md).
@@ -171,41 +171,52 @@ builder did not store; CI rebuilds the graph on Ubuntu and Windows and fails if 
 ## Entity resolution
 
 The publishers name the same organisation in many ways, and different organisations alike. `kglab er` decides
-which of the 953 distinct names left after the exact rules belong together, and the gold set measures how well
-it does ([D-010](docs/DECISIONS.md)).
+which of the 953 distinct names left after the exact rules belong together, and two gold sets measure how well
+it does ([D-010](docs/DECISIONS.md), [D-013](docs/DECISIONS.md)).
 
 ```mermaid
 flowchart LR
     M["953 name records<br/>(2,080 mentions)"]
-    X["Exact names<br/>265 pairs"]
-    S["Splink model<br/>2,464 scored pairs<br/>check_model"]
-    C{"Clusters at p ≥ 0.95<br/>registry · cannot-link · lists"}
-    F["Frame: 71,757 pairs<br/>in 9 strata"]
-    G["Gold sample<br/>360 pairs + 30 repeats<br/>no scores shown"]
-    L["Two AI labellers<br/>agree: label · differ: unsure<br/>(D-012)"]
+    N["Canonical names<br/>state · legal form · spelling"]
+    X["Rules<br/>265 exact + 233 canonical,<br/>short-form, portfolio pairs"]
+    S["Splink model<br/>2,289 scored pairs<br/>check_model"]
+    C{"Clusters at p ≥ 0.95<br/>registry · cannot-link ·<br/>lists · siblings"}
+    F["Frame: 71,771 pairs<br/>in 9 strata"]
+    G["Holdout<br/>413 pairs + 30 repeats<br/>never seen in development"]
+    L["Two AI labellers<br/>agree: label · differ: unsure"]
     E["kglab er --evaluate<br/>weighted P · R · F1<br/>bootstrap CIs · kappa"]
 
-    M --> X --> C
-    M --> S --> C
-    C -->|"753 clusters"| F
+    M --> N --> X --> C
+    N --> S --> C
+    C -->|"688 clusters"| F
     F -->|"stratified, seeded,<br/>frozen"| G
     G --> L --> E
     C -.->|"prediction frozen<br/>at draw time"| E
 ```
 
-- **Model.** Fellegi-Sunter (Splink 5) on the core name, short forms and IATI references. EM runs only on
-  blocks where true matches are common, and the run fails if the fitted Bayes factors are not ranked: the first
-  fit was degenerate and was caught by review before any label.
-- **Rules no score can break.** Two registry organisations, or domestic public bodies of two countries, never
-  share a cluster; a name that lists several bodies joins only its exact twins.
-- **Measurement, not tuning.** The threshold was fixed before labelling. A stratified sample of 360 pairs was
-  labelled by two AI models (Claude Sonnet 5.5 and Opus 5.5), not by hand, each blind to the other and to every
-  score, following the [labelling guide](docs/LABELLING_GUIDE.md); where they differ the pair counts as unsure
-  ([D-012](docs/DECISIONS.md)). They agree on 355 of 360 pairs (kappa 0.97). Each label is weighted by its
-  stratum, so the estimates cover all 71,757 pairs, with the exact-name pairs left out of the headline.
-- **Result.** No merge the resolver proposes was labelled wrong (precision 1.000; at least 0.893 by the rule of
-  three), but it finds only 23% of the true matches (95% interval 15% to 37%): it is cautious. The merges stay
-  [proposals](https://mqcarim.github.io/kg-grounding-lab/er/), not applied to the graph.
+- **Names first.** Each name is reduced to a canonical form: the state behind "Government of Uzbekistan", "The
+  Republic of Uzbekistan" and "UZBEKISTAN SOVEREIGN" is one; legal forms and a "formerly …" aside are dropped, and short
+  spellings ("Govt.", "Co.") written out. Rules join names whose canonical forms are equal, a declared short form and its
+  name ("Nepal Electricity Authority (NEA)"), and a ministry renamed within one country whose portfolio
+  nests in the other's ("Ministry of Water" and "Ministry of Water and Irrigation"); the model scores the rest.
+- **Model.** Fellegi-Sunter (Splink 5) on the canonical name, whether every word of the shorter name is in the
+  longer, short forms, IATI references and country. EM runs only on blocks where true matches are common, and
+  the run fails if the fitted Bayes factors are not ranked.
+- **Rules no score can break.** Two registry organisations, domestic public bodies of two countries, or sibling
+  names ("NUR Sherabad Solar PV" and "NUR Samarkand Solar PV") never share a cluster; a name that lists several
+  bodies joins only its canonical twins.
+- **Measurement, not tuning.** Version 1 found only 23% of the true matches ([D-012](docs/DECISIONS.md)), so
+  version 2 was built against version 1's 360 labelled pairs, and then frozen, with its targets fixed in
+  writing (precision at least 0.95, recall at least 0.60), before a fresh holdout of 413 pairs was drawn
+  ([D-013](docs/DECISIONS.md)). Two AI models (Claude Sonnet 5.5 and Opus 5.5) labelled it, not a person, each
+  blind to the other and to every score, following the [labelling guide](docs/LABELLING_GUIDE.md); where they
+  differ the pair counts as unsure. They agree on 404 of 413 pairs (kappa 0.95). Each label is weighted by its
+  stratum, so the estimates cover all 71,771 pairs, with the exact-name pairs left out of the headline.
+- **Result: both targets met.** On the holdout no merge the resolver proposes was labelled wrong (precision
+  1.000; at least 0.905 by the rule of three), and it finds 73% of the true matches (95% interval 63% to 84%),
+  up from 23%. Counted against it, the 9 pairs the models disagreed on would bring recall to 58%. Most of the
+  15 labelled misses are ministries renamed over the years (8 of them Ethiopia's finance ministry). The merges
+  stay [proposals](https://mqcarim.github.io/kg-grounding-lab/er/), not applied to the graph.
 
 ## Quick start
 
@@ -255,7 +266,7 @@ Every pull request and every push to `main` runs these in CI ([`.github/workflow
 | Graph | `kglab all --offline` on Ubuntu and Windows: the full graph passes SHACL, and its N-Quads hash and counts match the committed build report |
 | Ontology | OWL 2 DL profile and the ROBOT quality report |
 | Shape mutation | Every SHACL constraint, deleted, weakened or inverted, is caught by a test case |
-| Logic mutation | 256 hand-written mutants of the validator, materialiser, store, command line, fetcher, raw cache, normalisers, privacy filter, organisation registry, graph builder, pipeline, SPARQL endpoint, entity resolution, its evaluator, the explorer's build, its SPARQL guard, term writer and digest, and the distribution check are all caught |
+| Logic mutation | 263 hand-written mutants of the validator, materialiser, store, command line, fetcher, raw cache, normalisers, privacy filter, organisation registry, graph builder, pipeline, SPARQL endpoint, entity resolution, its evaluator, the explorer's build, its SPARQL guard, term writer and digest, and the distribution check are all caught |
 | Package | The wheel carries the ontology and validates without a checkout; the source distribution holds nothing private |
 | Explorer | `kglab site`, then headless Chrome on a desktop and a phone profile, then Firefox and WebKit (iPhone): every answer matches the build's digest, a trace shows source, licence and SHA-256, updates and `SERVICE` are refused, IRIs resolve, the console stays clean |
 | Secrets | gitleaks over the full history |
