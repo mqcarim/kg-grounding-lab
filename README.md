@@ -87,8 +87,11 @@ full store, counted with `uv run kglab query --file tests/cq/<file>` on 2026-12-
 | 11 | an approval date IATI does not report | 0, by design (false premise; names a fixture record) | not yet |
 | 12 | what a property means | 1 | [the ontology page](https://mqcarim.github.io/kg-grounding-lab/ont/) |
 
-The explorer is tested in Chrome only (headless, on a desktop and an emulated phone profile, in CI). Firefox and
-Safari are not tested yet. It needs module workers and `DecompressionStream`. Measured in headless Chrome on
+CI tests the explorer in three browser engines. Chrome (headless, desktop and an emulated phone profile) gets the
+full check. Firefox (desktop) and WebKit, Safari's engine, emulating an iPhone with touch, get the core check
+through Playwright: every answer, a trace with licence and SHA-256, Back on the trace sheet, the refusals, a query
+of one's own and a clean console. WebKit on Linux is close to Safari, not Safari; no real iPhone is in the loop.
+The page needs module workers and `DecompressionStream`. Measured in headless Chrome on
 2026-12-14: on a 1440x900 desktop the page is ready in 0.88 s and the engine holds 313 MB of WebAssembly
 memory; the page's own tab uses more (one 124,237-row answer added 131 MB of JavaScript heap). On the phone
 profile (390x844, CPU slowed 4x, 20 Mbit/s) it was ready in 1.04 s, but that is not a phone measurement: the
@@ -119,6 +122,7 @@ uv run kglab all --offline                      # the graph
 uv run kglab site                               # writes _site/ (two builds are byte-identical)
 uv run kglab preview                            # http://127.0.0.1:8000/, served as GitHub Pages serves it
 node site/tests/browser.mjs --dir _site --phone # headless Chrome: every answer, trace, refusal and route
+node site/tests/engines.mjs --dir _site         # Firefox and WebKit (npx playwright install firefox webkit)
 ```
 
 **Limits.** The page is a snapshot of the committed build, not a live view. Co-financier, borrower and most
@@ -245,7 +249,7 @@ Every pull request and every push to `main` runs these in CI ([`.github/workflow
 | Shape mutation | Every SHACL constraint, deleted, weakened or inverted, is caught by a test case |
 | Logic mutation | 220 hand-written mutants of the validator, materialiser, store, command line, fetcher, raw cache, normalisers, privacy filter, organisation registry, graph builder, pipeline, SPARQL endpoint, entity resolution, its evaluator, the explorer's build, its SPARQL guard, term writer and digest, and the distribution check are all caught |
 | Package | The wheel carries the ontology and validates without a checkout; the source distribution holds nothing private |
-| Explorer | `kglab site`, then headless Chrome on a desktop and a phone profile: every answer matches the build's digest, a trace shows source, licence and SHA-256, updates and `SERVICE` are refused, IRIs resolve, the console stays clean |
+| Explorer | `kglab site`, then headless Chrome on a desktop and a phone profile, then Firefox and WebKit (iPhone): every answer matches the build's digest, a trace shows source, licence and SHA-256, updates and `SERVICE` are refused, IRIs resolve, the console stays clean |
 | Secrets | gitleaks over the full history |
 
 ## Repository map

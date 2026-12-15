@@ -320,3 +320,12 @@ ts	id	event	commit	hash	note	result
 2026-12-15T08:14:06Z	build-graph	run	7a0fee8	cbfd329af6440b23	exit 0, 16.7 s	holds
 2026-12-15T08:14:23Z	pipeline-gate	run	7a0fee8	82726a15ca35f8ef	exit 0, 203.9 s	holds
 2026-12-15T08:17:47Z	dist-clean	run	7a0fee8	47d389a1af25b688	exit 0, 1.5 s	holds
+2026-12-15T11:51:05Z	site-engines	add	63b080c	7da9aabdecbe6ceb	in Firefox (desktop) and WebKit as an iPhone with touch, the page reaches ready within 90 s and holds every quad, every question gives the build's stored answer, a row traces to a file with a 64-hex SHA-256 and a licence, Back closes the phone's trace sheet, Escape closes the desktop trace, SERVICE and INSERT are refused, a query of one's own answers, and the console stays clean	unchecked
+2026-12-15T11:51:06Z	site-engines	run	63b080c	7da9aabdecbe6ceb	exit 0, 18.5 s	holds
+2026-12-15T11:51:55Z	site-engines	run	63b080c	7da9aabdecbe6ceb	exit 0, 18.8 s	holds
+2026-12-15T11:56:20Z	site-engines	mutate	63b080c	7da9aabdecbe6ceb	killed 4, survived 8, invalid 0. 12 planted of 3978 possible, seed 1. Report in verify/mutation/site-engines.txt	killed 4 of 12
+2026-12-15T11:57:06Z	site-engines	run	63b080c	7da9aabdecbe6ceb	exit 0, 20.9 s	holds
+2026-12-15T12:01:41Z	site-engines	mutate	63b080c	7da9aabdecbe6ceb	killed 7, survived 5, invalid 0. 12 planted of 3978 possible, seed 1. Report in verify/mutation/site-engines.txt	killed 7 of 12
+2026-12-15T12:02:11Z	site-engines	run	63b080c	7da9aabdecbe6ceb	exit 0, 21.4 s	holds
+2026-12-15T12:06:46Z	site-engines	mutate	63b080c	7da9aabdecbe6ceb	killed 8, survived 4, invalid 0. 12 planted of 3978 possible, seed 1. Report in verify/mutation/site-engines.txt	killed 8 of 12
+2026-12-15T12:06:54Z	site-engines	sync	63b080c	7da9aabdecbe6ceb	8 of 12 planted defects caught; the 4 survivors swap a tag (button/span to an unknown element) in Stop, Next 500 rows and the loading line, keeping text, class and click, so no user action differs; only an accessibility-tree check would see them	holds

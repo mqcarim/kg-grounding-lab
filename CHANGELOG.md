@@ -198,6 +198,10 @@ equal by a test, which also requires a CHANGELOG entry.
   - The merges page counts records and distinct names apart ("3 records · 2 distinct names"); a record is one
     name as one publisher writes it.
   - The README's picture is retaken from the current build.
+- The explorer is tested in Firefox (desktop) and in WebKit, Safari's engine, as an iPhone with touch
+  (`site/tests/engines.mjs`, Playwright 1.66.0 pinned by the site's lockfile, run in CI). Both give every
+  stored answer, a trace with licence and SHA-256, the refusals and a clean console. The test passes
+  functions, never strings, because the page's Content-Security-Policy refuses `eval`.
 - A mutant that dropped the sorting and de-duplication of SHACL results survived about one harness run in
   three, because pySHACL's order follows hashing. A test now feeds the validator a fixed results graph with a
   repeat and a reverse order, so the mutant dies on every run.

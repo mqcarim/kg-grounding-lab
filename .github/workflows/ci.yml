@@ -101,7 +101,7 @@ jobs:
           if-no-files-found: ignore
 
   explorer:
-    name: explorer (kglab site, checked in headless Chrome)
+    name: explorer (kglab site, checked in Chrome, Firefox and WebKit)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -130,6 +130,11 @@ jobs:
         run: node site/tests/browser.mjs --dir _site --shots shots
       - name: the same on a phone profile (390x844, 4x slower CPU, 20 Mbit/s)
         run: node site/tests/browser.mjs --dir _site --phone --shots shots
+      - name: install Firefox and WebKit (Safari's engine) at the versions the lockfile's Playwright pins
+        run: npx --no-install playwright install --with-deps firefox webkit
+        working-directory: site
+      - name: the same answers, trace and refusals in Firefox (desktop) and WebKit (iPhone, touch)
+        run: node site/tests/engines.mjs --dir _site --shots shots
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
