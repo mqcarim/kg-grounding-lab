@@ -93,6 +93,8 @@ T_MAT = "tests/test_materialise.py"
 MUTANTS = [
     # ---------------------------------------------------------------- the explorer: kglab site
     Mutant(SITE, 'if digest != report.get("kg_nquads_sha256"):', "if False:", T_SITE),
+    Mutant(SITE, "for row in result]", "for row in result if False]", T_SITE),
+    Mutant(SITE, 'REGEX(STR(?o), "^[-=+@', 'REGEX(STR(?o), "^[=', T_SITE),
     Mutant(SITE, 'if quads != report.get("store_quads"):', "if False:", T_SITE),
     Mutant(SITE, "    if not kg.is_file():", "    if False:", T_SITE),
     Mutant(SITE, 'if store_sha != report.get("store_nquads_sha256"):', "if False:", T_SITE),
@@ -176,7 +178,8 @@ MUTANTS = [
     Mutant(JS_TERMS, "c <= 0x1f || c === 0x7f", "c <= 0x1f", T_PARITY),
     Mutant(JS_TERMS, ".toString(16).toUpperCase()", ".toString(16)", T_PARITY),
     Mutant(JS_TERMS, "d === XSD_STRING ? quoted(b.value)", "false ? quoted(b.value)", T_PARITY),
-    Mutant(JS_CANON, 'vars[i] === "graphs"', 'vars[i] === "graph"', T_PARITY),
+    Mutant(JS_CANON, 'if (vars[i] === "graphs" && cell.k', 'if (vars[i] === "graph" && cell.k', T_PARITY),
+    Mutant(JS_CANON, 'if (t && vars[i] === "graphs"', 'if (t && vars[i] === "graph"', T_PARITY),
     Mutant(JS_CANON, "return lines.sort(byCodePoint);", "return lines.sort();", T_PARITY),
     Mutant(JS_CANON, 'if (!cell) return "";', 'if (!cell) return "null";', T_PARITY),
     # ---------------------------------------------------------------- validation and the report
@@ -371,6 +374,7 @@ MUTANTS = [
     Mutant(SERVE, "return ox.Store.read_only(str(store_dir))", "return ox.Store(str(store_dir))", T_SERVE),
     Mutant(SERVE, "use_default_graph_as_union=True", "use_default_graph_as_union=False", T_SERVE),
     Mutant(SERVE, 'if "update" in params:', "if False:", T_SERVE),
+    Mutant(SERVE, 'sorted(row[i].split(" "))', 'row[i].split(" ")', T_PARITY),
     Mutant(SERVE, "if length > MAX_BODY:", "if False:", T_SERVE),
     Mutant(SERVE, "if uses_service(text):", "if False:", T_SERVE),
     Mutant(SERVE, "for t in (text, _ESCAPE.sub(_decode, text))", "for t in (text,)", T_SERVE),

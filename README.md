@@ -56,7 +56,8 @@ Python pipeline uses, answers SPARQL there, so no server answers your questions.
   before the engine sees them, so the page never writes and never reaches the network. A prefix the page prints
   (`kgl:`, `dct:`, `prov:` …) is declared for you if the query leaves it out, and the page says so. The query is
   kept in the address (`#own=…`), so it can be sent or bookmarked, and "Download CSV" saves every row, not only
-  the 500 on screen.
+  the 500 on screen, as the same bytes `kglab query` writes. The build refuses a stored value a spreadsheet would
+  run as a formula; the CSV of your own query holds what the engine returns.
 - **The merges the resolver proposes, shown as proposals.** [A page](https://mqcarim.github.io/kg-grounding-lab/er/)
   lists the 107 groups of organisation names the resolver would merge. Each group shows the names as written and
   the evidence that joined them: registry labels, exact names or the model's score. None is applied until the

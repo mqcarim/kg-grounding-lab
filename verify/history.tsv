@@ -354,3 +354,40 @@ ts	id	event	commit	hash	note	result
 2026-12-15T12:48:17Z	site-offline	sync	bc2491d	438e503d1bd44757	round 6 changed sparql.js by adding undeclaredPrefixes, withKnownPrefixes and starOrder; the refusal and FROM functions are unchanged and the check passes	holds
 2026-12-15T12:48:18Z	site-reads	sync	bc2491d	adcfe01fef467585	round 6 changed app.js; what a question reads and how the trace lists it are unchanged, and the check passes	holds
 2026-12-15T12:51:45Z	trace-truth	mutate	bc2491d	f0ad1aa3fd666172	killed 5, survived 0, invalid 0. 5 planted. Report in verify/mutation/trace-truth.txt	killed 5 of 5
+2026-12-15T13:27:26Z	site-answers	amend	4358be3	9bf2ce957c81cbdc	was {"property":"for each published question the manifest holds the SHA-256 of pyoxigraph's canonical rows; the page's terms.js and canon.js reduce the same rows to the same lines and digest (row order, graph-list order and code-point sorting included); and the page's pinned WebAssembly engine answers all twelve competency questions and the explorer's six on the same quads with that same digest","covers":"src/kglab/site.py,site/src/canon.js,site/src/terms.js","command":"uv run pytest -q -p no:cacheprovider -p no:randomly tests/test_site.py tests/test_site_parity.py -k \"canonical or answer or lines or quoted or json or digest or iri or term or cell\"","level":"sampled"} evidence: round 7 F3: the page's Download CSV moved into canon.js and kglab query now writes the same bytes through serve.answer_csv	unchecked
+2026-12-15T13:27:27Z	site-folder	amend	4358be3	7f4b2a4709c13fee	was {"property":"two builds from the same inputs write byte-identical files (sorted N-Quads, gzip without timestamp), and the output folder is deleted only when its manifest says kglab site made it","covers":"src/kglab/site.py","command":"uv run pytest -q -p no:cacheprovider -p no:randomly tests/test_site.py -k \"whole or folder or dump or compression\"","level":"sampled"} evidence: round 7 F5: the build refuses a stored text value that a spreadsheet would run from the downloaded CSV	unchecked
+2026-12-15T13:27:55Z	site-folder	mutate	4358be3	7f4b2a4709c13fee	killed 2, survived 0, invalid 0. 2 planted. Report in verify/mutation/site-folder.txt	killed 2 of 2
+2026-12-15T13:28:37Z	site-answers	mutate	4358be3	9bf2ce957c81cbdc	killed 2, survived 2, invalid 0. 4 planted. Report in verify/mutation/site-answers.txt	killed 2 of 4
+2026-12-15T13:29:27Z	site-answers	mutate	4358be3	9bf2ce957c81cbdc	killed 4, survived 0, invalid 0. 4 planted. Report in verify/mutation/site-answers.txt	killed 4 of 4
+2026-12-15T13:29:35Z	site-answers	run	4358be3	9bf2ce957c81cbdc	exit 0, 4.2 s	holds
+2026-12-15T13:29:39Z	site-folder	run	4358be3	7f4b2a4709c13fee	exit 0, 2.4 s	holds
+2026-12-15T13:29:42Z	site-graph-pin	run	4358be3	7f4b2a4709c13fee	exit 0, 2.1 s	holds
+2026-12-15T13:29:45Z	site-traceable	run	4358be3	a5df11fa30d25280	exit 0, 1.7 s	holds
+2026-12-15T13:29:47Z	site-offline	run	4358be3	fcf72eb470e7a15c	exit 0, 1.7 s	holds
+2026-12-15T13:29:49Z	site-live	run	4358be3	90c833868885f779	exit 0, 22.2 s	holds
+2026-12-15T13:30:11Z	site-iris	run	4358be3	0d7c66f996dee123	exit 0, 2.1 s	holds
+2026-12-15T13:30:14Z	site-stored	run	4358be3	7f4b2a4709c13fee	exit 0, 3 s	holds
+2026-12-15T13:30:17Z	trace-truth	run	4358be3	2e54dae5015f1c53	exit 0, 50.5 s	holds
+2026-12-15T13:31:08Z	site-reads	run	4358be3	a5df11fa30d25280	exit 0, 2 s	holds
+2026-12-15T13:31:11Z	cli-exits	run	4358be3	a687079c4865217d	exit 0, 6.9 s	holds
+2026-12-15T13:31:18Z	site-engines	run	4358be3	90c833868885f779	exit 0, 22.4 s	holds
+2026-12-15T13:31:54Z	site-graph-pin	sync	4358be3	7f4b2a4709c13fee	site.py gained check_no_formulas (a refusal run after check_graph); nothing this property states moved	holds
+2026-12-15T13:31:55Z	site-stored	sync	4358be3	7f4b2a4709c13fee	site.py gained check_no_formulas (a refusal run after check_graph); nothing this property states moved	holds
+2026-12-15T13:31:56Z	site-iris	sync	4358be3	0d7c66f996dee123	site.py gained check_no_formulas (a refusal run after check_graph); nothing this property states moved; ontology_page.py unchanged	holds
+2026-12-15T13:31:56Z	trace-truth	sync	4358be3	2e54dae5015f1c53	site.py gained check_no_formulas (a refusal run after check_graph); nothing this property states moved	holds
+2026-12-15T13:31:57Z	site-traceable	sync	4358be3	a5df11fa30d25280	site.py gained check_no_formulas (a refusal run after check_graph); nothing this property states moved; question V's title and note now say a closing date in 2022 or later, actual or planned; its query is unchanged	holds
+2026-12-15T13:31:57Z	site-reads	sync	4358be3	a5df11fa30d25280	site.py gained check_no_formulas (a refusal run after check_graph); nothing this property states moved; question V's title and note now say a closing date in 2022 or later, actual or planned; its query is unchanged	holds
+2026-12-15T13:31:58Z	site-offline	sync	4358be3	fcf72eb470e7a15c	serve.py gained answer_csv, which sorts a CSV answer's graphs cell; the refusal of SERVICE, FROM and updates is unchanged and sparql.js is unchanged	holds
+2026-12-15T13:31:58Z	cli-exits	sync	4358be3	a687079c4865217d	kglab query passes a CSV answer through serve.answer_csv before writing it; every exit code and message is unchanged	holds
+2026-12-15T13:31:58Z	site-live	sync	4358be3	90c833868885f779	app.js imports toCsv from canon.js; style.css: touch links pass taps to the row, the tablet hint shows until a trace opens, short-landscape heading hidden, nav fits 280 px, download button and wide-screen sizes	holds
+2026-12-15T13:31:59Z	site-engines	sync	4358be3	90c833868885f779	app.js imports toCsv from canon.js; style.css: touch links pass taps to the row, the tablet hint shows until a trace opens, short-landscape heading hidden, nav fits 280 px, download button and wide-screen sizes	holds
+2026-12-15T13:32:02Z	site-graph-pin	run	4358be3	7f4b2a4709c13fee	exit 0, 2.2 s	holds
+2026-12-15T13:32:05Z	site-stored	run	4358be3	7f4b2a4709c13fee	exit 0, 3.7 s	holds
+2026-12-15T13:32:09Z	site-iris	run	4358be3	0d7c66f996dee123	exit 0, 2.6 s	holds
+2026-12-15T13:32:12Z	trace-truth	run	4358be3	2e54dae5015f1c53	exit 0, 53.6 s	holds
+2026-12-15T13:33:06Z	site-traceable	run	4358be3	a5df11fa30d25280	exit 0, 2.1 s	holds
+2026-12-15T13:33:08Z	site-reads	run	4358be3	a5df11fa30d25280	exit 0, 2.2 s	holds
+2026-12-15T13:33:11Z	site-offline	run	4358be3	fcf72eb470e7a15c	exit 0, 1.8 s	holds
+2026-12-15T13:33:13Z	cli-exits	run	4358be3	a687079c4865217d	exit 0, 7.5 s	holds
+2026-12-15T13:33:21Z	site-live	run	4358be3	90c833868885f779	exit 0, 20 s	holds
+2026-12-15T13:33:41Z	site-engines	run	4358be3	90c833868885f779	exit 0, 20.5 s	holds

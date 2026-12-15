@@ -215,6 +215,20 @@ equal by a test, which also requires a CHANGELOG entry.
     `ont/#NoSuchTerm` says that nothing has that name; the trace sheet's head has a rule under it.
   - Question VII's note said "per institution"; CQ03 sums per currency over every institution.
   - The merges page counts registry labels apart from publisher records ("1 record · 5 registry labels").
+- Explorer, after an external review (round 7, ship test):
+  - Question V asked which projects "closed" in 2022 or later, over five the World Bank lists as Active (one
+    closes in 2027). It now asks which have a closing date in 2022 or later, and the note says a date after today
+    is a plan.
+  - On a touch tablet the table shows each row's file name until a trace opens, and a tap on a link inside a
+    row opens the row's trace, as on a phone; the trace links the project.
+  - "Download CSV" and `kglab query` write the same bytes: both sort the items of a `graphs` cell by code point
+    (`toCsv` in `canon.js`, `serve.answer_csv`), and a test compares them for every question.
+  - The build refuses a stored text value that begins with `=`, `+`, `-`, `@`, a tab or a carriage return, so no
+    cell of a published question's CSV runs as a spreadsheet formula. Today's graph holds none.
+  - On a landscape phone the headline gives way to the answer; the page links keep to one line at 280 px; the
+    download button looks like the page's other buttons; the text grows on screens 2,400 px wide and up.
+  - The logic mutation harness: a mutant whose snippet now occurs twice in `canon.js` errored; it is split in
+    two, and the CSV sort and the formula refusal have mutants of their own.
 - `kglab query` writes the answer's CSV bytes as they are: on Windows it had re-encoded them to cp1252,
   doubled each row end and failed on text outside cp1252.
 - The explorer is tested in Firefox (desktop) and in WebKit, Safari's engine, as an iPhone with touch

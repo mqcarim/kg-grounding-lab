@@ -1,11 +1,11 @@
-$ uv run pytest -q -p no:cacheprovider -p no:randomly tests/test_site.py -k "whole or folder or dump or compression"
+$ uv run pytest -q -p no:cacheprovider -p no:randomly tests/test_site.py -k "whole or folder or dump or compression or spreadsheet"
 mutate site-folder
 files src/kglab/site.py
-planted 5 edits from the list you wrote.
-killed    5. The check failed on a planted defect.
+planted 2 edits from the list you wrote.
+killed    2. The check failed on a planted defect.
 survived  0. The check passed with the defect in place.
 invalid   0. The edit left code that does not parse, so it was not run.
-score     5 of 5 caught of the defects that ran, 100%.
+score     2 of 2 caught of the defects that ran, 100%.
 
 What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
 A count is about the defects planted and says nothing about the ones that were not.
@@ -13,8 +13,5 @@ Edits are single and come from a fixed list, so a defect that needs two is not m
 The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
 
 every defect
-  killed    src/kglab/site.py:177  edit: gzip stamps the time. exit 1
-  killed    src/kglab/site.py:171  edit: the dump is not sorted. exit 1
-  killed    src/kglab/site.py:226  edit: a foreign folder is deleted. exit 1
-  killed    src/kglab/site.py:223  edit: any manifest counts as ours. exit 1
-  killed    src/kglab/site.py:294  edit: a stale file from an old build stays. exit 1
+  killed    src/kglab/site.py:524  edit: only = is refused; + - @ tab and CR slip through. exit 1
+  killed    src/kglab/site.py:533  edit: a formula value is found but not refused. exit 1
