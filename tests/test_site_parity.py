@@ -138,6 +138,8 @@ def test_the_query_form_is_read_after_the_prologue(js: Bridge, text: str, form: 
         ("SELECT * WHERE { SERVICE SILENT <http://e/> { ?s ?p ?o } }", "SERVICE"),
         ("LOAD <http://e/data>", "LOAD"),
         ("CLEAR ALL", "CLEAR"),
+        ("WITH <http://e/g> DELETE { ?s ?p ?o } WHERE { ?s ?p ?o }", "WITH"),
+        ("hello world", ""),  # not an update: the parser says what is wrong, not "would change the graph"
     ],
 )
 def test_the_page_names_what_it_refuses(js: Bridge, text: str, refused: str) -> None:

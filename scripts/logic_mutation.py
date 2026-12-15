@@ -162,7 +162,7 @@ MUTANTS = [
     Mutant(JS_SPARQL, r"String.raw`#[^\n\r]*`,", "", T_PARITY),
     Mutant(JS_SPARQL, "[text, text.replace(ESCAPE, decode)]", "[text]", T_PARITY),
     Mutant(JS_SPARQL, r"const W = String.raw`\p{L}\p{N}_`;", r"const W = String.raw`\w`;", T_PARITY),
-    Mutant(JS_SPARQL, "  if (form && !READ_FORMS.has(form)) {", "  if (false) {", T_PARITY),
+    Mutant(JS_SPARQL, "  if (form && UPDATE_FORMS.has(form)) {", "  if (false) {", T_PARITY),
     Mutant(JS_TERMS, r'  [9, "\\t"],', "", T_PARITY),
     Mutant(JS_TERMS, "c <= 0x1f || c === 0x7f", "c <= 0x1f", T_PARITY),
     Mutant(JS_TERMS, ".toString(16).toUpperCase()", ".toString(16)", T_PARITY),

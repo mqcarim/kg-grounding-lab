@@ -33,7 +33,8 @@ export function usesService(text) {
   return [text, text.replace(ESCAPE, decode)].some((t) => SERVICE.test(t.replace(NOT_CODE, " ")));
 }
 
-const READ_FORMS = new Set(["select", "ask", "construct", "describe"]);
+// The SPARQL 1.1 Update operations. Anything else that is not a query goes to the parser, which says what is wrong.
+const UPDATE_FORMS = new Set(["insert", "delete", "load", "clear", "drop", "create", "add", "move", "copy", "with"]);
 
 // The query form after the prologue (PREFIX and BASE lines), read with strings, IRIs and comments blanked.
 export function queryForm(text) {
@@ -49,7 +50,7 @@ export function refusal(text) {
     return "Federated queries (SERVICE) are not run: this graph is queried offline, in your browser, and a remote endpoint could not be traced to a source file.";
   }
   const form = queryForm(text);
-  if (form && !READ_FORMS.has(form)) {
+  if (form && UPDATE_FORMS.has(form)) {
     return `Only queries run here (SELECT, ASK, CONSTRUCT, DESCRIBE). "${form.toUpperCase()}" would change the graph, and this copy of it is read-only.`;
   }
   return "";
