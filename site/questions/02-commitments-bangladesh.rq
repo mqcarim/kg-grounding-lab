@@ -1,11 +1,11 @@
 # title: How much has each institution committed in Bangladesh?
-# note: Commitments summed per reporting institution and per currency, as published. No sum mixes two currencies.
+# note: Commitments summed per reporting institution and per currency, as published. No sum mixes two currencies. A project that also covers other countries is counted on its own row at its whole amount: no source says how much of it goes to Bangladesh. Only projects in the lab's scope: see "Not complete" at the foot of the page.
 PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
 PREFIX kgv: <https://mqcarim.github.io/kg-grounding-lab/vocab/>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
 PREFIX dct: <http://purl.org/dc/terms/>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
-SELECT ?institution ?currency (SUM(?amount) AS ?committed) (COUNT(DISTINCT ?project) AS ?projects)
+SELECT ?institution ?where ?currency (SUM(?amount) AS ?committed) (COUNT(DISTINCT ?project) AS ?projects)
        (GROUP_CONCAT(DISTINCT STR(?g); separator=" ") AS ?graphs) WHERE {
   GRAPH ?g {
     ?project kgl:locatedIn kgv:country-BGD ;
@@ -15,8 +15,16 @@ SELECT ?institution ?currency (SUM(?amount) AS ?committed) (COUNT(DISTINCT ?proj
        kgl:amount ?amount ;
        kgl:currency ?cur .
   }
+  {
+    SELECT ?project (COUNT(DISTINCT ?country) AS ?countries) WHERE {
+      ?project kgl:locatedIn ?country .
+      FILTER(STRSTARTS(STR(?country), "https://mqcarim.github.io/kg-grounding-lab/vocab/country-"))
+    }
+    GROUP BY ?project
+  }
+  BIND(IF(?countries = 1, "Bangladesh only", "also other countries (whole amount)") AS ?where)
   ?org skos:prefLabel ?institution .
   ?cur skos:notation ?currency .
 }
-GROUP BY ?institution ?currency
-ORDER BY DESC(?committed)
+GROUP BY ?institution ?where ?currency
+ORDER BY ?institution DESC(?committed)

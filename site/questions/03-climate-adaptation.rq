@@ -1,18 +1,26 @@
 # title: Which projects have climate adaptation as their principal objective?
-# note: IATI policy marker 7 (climate adaptation) at significance 2 (principal objective). Only IATI publishers report policy markers. The World Bank API does not.
+# note: IATI policy marker 7 (climate adaptation) at significance 2 (principal objective). Only IATI publishers report policy markers. The World Bank API does not. One row per project, with every country it covers.
 PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
 PREFIX kgv: <https://mqcarim.github.io/kg-grounding-lab/vocab/>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
 PREFIX dct: <http://purl.org/dc/terms/>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
-SELECT ?project ?title ?country ?g WHERE {
-  GRAPH ?g {
-    ?project kgl:hasClassification ?c .
-    ?c kgl:classifiedAs kgv:iati-policy-marker-7 ;
-       kgl:significance kgv:significance-2 .
-    OPTIONAL { ?project dct:title ?title }
-    OPTIONAL { ?project kgl:locatedIn ?place }
+# One row per project. GROUP_CONCAT(DISTINCT ...) lists the countries in hash order, which changes from one
+# process to the next, so the distinct step runs in an ordered subquery and the list is joined in that order.
+SELECT ?project ?title (GROUP_CONCAT(?country; separator=", ") AS ?countries) ?g WHERE {
+  {
+    SELECT DISTINCT ?project ?title ?g ?country WHERE {
+      GRAPH ?g {
+        ?project kgl:hasClassification ?c .
+        ?c kgl:classifiedAs kgv:iati-policy-marker-7 ;
+           kgl:significance kgv:significance-2 .
+        OPTIONAL { ?project dct:title ?title }
+        OPTIONAL { ?project kgl:locatedIn ?place }
+      }
+      OPTIONAL { ?place skos:prefLabel ?country }
+    }
+    ORDER BY ?country
   }
-  OPTIONAL { ?place skos:prefLabel ?country }
 }
-ORDER BY ?country ?project
+GROUP BY ?project ?title ?g
+ORDER BY ?title ?project

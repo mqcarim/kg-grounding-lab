@@ -1,5 +1,5 @@
 # title: Where are the renewable-energy projects?
-# note: Projects under any DAC purpose code below 232 (energy generation, renewable sources), found by walking skos:broader. World Bank sectors use their own taxonomy, which the lab has not mapped to DAC yet.
+# note: Projects under any DAC purpose code below 232 (energy generation, renewable sources), found by walking skos:broader. World Bank sectors use their own taxonomy, which the lab has not mapped to DAC yet. Only projects in the lab's scope: see "Not complete" at the foot of the page.
 PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
 PREFIX kgv: <https://mqcarim.github.io/kg-grounding-lab/vocab/>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
