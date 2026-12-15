@@ -639,8 +639,8 @@ def test_the_router_and_its_style_are_the_only_inline_code_and_their_hashes_allo
     page = site.not_found_page()
     scripts = re.findall(r"<script>(.*?)</script>", page, re.DOTALL)
     styles = re.findall(r"<style>(.*?)</style>", page, re.DOTALL)
-    assert scripts == [site.ROUTER] and styles == [site.NOT_FOUND_STYLE]
-    for text in (site.ROUTER, site.NOT_FOUND_STYLE):
+    assert scripts == [site.THEME, site.ROUTER] and styles == [site.NOT_FOUND_STYLE]
+    for text in (site.THEME, site.ROUTER, site.NOT_FOUND_STYLE):
         digest = base64.b64encode(hashlib.sha256(text.encode("utf-8")).digest()).decode("ascii")
         assert f"'sha256-{digest}'" in page
     assert "unsafe-inline" not in page

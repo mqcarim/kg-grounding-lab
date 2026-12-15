@@ -28,15 +28,21 @@ def site_nav(current: str) -> str:
     mark = ' aria-current="page"'
     links = "".join(f'<a href="{href}"{mark if name == current else ""}>{name}</a>' for href, name in PAGES)
     code = '<a href="https://github.com/mqcarim/kg-grounding-lab">Code</a>'
-    return f'<nav class="site-nav" aria-label="Pages">{links}{code}</nav>'
+    theme = (
+        '<button class="theme" id="theme" type="button" hidden>Theme</button>'  # theme.js shows and runs it
+    )
+    return f'<div class="site-bar"><nav class="site-nav" aria-label="Pages">{links}{code}</nav>{theme}</div>'
 
 
-def find_box(what: str) -> str:
-    """A box that narrows the page to the sections that mention a word; filter.js shows and runs it."""
+def find_box(what: str, none: str) -> str:
+    """A box that narrows the page to the sections that mention a word; filter.js shows and runs it.
+
+    ``none`` is what the page says when nothing matches, shown in place of the sections."""
     return (
         f'<p class="find" id="find" hidden><label for="find-input">Find {what}</label>'
         '<input id="find-input" type="search" autocomplete="off" spellcheck="false">'
         '<span id="find-count" class="num" aria-live="polite"></span></p>'
+        f'<p class="find-none" id="find-none" hidden>{none}</p>'
     )
 
 
@@ -195,7 +201,7 @@ def render(store: ox.Store, *, quads: int) -> str:
     <p class="lede">{html.escape(description)}</p>
     <p class="ont-meta"><code>{ONTOLOGY_IRI}</code> · version {html.escape(version)} · {len(terms)} terms ·
     <a href="kgl.ttl">Turtle</a> · the published graph holds {quads:,} quads</p>
-    {find_box("a term")}
+    {find_box("a term", "No class or property mentions these words.")}
   </div>
 </header>
 <main class="ont-layout">

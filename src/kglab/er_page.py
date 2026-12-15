@@ -147,8 +147,10 @@ def _why(g: Group, names: dict[str, str]) -> str:
 def _section(g: Group, names: dict[str, str]) -> str:
     org = g.organisation
     reach = f" · reaches {_org_link(org)}" if org else ""
+    # The find box matches a group by its names, not by the publishers and roles its table also lists.
+    find = " ".join([g.title, *(str(m["name"]) for m in g.members)])
     return (
-        f'<section class="term group" id="{html.escape(g.id)}">\n'
+        f'<section class="term group" id="{html.escape(g.id)}" data-find="{html.escape(find)}">\n'
         f'<h3><a class="anchor" href="#{html.escape(g.id)}">{html.escape(g.title)}</a></h3>\n'
         f'<p class="group-meta">{len(g.members)} names · {g.mentions:,} mentions{reach}</p>\n'
         '<div class="table-scroll"><table class="group-table"><thead><tr>'
@@ -202,7 +204,7 @@ def render(er_dir: Path) -> str:
     it is measured on {pairs if pairs is not None else "a sample of"} hand-labelled pairs first
     (<a href="https://github.com/mqcarim/kg-grounding-lab/blob/main/docs/DECISIONS.md">D-010</a>). A model
     pair joins a group at a match probability of {threshold:g} or more.</p>
-    {find_box("a name")}
+    {find_box("a name", "No proposed group has this name.")}
   </div>
 </header>
 <main class="ont-layout">

@@ -72,13 +72,24 @@ ROUTER = (
 
 # The site's two themes, inline (404.html is served at any depth, so a relative stylesheet would not load).
 NOT_FOUND_STYLE = (
-    "body{margin:0;background:#1f1611;color:#f0e4cf;font:18px/1.6 'Iowan Old Style',Palatino,Georgia,serif}"
-    "main{max-width:42rem;padding:3.2rem 1.5rem}"
-    ".kicker{margin:0;font:600 .78rem/1.4 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;"
-    "color:#b7a78c}h1{font-weight:400;font-size:2.6rem;line-height:1.1;margin:.7rem 0 1.2rem}a{color:#c9a24d}"
+    "body{margin:0;background:#1f1611;color:#f0e4cf;"
+    "font:18px/1.6 'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif}"
+    "main{max-width:42rem;padding:2.6rem 1.5rem}"
+    ".kicker{margin:0 0 .6rem;font:600 .78rem/1.4 system-ui,sans-serif;letter-spacing:.14em;"
+    "text-transform:uppercase;color:#b7a78c}"
+    "nav{display:flex;flex-wrap:wrap;gap:.2rem 1.2rem;font:600 .8rem/1.6 system-ui,sans-serif}"
+    "nav a{color:#b7a78c;text-decoration:none}"
+    "h1{font-weight:400;font-size:2.6rem;line-height:1.1;margin:1.6rem 0 1.2rem}a{color:#c9a24d}"
     "code{font:.85em ui-monospace,Consolas,monospace}"
-    "@media (prefers-color-scheme:light){body{background:#f6f0e4;color:#2a1e15}.kicker{color:#6b5a45}"
-    "a{color:#8a6419}}"
+    "[data-theme=paper] body{background:#f6f0e4;color:#2a1e15}"
+    "[data-theme=paper] .kicker,[data-theme=paper] nav a{color:#6b5a45}[data-theme=paper] a{color:#8a6419}"
+)
+
+# The theme the reader chose on the other pages (theme.js), or the system's; inline, allowed by its hash.
+THEME = (
+    "try { var t = localStorage.getItem('kglab-theme');"
+    " document.documentElement.dataset.theme = t === 'paper' || t === 'library' ? t"
+    " : matchMedia('(prefers-color-scheme: light)').matches ? 'paper' : 'library'; } catch (e) {}"
 )
 
 
@@ -86,10 +97,14 @@ def _csp_hash(text: str) -> str:
     return "'sha256-" + base64.b64encode(hashlib.sha256(text.encode("utf-8")).digest()).decode("ascii") + "'"
 
 
+SITE = "https://mqcarim.github.io/kg-grounding-lab/"
+
+
 def not_found_page() -> str:
     """404.html: the IRI router, and a plain page for any other missing address."""
     csp = (
-        f"default-src 'none'; script-src {_csp_hash(ROUTER)}; style-src {_csp_hash(NOT_FOUND_STYLE)};"
+        f"default-src 'none'; script-src {_csp_hash(THEME)} {_csp_hash(ROUTER)};"
+        f" style-src {_csp_hash(NOT_FOUND_STYLE)};"
         " base-uri 'none'"
     )
     return f"""<!doctype html>
@@ -100,15 +115,18 @@ def not_found_page() -> str:
 <meta http-equiv="Content-Security-Policy" content="{csp}">
 <title>kg-grounding-lab · not here</title>
 <style>{NOT_FOUND_STYLE}</style>
+<script>{THEME}</script>
 <script>{ROUTER}</script>
 </head>
 <body>
 <main>
 <p class="kicker">kg-grounding-lab · graph explorer</p>
+<nav aria-label="Pages"><a href="{SITE}">Explorer</a><a href="{SITE}ont/">Ontology</a>
+<a href="{SITE}er/">Proposed merges</a><a href="https://github.com/mqcarim/kg-grounding-lab">Code</a></nav>
 <h1>Nothing at this address.</h1>
-<p>There is nothing at this address. Resources of the graph live under <code>/id/</code> and
-<code>/vocab/</code>, and the ontology under <code>/ont</code>.</p>
-<p><a href="https://mqcarim.github.io/kg-grounding-lab/">Open the graph explorer</a></p>
+<p>Resources of the graph live under <code>/id/</code> and <code>/vocab/</code>, the ontology under
+<code>/ont</code>.</p>
+<p><a href="{SITE}">Open the graph explorer</a></p>
 </main>
 </body>
 </html>
