@@ -35,6 +35,13 @@ export function usesService(text) {
   return [text, text.replace(ESCAPE, decode)].some((t) => SERVICE.test(t.replace(NOT_CODE, " ")));
 }
 
+// FROM <iri> (not FROM NAMED): here the default graph is the union of every graph, which FROM does not change.
+const FROM = new RegExp(String.raw`(?<![${W}?$:.\-])from(?![${W}:.\-])(?!\s*named(?![${W}:.\-]))`, "iu");
+export function usesFrom(text) {
+  return FROM.test(text.replace(NOT_CODE, " "));
+}
+export const FROM_NOTE = "FROM is not applied here: the default graph is the union of every graph. Use GRAPH <iri> { … } to read one graph.";
+
 // The SPARQL 1.1 Update operations. Anything else that is not a query goes to the parser, which says what is wrong.
 const UPDATE_FORMS = new Set(["insert", "delete", "load", "clear", "drop", "create", "add", "move", "copy", "with"]);
 

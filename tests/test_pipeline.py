@@ -226,7 +226,12 @@ def test_cli_query(
 ) -> None:
     monkeypatch.setattr(pipeline, "STORE_DIR", run[1].store_dir)
     assert cli.main(["query", "SELECT ?x WHERE { VALUES ?x { 1 } }"]) == 0
-    assert capsys.readouterr().out.splitlines() == ["x", "1"]
+    captured = capsys.readouterr()
+    assert captured.out.splitlines() == ["x", "1"] and captured.err == ""
+    # FROM does not narrow the union default graph: the answer stands, and stderr says so
+    assert cli.main(["query", "SELECT ?x FROM <http://example.org/none> WHERE { VALUES ?x { 1 } }"]) == 0
+    captured = capsys.readouterr()
+    assert captured.out.splitlines() == ["x", "1"] and "FROM is not applied" in captured.err
     q = tmp_path / "q.rq"
     q.write_text("SELECT ?x WHERE { VALUES ?x { 2 } }", encoding="utf-8")
     assert cli.main(["query", "--file", str(q)]) == 0

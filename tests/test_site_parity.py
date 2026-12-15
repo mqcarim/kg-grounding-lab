@@ -112,6 +112,27 @@ def test_the_service_check_agrees_on_any_text(js: Bridge, text: str) -> None:
 
 
 @pytest.mark.parametrize(
+    ("text", "has"),
+    [
+        ("SELECT * FROM <http://e.org/g> WHERE { ?s ?p ?o }", True),
+        ("select * from<http://e.org/g> { ?s ?p ?o }", True),
+        ("SELECT * FROM NAMED <http://e.org/g> WHERE { GRAPH ?g { ?s ?p ?o } }", False),
+        ("SELECT * FROM named<http://e.org/g> { GRAPH ?g { ?s ?p ?o } }", False),
+        ('SELECT ?from WHERE { ?s ex:from "FROM <x>" } # FROM <y>', False),
+        ("PREFIX from: <http://e.org/> SELECT * { from:a ?p ?o }", False),
+    ],
+)
+def test_the_from_check_finds_the_clause_and_only_the_clause(js: Bridge, text: str, has: bool) -> None:
+    assert serve.uses_from(text) is has
+    assert js("usesFrom", text) is has
+
+
+@given(text=_SPARQLISH)
+def test_the_from_check_agrees_on_generated_text(js: Bridge, text: str) -> None:
+    assert js("usesFrom", text) is serve.uses_from(text)
+
+
+@pytest.mark.parametrize(
     ("text", "form"),
     [
         ("SELECT * {}", "select"),

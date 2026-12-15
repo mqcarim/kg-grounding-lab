@@ -77,6 +77,19 @@ def uses_service(text: str) -> bool:
     return any(_SERVICE.search(_NOT_CODE.sub(" ", t)) for t in (text, _ESCAPE.sub(_decode, text)))
 
 
+# FROM <iri> (not FROM NAMED): the default graph here is the union of every graph, which FROM does not change.
+_FROM = re.compile(r"(?<![\w?$:.-])from(?![\w:.-])(?!\s*named(?![\w:.-]))", re.IGNORECASE)
+FROM_NOTE = (
+    "FROM is not applied here: the default graph is the union of every graph. "
+    "Use GRAPH <iri> { … } to read one graph."
+)
+
+
+def uses_from(text: str) -> bool:
+    """Whether the query has a ``FROM`` clause (not ``FROM NAMED``) outside strings, IRIs and comments."""
+    return bool(_FROM.search(_NOT_CODE.sub(" ", text)))
+
+
 def open_read_only(store_dir: Path) -> ox.Store:
     return ox.Store.read_only(str(store_dir))
 

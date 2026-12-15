@@ -171,6 +171,8 @@ def _query(args: argparse.Namespace) -> int:
     except serve.QueryError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
+    if serve.uses_from(text):
+        print(f"note: {serve.FROM_NOTE}", file=sys.stderr)
     sys.stdout.write(body.decode("utf-8"))
     return 0
 
