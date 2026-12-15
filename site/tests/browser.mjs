@@ -192,6 +192,7 @@ try {
   if (phone) {
     await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 3, mobile: true });
     await send("Emulation.setCPUThrottlingRate", { rate: 4 });
+    await send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
     await send("Network.emulateNetworkConditions", {
       offline: false,
       latency: 60,
@@ -201,14 +202,25 @@ try {
   } else {
     await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
   }
-  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  // A dark system: the page opens in the library theme unless the reader chose paper (checked below).
+  const media = (scheme) => send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }, { name: "prefers-color-scheme", value: scheme }] });
+  await media("dark");
 
   const t0 = Date.now();
   await send("Page.navigate", { url });
-  const state = await until("window.__explorer", 60000);
+  // While the engine loads, the stored answer fills the wait (said to be stored); then the engine's own replaces it.
+  let state = null;
+  report.early_answer = false;
+  for (const start = Date.now(); !state && Date.now() - start < 60000; await sleep(40)) {
+    const seen = await js("({ x: window.__explorer || null, early: /stored by the Python build/.test(document.getElementById('result-meta').textContent) && document.querySelectorAll('#table-wrap tbody tr').length })").catch(() => ({}));
+    if (seen.early) report.early_answer = seen.early;
+    state = seen.x;
+  }
+  if (!state) throw new Error("timed out after 60000 ms waiting for the engine or a stated failure");
   report.ready_wall_ms = Date.now() - t0;
   report.engine = state;
   check(state.ready === true, `engine not ready: ${state.error}`);
+  if (phone) check(report.early_answer > 0, "on the throttled phone the stored answer did not fill the wait for the engine");
   const manifest = await js("fetch('manifest.json').then(r => r.json())");
   check(state.quads === manifest.graph.quads, `browser holds ${state.quads} quads, manifest says ${manifest.graph.quads}`);
   await until("document.querySelector('.badge')", 20000);
@@ -253,6 +265,28 @@ try {
   await until("document.querySelector('#table-wrap tbody tr') && document.querySelector('.badge')");
   await shot(`${report.profile}-answer`);
   check(await js("Boolean(document.querySelector('#result-meta .invite-hint'))"), "the answer does not say that a row opens its source");
+  report.tab_stops = await js("document.querySelectorAll('#table-wrap tbody [tabindex=\"0\"], #table-wrap tbody a:not([tabindex=\"-1\"])').length");
+  check(report.tab_stops === 1, `the answer puts ${report.tab_stops} stops in the tab order, not one`);
+  if (phone) {
+    // each row is a card: its column names beside its values, nothing off the side, and 25 cards before a button
+    report.cards = await js(`(() => { const td = document.querySelector('#table-wrap tbody td'); const tr = td.closest('tr');
+      return { display: getComputedStyle(td).display, label: getComputedStyle(td, '::before').content, over: tr.getBoundingClientRect().right - document.documentElement.clientWidth,
+               shown: [...document.querySelectorAll('#table-wrap tbody tr')].filter((r) => r.offsetParent).length, all: ((b) => (b && b.offsetParent ? b.textContent : null))(document.querySelector('.show-all')) } })()`);
+    check(report.cards.display === "grid" && /cofinancier/.test(report.cards.label) && report.cards.over <= 0, `phone cards: ${JSON.stringify(report.cards)}`);
+    check(report.cards.shown === 25 && /^Show all 221 rows$/.test(report.cards.all || ""), `phone cards before the button: ${JSON.stringify(report.cards)}`);
+    // a finger reaches the small controls: each takes a touch 44 px tall, measured where the page says it is hit
+    report.touch = await js(`(() => { const out = {}; const coarse = matchMedia('(pointer: coarse)').matches;
+      for (const sel of ['.theme', '.show-all']) { const el = document.querySelector(sel); if (!el) { out[sel] = null; continue; }
+        el.scrollIntoView({ block: 'center' }); const r = el.getBoundingClientRect(); const x = r.left + r.width / 2; let hit = 0;
+        for (let y = Math.floor(r.top) - 30; y < r.bottom + 30; y += 1) if (el.contains(document.elementFromPoint(x, y))) hit += 1;
+        out[sel] = hit; }
+      return { coarse, ...out } })()`);
+    check(report.touch.coarse, "the phone run does not match pointer: coarse, so the touch rules go untested");
+    for (const sel of [".theme", ".show-all"]) check(report.touch[sel] >= 44, `a finger gets ${report.touch[sel]} px on ${sel}, under 44`);
+    await js("document.querySelector('.show-all').click()");
+    report.cards.after = await js("[...document.querySelectorAll('#table-wrap tbody tr')].filter((r) => r.offsetParent).length");
+    check(report.cards.after === 221, `Show all left ${report.cards.after} of 221 rows on screen`);
+  }
   await js("document.querySelector('#table-wrap tbody tr').click()");
   const trace = await until(
     `(() => { const s = document.querySelector('#trace-body .sha'); const h = document.querySelector('#trace-body h3');
@@ -271,6 +305,15 @@ try {
   check(Boolean(sh) && sh.includes("bulk-data.iatistandard.org") && sh.endsWith("| shasum -a 256"), `no fetch-and-hash command for macOS and Linux: ${sh}`);
   check(Boolean(ps) && ps.includes("bulk-data.iatistandard.org") && ps.startsWith("(Get-FileHash -Algorithm SHA256"), `no fetch-and-hash command for Windows PowerShell: ${ps}`);
   await shot(`${report.profile}-trace`);
+  if (phone) {
+    const hash = await js("location.hash");
+    await js("history.back()");
+    await until("document.getElementById('trace').hidden", 5000).catch(() => null);
+    report.sheet_back = await js("({ hidden: document.getElementById('trace').hidden, hash: location.hash })");
+    check(report.sheet_back.hidden && report.sheet_back.hash === hash, `Back on the trace sheet: ${JSON.stringify(report.sheet_back)}`);
+    await js("document.querySelector('#table-wrap tbody tr').click()");
+    await until("document.querySelector('#trace-body .sha')", 20000);
+  }
   // the graphs the question reads for names: question I names countries from the lab's geography vocabulary
   report.trace.reads = await js(`(() => { const h = document.querySelector('#trace-body .reads-h'); if (!h) return null;
     const links = [...document.querySelectorAll('#trace-body .source dd a')].map((a) => a.getAttribute('href'));
@@ -433,6 +476,8 @@ try {
       60000,
     );
     check(/World Bank/.test(report.describe.title) && report.describe.rows > 100, `the organisation IRI described as ${JSON.stringify(report.describe)}`);
+    report.describe.meta = await js("document.getElementById('result-meta').textContent");
+    check(/^first 500 of more than 500 rows/.test(report.describe.meta), `the cut is not said at the top: ${report.describe.meta}`);
     const here = await js("location.hash");
     await js(`[...document.querySelectorAll('#table-wrap tbody a.term-link')].find((a) => a.hash.startsWith('#describe=') && a.hash !== ${JSON.stringify(here)}).click()`);
     report.follow = await until(
@@ -459,12 +504,21 @@ try {
   check(/need the query engine/.test(report.stored.own), `the stored mode's own query: ${report.stored.own}`);
 
   // the ontology's IRIs resolve to its page: every class and property has an anchor
+  await js("localStorage.setItem('kglab-theme', 'paper')");
   await send("Page.navigate", { url: new URL("ont/#Project", url).href });
   report.ontology = await until(
     "(() => { const t = document.readyState === 'complete' && document.getElementById('Project'); return t && { terms: document.querySelectorAll('section.term').length, label: t.querySelector('h3').textContent } })()",
     20000,
   );
   check(report.ontology.terms >= 90 && /kgl:Project/.test(report.ontology.label), `ontology page: ${JSON.stringify(report.ontology)}`);
+  check((await js("document.documentElement.dataset.theme")) === "paper", "the paper theme did not follow the reader to the ontology page");
+  await js("localStorage.removeItem('kglab-theme')");
+  // nothing saved and a light system: the page opens in the paper theme
+  await media("light");
+  await send("Page.reload");
+  await until("document.readyState === 'complete' && document.getElementById('Project')", 20000);
+  check((await js("document.documentElement.dataset.theme")) === "paper", "a light system setting did not open the paper theme");
+  await media("dark");
   await sleep(300);
   await shot(`${report.profile}-ontology`);
 
@@ -476,6 +530,11 @@ try {
   );
   check(report.merges.groups >= 50 && /^Proposals, not facts/.test(report.merges.banner), `merges page: ${JSON.stringify(report.merges)}`);
   check(report.merges.wide <= 0, `the merges page is ${report.merges.wide}px wider than the screen`);
+  report.merges.find = await js(`(() => { const i = document.getElementById('find-input'); i.value = 'world bank'; i.dispatchEvent(new Event('input'));
+    return { box: !document.getElementById('find').hidden, count: document.getElementById('find-count').textContent, shown: [...document.querySelectorAll('section.group')].filter((s) => !s.hidden).length } })()`);
+  check(report.merges.find.box && report.merges.find.shown >= 1 && report.merges.find.shown < report.merges.groups && report.merges.find.count === `${report.merges.find.shown} of ${report.merges.groups}`,
+    `the find box on the merges page: ${JSON.stringify(report.merges.find)}`);
+  await js("(() => { const i = document.getElementById('find-input'); i.value = ''; i.dispatchEvent(new Event('input')); })()");
   await sleep(300);
   await shot(`${report.profile}-merges`);
 

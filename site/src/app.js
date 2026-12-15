@@ -77,6 +77,7 @@ function groupDigits(text) {
   if (!m) return text;
   const int = m[2].replace(/^0+(?=\d)/, "").replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   const frac = (m[3] || "").slice(0, 6).replace(/0+$/, "");
+  if (!frac && /^0*$/.test(m[2]) && /[1-9]/.test(m[3] || "")) return fmtSig.format(Number(text)); // 0.0000001234, not 0
   return `${m[1] === "-" ? "-" : ""}${int}${frac ? "." + frac : ""}`;
 }
 const fmtMs = (ms) => (ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(2)} s`);
@@ -176,13 +177,18 @@ function showReady(r) {
   );
 }
 
+const downloads = {}; // bytes seen and expected, for the engine and for the graph, which download together
+
 function showProgress({ phase, loaded, total }) {
   const fill = $("engine-fill");
   const text = $("engine-text");
-  if (phase === "download") {
-    const share = total ? loaded / total : 0;
-    fill.style.width = `${Math.round(10 + share * 60)}%`;
-    text.textContent = `Downloading the graph: ${fmtBytes(loaded)}${total ? ` of ${fmtBytes(total)}` : ""} (gzip)…`;
+  if (phase === "download" || phase === "engine") {
+    downloads[phase] = { loaded, total };
+    const parts = Object.values(downloads);
+    const seen = parts.reduce((n, d) => n + d.loaded, 0);
+    const all = parts.every((d) => d.total) ? parts.reduce((n, d) => n + d.total, 0) : 0;
+    fill.style.width = `${Math.round(10 + (all ? seen / all : 0) * 60)}%`;
+    text.textContent = `Downloading the query engine and the graph: ${fmtBytes(seen)}${all ? ` of ${fmtBytes(all)}` : ""}…`;
   } else if (phase === "load") {
     fill.style.width = "85%";
     text.textContent = "Checking its SHA-256 and loading every quad into the in-browser store…";
@@ -199,7 +205,10 @@ const state = {
   current: null, // the question shown, or null for the user's own query
   result: null,
   selected: -1,
+  early: null, // the stored answers, shown while the engine loads
+  engineReady: false,
   capped: false, // the query asked for one row more than is shown: a full table means there are more
+  describing: null, // the describe query of the resource the address names, while it is the one shown
   titled: null, // the query text the title above the answer belongs to; any other text is the reader's own
 };
 
@@ -237,12 +246,12 @@ function cellFor(term, varName) {
     const n = term.v.split(" ").filter(Boolean).length;
     return el("td", { class: "num", title: term.v }, `${fmtInt.format(n)} file${n === 1 ? "" : "s"}`);
   }
-  const td = el("td", {}, term.v);
+  const td = el("td", { class: /^\S{1,24}$/.test(term.v) ? "word" : null }, term.v); // a short code stays whole
   if (term.l && !term.l.startsWith("en")) td.append(el("span", { class: "lang", text: term.l }));
   return td;
 }
 
-function renderTable(result) {
+function renderTable(result, { interactive = true } = {}) {
   const wrap = $("table-wrap");
   wrap.replaceChildren();
   if (result.kind === "ask") {
@@ -250,11 +259,13 @@ function renderTable(result) {
     return;
   }
   if (result.rows.length === 0) {
-    wrap.append(el("p", { class: "empty", text: "No rows. The graph has nothing that matches this pattern." }));
+    const text = state.describing ? "The graph holds nothing under this identifier." : "No rows. The graph has nothing that matches this pattern.";
+    wrap.append(el("p", { class: "empty", text }));
     return;
   }
   const hidden = new Set(traceColumns(result.vars).map(([, i]) => i));
   const traceable = hidden.size > 0;
+  const clickable = traceable && interactive; // stored rows shown during the load do not open a trace yet
   const shown = result.vars.map((v, i) => [v, i]).filter(([, i]) => !hidden.has(i));
   const head = el(
     "tr",
@@ -264,17 +275,33 @@ function renderTable(result) {
   );
   const body = el("tbody");
   result.rows.slice(0, MAX_ROWS).forEach((row, i) => {
+    const cells = shown.map(([v, j]) => {
+      const td = cellFor(row[j], v);
+      td.dataset.label = v; // a phone shows each row as a card, its column names beside its values
+      return td;
+    });
+    // One row is in the tab order at a time (the arrow keys move between rows), and so are only its links.
     const tr = el(
       "tr",
-      { "data-row": String(i), tabindex: traceable ? "0" : null, "aria-selected": "false" },
-      shown.map(([v, j]) => cellFor(row[j], v)),
-      traceable ? el("td", { class: "trace-cell" }, ...sourceHint(row, result.vars)) : null,
+      { "data-row": String(i), tabindex: clickable ? (i === 0 ? "0" : "-1") : null, "aria-selected": "false", "aria-label": clickable ? `Row ${i + 1}: open where it comes from` : null },
+      cells,
+      traceable ? el("td", { class: "trace-cell", "data-label": "source" }, ...sourceHint(row, result.vars)) : null,
     );
+    if (clickable) for (const a of tr.querySelectorAll("a")) a.tabIndex = -1;
     body.append(tr);
   });
-  if (traceable) {
+  if (clickable) {
+    body.addEventListener("focusin", (e) => {
+      const tr = e.target.closest("tr[data-row]");
+      if (!tr) return;
+      for (const other of body.querySelectorAll('tr[tabindex="0"]')) if (other !== tr) other.tabIndex = -1;
+      for (const a of body.querySelectorAll('a[tabindex="0"]')) if (!tr.contains(a)) a.tabIndex = -1;
+      tr.tabIndex = 0;
+      for (const a of tr.querySelectorAll("a")) a.tabIndex = 0;
+    });
     body.addEventListener("click", (e) => {
       if (e.target.closest("a")) return; // a link goes where it says; the row's trace is the rest of the row
+      if (String(getSelection()).trim()) return; // the reader is selecting text to copy, not asking for a trace
       const tr = e.target.closest("tr[data-row]");
       if (tr) selectRow(Number(tr.dataset.row));
     });
@@ -294,6 +321,17 @@ function renderTable(result) {
     });
   }
   wrap.append(el("table", {}, el("thead", {}, head), body));
+  // On a phone the cards after the first 25 wait behind one button (the CSS shows it there only).
+  const kept = Math.min(result.rows.length, MAX_ROWS);
+  wrap.classList.toggle("collapsed", kept > 25);
+  if (kept > 25) {
+    const all = el("button", { type: "button", class: "show-all", text: `Show all ${fmtInt.format(kept)} rows` });
+    all.addEventListener("click", () => {
+      wrap.classList.remove("collapsed");
+      all.remove();
+    });
+    wrap.append(all);
+  }
   if (result.rows.length > MAX_ROWS) {
     const more = state.capped ? "more than " + fmtInt.format(MAX_ROWS) : fmtInt.format(result.rows.length);
     wrap.append(el("p", { class: "truncated", text: `Showing the first ${fmtInt.format(MAX_ROWS)} of ${more} rows.` }));
@@ -358,26 +396,37 @@ function renderQuestions() {
   list.addEventListener("click", (e) => {
     const b = e.target.closest("button[data-id]");
     if (!b) return;
+    if (list.classList.contains("expanded")) toggleAll(false);
     choose(b.dataset.id);
     reveal();
   });
+  // On a phone the row shows one question at a time; this button lists all of them.
+  const all = $("rail-all");
+  const toggleAll = (open) => {
+    list.classList.toggle("expanded", open);
+    all.setAttribute("aria-expanded", String(open));
+    all.textContent = open ? "Show one at a time" : `All ${state.manifest.questions.length} questions`;
+    cue();
+  };
+  all.addEventListener("click", () => toggleAll(!list.classList.contains("expanded")));
   // On a phone the questions scroll sideways: fade the right edge while more lies past it.
-  const cue = () => list.classList.toggle("more-right", list.scrollLeft + list.clientWidth < list.scrollWidth - 4);
+  const cue = () => list.classList.toggle("more-right", !list.classList.contains("expanded") && list.scrollLeft + list.clientWidth < list.scrollWidth - 4);
   list.addEventListener("scroll", cue, { passive: true });
   addEventListener("resize", cue);
-  cue();
+  toggleAll(false);
 }
 
 // While the engine loads: show which question will answer first, and say the answer is on its way.
 function preview(hash) {
   const qs = state.manifest.questions;
   const q = qs.find((x) => x.id === hash) || (hash && hash !== "" ? null : qs[0]);
-  if (!q) return;
+  if (!q) return null;
   for (const b of document.querySelectorAll(".question-list button")) b.setAttribute("aria-current", String(b.dataset.id === q.id));
   $("answer-title").textContent = q.title;
   $("answer-note").textContent = q.note;
   $("sparql").value = q.sparql;
   $("result-meta").replaceChildren(el("span", { class: "running", text: "The answer appears when the graph has loaded…" }));
+  return q;
 }
 
 // After a pick, bring the answer into view when it is off the screen: on a landscape phone the rail is taller
@@ -426,6 +475,7 @@ async function describe(iri) {
   const query = describeQuery(iri);
   $("sparql").value = query;
   state.titled = query;
+  state.describing = query;
   // The name first (one cheap lookup), so the title is final before the rows arrive and never changes under them.
   if (!state.stored) {
     try {
@@ -497,6 +547,7 @@ async function run() {
     $("answer-note").textContent = OWN_NOTE;
     state.titled = sparql;
   }
+  if (state.describing !== sparql) state.describing = null;
   const why = sparql.trim() ? refusal(sparql) : "The box is empty. Write a query, or pick a question above.";
   $("refusal").textContent = why;
   closeTrace();
@@ -521,6 +572,7 @@ async function run() {
   button.disabled = true;
   running = true;
   try {
+    if (!state.engineReady && !state.stored) showEarly(question); // the stored rows, while the engine loads
     const result = state.stored && question ? storedAnswer(question) : await ask(sparql);
     if (token !== runToken) return;
     if (result.refused) {
@@ -566,7 +618,13 @@ function storedAnswer(question) {
 
 async function metaFor(result, question) {
   const parts = [];
-  if (result.kind !== "ask") parts.push(el("span", { class: "num", text: `${fmtInt.format(result.rows.length)} row${result.rows.length === 1 ? "" : "s"}` }));
+  if (result.kind !== "ask") {
+    const n = result.rows.length;
+    const text = n > MAX_ROWS
+      ? `first ${fmtInt.format(MAX_ROWS)} of ${state.capped ? `more than ${fmtInt.format(MAX_ROWS)}` : fmtInt.format(n)} rows`
+      : `${fmtInt.format(n)} row${n === 1 ? "" : "s"}`;
+    parts.push(el("span", { class: "num", text }));
+  }
   parts.push(el("span", { class: "num", text: result.stored ? "stored by the Python build" : `computed in your browser in ${fmtMs(result.ms)}` }));
   if (question && result.kind === "select") {
     const mine = await digest(result.vars, result.rows);
@@ -627,8 +685,11 @@ async function showTrace(body, graphs, subjects) {
   try {
     localStorage.setItem("kglab-traced", "1");
   } catch {}
+  const opening = $("trace").hidden;
   $("trace").hidden = false;
   document.querySelector(".layout").classList.add("tracing");
+  // On a phone the trace is a sheet over the answer: one history entry, so Back closes it and stays put.
+  if (opening && getComputedStyle($("trace")).position === "fixed") history.pushState({ trace: true }, "", location.href);
   if (graphs.length === 0) {
     body.replaceChildren(el("p", { class: "more", text: "This row names no graph, so the page cannot trace it to a file." }));
     return;
@@ -799,11 +860,7 @@ function setupTheme() {
     b.textContent = t === "library" ? "Paper" : "Library";
     b.setAttribute("aria-pressed", String(t === "paper"));
   };
-  let saved = null;
-  try {
-    saved = localStorage.getItem("kglab-theme");
-  } catch {}
-  apply(saved === "paper" ? "paper" : "library");
+  apply(root.dataset.theme === "paper" ? "paper" : "library"); // theme.js chose it before the first paint
   b.addEventListener("click", () => {
     const t = root.dataset.theme === "library" ? "paper" : "library";
     apply(t);
@@ -837,10 +894,11 @@ async function main() {
   for (const n of document.querySelectorAll('[data-stat="files"]')) n.textContent = fmtInt.format(manifest.graph.files);
   showScope(manifest.scope);
   renderQuestions();
+  let first = null;
   try {
-    preview(decodeURIComponent(location.hash.slice(1)));
+    first = preview(decodeURIComponent(location.hash.slice(1)));
   } catch {
-    preview("");
+    first = preview("");
   }
   $("run").addEventListener("click", run);
   $("sparql").addEventListener("keydown", (e) => {
@@ -853,10 +911,14 @@ async function main() {
     choose("own");
     reveal();
   });
-  $("trace-close").addEventListener("click", closeTrace);
+  $("trace-close").addEventListener("click", () => (history.state && history.state.trace ? history.back() : closeTrace()));
+  window.addEventListener("popstate", () => {
+    if (!$("trace").hidden && !(history.state && history.state.trace)) closeTrace();
+  });
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape" || $("trace").hidden) return;
     const back = $("trace").contains(document.activeElement);
+    if (history.state && history.state.trace) history.back(); // the sheet's own history entry goes with it
     closeTrace();
     if (back) document.querySelector(`#table-wrap tbody tr[data-row="${state.selected}"]`)?.focus();
   });
@@ -867,8 +929,17 @@ async function main() {
     await useStored(manifest, asked ? "you asked for them" : "this browser has no WebAssembly", asked);
     return;
   }
+  // The stored answers come in beside the engine and fill the wait: a slow link shows an answer in seconds.
+  loadStored(manifest).then(
+    (stored) => {
+      state.early = stored;
+      showEarly(first);
+    },
+    () => {},
+  );
   try {
     const r = await startEngine(manifest);
+    state.engineReady = true;
     showReady(r);
     window.__explorer = { ready: true, quads: r.quads, ms: r.ms, wall: r.wall, heap: r.heap, bytes: r.bytes, spare: () => Boolean(spare && spare.loaded) };
   } catch (e) {
@@ -883,15 +954,40 @@ async function main() {
 // Without the engine the page still answers the stored questions: from answers.json, which the build wrote and
 // pinned by SHA-256 in the manifest. Each answer is still hashed here and compared with the build's digest, and
 // a row still traces to its file, licence and SHA-256. Only new queries need the engine.
-async function useStored(manifest, why, asked) {
-  const engine = $("engine");
-  try {
+// The build's stored answers, checked against their SHA-256 in the manifest (fetched once, shared).
+let storedOnce = null;
+function loadStored(manifest) {
+  storedOnce ||= (async () => {
     const p = manifest.precomputed;
-    const bytes = new Uint8Array(await (await fetch(p.path)).arrayBuffer());
+    const res = await fetch(p.path);
+    if (!res.ok) throw new Error(`${p.path}: HTTP ${res.status}`);
+    const bytes = new Uint8Array(await res.arrayBuffer());
     const buf = await crypto.subtle.digest("SHA-256", bytes);
     const sha = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
     if (sha !== p.sha256) throw new Error("the stored answers do not match their SHA-256 in the manifest");
-    state.stored = JSON.parse(new TextDecoder().decode(bytes));
+    return JSON.parse(new TextDecoder().decode(bytes));
+  })();
+  return storedOnce;
+}
+
+// While the engine loads, the question on screen shows the build's stored rows at once, said to be stored. They
+// are replaced by the engine's own answer, with its check against the build's digest, as soon as it is ready.
+function showEarly(question) {
+  const early = state.early && question && state.early.questions[question.id];
+  if (!early || state.engineReady || state.current !== question && $("answer-title").textContent !== question.title) return;
+  renderTable({ kind: "select", vars: early.vars, rows: early.rows }, { interactive: false });
+  const n = early.rows.length;
+  $("result-meta").replaceChildren(
+    el("span", { class: "num", text: `${fmtInt.format(n)} row${n === 1 ? "" : "s"}` }),
+    el("span", { class: "num", text: "stored by the Python build" }),
+    el("span", { class: "running", text: "Your browser checks it, and its rows open their sources, once the engine has loaded…" }),
+  );
+}
+
+async function useStored(manifest, why, asked) {
+  const engine = $("engine");
+  try {
+    state.stored = await loadStored(manifest);
   } catch (e) {
     engine.classList.add("failed");
     $("engine-text").textContent = `The graph could not be loaded, and neither could the stored answers: ${e.message}`;

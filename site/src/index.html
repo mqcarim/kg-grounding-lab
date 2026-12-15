@@ -9,6 +9,7 @@
 <meta name="description" content="A knowledge graph of public development-finance data, queried in your browser. Every answer traces to its source file, licence and SHA-256.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
 <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -17,8 +18,9 @@
 <header class="masthead">
   <div class="mast-inner">
     <p class="kicker"><a href="https://github.com/mqcarim/kg-grounding-lab">kg-grounding-lab</a><span class="kicker-sub"> · graph explorer</span></p>
+    <nav class="site-nav" aria-label="Pages"><a href="./" aria-current="page">Explorer</a><a href="ont/">Ontology</a><a href="er/">Proposed merges</a><a href="https://github.com/mqcarim/kg-grounding-lab">Code</a></nav>
     <h1>Ask the graph. <em>Check the source.</em></h1>
-    <p class="lede">A knowledge graph of public development-finance data, built from <span data-stat="files">—</span> published files. It runs in this tab: no server answers your questions. Click any row to see the file it came from, its licence and its SHA-256.</p>
+    <p class="lede">A knowledge graph of public development-finance data, built from <span data-stat="files">—</span> published files. It runs in this tab: no server answers your questions. Choose any row to see the file it came from, its licence and its SHA-256.</p>
     <div class="engine" id="engine" role="status" aria-live="polite">
       <div class="engine-bar" aria-hidden="true"><span id="engine-fill"></span></div>
       <p id="engine-text">Starting the query engine…</p>
@@ -31,10 +33,11 @@
   <nav class="questions" aria-label="Questions">
     <h2 class="rail-title">Questions</h2>
     <ol id="question-list" class="question-list"></ol>
+    <button class="rail-all" id="rail-all" type="button" aria-controls="question-list" aria-expanded="false">All questions</button>
     <button class="own" id="write-own" type="button">Write your own SPARQL</button>
   </nav>
 
-  <section class="answer" id="answer" aria-live="polite" tabindex="-1">
+  <section class="answer" id="answer" tabindex="-1">
     <div class="answer-head">
       <h2 id="answer-title">Pick a question</h2>
       <p id="answer-note" class="note"></p>
@@ -47,14 +50,16 @@
         <span id="refusal" class="refusal" role="alert"></span>
       </div>
     </details>
-    <div class="result-meta" id="result-meta"></div>
+    <div class="result-meta" id="result-meta" aria-live="polite"></div>
     <div class="table-wrap" id="table-wrap"></div>
   </section>
 
-  <aside class="trace" id="trace" aria-label="Where this row comes from" hidden>
+  <aside class="trace" id="trace" role="dialog" aria-labelledby="trace-h" hidden>
     <div class="trace-inner">
-      <button class="close" id="trace-close" type="button" aria-label="Close the trace">×</button>
-      <h2>Where this row comes from</h2>
+      <div class="trace-head">
+        <h2 id="trace-h">Where this row comes from</h2>
+        <button class="close" id="trace-close" type="button" aria-label="Close the trace">×</button>
+      </div>
       <div id="trace-body"></div>
     </div>
   </aside>

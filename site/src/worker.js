@@ -15,7 +15,7 @@ post({ type: "loaded" }); // its scripts are in: a spare worker can now start an
 
 // The graph's gzip bytes, read with progress. They are kept, with the compiled engine, so that an engine started
 // again after a stopped query needs no network: the page hands both back to the new worker.
-async function fetchGz(url, phase) {
+async function fetchBytes(url, phase) {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
   const total = Number(res.headers.get("content-length")) || 0;
@@ -38,17 +38,18 @@ async function fetchGz(url, phase) {
 }
 
 async function compileEngine(url) {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
-  return WebAssembly.compile(await res.arrayBuffer());
+  return WebAssembly.compile(await fetchBytes(url, "engine"));
 }
 
 async function open({ graph, sha256, module, gz }) {
   const t0 = now();
-  const engine = module || (await compileEngine(new URL("./vendor/oxigraph/web_bg.wasm", import.meta.url)));
+  // The engine and the graph download side by side; neither waits for the other.
+  const [engine, bytes] = await Promise.all([
+    module || compileEngine(new URL("./vendor/oxigraph/web_bg.wasm", import.meta.url)),
+    gz || fetchBytes(graph, "download"),
+  ]);
   wasm = await init({ module_or_path: engine });
   const t1 = now();
-  const bytes = gz || (await fetchGz(graph, "download"));
   const text = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
   const t2 = now();
   const digest = await sha256Hex(new TextEncoder().encode(text));
