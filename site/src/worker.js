@@ -11,30 +11,45 @@ let wasm = null;
 
 const post = (msg) => self.postMessage(msg);
 const now = () => performance.now();
+post({ type: "loaded" }); // its scripts are in: a spare worker can now start an engine with no network
 
+// The graph's gzip bytes, read with progress. They are kept, with the compiled engine, so that an engine started
+// again after a stopped query needs no network: the page hands both back to the new worker.
 async function fetchGz(url, phase) {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
   const total = Number(res.headers.get("content-length")) || 0;
+  const chunks = [];
   let seen = 0;
-  const counted = res.body.pipeThrough(
-    new TransformStream({
-      transform(chunk, ctl) {
-        seen += chunk.byteLength;
-        post({ type: "progress", phase, loaded: seen, total });
-        ctl.enqueue(chunk);
-      },
-    }),
-  );
-  const text = await new Response(counted.pipeThrough(new DecompressionStream("gzip"))).text();
-  return { text, bytes: seen };
+  for (const reader = res.body.getReader(); ; ) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    seen += value.byteLength;
+    post({ type: "progress", phase, loaded: seen, total });
+  }
+  const gz = new Uint8Array(seen);
+  let at = 0;
+  for (const c of chunks) {
+    gz.set(c, at);
+    at += c.byteLength;
+  }
+  return gz;
 }
 
-async function open({ graph, sha256 }) {
+async function compileEngine(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+  return WebAssembly.compile(await res.arrayBuffer());
+}
+
+async function open({ graph, sha256, module, gz }) {
   const t0 = now();
-  wasm = await init({ module_or_path: new URL("./vendor/oxigraph/web_bg.wasm", import.meta.url) });
+  const engine = module || (await compileEngine(new URL("./vendor/oxigraph/web_bg.wasm", import.meta.url)));
+  wasm = await init({ module_or_path: engine });
   const t1 = now();
-  const { text, bytes } = await fetchGz(graph, "download");
+  const bytes = gz || (await fetchGz(graph, "download"));
+  const text = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
   const t2 = now();
   const digest = await sha256Hex(new TextEncoder().encode(text));
   if (sha256 && digest !== sha256) {
@@ -47,11 +62,14 @@ async function open({ graph, sha256 }) {
   post({
     type: "ready",
     quads: store.size,
-    bytes,
+    bytes: bytes.byteLength,
     chars: text.length,
     sha256: digest,
     ms: { engine: t1 - t0, download: t2 - t1, load: t3 - t2, total: t3 - t0 },
     heap: wasm.memory.buffer.byteLength,
+    module: engine,
+    gz: bytes,
+    reused: Boolean(gz),
   });
 }
 

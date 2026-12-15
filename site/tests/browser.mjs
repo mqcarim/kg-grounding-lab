@@ -271,6 +271,15 @@ try {
   check(Boolean(sh) && sh.includes("bulk-data.iatistandard.org") && sh.endsWith("| shasum -a 256"), `no fetch-and-hash command for macOS and Linux: ${sh}`);
   check(Boolean(ps) && ps.includes("bulk-data.iatistandard.org") && ps.startsWith("(Get-FileHash -Algorithm SHA256"), `no fetch-and-hash command for Windows PowerShell: ${ps}`);
   await shot(`${report.profile}-trace`);
+  // the graphs the question reads for names: question I names countries from the lab's geography vocabulary
+  report.trace.reads = await js(`(() => { const h = document.querySelector('#trace-body .reads-h'); if (!h) return null;
+    const links = [...document.querySelectorAll('#trace-body .source dd a')].map((a) => a.getAttribute('href'));
+    return { heading: h.textContent, links } })()`);
+  check(Boolean(report.trace.reads) && report.trace.reads.links.some((h) => /\/blob\/[0-9a-f]{40}\/ontology\/vocab\/geography\.ttl$/.test(h)),
+    `the trace does not show the vocabulary the question reads: ${JSON.stringify(report.trace.reads)}`);
+  report.built_from = await js("(() => { const a = document.querySelector('#built-from a'); return a && { text: a.textContent, href: a.getAttribute('href') } })()");
+  check(Boolean(report.built_from) && report.built_from.href.endsWith(manifest.build.commit) && report.built_from.text === manifest.build.commit.slice(0, 7),
+    `the foot does not name the commit: ${JSON.stringify(report.built_from)}`);
 
   // an aggregate row: numbers set as numbers, and a trace that lists every file the row rests on
   const aggregate = manifest.questions.find((q) => q.expected.vars.includes("graphs"));
@@ -364,15 +373,34 @@ try {
   report.refused_update = await refuse("PREFIX ex: <http://example.org/> INSERT DATA { ex:a ex:b ex:c }");
   check(/INSERT/.test(report.refused_update), "an update was not refused");
 
-  // a query that never ends: Stop ends it, the engine starts again and answers the next one
+  // a double pick: the first query is younger than 300 ms, so it finishes and the engine is not restarted
+  await js(`(() => { const b = document.querySelector('.question-list button[data-id="${manifest.questions[1].id}"]'); b.click(); b.click(); })()`);
+  await until("document.querySelector('#table-wrap tbody tr') && document.getElementById('run').disabled === false", 10000);
+  report.double_pick = await js("document.getElementById('engine-text').textContent");
+  check(/downloaded/.test(report.double_pick) && (await js("document.getElementById('engine').classList.contains('ready')")), `a double pick restarted the engine: ${report.double_pick}`);
+
+  // a query that never ends: Stop ends it, the engine starts again with no network and answers the next one
+  const network = (offline) => send("Network.emulateNetworkConditions", phone
+    ? { offline, latency: 60, downloadThroughput: (20 * 1024 * 1024) / 8, uploadThroughput: (5 * 1024 * 1024) / 8 }
+    : { offline, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+  report.spare = await until("window.__explorer.spare()", 10000).catch(() => false);
+  check(report.spare === true, "no spare worker had loaded its scripts before the network went");
+  await network(true);
   await js(`(() => { const t = document.getElementById('sparql'); t.value = "SELECT (COUNT(*) AS ?n) WHERE { ?a ?b ?c . ?d ?e ?f . ?g ?h ?i }"; document.getElementById('run').click(); })()`);
   await until("document.querySelector('#result-meta .stop')", 5000);
   await js("document.querySelector('#result-meta .stop').click()");
   report.stopped = await until("(() => { const p = document.querySelector('#table-wrap .empty'); return p && /^Stopped/.test(p.textContent) && p.textContent })()", 5000);
   check(/you stopped it/.test(report.stopped), `Stop said: ${report.stopped}`);
-  await until("document.getElementById('engine').classList.contains('ready')", 60000);
+  try {
+    await until("document.getElementById('engine').classList.contains('ready')", 60000);
+  } catch (e) {
+    throw new Error(`after a stop the engine never came back: ${await js("document.getElementById('engine-text').textContent")}`);
+  }
   report.after_stop = await own("ASK { ?s ?p ?o }", "(() => { const p = document.querySelector('#table-wrap .empty'); return p && /^Yes/.test(p.textContent) && p.textContent })()");
   check(/^Yes/.test(report.after_stop), `after a stop the engine answered: ${report.after_stop}`);
+  report.restart = await js("document.getElementById('engine-text').textContent");
+  check(/kept from the first load/.test(report.restart), `the restart did not reuse the first load: ${report.restart}`);
+  await network(false);
 
   // the limits are stated on the page, in the footer
   report.limits = await js("[...document.querySelectorAll('.limits li strong')].map((e) => e.textContent)");

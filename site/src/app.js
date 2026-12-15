@@ -17,6 +17,7 @@ const PREFIXES = [
   ["file:", `${BASE}id/file/`],
   ["node:", `${BASE}id/node/`],
   ["mention:", `${BASE}id/mention/`],
+  ["activity:", `${BASE}id/activity/`],
   ["skos:", "http://www.w3.org/2004/02/skos/core#"],
   ["dct:", "http://purl.org/dc/terms/"],
   ["prov:", "http://www.w3.org/ns/prov#"],
@@ -42,6 +43,15 @@ const LOCAL = [
 
 const NUMERIC = new Set(["integer", "decimal", "double", "float", "long", "int"].map((t) => `http://www.w3.org/2001/XMLSchema#${t}`));
 
+const REPO = "https://github.com/mqcarim/kg-grounding-lab";
+
+// A schema graph is a file of the repository written by hand: the ontology, or one vocabulary file.
+function schemaFile(g) {
+  if (g === `${BASE}id/graph/ontology`) return "ontology/kgl.ttl";
+  const m = new RegExp(`^${BASE}id/graph/vocab-([a-z0-9-]+)$`).exec(g);
+  return m ? `ontology/vocab/${m[1]}.ttl` : null;
+}
+
 const $ = (id) => document.getElementById(id);
 const el = (tag, attrs = {}, ...kids) => {
   const n = document.createElement(tag);
@@ -56,14 +66,17 @@ const el = (tag, attrs = {}, ...kids) => {
 };
 
 const fmtInt = new Intl.NumberFormat("en-GB");
-const fmtDec = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 2 });
+// A number in exponent form (an xsd:double): six significant digits, so a small value never reads as 0.
+const fmtSig = new Intl.NumberFormat("en-GB", { maximumSignificantDigits: 6 });
 // A number too large for a double, written from its own digits so none is lost (two decimals at most; the cell's
 // title holds the exact value).
+// A number as its own digits, grouped: the fraction is cut at six places, never rounded, so 0.005 stays 0.005
+// and 0.996 never reads as 1. Integers of any size keep every digit (a double would lose them past 2^53).
 function groupDigits(text) {
   const m = /^([+-]?)(\d+)(?:\.(\d+))?/.exec(text.trim());
   if (!m) return text;
   const int = m[2].replace(/^0+(?=\d)/, "").replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-  const frac = (m[3] || "").slice(0, 2).replace(/0+$/, "");
+  const frac = (m[3] || "").slice(0, 6).replace(/0+$/, "");
   return `${m[1] === "-" ? "-" : ""}${int}${frac ? "." + frac : ""}`;
 }
 const fmtMs = (ms) => (ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(2)} s`);
@@ -95,13 +108,30 @@ async function ask(sparql) {
   });
 }
 
+let kept = null; // the compiled engine and the graph's gzip bytes, from the first start
+// A worker whose scripts are loaded, waiting: with it and the kept bytes, a restart needs no network at all.
+let spare = null;
+function makeWorker() {
+  const w = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
+  w.onmessage = ({ data }) => {
+    if (data.type === "loaded") w.loaded = true;
+  };
+  return w;
+}
+
 function startEngine(manifest) {
   return new Promise((resolve, reject) => {
-    worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
+    worker = spare || makeWorker();
+    spare = null;
     const t0 = performance.now();
     worker.onmessage = ({ data }) => {
+      if (data.type === "loaded") return;
       if (data.type === "progress") return showProgress(data);
-      if (data.type === "ready") return resolve({ ...data, wall: performance.now() - t0 });
+      if (data.type === "ready") {
+        kept = { module: data.module, gz: data.gz }; // for a restart with no network
+        spare = makeWorker();
+        return resolve({ ...data, wall: performance.now() - t0 });
+      }
       const waiting = pending.get(data.id);
       if (waiting) {
         pending.delete(data.id);
@@ -110,12 +140,12 @@ function startEngine(manifest) {
       } else if (data.type === "error") reject(new Error(data.message));
     };
     worker.onerror = (e) => reject(new Error(e.message || "the query engine could not start"));
-    worker.postMessage({ type: "open", graph: manifest.graph.path, sha256: manifest.graph.sha256 });
+    worker.postMessage({ type: "open", graph: manifest.graph.path, sha256: manifest.graph.sha256, ...(kept || {}) });
   });
 }
 
 // One engine runs one query at a time and cannot be interrupted, so stopping a query means ending the engine and
-// starting a new one: about a second, as the graph comes from the browser's cache.
+// starting a new one: about a second, from the engine and graph bytes the first start kept, with no network.
 function stopEngine(reason) {
   worker.terminate();
   for (const waiting of pending.values()) waiting.reject(new Stopped(reason));
@@ -142,7 +172,7 @@ function showReady(r) {
     el("strong", { class: "num", text: fmtInt.format(r.quads) }),
     ` quads loaded in `,
     el("strong", { class: "num", text: fmtMs(r.wall) }),
-    ` · ${fmtBytes(r.bytes)} downloaded · ${fmtBytes(r.heap)} of engine memory (WebAssembly) · SHA-256 checked`,
+    ` · ${fmtBytes(r.bytes)} ${r.reused ? "kept from the first load" : "downloaded"} · ${fmtBytes(r.heap)} of engine memory (WebAssembly) · SHA-256 checked`,
   );
 }
 
@@ -170,6 +200,7 @@ const state = {
   result: null,
   selected: -1,
   capped: false, // the query asked for one row more than is shown: a full table means there are more
+  titled: null, // the query text the title above the answer belongs to; any other text is the reader's own
 };
 
 // ------------------------------------------------------------------ rendering terms
@@ -199,7 +230,7 @@ function cellFor(term, varName) {
   if (term.k === "BlankNode") return el("td", { class: "iri", text: `_:${term.v}` });
   if (term.d && NUMERIC.has(term.d)) {
     const n = Number(term.v);
-    const shown = !Number.isFinite(n) ? term.v : Math.abs(n) >= 2 ** 53 ? groupDigits(term.v) : Number.isInteger(n) ? fmtInt.format(n) : fmtDec.format(n);
+    const shown = !Number.isFinite(n) ? term.v : /^\s*[+-]?\d+(\.\d+)?\s*$/.test(term.v) ? groupDigits(term.v) : fmtSig.format(n);
     return el("td", { class: "num", title: term.v }, shown);
   }
   if (varName === "graphs") {
@@ -283,7 +314,8 @@ function sourceHint(row, vars) {
   if (graphs.length === 1) {
     const parts = label(graphs[0]).split(" / ");
     const publisher = parts[0] === "iati" ? parts[1] : parts[0];
-    return [el("span", { class: "hint", text: `${publisher} · ${parts[parts.length - 1]} ` }), el("span", { class: "arrow", text: "→" })];
+    const text = parts.length > 1 ? `${publisher} · ${parts[parts.length - 1]} ` : `${parts[0]} `; // a derived graph has one name
+    return [el("span", { class: "hint", text }), el("span", { class: "arrow", text: "→" })];
   }
   return [el("span", { class: "hint", text: `${fmtInt.format(graphs.length)} files ` }), el("span", { class: "arrow", text: "→" })];
 }
@@ -357,17 +389,20 @@ function reveal() {
   $("answer").scrollIntoView({ block: "start", behavior: smooth ? "smooth" : "auto" });
 }
 
+const OWN_NOTE = "Any SELECT, ASK, CONSTRUCT or DESCRIBE query over the whole graph. Name a graph with GRAPH ?g to make each row traceable.";
+
 function choose(id, { push = true } = {}) {
   const q = state.manifest.questions.find((x) => x.id === id) || null;
   state.current = q;
   for (const b of document.querySelectorAll(".question-list button")) b.setAttribute("aria-current", String(b.dataset.id === id));
   $("answer-title").textContent = q ? q.title : "Your own query";
-  $("answer-note").textContent = q ? q.note : "Any SELECT, ASK, CONSTRUCT or DESCRIBE query over the whole graph. Name a graph with GRAPH ?g to make each row traceable.";
+  $("answer-note").textContent = q ? q.note : OWN_NOTE;
   const shown = $("sparql").value;
   $("sparql").value = q ? q.sparql : shown && !state.manifest.questions.some((x) => x.sparql === shown) ? shown : ownDefault();
   if (!q) $("query-box").open = true;
   const address = q ? `#${q.id}` : "#own";
   if (push && location.hash !== address) history.pushState(null, "", address);
+  state.titled = $("sparql").value;
   run();
 }
 
@@ -390,6 +425,7 @@ async function describe(iri) {
   $("answer-note").textContent = `Everything the graph says about ${iri}, and what points to it. Click a row for the file each statement came from.`;
   const query = describeQuery(iri);
   $("sparql").value = query;
+  state.titled = query;
   // The name first (one cheap lookup), so the title is final before the rows arrive and never changes under them.
   if (!state.stored) {
     try {
@@ -432,7 +468,15 @@ ORDER BY ?title
 LIMIT 50`;
 }
 
+// The parser reports "error at 3:14: expected …": the lead sentence says where, in words.
+function failureLead(message) {
+  const at = /^error at (\d+):(\d+)/.exec(message);
+  return at ? `The query has a syntax error at line ${at[1]}, column ${at[2]}.` : "The engine could not run this query.";
+}
+
 let runToken = 0;
+let runStarted = 0;
+const STOP_AFTER_MS = 300;
 let running = false; // a query of the reader's is in the engine
 
 // Runs the query in the box. A newer run makes an older one's answer stale: it is dropped, never drawn.
@@ -444,10 +488,16 @@ async function run() {
   if (state.current && !question) {
     // The reader changed a question's query: what runs is theirs, and the title and the rail say so.
     $("answer-title").textContent = `Your own query, edited from "${state.current.title}"`;
+    state.titled = sparql;
     for (const b of document.querySelectorAll(".question-list button")) b.setAttribute("aria-current", "false");
     state.current = null;
+  } else if (!question && state.titled !== sparql) {
+    // Not a question, not the resource the address names, not the edit just titled: the reader's own query.
+    $("answer-title").textContent = "Your own query";
+    $("answer-note").textContent = OWN_NOTE;
+    state.titled = sparql;
   }
-  const why = refusal(sparql);
+  const why = sparql.trim() ? refusal(sparql) : "The box is empty. Write a query, or pick a question above.";
   $("refusal").textContent = why;
   closeTrace();
   state.result = null;
@@ -456,8 +506,11 @@ async function run() {
     $("result-meta").replaceChildren();
     return;
   }
-  // A new question while a query still runs: the engine would answer it only after the old one, so stop that.
-  if (running && !state.stored) stopEngine("you asked another question");
+  // A new question while a slow query still runs: the engine would answer it only after the old one, so stop
+  // that. A query younger than STOP_AFTER_MS is left to finish (its answer is dropped): a double click or a
+  // quick change of mind should not cost a restart.
+  if (running && !state.stored && performance.now() - runStarted > STOP_AFTER_MS) stopEngine("you asked another question");
+  runStarted = performance.now();
   const stop = el("button", { type: "button", class: "stop", text: "Stop" });
   stop.addEventListener("click", () => stopEngine("you stopped it"));
   $("result-meta").replaceChildren(el("span", { class: "running", text: "Running in your browser…" }), state.stored ? "" : stop);
@@ -494,7 +547,7 @@ async function run() {
         ? el("p", { class: "empty", text: `Stopped, because ${e.message}. The engine starts again in about a second; a query that joins every quad with every other one never ends here.` })
         : state.stored
         ? el("p", { class: "empty", text: e.message })
-        : el("div", { class: "failed", role: "alert" }, el("p", { text: "The engine could not run this query." }), el("pre", { text: e.message })),
+        : el("div", { class: "failed", role: "alert" }, el("p", { text: failureLead(e.message) }), el("pre", { text: e.message })),
     );
   } finally {
     clearTimeout(limit);
@@ -582,19 +635,32 @@ async function showTrace(body, graphs, subjects) {
   }
   body.replaceChildren(el("p", { class: "more", text: "Reading the provenance graph…" }));
   const shown = graphs.slice(0, 12);
+  // The graphs the question reads for names and codes: no row cites them, but the answer rests on them (the
+  // build checks that the answer is the same with only these and the cited graphs visible).
+  const reads = ((state.current && state.current.reads) || []).filter((g) => !graphs.includes(g));
   const byGraph = new Map();
   if (state.stored) {
-    for (const g of shown) if (state.stored.prov[g]) byGraph.set(g, state.stored.prov[g]);
+    for (const g of [...shown, ...reads]) if (state.stored.prov[g]) byGraph.set(g, state.stored.prov[g]);
   } else {
-    for (const [g, o] of await provenance(shown)) byGraph.set(g, o);
+    for (const [g, o] of await provenance([...shown, ...reads])) byGraph.set(g, o);
   }
-  const cards = [];
-  for (const g of shown) {
+  const card = (g) => {
     const p = byGraph.get(g);
-    cards.push(p ? sourceCard(p) : el("section", { class: "source" }, el("h3", { text: shorten(g) }), el("p", { class: "more", text: "No provenance record names this graph." })));
-  }
+    return p ? sourceCard(p) : el("section", { class: "source" }, el("h3", { text: shorten(g) }), el("p", { class: "more", text: "No provenance record names this graph." }));
+  };
+  const cards = shown.map(card);
   if (graphs.length > shown.length) cards.push(el("p", { class: "more", text: `…and ${graphs.length - shown.length} more files.` }));
-  if (shown.length === 1 && subjects.length > 0) cards.push(await factsCard(shown[0], subjects[0]));
+  if (reads.length) {
+    cards.push(
+      el("h4", { class: "reads-h", text: "The question also reads" }),
+      el("p", { class: "more", text: "Names and codes come from these graphs. No row cites them, but the answer rests on them: the build gets the same answer with only these and the row's graphs in view." }),
+      ...reads.map(card),
+    );
+  }
+  if (shown.length === 1 && subjects.length > 0) {
+    const p = byGraph.get(shown[0]);
+    cards.push(await factsCard(shown[0], subjects[0], p && p.file ? "file" : "graph"));
+  }
   body.replaceChildren(...cards);
 }
 
@@ -629,11 +695,21 @@ SELECT ?g ?kind ?file ?url ?licence ?sha ?bytes ?when ?activity WHERE {
 function sourceCard(p) {
   const name = p.file ? decodeURIComponent(p.file.split("/").pop()) : shorten(p.g);
   if (!p.file) {
+    const file = schemaFile(p.g);
+    const commit = (state.manifest.build && state.manifest.build.commit) || "main";
     return el(
       "section",
       { class: "source" },
       el("h3", { text: shorten(p.g) }),
-      el("dl", {}, el("dt", { text: "Kind" }), el("dd", { text: shorten(p.kind) }), el("dt", { text: "Made by" }), el("dd", { text: p.activity ? shorten(p.activity) : "—" })),
+      el(
+        "dl",
+        {},
+        el("dt", { text: "Kind" }),
+        el("dd", { text: shorten(p.kind) }),
+        el("dt", { text: "Made by" }),
+        el("dd", { text: p.activity ? shorten(p.activity) : file ? "the lab, by hand" : "—" }),
+        file ? [el("dt", { text: "File" }), el("dd", {}, el("a", { href: `${REPO}/blob/${commit}/${file}`, text: file }))] : null,
+      ),
     );
   }
   const lic = LICENCES[p.licence] || p.licence;
@@ -700,14 +776,14 @@ function checkIt(p) {
   );
 }
 
-async function factsCard(graph, subject) {
-  if (state.stored) return el("p", { class: "more", text: "What this file says about the project needs the query engine." });
+async function factsCard(graph, subject, what = "file") {
+  if (state.stored) return el("p", { class: "more", text: `What this ${what} says about the project needs the query engine.` });
   const res = await ask(`SELECT ?p ?o WHERE { GRAPH <${graph}> { <${subject}> ?p ?o } } ORDER BY ?p ?o LIMIT 40`);
   const rows = res.rows.map((r) => el("tr", {}, el("td", { text: shorten(r[0].v) }), el("td", { text: r[1].k === "NamedNode" ? shorten(r[1].v) : r[1].v })));
   return el(
     "div",
     { class: "facts" },
-    el("h4", { text: `What this file says about project ${label(subject)}` }),
+    el("h4", { text: `What this ${what} says about project ${label(subject)}` }),
     el("table", {}, el("tbody", {}, rows)),
     res.rows.length === 40 ? el("p", { class: "more", text: "First 40 facts." }) : null,
   );
@@ -756,6 +832,8 @@ async function main() {
   if (!res.ok) throw new Error(`manifest.json: HTTP ${res.status}`);
   const manifest = await res.json();
   state.manifest = manifest;
+  const commit = manifest.build && manifest.build.commit;
+  if (commit) $("built-from").replaceChildren(" Built from commit ", el("a", { href: `${REPO}/commit/${commit}`, text: commit.slice(0, 7) }), ".");
   for (const n of document.querySelectorAll('[data-stat="files"]')) n.textContent = fmtInt.format(manifest.graph.files);
   showScope(manifest.scope);
   renderQuestions();
@@ -792,7 +870,7 @@ async function main() {
   try {
     const r = await startEngine(manifest);
     showReady(r);
-    window.__explorer = { ready: true, quads: r.quads, ms: r.ms, wall: r.wall, heap: r.heap, bytes: r.bytes };
+    window.__explorer = { ready: true, quads: r.quads, ms: r.ms, wall: r.wall, heap: r.heap, bytes: r.bytes, spare: () => Boolean(spare && spare.loaded) };
   } catch (e) {
     if (worker) worker.terminate();
     await useStored(manifest, `the query engine could not start (${e.message})`, false);
