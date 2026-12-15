@@ -192,7 +192,6 @@ function renderTable(result) {
     );
     body.append(tr);
   });
-  if (traceable && !traced()) body.querySelector("tr")?.classList.add("invite");
   if (traceable) {
     body.addEventListener("click", (e) => {
       if (e.target.closest("a")) return; // a link goes where it says; the row's trace is the rest of the row
@@ -338,17 +337,20 @@ async function describe(iri) {
   for (const b of document.querySelectorAll(".question-list button")) b.setAttribute("aria-current", "false");
   $("answer-title").textContent = label(iri);
   $("answer-note").textContent = `Everything the graph says about ${iri}, and what points to it. Click a row for the file each statement came from.`;
-  $("sparql").value = describeQuery(iri);
-  run();
-  try {
-    const named = await ask(`PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+  const query = describeQuery(iri);
+  $("sparql").value = query;
+  // The name first (one cheap lookup), so the title is final before the rows arrive and never changes under them.
+  if (!state.stored) {
+    try {
+      const named = await ask(`PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
 PREFIX dct: <http://purl.org/dc/terms/>
 SELECT ?name WHERE { <${iri}> skos:prefLabel|dct:title|rdfs:label ?name } ORDER BY ?name LIMIT 1`);
-    if (named.rows && named.rows[0] && named.rows[0][0] && $("sparql").value === describeQuery(iri)) {
-      $("answer-title").textContent = `${named.rows[0][0].v} · ${label(iri)}`;
-    }
-  } catch {}
+      if ($("sparql").value !== query) return; // the reader has moved on
+      if (named.rows && named.rows[0] && named.rows[0][0]) $("answer-title").textContent = `${named.rows[0][0].v} · ${label(iri)}`;
+    } catch {}
+  }
+  run();
 }
 
 // The address says what to show: a question (#cofinanciers-east-africa), the box (#own) or a resource
@@ -408,6 +410,11 @@ async function run() {
     state.selected = -1;
     renderTable(result);
     $("result-meta").replaceChildren(...meta);
+    // Until the reader has opened a trace once, say that a row opens one.
+    if (!traced() && document.querySelector("#table-wrap tbody tr[tabindex]")) {
+      const verb = matchMedia("(pointer: coarse)").matches ? "Tap" : "Click";
+      $("result-meta").append(el("span", { class: "invite-hint", text: `${verb} a row to see the file it came from ↓` }));
+    }
   } catch (e) {
     if (token !== runToken) return;
     $("result-meta").replaceChildren();
@@ -478,7 +485,7 @@ function closeTrace() {
 
 async function openTrace(graphs, subjects) {
   const body = $("trace-body");
-  for (const tr of document.querySelectorAll("tr.invite")) tr.classList.remove("invite");
+  for (const hint of document.querySelectorAll(".invite-hint")) hint.remove();
   try {
     localStorage.setItem("kglab-traced", "1");
   } catch {}
@@ -569,19 +576,22 @@ function sourceCard(p) {
   );
 }
 
-// The reader need not trust this page: the command fetches the file from its publisher and hashes it.
-function checkIt(p) {
-  const command = `curl -sL '${p.url.replaceAll("'", "'\\''")}' | shasum -a 256`;
+// The reader need not trust this page: each command fetches the file from its publisher and hashes it.
+function copyButton(text) {
   const copy = el("button", { type: "button", class: "copy", text: "Copy" });
   copy.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(command);
+      await navigator.clipboard.writeText(text);
       copy.textContent = "Copied";
     } catch {
       copy.textContent = "Select and copy";
     }
     setTimeout(() => (copy.textContent = "Copy"), 1600);
   });
+  return copy;
+}
+
+function checkIt(p) {
   const day = p.when.slice(0, 10);
   if (new URL(p.url).search) {
     // An API response changes whenever the publisher updates a project: a fresh fetch rarely hashes the same.
@@ -592,12 +602,16 @@ function checkIt(p) {
       el("p", { text: `This is a live API response, not a fixed file. The publisher updates it, so a fresh fetch usually hashes differently. The SHA-256 above names the bytes the build read on ${day}.` }),
     );
   }
+  const shells = [
+    ["macOS, Linux", `curl -sL '${p.url.replaceAll("'", "'\\''")}' | shasum -a 256`],
+    ["Windows PowerShell", `(Get-FileHash -Algorithm SHA256 -InputStream (Invoke-WebRequest -UseBasicParsing -Uri '${p.url.replaceAll("'", "''")}').RawContentStream).Hash.ToLower()`],
+  ];
   return el(
     "details",
     { class: "check-it" },
     el("summary", { text: "Check it yourself" }),
-    el("p", { text: `Fetch the file from its publisher and hash it. If the publisher still serves the bytes it served on ${day}, you get the SHA-256 above.` }),
-    el("div", { class: "command" }, el("code", { text: command }), copy),
+    el("p", {}, `Fetch the file from its publisher and hash it. If the publisher still serves the bytes it served on ${day}, you get `, el("code", { class: "sha", text: `${p.sha.slice(0, 8)}…${p.sha.slice(-8)}` }), ", the SHA-256 above."),
+    ...shells.map(([shell, command]) => el("div", { class: "command", "data-shell": shell }, el("span", { class: "shell", text: shell }), el("code", { text: command }), copyButton(command))),
   );
 }
 

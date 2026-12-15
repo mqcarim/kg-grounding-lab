@@ -334,11 +334,8 @@ td .lang { margin-left: 0.3rem; font: 0.75rem var(--mono); color: var(--faint); 
 td.trace-cell { width: 1%; white-space: nowrap; color: var(--accent); font: 0.76rem var(--mono); }
 th.trace-head { text-align: right; }
 td.trace-cell { text-align: right; }
-td.trace-cell .arrow { display: inline-block; }
-/* Until the reader opens a trace once, the first row says it can be opened. */
-tr.invite td.trace-cell .arrow { animation: nudge var(--arrive) var(--ease) 0.8s 4 alternate; }
-tr.invite td.trace-cell { font-weight: 600; }
-@keyframes nudge { to { transform: translateX(4px); } }
+/* Until the reader opens a trace once, the answer says that a row opens one. */
+.invite-hint { color: var(--accent); font-size: 0.86rem; animation: arrive var(--arrive) var(--ease) 0.4s both; }
 .truncated { padding: 0.7rem 0.9rem; color: var(--mute); font-size: 0.85rem; }
 
 .empty {
@@ -398,8 +395,10 @@ details[open] > summary::before { transform: rotate(90deg); }
 .check-it { margin-top: 0.8rem; font-size: 0.84rem; }
 .check-it summary { cursor: pointer; color: var(--accent); }
 .check-it p { margin: 0.5rem 0; color: var(--mute); }
-.check-it .command { display: flex; gap: 0.5rem; align-items: flex-start; background: var(--bg-deep); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.5rem 0.6rem; }
-.check-it code { flex: 1; min-width: 0; font: 0.74rem/1.5 var(--mono); color: var(--ink); overflow-wrap: anywhere; }
+.check-it .command { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.25rem 0.5rem; align-items: start; margin-top: 0.5rem; background: var(--bg-deep); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.5rem 0.6rem; }
+.check-it .shell { grid-column: 1 / -1; font: 0.75rem var(--sans); color: var(--faint); }
+.check-it p code { font-size: 0.78rem; }
+.check-it code { min-width: 0; font: 0.75rem/1.5 var(--mono); color: var(--ink); overflow-wrap: anywhere; }
 .copy { flex: none; background: transparent; color: var(--accent); border: 1px solid var(--accent); border-radius: 3px; padding: 0.1rem 0.5rem; font: 0.74rem var(--sans); cursor: pointer; }
 .sha { font: 0.76rem/1.45 var(--mono); color: var(--ink); }
 /* A SHA-256 always breaks into two rows of 32, at every width; a copy is still one string. */
@@ -468,7 +467,8 @@ details[open] > summary::before { transform: rotate(90deg); }
   .layout.tracing .trace-inner { max-height: 70vh; border-radius: 12px 12px 0 0; top: 0; }
 }
 
-@media (max-width: 52rem) {
+/* Phones, and short landscape screens, where a side rail leaves the answer no room. */
+@media (max-width: 52rem), (max-width: 70rem) and (max-height: 32rem) {
   .layout, .layout.tracing { grid-template-columns: 1fr; padding: 1rem; }
   .masthead { padding: 2.2rem 1rem 1.2rem; }
   .kicker { line-height: 1.4; }
@@ -489,6 +489,7 @@ details[open] > summary::before { transform: rotate(90deg); }
 
 @media (max-width: 32rem) {
   .kicker-sub { display: none; }
+  .lede { font-size: 1.02rem; }
   .kicker { letter-spacing: 0.1em; }
 }
 
@@ -507,6 +508,7 @@ details[open] > summary::before { transform: rotate(90deg); }
   .licence::after { content: ""; position: absolute; inset: -12px -6px; }
   details > summary { display: flex; align-items: center; }
   td { padding-top: 0.8rem; padding-bottom: 0.8rem; }
+  #table-wrap tbody td { height: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
