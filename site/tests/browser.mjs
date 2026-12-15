@@ -288,7 +288,8 @@ try {
     report.cards.source = await js(`(() => { const c = document.querySelector('#table-wrap tbody td.trace-cell').getBoundingClientRect();
       const tall = Math.max(...[...document.querySelectorAll('#table-wrap tbody tr')].slice(0, 25).map((r) => r.getBoundingClientRect().height));
       return { width: Math.round(c.width), height: Math.round(c.height), tallest: Math.round(tall) } })()`);
-    check(report.cards.source.width > 150 && report.cards.source.height < 60 && report.cards.source.tallest < 300, `phone card source line: ${JSON.stringify(report.cards.source)}`);
+    // one letter per line made cards 504 to 576 px tall; 400 leaves room for wider fonts (Ubuntu: 307)
+    check(report.cards.source.width > 150 && report.cards.source.height < 60 && report.cards.source.tallest < 400, `phone card source line: ${JSON.stringify(report.cards.source)}`);
     check(report.cards.shown === 25 && /^Show all 221 rows$/.test(report.cards.all || ""), `phone cards before the button: ${JSON.stringify(report.cards)}`);
     // a finger reaches the small controls: each takes a touch 44 px tall, measured where the page says it is hit
     report.touch = await js(`(() => { const out = {}; const coarse = matchMedia('(pointer: coarse)').matches;
@@ -361,7 +362,10 @@ try {
   // the keyboard: arrows move between rows, Enter opens the trace
   await js(`document.querySelector('.question-list button[data-id="${first}"]').click()`);
   await until("document.querySelector('.badge') && document.querySelector('#table-wrap tbody tr')");
-  await js("document.getElementById('trace-close').click(); document.querySelector('#table-wrap tbody tr').focus()");
+  // on a phone the close button goes Back, which lands a moment later: wait for it before the keys
+  await js("document.getElementById('trace-close').click()");
+  await until("document.getElementById('trace').hidden && !(history.state && history.state.trace)", 5000);
+  await js("document.querySelector('#table-wrap tbody tr').focus()");
   const key = async (k, code) => {
     await send("Input.dispatchKeyEvent", { type: "keyDown", key: k, code, windowsVirtualKeyCode: code === "ArrowDown" ? 40 : 13 });
     await send("Input.dispatchKeyEvent", { type: "keyUp", key: k, code });

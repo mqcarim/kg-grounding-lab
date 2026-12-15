@@ -546,7 +546,8 @@ details[open] > summary::before { transform: rotate(90deg); }
   #run, .own, details > summary { min-height: 44px; }
   .site-nav a { display: inline-flex; align-items: center; min-height: 44px; }
   #table-wrap td a { display: inline-block; padding: 0.75rem 0; margin: -0.75rem 0; }
-  .theme::after { content: ""; position: absolute; inset: -10px -6px; }
+  /* 48 px tall to a finger whatever the font: centred on the pill, not padded around it */
+  .theme::after { content: ""; position: absolute; left: -6px; right: -6px; top: 50%; height: 48px; transform: translateY(-50%); }
   summary .hint { display: none; }
   .close { min-width: 44px; min-height: 44px; }
   .licence, .copy, .stop { position: relative; }
