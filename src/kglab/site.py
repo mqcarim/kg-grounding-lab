@@ -518,10 +518,28 @@ class Built:
     answers: dict[str, Answer]
 
 
+# A text value that a spreadsheet would run as a formula when a reader opens a downloaded CSV (OWASP's "CSV
+# injection"): it starts with =, +, -, @, a tab or a carriage return. Numbers (-5) are not text, so they pass.
+FORMULA_QUERY = r"""SELECT ?g ?s ?p ?o WHERE {
+  GRAPH ?g { ?s ?p ?o FILTER(isLiteral(?o) && !isNumeric(?o) && REGEX(STR(?o), "^[-=+@\\t\\r]")) }
+} ORDER BY ?g ?s ?p ?o LIMIT 5"""
+
+
+def check_no_formulas(store: ox.Store) -> None:
+    """Refuse a graph holding a text value that a spreadsheet would run from the page's Download CSV."""
+    result = store.query(FORMULA_QUERY)
+    assert isinstance(result, ox.QuerySolutions)
+    found = [f"{row['o']} in {row['g']}" for row in result]
+    if found:
+        msg = "a value would run as a spreadsheet formula from a downloaded CSV: " + "; ".join(found)
+        raise SiteError(msg)
+
+
 def build_site(store: ox.Store, inputs: Inputs, out: Path = OUT_DIR) -> Built:
     """Write the explorer to ``out``. All checks run before anything is written: a refusal writes nothing."""
     report = json.loads(inputs.report.read_text(encoding="utf-8"))
     checked = check_graph(inputs.kg, report, store)
+    check_no_formulas(store)
     pins = json.loads(inputs.vendor_pins.read_text(encoding="utf-8"))
     engine = check_vendor(inputs.vendor_module, pins)
     questions = read_questions(inputs.questions)

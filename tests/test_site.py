@@ -448,6 +448,19 @@ def test_a_question_that_reads_an_undeclared_graph_refuses_the_build(
     assert built.answers["asserted"].rows == 1
 
 
+@pytest.mark.parametrize("text", ["=1+1", "+cmd", "-cmd", "@SUM(A1)", "\tx", "\rx"])
+def test_a_value_a_spreadsheet_would_run_is_refused(text: str) -> None:
+    """Download CSV writes values as they are, so the build refuses a text value that starts a formula."""
+    store = ox.Store()
+    g, s, p = ox.NamedNode("http://e.org/g"), ox.NamedNode("http://e.org/s"), ox.NamedNode("http://e.org/p")
+    store.add(ox.Quad(s, p, ox.Literal("plain text"), g))
+    store.add(ox.Quad(s, p, ox.Literal("-5", datatype=ox.NamedNode(f"{XSD}integer")), g))
+    site.check_no_formulas(store)  # text and a negative number pass
+    store.add(ox.Quad(s, p, ox.Literal(text), g))
+    with pytest.raises(site.SiteError, match="spreadsheet formula"):
+        site.check_no_formulas(store)
+
+
 def test_the_pinned_engine_is_the_one_the_lockfile_installs() -> None:
     pins = json.loads(site.VENDOR_PINS.read_text(encoding="utf-8"))
     lock = json.loads((site.SITE_DIR / "package-lock.json").read_text(encoding="utf-8"))
