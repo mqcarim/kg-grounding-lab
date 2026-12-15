@@ -1,47 +1,21 @@
 # made by 100x verify mutate
-# command: uv run pytest -q -p no:cacheprovider -p no:randomly tests/test_build.py tests/test_tables.py tests/test_organisations.py tests/test_namespaces.py tests/test_enrich.py
-# defect: src/kglab/build.py:534 edit: a link for a concept the graph lacks
+# command: uv run pytest -q -p no:cacheprovider -p no:randomly tests/test_build.py tests/test_tables.py tests/test_organisations.py tests/test_namespaces.py tests/test_enrich.py tests/test_documents.py
+# defect: src/kglab/build.py:603 edit: a document of a project not in the tables is written
 # exit: 1
-# digest: 3b4df89dfb57aaef
-FAIL  build-graph. a planted defect made the check fail at src/kglab/build.py:534: edit: a link for a concept the graph lacks (exit 1)
-........................................................................ [ 66%]
-.............................F.F.....                                    [100%]
+# digest: 21171088dc36d3d4
+FAIL  build-graph. a planted defect made the check fail at src/kglab/build.py:603: edit: a document of a project not in the tables is written (exit 1)
+........................................................................ [ 50%]
+................................................................F.....   [100%]
 ================================== FAILURES ===================================
-______________ test_links_enter_their_own_graph_with_provenance _______________
+__________ test_a_document_of_a_project_not_in_the_tables_is_skipped __________
 
-    def test_links_enter_their_own_graph_with_provenance() -> None:
-        ds, stats = _built({
-            "wb-sector-LT": "dac5:23630",  # a purpose code no record uses: defined from its code list
-            "wb-theme-80": "dac3:120",  # a group: a broadMatch, and 121 put under it if 121 is in the graph
-            "wb-theme-81": "none",
-            "wb-sector-ZZ": "dac5:12110",  # not in the graph: skipped
-        })  # fmt: skip
-        g = ds.graph(URIRef(str(ENRICH_GRAPH)))  # type: ignore[attr-defined]
->       assert set(g) == {
-            (KGV["wb-sector-LT"], SKOS.closeMatch, KGV["dac5-23630"]),
-            (KGV["wb-theme-80"], SKOS.broadMatch, KGV["dac3-120"]),
-        }
-E       AssertionError: assert {(rdflib.term...b/dac3-120'))} == {(rdflib.term...b/dac3-120'))}
-E         
-E         Extra items in the left set:
-E         (rdflib.term.URIRef('https://mqcarim.github.io/kg-grounding-lab/vocab/dac3-121'), rdflib.term.URIRef('http://www.w3.org/2004/02/skos/core#broader'), rdflib.term.URIRef('https://mqcarim.github.io/kg-grounding-lab/vocab/dac3-120'))
-E         (rdflib.term.URIRef('https://mqcarim.github.io/kg-grounding-lab/vocab/wb-sector-ZZ'), rdflib.term.URIRef('http://www.w3.org/2004/02/skos/core#closeMatch'), rdflib.term.URIRef('https://mqcarim.github.io/kg-grounding-lab/vocab/dac5-12110'))
-E         Use -v to get more diff
+    def test_a_document_of_a_project_not_in_the_tables_is_skipped() -> None:
+        ds, stats = _build(_with_text(), (_record(project="P999999", source_file=wds.meta_key("P000001")),))
+>       assert (build.document_iri("wds-1"), RDF.type, KGL.Document) not in union(ds)
+E       AssertionError: assert (rdflib.term.URIRef('https://mqcarim.github.io/kg-grounding-lab/id/document/wds-1'), rdflib.term.URIRef('http://www.w3.org/1999/02/22-rdf-syntax-ns#type'), rdflib.term.URIRef('https://mqcarim.github.io/kg-grounding-lab/ont#Document')) not in <Graph identifier=N7406fbf60bfe46a4a791092f17ab5c76 (<class 'rdflib.graph.Graph'>)>
+E        +  where <Graph identifier=N7406fbf60bfe46a4a791092f17ab5c76 (<class 'rdflib.graph.Graph'>)> = union(<Graph identifier=N67729efed7a9405facfeff501c7a3a4c (<class 'rdflib.graph.Dataset'>)>)
 
-tests\test_enrich.py:350: AssertionError
-________________ test_no_links_no_graph_and_links_need_targets ________________
-
-    def test_no_links_no_graph_and_links_need_targets() -> None:
-        ds, _ = build.build(tables(WbRow(PAGE_KE, wb_project())), REG, MANIFEST)
-        assert len(ds.graph(URIRef(str(ENRICH_GRAPH)))) == 0
-        ds, _ = _built({"wb-theme-81": "none", "wb-sector-ZZ": "dac5:12110"})  # nothing to write
-        prov = ds.graph(URIRef(str(PROV_GRAPH)))  # type: ignore[attr-defined]
->       assert (URIRef(str(ENRICH_GRAPH)), None, None) not in prov  # no empty graph described
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-E       AssertionError: assert (rdflib.term.URIRef('https://mqcarim.github.io/kg-grounding-lab/id/graph/enrich'), None, None) not in <Graph identifier=https://mqcarim.github.io/kg-grounding-lab/id/graph/prov (<class 'rdflib.graph.Graph'>)>
-
-tests\test_enrich.py:379: AssertionError
+tests\test_documents.py:435: AssertionError
 =========================== short test summary info ===========================
-FAILED tests/test_enrich.py::test_links_enter_their_own_graph_with_provenance
-FAILED tests/test_enrich.py::test_no_links_no_graph_and_links_need_targets - ...
-2 failed, 107 passed in 13.70s
+FAILED tests/test_documents.py::test_a_document_of_a_project_not_in_the_tables_is_skipped
+1 failed, 141 passed in 14.20s

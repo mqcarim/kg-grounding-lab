@@ -35,6 +35,8 @@ COPY = (
     "data/normalised",
     "data/er",
     "data/enrich",
+    "data/documents",
+    "data/manifests",
     "docs/ENRICHMENT_GUIDE.md",
     "tools/labelling",
     "pyproject.toml",
@@ -96,6 +98,13 @@ ENRICH = "src/kglab/enrich.py"
 T_ENRICH = ("tests/test_enrich.py", "tests/test_spot_check_tool.py")
 SPOT = "tools/labelling/spot-check.html"
 T_SPOT = ("tests/test_spot_check_tool.py",)
+CHUNKS = "src/kglab/chunks.py"
+T_CHUNKS = ("tests/test_chunks.py", "tests/test_documents.py")
+WDS = "src/kglab/fetch/documents.py"
+DOCS = "src/kglab/documents.py"
+T_DOCS = ("tests/test_documents.py", "tests/test_pipeline.py")
+OVERLAP = "src/kglab/overlap.py"
+T_OVERLAP = ("tests/test_overlap.py",)
 
 MUTANTS = [
     # ---------------------------------------------------------------- the explorer: kglab site
@@ -652,6 +661,163 @@ MUTANTS = [
     Mutant(SPOT, "    else if (incoming.checked_at > mine.checked_at)", "    else if (true)", T_SPOT),
     Mutant(SPOT, "link: it.link, verdict: c.verdict", "link: it.target_name, verdict: c.verdict", T_SPOT),
     Mutant(SPOT, "connect-src 'none'", "connect-src *", T_SPOT),
+    # the document corpus (D-015): chunker, fetcher, corpus run, graph, pipeline, leak check
+    Mutant(CHUNKS, '.replace("\\r\\n", "\\n").replace("\\r", "\\n")', '.replace("\\r", "\\n")', T_CHUNKS),
+    Mutant(CHUNKS, 'unicodedata.normalize("NFC",', 'unicodedata.normalize("NFD",', T_CHUNKS),
+    Mutant(
+        CHUNKS,
+        'f"{doc}|{NORMALISER}|{CHUNKER}|{start}|{end}"',
+        'f"{doc}|{NORMALISER}|{start}|{end}"',
+        T_CHUNKS,
+    ),
+    Mutant(CHUNKS, "            cut += 1  # after the full stop", "            cut += 0", T_CHUNKS),
+    Mutant(
+        CHUNKS,
+        "        short = bool(out) and out[-1][1] - out[-1][0] < MIN_SPAN",
+        "        short = False",
+        T_CHUNKS,
+    ),
+    Mutant(CHUNKS, " <= TARGET and a not in sections)", " <= TARGET)", T_CHUNKS),
+    Mutant(CHUNKS, "    if len(out) > 1 and out[-1][1] - out[-1][0] < MIN_SPAN:", "    if False:", T_CHUNKS),
+    Mutant(
+        CHUNKS,
+        "    if not open_text and out and out[0][1] - out[0][0] < MIN_SPAN:",
+        "    if False:",
+        T_CHUNKS,
+    ),
+    Mutant(CHUNKS, " if repeats[name] <= MAX_REPEATS]", "]", T_CHUNKS),
+    Mutant(CHUNKS, "not (number.isdigit() and int(number) > MAX_PARAGRAPH_NUMBER)", "True", T_CHUNKS),
+    Mutant(CHUNKS, "            and not title[-1][-1].isdigit()\n", "\n", T_CHUNKS),
+    Mutant(CHUNKS, " and letters >= 3 * words", "", T_CHUNKS),
+    Mutant(CHUNKS, "if text[i].isspace()), default=-1)", 'if text[i] == " "), default=-1)', T_CHUNKS),
+    Mutant(CHUNKS, 'line.endswith((".", ",", ";", ":"))', 'line.endswith((".", ",", ";"))', T_CHUNKS),
+    Mutant(
+        CHUNKS, r'r"^(?P<number>(?:[IVX]{1,5}|[A-H])\.|', r'r"^(?P<number>(?:[IVX]{1,5}|[A-H])\.?|', T_CHUNKS
+    ),
+    Mutant(WDS, '    if int(data.get("total", 0)) > len(docs):', "    if False:", T_DOCS),
+    Mutant(
+        WDS,
+        'if project not in str(d.get("projectid") or "").split(","):',
+        'if project not in str(d.get("projectid")):',
+        T_DOCS,
+    ),
+    Mutant(WDS, "        if d.language != LANGUAGE or not d.text_url:", "        if not d.text_url:", T_DOCS),
+    Mutant(
+        WDS,
+        "        if d.language != LANGUAGE or not d.text_url:",
+        "        if d.language != LANGUAGE:",
+        T_DOCS,
+    ),
+    Mutant(WDS, "if key not in best or rank > (", "if key not in best or rank < (", T_DOCS),
+    Mutant(WDS, "    if known is not None and hashlib.sha256(response.body)", "    if False and (", T_DOCS),
+    Mutant(
+        WDS,
+        "    if key in cache:\n        return parse_metadata",
+        "    if False:\n        return parse_metadata",
+        T_DOCS,
+    ),
+    Mutant(WDS, "    _check_unchanged(cache, key, response, project)\n", "", T_DOCS),
+    Mutant(WDS, "    _check_unchanged(cache, key, response, doc.id)\n", "", T_DOCS),
+    Mutant(
+        WDS,
+        "    docs = parse_metadata(response.body, project)\n"
+        "    _check_unchanged(cache, key, response, project)\n"
+        "    cache.put(key, response, source=SOURCE, licence=TERMS)\n",
+        "    _check_unchanged(cache, key, response, project)\n"
+        "    cache.put(key, response, source=SOURCE, licence=TERMS)\n"
+        "    docs = parse_metadata(response.body, project)\n",
+        T_DOCS,
+    ),
+    Mutant(WDS, '        if not str(d.get("id") or "").isdigit():', "        if False:", T_DOCS),
+    Mutant(
+        WDS,
+        'if not isinstance(data, dict) or not isinstance(data.get("documents") or {}, dict):',
+        "if False:",
+        T_DOCS,
+    ),
+    Mutant(WDS, '"display_title", "projectid",\n)', '"display_title", "projectid", "authr",\n)', T_DOCS),
+    Mutant(
+        DOCS, "        if client is None and key in known and key not in cache:", "        if False:", T_DOCS
+    ),
+    Mutant(
+        DOCS,
+        '            out.unavailable[key] = f"blocked: {exc}"',
+        "            out.missing.append(key)",
+        T_DOCS,
+    ),
+    Mutant(
+        DOCS,
+        '            out.unavailable[key] = f"not found: {exc}"',
+        "            out.missing.append(key)",
+        T_DOCS,
+    ),
+    Mutant(DOCS, '            if (text or "").strip():', "            if True:", T_DOCS),
+    Mutant(DOCS, "        return not self.missing and not self.failed", "        return True", T_DOCS),
+    Mutant(
+        DOCS, "        return not self.missing and not self.failed", "        return not self.missing", T_DOCS
+    ),
+    Mutant(
+        DOCS,
+        "        except (FetchError, CacheCorruptError, ValueError) as exc:",
+        "        except FetchError as exc:",
+        T_DOCS,
+    ),
+    Mutant(DOCS, "        except MissingFromCacheError:", "        except LookupError:", T_DOCS),
+    Mutant(BUILD, "        if project not in projects:", "        if False:", T_DOCS),
+    Mutant(BUILD, "        if doc not in self.defined:  # a document shared", "        if True:  #", T_DOCS),
+    Mutant(BUILD, "Literal(text[c.start : c.end])", "Literal(text)", T_DOCS),
+    Mutant(BUILD, 'CHUNK[f"{slug(doc_id)}-{chunk_id}"]', "CHUNK[chunk_id]", T_DOCS),
+    Mutant(
+        BUILD,
+        'self._document(g, project, doc, r.doc_type, "local-use")',
+        'self._document(g, project, doc, r.doc_type, "open")',
+        T_DOCS,
+    ),
+    Mutant(
+        BUILD,
+        '        g.add((doc, DCTERMS.license, URIRef(str(entry["licence"]))))',
+        "        g.add((doc, DCTERMS.license, URIRef(wds.TERMS)))",
+        T_DOCS,
+    ),
+    Mutant(PIPE, "            manifest |= listed\n", "", T_DOCS),
+    Mutant(
+        PIPE,
+        "            if clash := sorted(manifest.keys() & listed.keys()):",
+        "            if clash := []:",
+        T_DOCS,
+    ),
+    Mutant(
+        PIPE,
+        "            open_text=documents.open_texts(t.worldbank, t.iati),",
+        "            open_text=(),",
+        T_DOCS,
+    ),
+    Mutant(CLI, "    if not corpus.complete:", "    if False:", T_DOCS),
+    Mutant(OVERLAP, r'WORD = re.compile(r"[^\W_]+")', r'WORD = re.compile(r"\w+")', T_OVERLAP),
+    Mutant(OVERLAP, "unescape(text)).casefold())", "unescape(text)))", T_OVERLAP),
+    Mutant(OVERLAP, 'unicodedata.normalize("NFKC", unescape(text))', "unescape(text)", T_OVERLAP),
+    Mutant(
+        OVERLAP,
+        'WORD.findall(unicodedata.normalize("NFKC", unescape(text))',
+        'WORD.findall(unicodedata.normalize("NFKC", text)',
+        T_OVERLAP,
+    ),
+    Mutant(OVERLAP, 'chr(int(m[1], 16)) if m[1] else " "', '" "', T_OVERLAP),
+    Mutant(OVERLAP, "        if not value.startswith(URL):", "        if True:", T_OVERLAP),
+    Mutant(OVERLAP, '    if path.endswith(".json"):', "    if False:", T_OVERLAP),
+    Mutant(OVERLAP, '    if b"\\x00" in data:', "    if False:", T_OVERLAP),
+    Mutant(OVERLAP, 'if data.startswith((b"\\xff\\xfe", b"\\xfe\\xff")):', "if False:", T_OVERLAP),
+    Mutant(OVERLAP, "        at += [n] * len(found)", "        at += [first] * len(found)", T_OVERLAP),
+    Mutant(OVERLAP, "            out.binary.append(name)", "            pass", T_OVERLAP),
+    Mutant(OVERLAP, "    for i in range(len(ws) - n + 1):", "    for i in range(len(ws) - n):", T_OVERLAP),
+    Mutant(OVERLAP, "            if k not in skipped:", "            if True:", T_OVERLAP),
+    Mutant(OVERLAP, "(INDEX_FIELDS if path == INDEX else frozenset())", "INDEX_FIELDS", T_OVERLAP),
+    Mutant(OVERLAP, "            seen.pop(s, None)", "            pass", T_OVERLAP),
+    Mutant(
+        OVERLAP, '"--cached", "--others", "--exclude-standard"', '"--cached", "--exclude-standard"', T_OVERLAP
+    ),
+    Mutant(OVERLAP, "        if path.stat().st_size > MAX_BYTES:", "        if False:", T_OVERLAP),
+    Mutant(CLI, "    return 1 if found else 0", "    return 0", T_OVERLAP),
 ]
 
 

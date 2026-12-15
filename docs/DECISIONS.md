@@ -403,7 +403,7 @@ time, its npm WebAssembly build in the page), so both read SPARQL the same way. 
    cell in N-Triples, the unordered `graphs` lists sorted, and the lines sorted by code point. The build stores the
    SHA-256 of that form, and the page recomputes it. A JavaScript port of the term writer and the digest is tested
    for parity with the Python one, under Hypothesis, through a Node bridge.
-   The page's pinned engine files themselves answer the twelve competency questions and the explorer's six on the
+   The page's pinned engine files themselves answer the twelve competency questions and all the explorer's own on the
    materialised fixture under Node, and each digest must equal pyoxigraph's.
 3. **The page reads and never reaches out.** Only SELECT, ASK, CONSTRUCT and DESCRIBE run. `SERVICE` is refused
    before the engine sees the query, because the WebAssembly build answers `SERVICE SILENT` with an empty row
@@ -684,6 +684,96 @@ Links that wrong about a third of the time would make the graph's arm in Phase 4
 - Names only: the DAC long descriptions were not used by the matcher and only consulted on the web by one
   rater. A link judges the concept's meaning, not each project's.
 - Mapping to the Rio markers is out of scope: a marker scores an activity's objective, not its class.
+
+## D-015 Project documents and their chunks. *Adopted 2026-12-16, under D-001. The selection rule and the chunk sizes were fixed before any document text was read; the heading rule was tuned on fetched documents (40, then 300 after an independent review) before `chunk-1` was frozen, and no benchmark question exists yet that tuning could favour.*
+
+**Why.** Phase 4 compares arms that read project documents. D-001 fixed how World Bank documents may be used
+(fetched and indexed locally, never redistributed) and how a chunk is identified; this decision fixes which
+documents, how they are cut, and what of them the repository and the graph hold.
+
+**Which documents** (`src/kglab/fetch/documents.py`, `kglab documents`).
+- For each of the 515 World Bank projects in scope, its document list from the Documents & Reports API (WDS
+  v3), one request each, with named fields only: id, type, date, language, title, report number, project ids
+  and URLs. Author fields are never requested (the API adds a few fields of its own, abstracts among them:
+  they stay in the raw cache, unread). A page that is not a document list, holds fewer documents than the API
+  counts, or lists a core document with no id or not naming the project among its projects is refused before
+  it is cached.
+- Core types only (D-001): Project Appraisal Document (older: Staff Appraisal Report), Program Document,
+  Project Paper, Project Information Document, Implementation Completion (and Results) Report, and its review.
+- **Selection rule:** per project and type, the English document with a text version, the latest by date, then
+  by WDS id. One rule, written before any text was read: 2,370 core documents listed, 1,560 selected
+  (1,512 distinct: 48 serve two projects, as an additional-financing paper does), for 484 projects;
+  31 projects list no core document. By type: Project Information Document 345, Project Paper 318, Project
+  Appraisal Document 303, Implementation Completion Report 267, its review 261, Program Document 66.
+- Texts are the `.txt` files the World Bank serves (about 212 MB in all), fetched at the host's crawl delay
+  into the gitignored cache and recorded in `data/manifests/documents.jsonl`. Every selected text was served:
+  none was refused or missing (`data/documents/unavailable.jsonl` is empty), and 490 of them are not UTF-8.
+- *Fails closed:* a document list or text fetched before whose bytes differ from its manifest SHA-256 is not
+  re-listed or re-indexed; the run stops. A file the source refuses or lacks is recorded with the reason, and
+  any other error (a server error, a corrupt cache file, a malformed list) is named and fails the run. An
+  offline run (`--offline`) reproduces the index from the cache, and a run with any file missing or failed
+  never rewrites the committed index. Every file is written whole, then moved into place.
+
+**Chunks** (`src/kglab/chunks.py`; normaliser `norm-1`, chunker `chunk-1`).
+- Canonical text: UTF-8 (a file that is mostly UTF-8 with a few bad bytes keeps its UTF-8 and marks those
+  bytes U+FFFD; else Windows-1252, else Latin-1), CR and CRLF to LF, other C0 and C1 control characters to a
+  space except tab, LF and form feed, then NFC. Offsets are code points (D-001 amendment 5).
+- Paragraphs (split at blank lines and page breaks, and before a heading inside a paragraph) are packed into
+  chunks of up to 1,200 characters; a paragraph over 1,600 is cut at the last sentence end before 1,200 (else
+  the last white space), never before 200; a heading starts a new chunk; no chunk is shorter than 200 unless
+  the whole text is (and then a local-use document has none). A chunk holds at most 2,000 characters with each
+  run of white space counted once, unless it is one run with no white space at all. A chunk records its page
+  (from the form feeds) and the heading over most of its text.
+- *Changed once after the whole corpus was chunked, before anything was committed:* one chunk of 3,736
+  characters broke the bound, a column of figures with line breaks but no spaces, so a long paragraph with no
+  sentence end is now cut at any white space, not only at a space. That changed one document's chunks.
+- *The heading rule, tuned on a sample before freezing:* the first version took numbered paragraphs ("325. The
+  borrower will …"), table rows, map labels and running page headers for headings. A heading is now a short
+  numbered title (a number up to 20, a letter or a Roman numeral with its stop, at most ten words, not ending in
+  a number or in punctuation) or a short line in capitals of two or more real words, seen at most three times
+  in the document; a line that runs on into a lowercase line is a sentence, not a heading.
+- Result: 214,752 chunks, median 1,015 characters (349 to 1,390 for 90% of them), none over the bound;
+  98.3% name a section and 94.2% a page. A document has a median of 66 chunks. Four texts have no text in them
+  (a password-protected PDF, scans with no text layer, a 10-byte file): they are indexed with no chunks.
+
+**What is committed and what the graph holds.**
+- *Committed:* the documents manifest (keys, URLs, SHA-256, sizes, times, terms) and the index
+  (`data/documents/worldbank.jsonl`): per document and project, the type, title, date, URLs, the SHA-256 and
+  size of the text, the number of chunks and a SHA-256 over the chunk list (id, start, end and text hash of
+  each). Anyone who fetches the same bytes rebuilds the same chunks, and the digest shows it.
+- *Local only:* the text and the chunk lists (`data/interim/chunks/`). The chunk lists hold no text and could be
+  committed under D-001, but nothing needs them before Phase 4, and they would add 214,752 rows.
+- *The graph:* each World Bank document is a local-use `kgl:Document` (type, title, date, page URL, terms,
+  checksum) in the graph of its project's document list, with no chunks: 214,752 chunk nodes would multiply
+  the graph several times over and the explorer's download with it, for no question the graph answers.
+- *The open text slice* (D-001 amendment 7): every World Bank abstract and development objective (CC BY 4.0)
+  and IATI description (its publisher's open licence) is an open-tier document of its record, 1,983 in all,
+  with its 2,305 chunks and their text in the graph. A chunk's IRI holds its document's id, because 240 of
+  these texts are word for word the same as another and a chunk belongs to exactly one document.
+- Ontology 0.4.0 adds the document-type scheme (`kgv:doctype`). Nothing else in the ontology changed: the
+  classes, properties and shapes for documents and chunks were in place from Phase 1.
+
+**The leak check** (`kglab overlap`, DATA_SOURCES §2a). Built with this decision, run by the pre-commit and
+pre-push hooks, local-only because CI has no corpus. It fails if any file git would commit shares 12 words in a
+row with a cached document, read the same way on both sides (NFKC, case folded, escapes undone, any text
+encoding; JSON read value by value, URLs as citations), and it reports a hit as file, line and document id,
+never the words. Two exemptions were added, both marked in §2a: words that also occur in the open
+tables (a project's objective is often copied into its appraisal document, and its CC BY copy may be
+committed), and the titles in the document index. Its first run found one real overlap: the lab's definitions
+of the four environmental assessment categories (`ontology/vocab/schemes.ttl`) quoted the safeguard policy's
+wording, which appraisal documents quote too. They are rewritten in the lab's own words. A planted 20-word copy
+of a document was caught (9 sequences). Over the whole corpus: 261 files against 1,512 documents, no overlap.
+
+**Deferred.**
+- *IATI document links* (5,706 in scope): the link-only tier (D-001). They need the IATI DocumentCategory code
+  list and each publisher's terms for documents checked, so they come with Phase 3's corpus census, not now.
+
+**Limits.**
+- Section names are a heuristic over the text layer of PDFs: some map labels in capitals still pass. The page
+  is the reliable locator; a chunk always has its offsets.
+- Older documents are scans whose text layer has OCR errors; the chunker keeps what the World Bank serves.
+- "Latest" is by document date: for a project with additional financing, the latest Project Paper is the
+  additional-financing paper, by design, since the original appraisal is a different type.
 
 ## Proposed for the owner's decision (Phase 3 pre-registration)
 

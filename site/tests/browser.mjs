@@ -229,7 +229,7 @@ try {
   report.frame = { explorer: await js(navLeft) };
   report.first_screen = await js(`(() => ({ title: Math.round(document.getElementById('answer-title').getBoundingClientRect().top + scrollY),
     all: ((b) => (b && b.offsetParent ? b.textContent : null))(document.getElementById('rail-all')), engine: document.getElementById('engine-text').textContent }))()`);
-  check(/kB graph \+ [\d.]+ MB engine downloaded/.test(report.first_screen.engine), `the download line leaves something out: ${report.first_screen.engine}`);
+  check(/[\d.]+ (kB|MB) graph \+ [\d.]+ MB engine downloaded/.test(report.first_screen.engine), `the download line leaves something out: ${report.first_screen.engine}`);
   if (phone) {
     check(report.first_screen.all === `All ${manifest.questions.length} questions`, `on a phone the button that lists every question is ${JSON.stringify(report.first_screen.all)}`);
     report.first_screen.card = await js("Math.round(document.querySelector('#table-wrap tbody tr').getBoundingClientRect().top + scrollY)");

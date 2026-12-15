@@ -18,10 +18,11 @@ from pathlib import Path
 import pyoxigraph as ox
 import pytest
 
-from kglab import cli, enrich, pipeline, serve, tables
+from kglab import cli, documents, enrich, pipeline, serve, tables
 from kglab.config import load_scope
+from kglab.fetch import documents as wds
 from kglab.fetch.cache import RawCache
-from tests import test_enrich
+from tests import test_documents, test_enrich
 from tests.test_build import AFDB, MANIFEST
 from tests.test_build import tables as synthetic_tables
 
@@ -38,7 +39,15 @@ def _locations(root: Path, t: tables.Tables) -> pipeline.Locations:
     tables.save_tables(t, root / "tables")
     manifest = root / "raw.jsonl"
     manifest.write_text("".join(json.dumps(e) + "\n" for e in MANIFEST.values()), encoding="utf-8")
-    return pipeline.Locations(root / "build", root / "store", root / "tables", manifest, root / "enrich")
+    return pipeline.Locations(
+        root / "build",
+        root / "store",
+        root / "tables",
+        manifest,
+        root / "enrich",
+        root / "documents" / "worldbank.jsonl",
+        root / "documents" / "manifest.jsonl",
+    )
 
 
 def test_the_pipeline_builds_validates_stores_and_infers(
@@ -71,6 +80,33 @@ def test_the_pipeline_builds_the_published_enrichment_links(tmp_path: Path) -> N
         "<http://www.w3.org/2004/02/skos/core#closeMatch> ?dac } }"
     )
     assert bool(found)
+
+
+def test_the_pipeline_builds_the_document_index_and_the_open_text(tmp_path: Path) -> None:
+    with_text = test_documents._with_text()  # a World Bank project with an abstract and an objective
+    where = _locations(tmp_path, dataclasses.replace(with_text, scope_sha256=load_scope().sha256))
+    record = test_documents._record()
+    documents.write_index([record], where.documents_index)
+    entry = {**MANIFEST[AFDB], "key": record.source_file, "licence": wds.TERMS}
+    where.documents_manifest.write_text(json.dumps(entry) + "\n", encoding="utf-8")
+    result = pipeline.run_all(where)
+    assert result.ok, result.log
+    assert result.report["documents"] == {"abstract": 1, "pad": 1, "pdo": 1}
+    assert result.report["chunks"] == 2
+    assert "; 3 documents, 2 chunks" in result.log[0]
+    found = ox.Store(str(where.store_dir)).query(
+        "ASK { GRAPH ?g { ?p <https://mqcarim.github.io/kg-grounding-lab/ont#hasDocument> "
+        "<https://mqcarim.github.io/kg-grounding-lab/id/document/wds-1> } }"
+    )
+    assert bool(found)
+
+
+def test_a_file_in_both_manifests_stops_the_build(tmp_path: Path) -> None:
+    where = _locations(tmp_path, dataclasses.replace(synthetic_tables(), scope_sha256=load_scope().sha256))
+    documents.write_index([test_documents._record()], where.documents_index)
+    where.documents_manifest.write_text(json.dumps(MANIFEST[AFDB]) + "\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="in both the raw and the documents manifest"):
+        pipeline.run_all(where)
 
 
 def test_the_store_answers_through_inferred_shortcuts(

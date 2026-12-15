@@ -7,6 +7,10 @@ Every triple sits in a named graph that says where it came from (decision D-001)
   World Bank sector, theme and instrument concepts live in the first page that uses them;
 * ``graph:codelist-<name>``: concepts from one source code list (IATI code lists, World Bank countries);
 * ``graph:er``: canonical organisations and the mentions resolved to them by exact rules (decision D-009);
+* documents (decision D-015): a World Bank project document (local-use tier: metadata, checksum and type, no
+  text and no chunks) in the graph of the project's document list; an open text field (a World Bank abstract
+  or development objective, an IATI description) as an open-tier document with its chunks and their text, in
+  the graph of the record it came from;
 * ``graph:prov``: the description of every other graph: the raw file it was derived from (URL, licence,
   SHA-256, size, retrieval time, all from the committed raw manifest) and the activity that produced it.
 
@@ -19,7 +23,7 @@ from __future__ import annotations
 import hashlib
 import json
 from collections import Counter, defaultdict
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
@@ -30,10 +34,14 @@ import rdflib
 from rdflib import RDF, SKOS, XSD, Literal, URIRef
 from rdflib.namespace import DCAT, DCTERMS, OWL, PROV
 
-from kglab import enrich, paths
+from kglab import chunks, enrich, paths
 from kglab.config import load_scope
+from kglab.documents import DocumentRecord, OpenText
+from kglab.fetch import documents as wds
 from kglab.namespaces import (
     ACTIVITY,
+    CHUNK,
+    DOCUMENT,
     ENRICH_GRAPH,
     ER_GRAPH,
     GRAPH,
@@ -100,6 +108,16 @@ def iati_project(identifier: str) -> URIRef:
     return PROJECT[f"iati-{slug(identifier)}"]
 
 
+def document_iri(doc_id: str) -> URIRef:
+    return DOCUMENT[slug(doc_id)]
+
+
+def chunk_iri(doc_id: str, chunk_id: str) -> URIRef:
+    """A chunk of one document. Its id alone names a span of some bytes, and two documents can hold the same
+    bytes (an IATI description repeated across activities), so the document is part of the IRI."""
+    return CHUNK[f"{slug(doc_id)}-{chunk_id}"]
+
+
 def source_graph(key: str) -> URIRef:
     return GRAPH[f"src-{file_slug(key)}"]
 
@@ -118,6 +136,8 @@ class BuildStats:
     rules: Counter[str] = field(default_factory=Counter)  # how often a documented mapping rule applied
     resolved_mentions: Counter[str] = field(default_factory=Counter)
     links: Counter[str] = field(default_factory=Counter)  # enrichment links written, by kind (D-014)
+    documents: Counter[str] = field(default_factory=Counter)  # documents written, by type (D-015)
+    chunks: int = 0  # chunks written (open-tier documents only)
     mentions: int = 0
 
 
@@ -568,6 +588,61 @@ class _Builder:
             self._dac_concept(targets[f"dac3-{t.category}"], targets)
         self.concept(g, ConceptSpec(KGV[t.id], (KGL.Sector,), KGV[prefix], t.name, t.code, broader))
 
+    # ------------------------------------------------------------------ documents (D-015)
+
+    def _document(self, g: rdflib.Graph, project: URIRef, doc: URIRef, doc_type: str, tier: str) -> None:
+        g.add((doc, RDF.type, KGL.Document))
+        g.add((doc, KGL.documentType, KGV[f"doctype-{doc_type}"]))
+        g.add((doc, KGL.accessTier, KGV[f"tier-{tier}"]))
+        g.add((project, KGL.hasDocument, doc))
+        if doc not in self.defined:  # a document shared by two projects is counted once
+            self.defined.add(doc)
+            self.stats.documents[doc_type] += 1
+
+    def worldbank_document(self, r: DocumentRecord, projects: set[URIRef]) -> None:
+        """A World Bank project document: local-use tier, so its metadata and checksum, never its text."""
+        project = wb_project(r.project)
+        if project not in projects:
+            self.stats.skipped["document of a project not in the tables"] += 1
+            return
+        g, doc = self.source(r.source_file), document_iri(r.id)
+        self._document(g, project, doc, r.doc_type, "local-use")
+        if r.title:
+            g.add((doc, DCTERMS.title, Literal(r.title, lang=EN)))
+        g.add((doc, DCTERMS.identifier, Literal(r.id)))
+        if r.date:
+            g.add((doc, DCTERMS.issued, Literal(r.date, datatype=XSD.date)))
+        g.add((doc, DCTERMS.source, URIRef(r.url)))
+        g.add((doc, DCTERMS.license, URIRef(wds.TERMS)))
+        g.add((doc, KGL.sha256, Literal(r.sha256)))
+
+    def open_document(self, o: OpenText) -> None:
+        """An open text field as an open-tier document, with its chunks and their text."""
+        project = wb_project(o.project) if o.project_source == "worldbank" else iati_project(o.project)
+        g, doc, entry = self.source(o.source_file), document_iri(o.id), self.manifest[o.source_file]
+        self._document(g, project, doc, o.doc_type, "open")
+        g.add((doc, DCTERMS.identifier, Literal(o.id)))
+        g.add((doc, DCTERMS.source, URIRef(str(entry["url"]))))
+        g.add((doc, DCTERMS.license, URIRef(str(entry["licence"]))))
+        raw = o.raw
+        g.add((doc, KGL.sha256, Literal(chunks.doc_id(raw))))
+        text = chunks.canonical(raw)
+        for c in chunks.chunk(raw, open_text=True):
+            node = chunk_iri(o.id, c.id)
+            g.add((node, RDF.type, KGL.Chunk))
+            g.add((node, KGL.chunkOf, doc))
+            g.add((node, KGL.charStart, Literal(c.start, datatype=XSD.integer)))
+            g.add((node, KGL.charEnd, Literal(c.end, datatype=XSD.integer)))
+            g.add((node, KGL.normaliserVersion, Literal(chunks.NORMALISER)))
+            g.add((node, KGL.chunkerVersion, Literal(chunks.CHUNKER)))
+            g.add((node, KGL.textSha256, Literal(c.text_sha256)))
+            section = o.section if c.section is None else f"{o.section} > {c.section}"
+            g.add((node, KGL.section, Literal(section)))
+            if c.page is not None:
+                g.add((node, KGL.page, Literal(c.page, datatype=XSD.integer)))
+            g.add((node, KGL.chunkText, Literal(text[c.start : c.end])))
+            self.stats.chunks += 1
+
     # ------------------------------------------------------------------ entity resolution and provenance
 
     def entity_resolution(self, activity: URIRef) -> None:
@@ -619,15 +694,20 @@ def read_manifest(path: Path = RAW_MANIFEST) -> dict[str, dict[str, object]]:
     return out
 
 
-def build(
+def build(  # noqa: PLR0913 - the document inputs are keyword-only
     tables: Tables,
     registry: Registry,
     manifest: dict[str, dict[str, object]],
     links: Mapping[str, str] | None = None,
     targets: Mapping[str, enrich.Target] | None = None,
+    *,
+    documents: Iterable[DocumentRecord] = (),
+    open_text: Iterable[OpenText] = (),
 ) -> tuple[rdflib.Dataset, BuildStats]:
     """The knowledge graph of the normalised tables, with provenance for every named graph; with ``links``
-    (concept id to frozen label, D-014), the enrichment graph too."""
+    (concept id to frozen label, D-014), the enrichment graph too; with ``documents`` (the committed index of
+    World Bank project documents, whose document lists must be in ``manifest``) and ``open_text``, the
+    documents of D-015."""
     b = _Builder(tables, registry, manifest)
     b.code_lists()
     b.worldbank_concepts()
@@ -635,6 +715,11 @@ def build(
         b.worldbank_project(row.source_file, row.project)
     for irow in tables.iati:
         b.iati_activity(irow.source_file, irow.activity)
+    projects = {wb_project(r.project.id) for r in tables.worldbank}
+    for r in sorted(documents, key=lambda r: r.id):
+        b.worldbank_document(r, projects)
+    for o in sorted(open_text, key=lambda o: o.id):
+        b.open_document(o)
     inputs = hashlib.sha256(
         json.dumps(
             {"tables": tables.scope_sha256, "builder": BUILDER_VERSION, "files": sorted(b.used_files)},

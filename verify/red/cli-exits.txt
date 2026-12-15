@@ -1,42 +1,31 @@
 # made by 100x verify mutate
-# command: uv run pytest -q -p no:cacheprovider -p no:randomly tests/test_cli.py tests/test_site.py tests/test_er.py tests/test_er_eval.py tests/test_pipeline.py tests/test_enrich.py -k cli
-# defect: src/kglab/cli.py:293 edit: the baseline re-predicted after test labels
+# command: uv run pytest -q -p no:cacheprovider -p no:randomly tests/test_cli.py tests/test_site.py tests/test_er.py tests/test_er_eval.py tests/test_pipeline.py tests/test_enrich.py tests/test_documents.py tests/test_overlap.py -k cli
+# defect: src/kglab/cli.py:174 edit: a cold offline run rewrites the committed index
 # exit: 1
-# digest: 603404000295fb6b
-FAIL  cli-exits. a planted defect made the check fail at src/kglab/cli.py:293: edit: the baseline re-predicted after test labels (exit 1)
-.....................s........F.                                         [100%]
+# digest: 59417612bdb3b13b
+FAIL  cli-exits. a planted defect made the check fail at src/kglab/cli.py:174: edit: a cold offline run rewrites the committed index (exit 1)
+.....................s..........F...                                     [100%]
 ================================== FAILURES ===================================
-______________________ test_cli_enrich_predict_and_pack _______________________
+___ test_a_cold_offline_cli_run_fails_and_leaves_the_committed_index_alone ____
 
-tmp_path = WindowsPath('<tmp>/pytest-of-qasim/pytest-4797/test_cli_enrich_predict_and_pa0')
-monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001C9228278F0>
-capsys = <_pytest.capture.CaptureFixture object at 0x000001C922827440>
+tmp_path = WindowsPath('<tmp>/pytest-of-qasim/pytest-5147/test_a_cold_offline_cli_run_fa0')
+capsys = <_pytest.capture.CaptureFixture object at 0x0000022F31F086B0>
 
-    def test_cli_enrich_predict_and_pack(tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
-                                         capsys: pytest.CaptureFixture[str]) -> None:  # fmt: skip
-        monkeypatch.setattr(enrich, "ENRICH_DIR", tmp_path)
-        _frame(tmp_path)
-        assert cli.main(["enrich", "--predict"]) == 2  # no method chosen yet
-        assert "choose it on the development split" in capsys.readouterr().err
-        method = {"concept_texts": ["leaf"], "target_texts": ["name"], "query_prefix": False,
-                  "thresholds": {"dac5": 0.9, "dac3": 0.5}, "model": enrich.MODEL}  # fmt: skip
-        (tmp_path / enrich.METHOD).write_text(json.dumps(method), encoding="utf-8")
-        monkeypatch.setattr(enrich, "fastembed_model", lambda _cache: fake_embed)
-        assert cli.main(["enrich", "--predict"]) == 0
-        got = {r["concept"]: r["label"] for r in enrich.read_jsonl(tmp_path / enrich.PREDICTIONS)}
-        assert got == {"wb-sector-LT": enrich.NONE, "wb-theme-80": "dac3:120"}
-        enrich.write_jsonl(enrich.gold_dir(enrich.TEST, tmp_path) / enrich.ROUNDS[0], [])
->       assert cli.main(["enrich", "--predict"]) == 1  # test labels exist: frozen
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    def test_a_cold_offline_cli_run_fails_and_leaves_the_committed_index_alone(
+        tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        index = tmp_path / "index.jsonl"
+        index.write_text("kept\n", encoding="utf-8")
+>       assert cli.main(["documents", "--offline", *_cli_args(tmp_path)]) == 1
 E       AssertionError: assert 0 == 1
-E        +  where 0 = <function main at 0x000001C921EE3420>(['enrich', '--predict'])
-E        +    where <function main at 0x000001C921EE3420> = cli.main
+E        +  where 0 = <function main at 0x0000022F317D3420>(['documents', '--offline', '--manifest', 'C:\\Users\\qasim\\AppData\\Local\\Temp\\pytest-of-qasim\\pytest-5147\\test_a...\\Users\\qasim\\AppData\\Local\\Temp\\pytest-of-qasim\\pytest-5147\\test_a_cold_offline_cli_run_fa0\\index.jsonl', ...])
+E        +    where <function main at 0x0000022F317D3420> = cli.main
 
-tests\test_enrich.py:474: AssertionError
+tests\test_documents.py:307: AssertionError
 ---------------------------- Captured stdout call -----------------------------
-2 links frozen: {'none': 1, 'dac3': 1}
-2 links frozen: {'none': 1, 'dac3': 1}
+515 projects; 0 core documents listed, 0 selected; 0 indexed (0 distinct, 0.0 MB): {}; 0 chunks
+index <tmp>\pytest-of-qasim\pytest-5147\test_a_cold_offline_cli_run_fa0\index.jsonl; chunks in <tmp>\pytest-of-qasim\pytest-5147\test_a_cold_offline_cli_run_fa0\chunks (local only)
 =========================== short test summary info ===========================
 SKIPPED [1] tests\test_er.py:1015: could not import 'splink': No module named 'splink'
-FAILED tests/test_enrich.py::test_cli_enrich_predict_and_pack - AssertionErro...
-1 failed, 30 passed, 1 skipped, 289 deselected in 8.36s
+FAILED tests/test_documents.py::test_a_cold_offline_cli_run_fails_and_leaves_the_committed_index_alone
+1 failed, 34 passed, 1 skipped, 332 deselected in 8.48s

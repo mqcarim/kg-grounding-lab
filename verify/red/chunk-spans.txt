@@ -1,0 +1,25 @@
+# made by 100x verify mutate
+# command: uv run pytest -q -p no:cacheprovider -p no:randomly tests/test_chunks.py tests/test_documents.py
+# defect: src/kglab/chunks.py:92 edit: logic mutant: .replace("\r", "\n")
+# exit: 1
+# digest: 91047df32b659a49
+FAIL  chunk-spans. a planted defect made the check fail at src/kglab/chunks.py:92: edit: logic mutant: .replace("\r", "\n") (exit 1)
+.........................F........................................s..... [ 87%]
+..........                                                               [100%]
+================================== FAILURES ===================================
+___________________ test_a_windows_line_end_is_one_line_end ___________________
+
+    def test_a_windows_line_end_is_one_line_end() -> None:
+>       assert chunks.canonical(b"one\r\ntwo\rthree\n") == "one\ntwo\nthree\n"
+E       AssertionError: assert 'one\n\ntwo\nthree\n' == 'one\ntwo\nthree\n'
+E         
+E           one
+E         + 
+E           two
+E           three
+
+tests\test_chunks.py:162: AssertionError
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_documents.py:392: the local-use texts are not cached here (CI has none)
+FAILED tests/test_chunks.py::test_a_windows_line_end_is_one_line_end - Assert...
+1 failed, 80 passed, 1 skipped in 7.77s

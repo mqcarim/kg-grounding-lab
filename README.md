@@ -24,8 +24,8 @@ test questions; until then it is a proposal ([docs/EVAL_DESIGN.md](docs/EVAL_DES
 | Phase | What | State |
 |---|---|---|
 | 0 | Sources, licences, data policy | Done: [DATA_SOURCES.md](DATA_SOURCES.md), [decisions D-001 to D-005](docs/DECISIONS.md) |
-| 1 | Ontology, SHACL shapes, rules, regression suite | Done: ontology 0.3.0, [docs/ONTOLOGY.md](docs/ONTOLOGY.md) |
-| 2 | Ingestion, entity resolution, SKOS enrichment, document chunks, store | In progress: fetch, normalise, graph build, validation, store and SPARQL endpoint done ([D-009](docs/DECISIONS.md)); entity resolution done: version 2 met its pre-registered targets on a fresh holdout, precision 1.000 and recall 0.73 (version 1: 0.23) ([D-010, D-012, D-013](docs/DECISIONS.md)); enrichment done: 167 World Bank sectors and themes linked to DAC codes, both AI labellers agreeing, owner spot-check pending ([D-014](docs/DECISIONS.md)); document chunks next |
+| 1 | Ontology, SHACL shapes, rules, regression suite | Done: ontology 0.4.0, [docs/ONTOLOGY.md](docs/ONTOLOGY.md) |
+| 2 | Ingestion, entity resolution, SKOS enrichment, document chunks, store | In progress: fetch, normalise, graph build, validation, store and SPARQL endpoint done ([D-009](docs/DECISIONS.md)); entity resolution done: version 2 met its pre-registered targets on a fresh holdout, precision 1.000 and recall 0.73 (version 1: 0.23) ([D-010, D-012, D-013](docs/DECISIONS.md)); enrichment done: 167 World Bank sectors and themes linked to DAC codes, both AI labellers agreeing, owner spot-check pending ([D-014](docs/DECISIONS.md)); documents done: 1,512 World Bank project documents indexed and chunked locally, and the open text of 1,983 records in the graph ([D-015](docs/DECISIONS.md)) |
 | 3 | Pre-registered question set and acceptance criteria | Not started; draft design in [docs/EVAL_DESIGN.md](docs/EVAL_DESIGN.md) |
 | 4 | The three arms, across local and API models | Not started |
 | 5 | Metrics, scorecard, methodology | Not started |
@@ -35,14 +35,14 @@ not the comparison.
 
 ## The explorer
 
-**[mqcarim.github.io/kg-grounding-lab](https://mqcarim.github.io/kg-grounding-lab/)**: the whole store, 124,237
-quads (the built graph, the 20,976 quads the rules infer, and the ontology) in a 792 kB download, loaded into your
+**[mqcarim.github.io/kg-grounding-lab](https://mqcarim.github.io/kg-grounding-lab/)**: the whole store, 194,206
+quads (the built graph, the 33,787 quads the rules infer, and the ontology) in a 2.1 MB download, loaded into your
 browser tab. A WebAssembly build of Oxigraph, the same engine the
 Python pipeline uses, answers SPARQL there, so no server answers your questions.
 
 [![The explorer: a question answered in the browser, with one row traced to the file it came from, its licence and its SHA-256](docs/img/explorer-trace.png)](https://mqcarim.github.io/kg-grounding-lab/)
 
-- **Ten questions, each checked against the build.** For every answer the page computes a SHA-256 over
+- **Eleven questions, each checked against the build.** For every answer the page computes a SHA-256 over
   its rows, in a fixed canonical form. It then compares that digest with the one the Python build stored, and
   shows "Same answer as the Python build" only when they match. Four of them are the lab's competency
   questions that answer on the full graph (the table below maps all twelve). In CI the page's own engine files
@@ -163,7 +163,7 @@ flowchart LR
 ```
 
 From the committed tables, `kglab all --offline` builds **1,404 projects** (World Bank 515, ADB 557 activities,
-AfDB 158, EBRD 134, GCF 40) into 102,594 quads in 39 named graphs, with 0 SHACL violations and 0 warnings. Every
+AfDB 158, EBRD 134, GCF 40) into 159,159 quads in 523 named graphs, with 0 SHACL violations and 0 warnings. Every
 graph is described in `graph:prov` with its source URL, licence and SHA-256, so any answer can be traced to the
 file it came from. The [build report](data/build/build-report.json) records the N-Quads hash and every value the
 builder did not store; CI rebuilds the graph on Ubuntu and Windows and fails if anything differs.
@@ -260,6 +260,36 @@ flowchart LR
 - **Not yet measured by a person.** The links' accuracy rests on two models of one family agreeing until the
   owner judges 30 random links in [an offline page](tools/labelling/spot-check.html).
 
+## Project documents
+
+Phase 4's arms read project documents, so the lab needs a fixed corpus of them, cut into fixed chunks, without
+redistributing text it may not share ([D-015](docs/DECISIONS.md), [D-001](docs/DECISIONS.md)).
+
+| | Documents | Chunks | Where the text is |
+|---|---|---|---|
+| World Bank project documents (appraisal, information, completion reports and reviews, project papers, program documents) | 1,512 for 484 projects (48 serve two) | 214,752, median 1,015 characters | This machine only: the World Bank's terms allow no redistribution |
+| Open text: World Bank abstracts and development objectives, IATI descriptions | 1,983 | 2,305 | In the graph, under CC BY 4.0 or the publisher's IATI licence |
+
+- **One rule, fixed before any text was read.** Per project and core document type: the English document with a
+  text version, the latest by date. `kglab documents` lists each project's documents from the Documents &
+  Reports API (named fields only, never authors), selects by that rule and fetches the 1,512 texts (212 MB) into
+  the local cache. Every selected text was served; four hold no text (a password-protected PDF, scans), and are
+  indexed with no chunks.
+- **What is committed is enough to check, not to read.** The [document index](data/documents/worldbank.jsonl)
+  gives each document's type, title, date, URLs, the SHA-256 and size of its text, its number of chunks and a
+  digest of its chunk list. Anyone who fetches the same bytes rebuilds the same chunks, and the digest shows it.
+  A document whose bytes changed upstream stops the run instead of being re-indexed.
+- **Chunks a reader can cite.** Paragraphs are packed into chunks of about 1,200 characters, never under 200,
+  cut at sentence ends and at headings; each chunk keeps its page and section (98% name a section, 94% a page)
+  and an id that hashes the document, the normaliser and chunker versions and the offsets.
+- **A leak check guards the rule.** `kglab overlap` fails a commit if any file shares 12 words in a row with a
+  cached document, however it is escaped, encoded or cased; it reports file and line, never the words. Its
+  first run found the lab's own definitions of the environmental assessment categories quoting the safeguard
+  policy, which appraisal documents quote too; they were rewritten.
+- **In the graph**, each World Bank document is metadata only (type, title, date, link, terms, checksum), and
+  the explorer's eleventh question shows each Kenyan project's objective, in the World Bank's open words, beside
+  the number of its documents.
+
 ## Quick start
 
 Requires [uv](https://docs.astral.sh/uv/); uv installs Python 3.12 and the locked dependencies.
@@ -291,11 +321,15 @@ network.
   `scripts/profile_iati.py`.
 - **The graph.** `uv run kglab normalise` rebuilds the committed tables from the cache; `uv run kglab all
   --offline` rebuilds the graph from the tables and must reproduce the committed build report exactly.
-- **Project documents** (Phase 2, not yet fetched) will be used locally only and never redistributed: the
-  repository will hold only their metadata, checksums and offsets
-  ([DATA_SOURCES.md §2a](DATA_SOURCES.md#2a-non-redistribution-policy-for-local-use-documents)). A planned local
-  check will compare tracked files with the local document corpus; CI has no corpus, so that check will be
-  local-only.
+- **Project documents.** `uv run kglab documents` fetches the World Bank project documents of the projects in
+  scope into the local cache, checks each against [`data/manifests/documents.jsonl`](data/manifests/documents.jsonl),
+  and rebuilds the committed [index](data/documents/worldbank.jsonl): a document whose bytes have changed
+  upstream stops the run, and the index's chunk digests show whether your chunks are the lab's. The texts are
+  used locally only and never redistributed
+  ([DATA_SOURCES.md §2a](DATA_SOURCES.md#2a-non-redistribution-policy-for-local-use-documents)).
+- **The leak check is local-only.** `uv run kglab overlap`, run by the pre-commit and pre-push hooks, fails if
+  any file git would commit shares 12 words in a row with a cached document. CI has no documents, so it cannot
+  run this check; it runs on the machine that holds them.
 
 ## Quality gates
 
@@ -308,7 +342,7 @@ Every pull request and every push to `main` runs these in CI ([`.github/workflow
 | Graph | `kglab all --offline` on Ubuntu and Windows: the full graph passes SHACL, and its N-Quads hash and counts match the committed build report |
 | Ontology | OWL 2 DL profile and the ROBOT quality report |
 | Shape mutation | Every SHACL constraint, deleted, weakened or inverted, is caught by a test case |
-| Logic mutation | 307 hand-written mutants of the validator, materialiser, store, command line, fetcher, raw cache, normalisers, privacy filter, organisation registry, graph builder, pipeline, SPARQL endpoint, entity resolution, its evaluator, the enrichment (published links, baseline scores, spot-check draw and page), the explorer's build, its SPARQL guard, term writer and digest, and the distribution check are all caught |
+| Logic mutation | 371 hand-written mutants of the validator, materialiser, store, command line, fetcher, raw cache, normalisers, privacy filter, organisation registry, graph builder, pipeline, SPARQL endpoint, entity resolution, its evaluator, the enrichment (published links, baseline scores, spot-check draw and page), the document fetcher, corpus run, chunker and leak check, the explorer's build, its SPARQL guard, term writer and digest, and the distribution check are all caught |
 | Package | The wheel carries the ontology and validates without a checkout; the source distribution holds nothing private |
 | Explorer | `kglab site`, then headless Chrome on a desktop and a phone profile, then Firefox and WebKit (iPhone): every answer matches the build's digest, a trace shows source, licence and SHA-256, updates and `SERVICE` are refused, IRIs resolve, the console stays clean |
 | Secrets | gitleaks over the full history |
@@ -318,13 +352,13 @@ Every pull request and every push to `main` runs these in CI ([`.github/workflow
 | Path | Contents |
 |---|---|
 | [`ontology/`](ontology/) | The OWL ontology, SKOS vocabularies, SHACL shapes and materialisation rules |
-| [`src/kglab/`](src/kglab/) | The `kglab` package: fetcher, normalisers, graph builder, validator, store, materialiser, SPARQL endpoint, entity resolution and its evaluator, enrichment, command line |
+| [`src/kglab/`](src/kglab/) | The `kglab` package: fetcher, normalisers, graph builder, validator, store, materialiser, SPARQL endpoint, entity resolution and its evaluator, enrichment, document corpus and chunker, leak check, command line |
 | [`tools/labelling/`](tools/labelling/) | The offline labelling tool for the entity-resolution gold set, and the enrichment spot-check page |
 | [`site/`](site/) | The explorer: its page, questions, pinned engine and the headless-Chrome check |
 | [`tests/`](tests/) | The test suite; [`tests/cq/`](tests/cq/) holds the competency questions |
 | [`scripts/`](scripts/) | Mutation checks, the distribution check and the data profiles |
 | [`config/`](config/) | The study scope (regions, countries, sectors, sources) and the organisation registry |
-| [`data/`](data/) | The fetch manifest, the normalised tables, the build report and the entity-resolution and enrichment outputs and gold labels (raw data and the store stay local) |
+| [`data/`](data/) | The fetch manifests, the normalised tables, the build report, the document index (no text), and the entity-resolution and enrichment outputs and gold labels (raw data, document text, chunk lists and the store stay local) |
 | [`docs/`](docs/) | Decision log, ontology, research notes, evaluation design, labelling and enrichment guides |
 
 ## How this was built

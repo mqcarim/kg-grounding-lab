@@ -16,8 +16,8 @@
 <https://mqcarim.github.io/kg-grounding-lab/vocab/schemes>
     a owl:Ontology ;
     dcterms:title "kg-grounding-lab controlled vocabularies"@en ;
-    dcterms:description "Concept schemes for organisation roles, project status, flow types, milestone types, policy significance, safeguard categories, document access tiers, simulated visibility labels and entity-resolution decisions."@en ;
-    owl:versionInfo "0.3.0" ;
+    dcterms:description "Concept schemes for organisation roles, project status, flow types, milestone types, policy significance, safeguard categories, document types, document access tiers, simulated visibility labels and entity-resolution decisions."@en ;
+    owl:versionInfo "0.4.0" ;
     dcterms:license <https://www.apache.org/licenses/LICENSE-2.0> .
 
 # Concepts and schemes marked with dcterms:source reuse codes and names from the IATI Standard code lists.
@@ -185,21 +185,22 @@ kgv:significance-4 a skos:Concept , kgl:PolicySignificance ; skos:inScheme kgv:p
 
 # ---------------------------------------------------------------------------------------- Safeguard and risk categories
 
+# The definitions are the lab's own summaries of the categories, not the policy's wording (DATA_SOURCES.md section 2a).
 kgv:wb-ea-category a skos:ConceptScheme ;
     skos:prefLabel "World Bank environmental assessment category (safeguard policies, OP 4.01)"@en ;
     skos:hasTopConcept kgv:ea-A , kgv:ea-B , kgv:ea-C , kgv:ea-FI .
 kgv:ea-A a skos:Concept , kgl:SafeguardOrRiskCategory ; skos:inScheme kgv:wb-ea-category ;
     skos:topConceptOf kgv:wb-ea-category ; skos:notation "A" ; skos:prefLabel "Category A"@en ;
-    skos:definition "Likely to have significant adverse environmental impacts that are sensitive, diverse or unprecedented."@en .
+    skos:definition "The project may do serious environmental harm: wide-ranging, hard to reverse or of a kind not seen before, possibly beyond the project site."@en .
 kgv:ea-B a skos:Concept , kgl:SafeguardOrRiskCategory ; skos:inScheme kgv:wb-ea-category ;
     skos:topConceptOf kgv:wb-ea-category ; skos:notation "B" ; skos:prefLabel "Category B"@en ;
-    skos:definition "Potential adverse impacts that are less adverse than Category A: site-specific, few if any irreversible."@en .
+    skos:definition "The project may do environmental harm, but less than a Category A project: confined to its sites, mostly reversible and easier to mitigate."@en .
 kgv:ea-C a skos:Concept , kgl:SafeguardOrRiskCategory ; skos:inScheme kgv:wb-ea-category ;
     skos:topConceptOf kgv:wb-ea-category ; skos:notation "C" ; skos:prefLabel "Category C"@en ;
-    skos:definition "Likely to have minimal or no adverse environmental impacts."@en .
+    skos:definition "The project is expected to do little or no environmental harm."@en .
 kgv:ea-FI a skos:Concept , kgl:SafeguardOrRiskCategory ; skos:inScheme kgv:wb-ea-category ;
     skos:topConceptOf kgv:wb-ea-category ; skos:notation "FI" ; skos:prefLabel "Category FI"@en ;
-    skos:definition "Involves investment of funds through a financial intermediary in subprojects that may have adverse impacts."@en .
+    skos:definition "The project lends through a financial intermediary, which funds subprojects that may do environmental harm."@en .
 
 kgv:wb-esf-risk a skos:ConceptScheme ;
     skos:prefLabel "World Bank Environmental and Social Framework risk rating"@en ;
@@ -228,6 +229,40 @@ kgv:tier-local-use a skos:Concept , kgl:AccessTier ; skos:inScheme kgv:access-ti
 kgv:tier-link-only a skos:Concept , kgl:AccessTier ; skos:inScheme kgv:access-tier ; skos:topConceptOf kgv:access-tier ;
     skos:notation "link-only" ; skos:prefLabel "Link only"@en ;
     skos:definition "Metadata and URL only; the text is not fetched."@en .
+
+# ---------------------------------------------------------------------------------------- Document types
+
+kgv:doctype a skos:ConceptScheme ;
+    skos:prefLabel "Document types"@en ;
+    skos:definition "The kinds of document the graph describes: World Bank project documents (local-use tier, DATA_SOURCES.md section 2a) and the open text fields treated as documents."@en ;
+    skos:hasTopConcept kgv:doctype-pad , kgv:doctype-program-document , kgv:doctype-project-paper , kgv:doctype-pid , kgv:doctype-icr , kgv:doctype-icr-review , kgv:doctype-abstract , kgv:doctype-pdo , kgv:doctype-iati-description .
+kgv:doctype-pad a skos:Concept , kgl:DocumentType ; skos:inScheme kgv:doctype ; skos:topConceptOf kgv:doctype ;
+    skos:notation "PAD" ; skos:prefLabel "Project Appraisal Document"@en ;
+    skos:definition "The World Bank's appraisal of an investment project before Board approval (older projects: Staff Appraisal Report)."@en .
+kgv:doctype-program-document a skos:Concept , kgl:DocumentType ; skos:inScheme kgv:doctype ; skos:topConceptOf kgv:doctype ;
+    skos:notation "PGD" ; skos:prefLabel "Program Document"@en ;
+    skos:definition "The World Bank's appraisal document for a development policy operation."@en .
+kgv:doctype-project-paper a skos:Concept , kgl:DocumentType ; skos:inScheme kgv:doctype ; skos:topConceptOf kgv:doctype ;
+    skos:notation "PP" ; skos:prefLabel "Project Paper"@en ;
+    skos:definition "The World Bank's document for additional financing or restructuring of an approved project."@en .
+kgv:doctype-pid a skos:Concept , kgl:DocumentType ; skos:inScheme kgv:doctype ; skos:topConceptOf kgv:doctype ;
+    skos:notation "PID" ; skos:prefLabel "Project Information Document"@en ;
+    skos:definition "The World Bank's short public summary of a project, disclosed at concept and appraisal."@en .
+kgv:doctype-icr a skos:Concept , kgl:DocumentType ; skos:inScheme kgv:doctype ; skos:topConceptOf kgv:doctype ;
+    skos:notation "ICR" ; skos:prefLabel "Implementation Completion and Results Report"@en ;
+    skos:definition "The World Bank's self-evaluation of a project at closing (older projects: Implementation Completion Report)."@en .
+kgv:doctype-icr-review a skos:Concept , kgl:DocumentType ; skos:inScheme kgv:doctype ; skos:topConceptOf kgv:doctype ;
+    skos:notation "ICRR" ; skos:prefLabel "Implementation Completion Report Review"@en ;
+    skos:definition "The Independent Evaluation Group's review of a project's completion report."@en .
+kgv:doctype-abstract a skos:Concept , kgl:DocumentType ; skos:inScheme kgv:doctype ; skos:topConceptOf kgv:doctype ;
+    skos:notation "abstract" ; skos:prefLabel "Project abstract (API field)"@en ;
+    skos:definition "The project_abstract field of the World Bank Projects API, CC BY 4.0, treated as an open document."@en .
+kgv:doctype-pdo a skos:Concept , kgl:DocumentType ; skos:inScheme kgv:doctype ; skos:topConceptOf kgv:doctype ;
+    skos:notation "pdo" ; skos:prefLabel "Project development objective (API field)"@en ;
+    skos:definition "The pdo field of the World Bank Projects API, CC BY 4.0, treated as an open document."@en .
+kgv:doctype-iati-description a skos:Concept , kgl:DocumentType ; skos:inScheme kgv:doctype ; skos:topConceptOf kgv:doctype ;
+    skos:notation "description" ; skos:prefLabel "IATI activity description"@en ;
+    skos:definition "An IATI activity's description narrative (general, objectives or target groups), under the publisher's IATI licence, treated as an open document."@en .
 
 # ---------------------------------------------------------------------------------------- Visibility (simulated; experiments only)
 

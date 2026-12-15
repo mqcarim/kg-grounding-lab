@@ -15,7 +15,7 @@
 <https://mqcarim.github.io/kg-grounding-lab/vocab/geography>
     a owl:Ontology ;
     dcterms:title "kg-grounding-lab study geography"@en ;
-    owl:versionInfo "0.3.0" ;
+    owl:versionInfo "0.4.0" ;
     dcterms:license <https://www.apache.org/licenses/LICENSE-2.0> .
 
 kgv:study-region a skos:ConceptScheme ;

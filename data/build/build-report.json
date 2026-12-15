@@ -1,13 +1,25 @@
 {
   "builder": "build-1",
+  "chunks": 2305,
+  "documents": {
+    "abstract": 362,
+    "iati-description": 1168,
+    "icr": 252,
+    "icr-review": 254,
+    "pad": 302,
+    "pdo": 453,
+    "pid": 340,
+    "program-document": 64,
+    "project-paper": 300
+  },
   "enrichment_links": {
     "sector to dac3": 27,
     "sector to dac5": 28,
     "theme to dac3": 27,
     "theme to dac5": 85
   },
-  "inferred_quads": 21034,
-  "kg_nquads_sha256": "883fdca297e8d7b8decc55ed2a2e84b3b940aba8982d47c0278f75e043968656",
+  "inferred_quads": 33787,
+  "kg_nquads_sha256": "b6ac48f9884ecc142a8672fa2a14809bbaa762d72ee3b55b840d4139350c1e4d",
   "mentions": 4036,
   "not_stored": {
     "World Bank EA category 'U' (undocumented)": 10,
@@ -23,7 +35,7 @@
     "gcf": 40,
     "worldbank": 515
   },
-  "quads": 102594,
+  "quads": 159159,
   "resolved_mentions": {
     "iati-ref-crosswalk-1": 1426,
     "source-crosswalk-1": 530
@@ -36,6 +48,6 @@
     "violations": 0,
     "warnings": 0
   },
-  "store_nquads_sha256": "07c922799272121918d97994f322461fe77761f7bc74582a4efe7ab8b43140d3",
-  "store_quads": 124813
+  "store_nquads_sha256": "d373db73882fc2216c803b367ec91e2c888329b4eef4f59feefe8631b15e29c9",
+  "store_quads": 194206
 }

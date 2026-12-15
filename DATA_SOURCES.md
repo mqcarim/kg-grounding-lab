@@ -17,7 +17,7 @@ in a local cache (`data/raw/`, gitignored). See §2a.
 | Source | Access method | Licence / terms (verified) | Attribution we display | Structured fields used | Documents | Status |
 |---|---|---|---|---|---|---|
 | **World Bank Projects & Operations** | Projects API v2 `https://search.worldbank.org/api/v2/projects` (JSON, no key, `rows≤500`) | **CC BY 4.0.** Data Catalog dataset 0037800: "This dataset is licensed under Creative Commons Attribution 4.0" (harvest source = the Projects API). Terms of Use for Datasets: CC BY 4.0 "with the additional terms below" (attribution format, no endorsement, no logo use, arbitration clause) | "The World Bank: Projects & Operations: World Bank Projects API (search.worldbank.org/api/v2/projects), accessed <date>. Licensed under CC BY 4.0; terms: https://www.worldbank.org/ext/en/legal/terms-conditions/datasets" | id, name, country, region, status, approval and closing dates, commitment amounts (IBRD/IDA/grant), lending instrument, sectors and major sectors (with %), themes (3 levels, with %), borrower, implementing agency, environmental assessment category | Via the WDS API (next row) | **IN** |
-| **World Bank Documents & Reports** | WDS API v3 `https://search.worldbank.org/api/v3/wds` (JSON metadata; `.txt` and `.pdf` URLs per document) | **No explicit licence.** D&R FAQ: "All reports in the D&R site are for public use." General site terms: "you may make non-commercial uses thereof, but you may not make any derivative work or commercial use". The WDS API has no rights field (all 47 fields checked); sample PAD/ICR texts contain no licence statement | "The World Bank Group authorizes the use of this material subject to the terms and conditions on its website, https://www.worldbank.org/ext/en/legal/terms-conditions" | doc type, date, language, project id, URL | PAD, PID, ICR, ICR Review, Program Document, Project Paper; `.txt` available for almost all | **Local-use tier** (D-001; see §2 and §2a) |
+| **World Bank Documents & Reports** | WDS API v3 `https://search.worldbank.org/api/v3/wds` (JSON metadata; `.txt` and `.pdf` URLs per document) | **No explicit licence.** D&R FAQ: "All reports in the D&R site are for public use." General site terms: "you may make non-commercial uses thereof, but you may not make any derivative work or commercial use". The WDS API has no rights field (all 47 fields checked); sample PAD/ICR texts contain no licence statement | "The World Bank Group authorizes the use of this material subject to the terms and conditions on its website, https://www.worldbank.org/ext/en/legal/terms-conditions" | id, doc type, date, language, title, report number, project ids, page and text URLs (the API always adds `entityids`, `guid`, `pdfurl` and `abstracts`, which stay in the raw cache and are not read; author fields are never requested) | PAD, PID, ICR, ICR Review, Program Document, Project Paper; `.txt` available for almost all | **Local-use tier** (D-001; see §2 and §2a). Fetched and indexed by `kglab documents` (D-015) |
 | **Asian Development Bank (ADB)**, IATI | IATI Bulk Data Service `https://bulk-data.iatistandard.org/asdb/<file>.xml` (41 publisher files, ≈288 MB in total, of which 9 are fetched) | `cc-by` (all 41 files). ADB terms: project data "may be copied, downloaded, distributed, adapted … for commercial and noncommercial purposes at no cost", attribution required | "Contains data from the Asian Development Bank (ADB), published via IATI under CC BY." | identifier (+ ADB project number), title, description, status, dates, participating orgs and roles, recipient country, location (point), DAC sectors (with %), transactions (commitments/disbursements), policy markers, document links | Document **links** only (RRP, PCR, …) | **IN** (data). Documents link-only: no licence statement on the documents themselves |
 | **African Development Bank (AfDB)**, IATI | Bulk Data Service `…/afdb/<file>.xml` (57 publisher files, ≈168 MB, of which 7 are fetched) | `cc-by` (all 57 files). AfDB *website* terms are non-commercial, so they do not apply to the IATI data, but they do apply to linked documents | "Contains data from the African Development Bank Group, published via IATI under CC BY." | as ADB, plus co-financier orgs (role 1, e.g. OPEC Fund, EIB, World Bank), currency `XDR` (UA) | Document **links** only | **IN** (data). Documents link-only |
 | **EBRD**, IATI | Bulk Data Service `…/ebrd/ebrd-activity.xml` (14 MB, 2,368 activities) | `odc-by` (2/2 publisher files; one, `ebrd-activity`, is used). EBRD *website* terms are non-commercial | "Contains data from the European Bank for Reconstruction and Development, published via IATI under the Open Data Commons Attribution License (ODC-BY 1.0)." | as ADB | Document **links** only | **IN** (data). Documents link-only |
@@ -38,9 +38,10 @@ Public records still contain personal data:
 - **World Bank Projects API:** personal fields (`teamleadname`, `teamleademail`, `teammemfullname` and related
   staff identifiers) are **never requested**: every call names its fields with `fl=`, a test keeps the field
   allow-list and the personal-field deny-list disjoint, and the normaliser reads only allow-listed fields.
-- **IATI (ADB, AfDB, EBRD, GCF):** the raw XML is cached locally as published. The IATI normaliser (Phase 2, not
-  yet built) will drop the whole `contact-info` element (`person-name`, `email`, `telephone`, `mailing-address`),
-  with a test that no such value reaches normalised tables, RDF or the benchmark.
+- **IATI (ADB, AfDB, EBRD, GCF):** the raw XML is cached locally as published. The IATI normaliser reads only the
+  elements it names, so the `contact-info` element (`person-name`, `email`, `telephone`, `mailing-address`) is
+  never read; a test checks that none of its values reaches the normalised tables, and sentences of free text
+  that name people are dropped (`kglab.normalise.privacy`).
 
 ## 2. Document policy
 
@@ -59,43 +60,52 @@ Three-tier policy (decision record D-001 in [docs/DECISIONS.md](docs/DECISIONS.m
 | **Local-use** | Publicly disclosed; site terms permit non-commercial use but no open licence (World Bank D&R project documents) | Fetched by script into the local cache, chunked and indexed **locally** for non-commercial research; **never redistributed** | Metadata, URL, SHA-256, licence statement, gold-answer **pointers** (document + character offsets) and gold answers written as *facts in our own words*; no document text |
 | **Link-only** | Disclosed, but terms are non-commercial *and* the lab does not need the text (ADB, AfDB, EBRD project documents; GCF funding proposals, which are third-party authored) | `Document` node with URL and licence statement only | Metadata, URL |
 
-Every document chunk will keep its source URL, page or section, and licence (PROV lineage); the SHACL shapes
-already require this. Cached model answers (to be committed for offline replay) will cite by chunk id and keep any
+Every document chunk keeps its document, and through it the source URL and licence, and its page or section
+(PROV lineage); the SHACL shapes require this. Cached model answers (to be committed for offline replay) will cite by chunk id and keep any
 verbatim quotation short (§2a).
 
 The open-licensed structured data also contains free text: IATI `description` narratives (CC BY, ODC-BY, CC0) and
-World Bank project abstracts (CC BY). These **are** redistributable. They will form an *open text slice* that CI
-can rebuild end to end (chunking, indexing, retrieval), so the document-reading path stays testable without the
-local-use documents.
+World Bank project abstracts (CC BY). These **are** redistributable. They form the *open text slice*: each field is an open-tier
+document whose chunks carry their text in the graph (D-015), so CI rebuilds the chunking (and, in Phase 4,
+indexing and retrieval) end to end without the local-use documents.
 
 ## 2a. Non-redistribution policy for local-use documents
 
 **World Bank project documents are never committed to this repository or redistributed in any form.** They are
 used for non-commercial research only. Anyone reproducing the lab will fetch them from the World Bank directly
-with the document fetcher (Phase 2, not yet built), which will check each file against the committed SHA-256.
+with `kglab documents` (D-015), which checks each file against the committed SHA-256.
 
 | Artefact | May contain | Must never contain |
 |---|---|---|
-| Document manifest | WDS document id, URL, SHA-256, byte length, fetch date, licence statement | text |
+| Document manifest (`data/manifests/documents.jsonl`) | cache key, URL, SHA-256, byte length, fetch date, licence statement | text |
+| Document index (`data/documents/worldbank.jsonl`) | WDS id, project, type, title, date, page and text URLs, SHA-256, size, number of chunks and a digest of the chunk list | text; the chunk list itself (offsets and hashes) stays in the local `data/interim/chunks/` |
 | Gold answers (category e) | document id + character offsets; the answer as a fact in our own words | copied passages |
 | Retrieval run files | per question and stage: ordered chunk ids, scores | chunk text, chunk embedding vectors |
 | Cached model responses | the answer, with citations as chunk ids and **verbatim quotes of at most 25 words each and 50 words in total per answer** | prompts containing passages (stored as chunk ids + template hash) |
 | Cached judge / support verdicts | verdict, chunk ids, evidence as **char offsets** | verbatim evidence |
 | Logs, test fixtures, SHACL reports, CI artefacts | – | any document text (fixtures use synthetic text) |
 
-Enforcement. Built so far: the SHACL rules `kgs:Chunk-noTextUnlessOpen` (no text literal on a chunk whose document
-is not open-tier) and `kgs:Chunk-minimumSpan` (see `docs/ONTOLOGY.md`). The rest are requirements for Phases 2–4,
-each to be tested when it is built:
+Enforcement. Built so far:
+- The SHACL rules `kgs:Chunk-noTextUnlessOpen` (no text literal on a chunk whose document is not open-tier) and
+  `kgs:Chunk-minimumSpan` (see `docs/ONTOLOGY.md`). The build writes no chunk of a local-use document at all.
+- **`kglab overlap`** (D-015), run by the pre-commit and pre-push hooks (`.pre-commit-config.yaml`): it fails if
+  any file git tracks or would track shares 12 words in a row with a cached local-use document. It skips the
+  `quotes` field of cached model responses, which is capped separately (above). *Added with D-015, narrowing
+  what it flags:* words that also occur in a string of the open tables (`data/normalised`, open-licensed: a
+  project's objective often reappears in its appraisal document) and the titles in the document index (a
+  title is the document's citation). CI has no corpus, so this check is **local-only**; the README says so.
+  Its first run found one real overlap: the lab's definitions of the environmental assessment categories
+  quoted the policy's wording, which also appears in appraisal documents. They were rewritten in the lab's own
+  words.
+- A document whose bytes changed upstream is not re-indexed: `kglab documents` fails closed (D-015).
+
+Requirements for Phases 3–4, each to be tested when it is built:
 - Quote caps will be checked when a cache record is **written**, and a record that fails will not be written.
-- A local pre-commit and pre-push check will fail if any tracked file shares a 12-word sequence with the local
-  corpus. It will skip the `quotes` field of cached model responses, which is capped separately (above). CI has no
-  corpus, so this check will be **local-only**; the README will say so.
 - The RDF exporter will write only an allow-list of graphs.
 - Chunk embeddings of local-use text will not be committed (embeddings are partly invertible); only question
   embeddings and ranked chunk ids will be.
-- If a document's checksum changes upstream, the fetcher will **fail closed**: it will mark the document `stale`,
-  not re-index silently, and report the affected questions as not locally reproducible. The committed replay stays
-  valid.
+- When a document's checksum has changed upstream (the fetcher already fails closed, above), the affected questions
+  will be reported as not locally reproducible. The committed replay stays valid.
 
 **Two tiers of reproducibility.** (1) *Exact replay* (planned): one offline command will reproduce every committed
 number from the caches, on any machine, without document text. (2) *Full rebuild*: best-effort, because it depends

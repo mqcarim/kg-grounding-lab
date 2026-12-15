@@ -6,7 +6,9 @@ of those against the bytes on disk, not against the graph:
 
 - the file the trace names is the downloaded file with that URL; its SHA-256 and size, recomputed here from
   the bytes, are the ones shown; its licence and retrieval time are the ones recorded when it was fetched;
-- every project the cited graph holds is a record in that file, which binds the graph to the file by content;
+- every project the cited graph holds is a record in that file, which binds the graph to the file by content
+  (a World Bank document list holds no project record: there every document the graph describes by its WDS id
+  is a document of that list);
 - every text fact the trace lists about the row's project appears inside that project's own record in the
   file (the IATI activity with that identifier, or the World Bank project with that id).
 
@@ -35,8 +37,10 @@ from kglab import paths, pipeline, serve, site
 
 RAW = paths.REPO / "data" / "raw"
 MANIFEST = paths.REPO / "data" / "manifests" / "raw.jsonl"
+MANIFESTS = (MANIFEST, paths.REPO / "data" / "manifests" / "documents.jsonl")  # what every source graph cites
 BASE = "https://mqcarim.github.io/kg-grounding-lab/"
 PROJECT = BASE + "id/project/"
+DOCUMENT = BASE + "id/document/"
 IDENTIFIER = "http://purl.org/dc/terms/identifier"
 TEXT_TYPES = (
     "http://www.w3.org/2001/XMLSchema#string",
@@ -70,7 +74,11 @@ def _leaves(o: object) -> Iterable[str]:
 def records(path: Path) -> dict[str, str]:
     """Each project record in a downloaded file, by its identifier: all its text and attribute values."""
     if path.suffix == ".json":
-        projects = json.loads(path.read_bytes()).get("projects") or {}
+        data = json.loads(path.read_bytes())
+        if "documents" in data:  # a WDS document list: its documents, by the lab's id for them
+            listed = {k: v for k, v in data["documents"].items() if k != "facets"}
+            return {f"wds-{d.get('id')}": ws(" ".join(_leaves(d))) for d in listed.values()}
+        projects = data.get("projects") or {}
         return {str(p.get("id")): ws(" ".join(_leaves(p))) for p in projects.values()}
     out: dict[str, str] = {}
     for _, el in ET.iterparse(path, events=("end",)):
@@ -150,13 +158,16 @@ class TraceCheck:
         return path
 
     def bind(self, graph: str, path: Path, key: str) -> None:
-        """The graph is bound to the file by content: every project it holds is a record in that file."""
+        """The graph is bound to the file by content: every project it holds is a record in that file, and
+        every World Bank document it describes (``wds-`` ids, held only by a document list's graph) is a
+        document of that list."""
         query = f"""SELECT DISTINCT ?id WHERE {{ GRAPH <{graph}> {{ ?s <{IDENTIFIER}> ?id }}
-            FILTER(STRSTARTS(STR(?s), "{PROJECT}")) }}"""
+            FILTER(STRSTARTS(STR(?s), "{PROJECT}")
+                   || (STRSTARTS(STR(?s), "{DOCUMENT}") && STRSTARTS(STR(?id), "wds-"))) }}"""
         idents = [str(r["id"].value) for r in self.store.query(query)]  # type: ignore[union-attr]
         self.report.identifiers += len(idents)
         if not idents:
-            self.problem(f"{graph}: holds no project, so nothing binds it to {path.name}")
+            self.problem(f"{graph}: holds no project or document, so nothing binds it to {path.name}")
         missing = [i for i in idents if ws(i) not in self.held(path)]
         if missing:
             self.problem(
@@ -208,12 +219,13 @@ def check_trace(store: ox.Store, stored: Stored, manifest: Manifest, raw: Path) 
     return TraceCheck(store, stored, manifest, raw).run()
 
 
-def read_manifest(path: Path = MANIFEST) -> Manifest:
+def read_manifest(manifests: Iterable[Path] = MANIFESTS) -> Manifest:
     out: Manifest = {}
-    for line in path.read_text(encoding="utf-8").splitlines():
-        if line.strip():
-            entry = json.loads(line)
-            out[entry["url"]] = entry
+    for path in manifests:
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                entry = json.loads(line)
+                out[entry["url"]] = entry
     return out
 
 
@@ -259,11 +271,12 @@ def test_a_fact_the_file_does_not_hold_is_caught(real: Real, tmp_path: Path) -> 
     store, stored, manifest = real
     report = check_trace(store, stored, manifest, RAW)
     assert not report.problems
-    # copy every raw file, then change one title in the file behind question I's first row
+    # copy every file a trace cites, then change one title in the file behind question I's first row
     first = next(iter(stored["questions"].values()))  # type: ignore[attr-defined]
     graph = dict(zip(first["vars"], first["rows"][0], strict=True))["g"]["v"]
     key = str(manifest[stored["prov"][graph]["url"]]["key"])  # type: ignore[index]
-    for entry in manifest.values():
+    cited = {p.get("url") for p in stored["prov"].values()}  # type: ignore[attr-defined]
+    for entry in (e for url, e in manifest.items() if url in cited):
         dest = tmp_path / str(entry["key"])
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes((RAW / str(entry["key"])).read_bytes())

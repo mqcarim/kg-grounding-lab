@@ -1,6 +1,10 @@
 # Local hooks only: each runs the same pinned tool versions as CI (through uv.lock), so a commit that passes
 # here passes the lint job there. gitleaks must be on PATH (https://github.com/gitleaks/gitleaks, v8.30.1).
 #   install:  uv tool install pre-commit && pre-commit install
+# The corpus-overlap hook is the local leak check of DATA_SOURCES.md section 2a; it needs the local documents,
+# which CI never has, so it runs here only (pre-commit and pre-push).
+default_install_hook_types: [pre-commit, pre-push]
+default_stages: [pre-commit]  # the other hooks check what is staged
 repos:
   - repo: local
     hooks:
@@ -25,3 +29,10 @@ repos:
         entry: gitleaks git --pre-commit --staged --redact --config .gitleaks.toml --no-banner
         language: system
         pass_filenames: false
+      - id: corpus-overlap
+        name: no 12 words in a row from a local-use document (DATA_SOURCES.md section 2a)
+        entry: uv run kglab overlap
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit, pre-push]

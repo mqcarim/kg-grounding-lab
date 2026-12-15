@@ -14,6 +14,42 @@ equal by a test, which also requires a CHANGELOG entry.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-16
+
+### Added
+- Project documents, `kglab documents` (`kglab.fetch.documents`, `kglab.documents`, decision D-015): the
+  document lists of the 515 World Bank projects in scope from the Documents & Reports API, named fields only,
+  and one document per project and core type by a fixed rule (English, with text, the latest), 1,512
+  documents for 484 projects. The texts stay in the local cache (local-use tier, D-001); the committed index
+  (`data/documents/worldbank.jsonl`) holds each document's metadata, SHA-256, size, number of chunks and a
+  digest of its chunk list. A document list or text whose bytes changed upstream stops the run, a malformed
+  list is refused before it is cached, an offline run rebuilds the same index, and a run with a file missing or
+  failed never rewrites it. What the source refuses or lacks is recorded with the reason
+  (`data/documents/unavailable.jsonl`: nothing, this time).
+- The chunker (`kglab.chunks`, `norm-1` and `chunk-1`): canonical text, then paragraphs packed into chunks of
+  up to 1,200 characters, cut at sentence ends and headings, never under 200, each with its page and the
+  heading over most of its text. 214,752 chunks of the World Bank documents, kept locally.
+- Documents in the graph: each World Bank document as local-use metadata in the graph of its project's
+  document list; each World Bank abstract and development objective and each IATI description (1,983) as an
+  open-tier document with its 2,305 chunks and their text. The build report counts documents and chunks.
+- Ontology 0.4.0: the document-type scheme `kgv:doctype`. A minor version: an addition.
+- The leak check, `kglab overlap`, in the pre-commit and pre-push hooks (DATA_SOURCES §2a): no file git would
+  commit may share 12 words in a row with a local document, whatever its encoding, escapes, normal form or
+  case; a hit is reported as file, line and document id, never the words. Local-only, as CI has no documents.
+- The explorer's eleventh question, "What do Kenya's World Bank projects set out to do?": each objective in the
+  World Bank's words, beside the number of the project's documents.
+- 64 logic mutants of the chunker, document fetcher, corpus run, graph, pipeline and leak check
+  (371 in all).
+
+### Changed
+- The environmental assessment category definitions (`ontology/vocab/schemes.ttl`) are now the lab's own
+  summaries: the leak check found they quoted the safeguard policy's wording, which appraisal documents also
+  quote.
+- The explorer check accepts a graph download in megabytes (it is now 2.1 MB with the open text).
+
+### Fixed
+- DATA_SOURCES §1 said the IATI normaliser was "not yet built"; it is, and it never reads contact details.
+
 ## [0.3.0] - 2026-12-15
 
 ### Added

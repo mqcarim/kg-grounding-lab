@@ -1,0 +1,32 @@
+$ uv run pytest -q -p no:cacheprovider -p no:randomly tests/test_overlap.py
+mutate corpus-overlap
+files src/kglab/overlap.py
+planted 17 edits from the list you wrote.
+killed    17. The check failed on a planted defect.
+survived  0. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     17 of 17 caught of the defects that ran, 100%.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    src/kglab/overlap.py:40  edit: logic mutant: WORD = re.compile(r"\w+"). exit 1
+  killed    src/kglab/overlap.py:55  edit: logic mutant: unescape(text))). exit 1
+  killed    src/kglab/overlap.py:55  edit: logic mutant: unescape(text). exit 1
+  killed    src/kglab/overlap.py:55  edit: logic mutant: WORD.findall(unicodedata.normalize("NFKC", text). exit 1
+  killed    src/kglab/overlap.py:51  edit: logic mutant: " ". exit 1
+  killed    src/kglab/overlap.py:75  edit: logic mutant: if True:. exit 1
+  killed    src/kglab/overlap.py:91  edit: logic mutant: if False:. exit 1
+  killed    src/kglab/overlap.py:164  edit: logic mutant: if False:. exit 1
+  killed    src/kglab/overlap.py:162  edit: logic mutant: if False:. exit 1
+  killed    src/kglab/overlap.py:120  edit: logic mutant: at += [first] * len(found). exit 1
+  killed    src/kglab/overlap.py:194  edit: logic mutant: pass. exit 1
+  killed    src/kglab/overlap.py:60  edit: logic mutant: for i in range(len(ws) - n):. exit 1
+  killed    src/kglab/overlap.py:79  edit: logic mutant: if True:. exit 1
+  killed    src/kglab/overlap.py:90  edit: logic mutant: INDEX_FIELDS. exit 1
+  killed    src/kglab/overlap.py:138  edit: logic mutant: pass. exit 1
+  killed    src/kglab/overlap.py:179  edit: logic mutant: "--cached", "--exclude-standard". exit 1
+  killed    src/kglab/overlap.py:189  edit: logic mutant: if False:. exit 1

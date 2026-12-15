@@ -22,8 +22,9 @@ from typing import Any
 import pyoxigraph as ox
 import rdflib
 
-from kglab import build, enrich, materialise, organisations, paths, shacl, tables
+from kglab import build, documents, enrich, materialise, organisations, paths, shacl, tables
 from kglab.config import load_scope
+from kglab.fetch import documents as wds
 from kglab.fetch.cache import RawCache
 from kglab.namespaces import INFERRED_GRAPH
 from kglab.store import canonical_nquads, load_schema
@@ -65,6 +66,8 @@ class Locations:
     tables_dir: Path = tables.TABLES_DIR
     manifest: Path = build.RAW_MANIFEST
     enrich_dir: Path = enrich.ENRICH_DIR  # the frozen enrichment links, if any (D-014)
+    documents_index: Path = documents.INDEX  # the World Bank project documents, if any (D-015)
+    documents_manifest: Path = wds.MANIFEST
 
 
 def run_all(
@@ -90,7 +93,22 @@ def run_all(
     def do_build() -> str:
         links, targets = enrich.frozen_links(where.enrich_dir)
         registry, manifest = organisations.load_registry(), build.read_manifest(where.manifest)
-        ds, stats = build.build(t, registry, manifest, links=links, targets=targets)
+        index = documents.read_index(where.documents_index)
+        if index:
+            listed = build.read_manifest(where.documents_manifest)
+            if clash := sorted(manifest.keys() & listed.keys()):
+                msg = f"in both the raw and the documents manifest: {clash[:3]}"
+                raise ValueError(msg)
+            manifest |= listed
+        ds, stats = build.build(
+            t,
+            registry,
+            manifest,
+            links=links,
+            targets=targets,
+            documents=index,
+            open_text=documents.open_texts(t.worldbank, t.iati),
+        )
         nquads = build.to_nquads(ds)
         path = out_dir / "kg.nq"
         path.write_text(nquads, encoding="utf-8", newline="\n")
@@ -98,7 +116,8 @@ def run_all(
         holder["quads"] = nquads.count("\n")
         return (
             f"{holder['quads']} quads in {len(list(ds.graphs()))} graphs; projects {dict(stats.projects)};"
-            f" {sum(stats.links.values())} enrichment links"
+            f" {sum(stats.links.values())} enrichment links; {sum(stats.documents.values())} documents,"
+            f" {stats.chunks} chunks"
         )
 
     _timed(log, "build", do_build)
@@ -141,6 +160,8 @@ def run_all(
         "mentions": stats.mentions,
         "resolved_mentions": dict(sorted(stats.resolved_mentions.items())),
         "enrichment_links": dict(sorted(stats.links.items())),
+        "documents": dict(sorted(stats.documents.items())),
+        "chunks": stats.chunks,
         "not_stored": dict(sorted(stats.skipped.items())),
         "rules_applied": dict(sorted(stats.rules.items())),
         "shacl": {"violations": len(report.violations), "warnings": len(report.warnings)},

@@ -19,10 +19,12 @@ import rdflib
 from kglab import (
     __version__,
     build,
+    documents,
     enrich,
     er,
     er_eval,
     organisations,
+    overlap,
     paths,
     pipeline,
     serve,
@@ -32,6 +34,7 @@ from kglab import (
 )
 from kglab.config import load_scope
 from kglab.fetch import codelists, iati, worldbank
+from kglab.fetch import documents as wds
 from kglab.fetch.cache import RawCache
 from kglab.fetch.http import FetchBlockedError, PoliteClient
 
@@ -143,6 +146,67 @@ def _fetch(args: argparse.Namespace) -> int:
         f"scope {scope.sha256[:12]}; manifest {RAW_MANIFEST.relative_to(paths.REPO)}; {failures} not fetched"
     )
     return 1 if failures else 0
+
+
+def _documents(args: argparse.Namespace) -> int:
+    """The World Bank project documents (D-015): list, select, fetch, index and chunk. The committed index is
+    rewritten only by a complete run, so a cold cache never empties it."""
+    cache = RawCache(RAW_DIR, args.manifest)
+    projects = [r.project.id for r in tables.read_tables(args.tables).worldbank]
+    client = None if args.offline else PoliteClient()
+    try:
+        corpus = documents.gather(client, cache, projects, documents.read_unavailable(args.unavailable))
+    except wds.StaleDocumentError as exc:
+        print(f"FAIL: {exc}", file=sys.stderr)
+        return 1
+    finally:
+        if client is not None:
+            client.close()
+    kinds = Counter(r.doc_type for r in corpus.rows)
+    size = sum({r.id: r.bytes for r in corpus.rows}.values())
+    print(
+        f"{corpus.projects} projects; {len(corpus.listed)} core documents listed, {len(corpus.selected)}"
+        f" selected; {len(corpus.rows)} indexed ({len(corpus.chunked)} distinct, {size / 1e6:.1f} MB):"
+        f" {dict(sorted(kinds.items()))}; {sum(len(c) for c in corpus.chunked.values())} chunks"
+    )
+    for key, why in sorted(corpus.unavailable.items()):
+        print(f"unavailable: {key}: {why}")
+    for key, why in sorted(corpus.failed.items()):
+        print(f"failed: {key}: {why}", file=sys.stderr)
+    if corpus.missing:
+        print(
+            f"FAIL: {len(corpus.missing)} file(s) not cached (first: {corpus.missing[0]}); run without"
+            " --offline to fetch them. The index is not rewritten.",
+            file=sys.stderr,
+        )
+    if corpus.failed:
+        print(f"FAIL: {len(corpus.failed)} file(s) failed. The index is not rewritten.", file=sys.stderr)
+    if not corpus.complete:
+        return 1
+    documents.write_index(corpus.rows, args.index)
+    documents.write_unavailable(corpus.unavailable, args.unavailable)
+    documents.write_chunks(corpus.chunked, args.chunks)
+    print(f"index {args.index}; chunks in {args.chunks} (local only)")
+    return 0
+
+
+def _overlap(args: argparse.Namespace) -> int:
+    """DATA_SOURCES.md section 2a: no file git would track shares 12 words in a row with a local document."""
+    texts = list(overlap.local_corpus(args.corpus)) if args.corpus.is_dir() else []
+    if not texts:
+        print(f"no local corpus in {args.corpus}: nothing to check (CI has none; the check is local-only)")
+        return 0
+    tracked = overlap.tracked_files()
+    found = overlap.check(tracked.texts, texts, overlap.open_strings(args.tables))
+    for o in found:  # the place and the document, never the document's words: the output is not a leak
+        print(
+            f"{o.path}:{o.line}: {o.count} sequence(s) of {overlap.N} words shared with document {o.document}"
+        )
+    print(
+        f"{len(tracked.texts)} files checked against {len(texts)} local documents "
+        f"({len(tracked.binary)} binary files skipped); {len(found)} file-document overlap(s)"
+    )
+    return 1 if found else 0
 
 
 def _normalise(args: argparse.Namespace) -> int:
@@ -499,6 +563,20 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915 - one block per 
     n.add_argument("--out", type=Path, default=tables.TABLES_DIR)
     n.add_argument("--max-errors", type=_non_negative, default=0)
     n.set_defaults(func=_normalise)
+    d = sub.add_parser(
+        "documents", help="World Bank project documents: fetch, index and chunk (local-use tier, D-015)"
+    )
+    d.add_argument("--offline", action="store_true", help="read only from the cache; fail on what is missing")
+    d.add_argument("--tables", type=Path, default=tables.TABLES_DIR)
+    d.add_argument("--manifest", type=Path, default=wds.MANIFEST)
+    d.add_argument("--index", type=Path, default=documents.INDEX)
+    d.add_argument("--unavailable", type=Path, default=documents.UNAVAILABLE)
+    d.add_argument("--chunks", type=Path, default=documents.CHUNKS_DIR)
+    d.set_defaults(func=_documents)
+    o = sub.add_parser("overlap", help="local leak check: no tracked file shares 12 words with a document")
+    o.add_argument("--corpus", type=Path, default=RAW_DIR / "worldbank" / "documents" / "text")
+    o.add_argument("--tables", type=Path, default=tables.TABLES_DIR)
+    o.set_defaults(func=_overlap)
     a = sub.add_parser("all", help="tables -> graph -> SHACL -> store -> inferences, in one run")
     a.add_argument(
         "--offline", action="store_true", help="accepted for clarity: `all` never uses the network"

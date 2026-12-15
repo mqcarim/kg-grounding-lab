@@ -1,4 +1,4 @@
-# Ontology (KGL) v0.3.0
+# Ontology (KGL) v0.4.0
 
 The kg-grounding-lab ontology models open development-finance project records so that an LLM can be grounded
 in them and evaluated against them. Every fact in the graph can be traced to the source file it came from,
@@ -181,6 +181,16 @@ hierarchy.
   chunk of a non-open document must span at least 200 characters. The graph publishes each chunk's SHA-256,
   and the hash of a very short span could be matched against guessed text; a minimum span keeps those hashes
   uninformative (DATA_SOURCES.md §2a).
+- **What the build writes (decision D-015, ontology 0.4.0).**
+  - A World Bank project document is a local-use `Document` with its type (`kgv:doctype`, a scheme added in
+    0.4.0), title, date, WDS page, terms and the SHA-256 of its text, in the graph of the project's document
+    list (`graph:src-worldbank--documents--meta--P….json`). Its chunks are *not* in the graph: their offsets
+    and hashes stay in the local index, and a digest of each document's chunk list is committed in
+    `data/documents/worldbank.jsonl`, so a rebuilt corpus can be checked without any text being published.
+  - An open text field is an open-tier `Document` of its own (`document:wb-P…-abstract`, `…-pdo`,
+    `iati-…-description-<n>`), in the graph of the record it came from, with its chunks and their text. A
+    chunk's IRI holds its document's id as well as its own (`chunk:wb-P…-pdo-<chunk id>`), because two
+    documents can hold the same text and a chunk belongs to exactly one document.
 
 **R7. Amounts are never converted in the graph.**
 - Each `Financing` keeps its reported amount and currency, including XDR (the currency of AfDB's unit of
