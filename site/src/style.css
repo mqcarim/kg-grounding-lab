@@ -171,6 +171,10 @@ h1 em { font-style: italic; color: var(--accent); }
 .layout.tracing { grid-template-columns: var(--rail-tracing) minmax(0, 1fr) var(--trace); }
 .layout.tracing .question-list button { font-size: 0.92rem; padding: 0.6rem 0.7rem; }
 .layout.tracing th.trace-head, .layout.tracing td.trace-cell { display: none; }  /* the trace shows the source */
+@media (min-width: 70.01rem) and (max-width: 85rem) {
+  .layout.tracing { grid-template-columns: minmax(0, 1fr) var(--trace); }
+  .layout.tracing .questions { display: none; }
+}
 
 /* ---------------------------------------------------------------- questions */
 
@@ -300,15 +304,17 @@ h1 em { font-style: italic; color: var(--accent); }
 .badge.bad { background: var(--oxblood); color: var(--oxblood-ink); }
 .badge.plain { background: var(--panel-2); color: var(--mute); border: 1px solid var(--line); }
 
+/* The page scrolls, not a box inside it, so the header row sticks to the top of the window; a table wider
+   than its column (app.js marks it .wide) scrolls sideways in its box instead. */
 .table-wrap {
-  overflow: auto;
-  max-height: calc(100vh - 12rem);
+  overflow: visible;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--panel);
   box-shadow: var(--shadow);
 }
 .table-wrap:empty { display: none; }
+.table-wrap.wide { overflow-x: auto; }
 /* A new answer arrives; it does not blink in. */
 .table-wrap > * { animation: arrive var(--arrive) var(--ease); }
 @keyframes arrive { from { opacity: 0; transform: translateY(4px); } }
@@ -383,7 +389,7 @@ td.trace-cell { text-align: right; }
   top: -1.1rem;
   z-index: 1;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 0.6rem;
   margin: -1.1rem -1.1rem 0;
@@ -535,6 +541,14 @@ details[open] > summary::before { transform: rotate(90deg); }
 @media (max-height: 45rem) {
   .query textarea { min-height: 9rem; }
 }
+/* A landscape phone: the masthead keeps to a few lines, so the questions and the answer are on the first screen. */
+@media (max-width: 70rem) and (max-height: 32rem) {
+  .masthead { padding: 0.9rem 1rem 0.7rem; }
+  h1 { font-size: 1.6rem; }
+  .lede { display: none; }
+  .engine-detail { display: none; }
+  .site-bar { margin-bottom: 0.5rem; }
+}
 /* A short desktop: the masthead gives way to the answer. */
 @media (max-height: 50rem) and (min-width: 52.01rem) {
   .masthead { padding: 1.4rem 1.5rem 1rem; }
@@ -572,10 +586,11 @@ details[open] > summary::before { transform: rotate(90deg); }
   display: grid;
   grid-template-columns: 17rem minmax(0, 1fr);
   gap: 2rem;
-  max-width: 76rem;
+  max-width: 100rem;
   margin: 0 auto;
   padding: 1.5rem;
 }
+.ont-toc ~ .ont-body > section.term:not(.group), .ont-body > h2 { max-width: 60rem; }
 .ont-toc { position: sticky; top: 1rem; align-self: start; max-height: calc(100vh - 2rem); overflow: auto; font-size: 0.86rem; }
 .ont-toc ol { list-style: none; margin: 0; padding: 0; }
 .ont-toc li { margin-bottom: 1rem; }
@@ -638,10 +653,16 @@ details[open] > summary::before { transform: rotate(90deg); }
 /* The find box of the ontology and merges pages (filter.js shows it). */
 .find { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.8rem; margin: 1rem 0 0; font: 0.9rem var(--sans); color: var(--mute); }
 .find input { flex: 1 1 14rem; max-width: 24rem; min-height: 40px; padding: 0.4rem 0.7rem; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius); font: 0.95rem var(--sans); }
+.nowrap { white-space: nowrap; }
 .find-none { margin: 1rem 0; color: var(--mute); font-family: var(--serif); }
 @media (max-width: 52rem) { body.searching .ont-toc { display: none; } }
-/* The ontology and merges pages: the masthead lines up with the body under it. */
-body:has(.ont-layout) .mast-inner { max-width: calc(76rem - 3rem); }
+/* The ontology and merges pages: the same frame as the explorer, the find box in view as the page scrolls. */
+.ont-body > .find { position: sticky; top: 0; z-index: 2; margin: 0 0 0.6rem; padding: 0.6rem 0; background: var(--bg); border-bottom: 1px solid var(--line); }
+.group-names > summary { display: none; }
+@media (max-width: 40rem) {
+  .group-names > summary { display: list-item; min-height: 44px; padding: 0.6rem 0; color: var(--accent); cursor: pointer; }
+  .ont-toc p { display: none; }
+}
 .find input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 /* Phones: each name is a card, its column names beside its values. */
@@ -675,20 +696,37 @@ td a.term-link:hover { color: var(--accent); }
   #table-wrap tbody td { display: grid; grid-template-columns: minmax(5.5rem, 34%) 1fr; gap: 0.7rem; height: auto; padding: 0.3rem 0; border: 0; text-align: left; white-space: normal; overflow-wrap: anywhere; min-width: 0; }
   #table-wrap tbody td::before { content: attr(data-label); font: 600 0.75rem/1.6 var(--sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); overflow-wrap: anywhere; }
   #table-wrap tbody td.trace-cell { width: auto; white-space: normal; text-align: left; }
+  #table-wrap tbody td > a { justify-self: start; }
+  /* The page's name gives way to the theme switch; the bar under it marks the page. */
+  .kicker-sub, .kicker-tail { display: none; }
+  body:has(#theme) .kicker { padding-right: 8.5rem; }
+  .engine-detail { display: none; }
+  /* The answer comes before its query: the rows say how to open their source (the invitation under the count). */
+  .lede-invite { display: none; }
+  .answer { display: flex; flex-direction: column; }
+  .answer .query { order: 1; margin: 1rem 0 0; }
+  .answer-head h2 { font-size: 1.4rem; }
+  .note { font-size: 0.88rem; margin-bottom: 0.7rem; }
+  /* The questions as a row of numerals; their titles are one tap away (All 10 questions) and above the answer. */
+  .question-list:not(.expanded) { grid-auto-columns: 3rem; gap: 0.4rem; }
+  .question-list:not(.expanded) button { display: flex; justify-content: center; align-items: center; min-height: 44px; padding: 0; }
+  .question-list:not(.expanded) button::before { font-size: 0.95rem; }
+  .question-list:not(.expanded) button > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .question-list.expanded { grid-auto-columns: auto; grid-template-columns: 1fr; }
+  .rail-tools { display: flex; gap: 0.6rem; align-items: stretch; }
+  .rail-tools .own { margin: 0; flex: 1; }
+  .rail-all { margin: 0; }
   #table-wrap tbody td.trace-cell .hint { display: inline; }
   /* The masthead gives the first screen to the questions and the answer. */
   .masthead { padding: 1.3rem 1rem 1rem; }
-  h1 { font-size: 1.75rem; }
+  h1 { font-size: 1.5rem; }
   .lede { margin: 0.6rem 0 0.8rem; font-size: 0.98rem; line-height: 1.5; }
   .lede-more { display: none; }
   #engine-text { font-size: 0.8rem; }
   .rail-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .site-bar { margin-bottom: 0.7rem; }
   .theme { position: absolute; top: 0.95rem; right: 1rem; padding: 0.2rem 0.7rem; }
-  .question-list { grid-auto-columns: 86%; }
   .question-list button { padding: 0.6rem 0.75rem; font-size: 0.95rem; }
-  .rail-all { margin-top: 0.2rem; }
-  .own { margin-top: 0.3rem; }
   #table-wrap.collapsed tbody tr:nth-child(n + 26) { display: none; }
   .show-all { display: block; }
 }

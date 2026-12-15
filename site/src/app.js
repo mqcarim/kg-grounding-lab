@@ -173,8 +173,11 @@ function showReady(r) {
     el("strong", { class: "num", text: fmtInt.format(r.quads) }),
     ` quads loaded in `,
     el("strong", { class: "num", text: fmtMs(r.wall) }),
-    r.reused ? ` · engine and graph kept from the first load · ` : ` · ${fmtBytes(r.bytes)} graph + ${fmtBytes(r.engineBytes)} engine downloaded · `,
-    `${fmtBytes(r.heap)} of engine memory (WebAssembly) · SHA-256 checked`,
+    " · SHA-256 checked",
+    el("span", {
+      class: "engine-detail",
+      text: (r.reused ? " · engine and graph kept from the first load" : ` · ${fmtBytes(r.bytes)} graph + ${fmtBytes(r.engineBytes)} engine downloaded`) + ` · ${fmtBytes(r.heap)} of engine memory (WebAssembly)`,
+    }),
   );
 }
 
@@ -211,6 +214,7 @@ const state = {
   capped: false, // the query asked for one row more than is shown: a full table means there are more
   describing: null, // the describe query of the resource the address names, while it is the one shown
   ownOpened: false, // the box was opened by "Write your own", so picking a question closes it again
+  keepTrace: false, // the engine has just taken over from stored rows while a trace was open
   titled: null, // the query text the title above the answer belongs to; any other text is the reader's own
 };
 
@@ -322,7 +326,10 @@ function renderTable(result, { interactive = true } = {}) {
       }
     });
   }
-  wrap.append(el("table", {}, el("thead", {}, head), body));
+  const table = el("table", {}, el("thead", {}, head), body);
+  wrap.classList.remove("wide");
+  wrap.append(table);
+  wrap.classList.toggle("wide", table.scrollWidth > wrap.clientWidth + 1);
   // On a phone the cards after the first 25 wait behind one button (the CSS shows it there only).
   const kept = Math.min(result.rows.length, MAX_ROWS);
   wrap.classList.toggle("collapsed", kept > 25);
@@ -446,7 +453,11 @@ function reveal() {
   $("answer").scrollIntoView({ block: "start", behavior: smooth ? "smooth" : "auto" });
 }
 
-const OWN_NOTE = "Any SELECT, ASK, CONSTRUCT or DESCRIBE query over the whole graph. Name a graph with GRAPH\u00a0?g to make each row traceable.";
+const ownNote = () => [
+  "Any SELECT, ASK, CONSTRUCT or DESCRIBE query over the whole graph. Name a graph with ",
+  el("code", { class: "nowrap", text: "GRAPH ?g" }),
+  " to make each row traceable.",
+];
 
 // On a phone the questions are a row that scrolls sideways: bring the one shown into it.
 function showPicked() {
@@ -464,7 +475,7 @@ function choose(id, { push = true } = {}) {
   for (const b of document.querySelectorAll(".question-list button")) b.setAttribute("aria-current", String(b.dataset.id === id));
   showPicked();
   $("answer-title").textContent = q ? q.title : "Your own query";
-  $("answer-note").textContent = q ? q.note : OWN_NOTE;
+  $("answer-note").replaceChildren(...(q ? [q.note] : ownNote()));
   const shown = $("sparql").value;
   $("sparql").value = q ? q.sparql : shown && !state.manifest.questions.some((x) => x.sparql === shown) ? shown : ownDefault();
   if (!q) {
@@ -521,13 +532,15 @@ export function parseHash(raw) {
   let hash = "";
   try {
     hash = decodeURIComponent(raw.replace(/^#/, ""));
-  } catch {} // a malformed address: show the first question
+  } catch {
+    return { id: "", row: 0, bad: true }; // a malformed address: the first question, and a word about it
+  }
   const m = /^(.*)\/row=(\d+)$/.exec(hash);
   return m ? { id: m[1], row: Number(m[2]) } : { id: hash, row: 0 };
 }
 
 function route({ push = true } = {}) {
-  const { id: hash, row } = parseHash(location.hash);
+  const { id: hash, row, bad } = parseHash(location.hash);
 
   if (hash.startsWith("describe=")) {
     const iri = hash.slice("describe=".length);
@@ -536,7 +549,7 @@ function route({ push = true } = {}) {
   const qs = state.manifest.questions;
   const known = qs.some((q) => q.id === hash) || hash === "own";
   const shown = choose(known ? hash : qs[0].id, { push });
-  if (!known && hash) {
+  if ((!known && hash) || bad) {
     // A link to a question this build does not have: say so, and show the address of the one shown instead.
     history.replaceState(history.state, "", `#${qs[0].id}`);
     $("answer-note").prepend(el("strong", { class: "moved", text: "No question at this address, so here is the first one. " }));
@@ -583,13 +596,13 @@ async function run() {
   } else if (!question && state.titled !== sparql) {
     // Not a question, not the resource the address names, not the edit just titled: the reader's own query.
     $("answer-title").textContent = "Your own query";
-    $("answer-note").textContent = OWN_NOTE;
+    $("answer-note").replaceChildren(...ownNote());
     state.titled = sparql;
   }
   if (state.describing !== sparql) state.describing = null;
   const why = sparql.trim() ? refusal(sparql) : "The box is empty. Write a query, or pick a question above.";
   $("refusal").textContent = why;
-  closeTrace();
+  if (!state.keepTrace) closeTrace();
   state.result = null;
   $("table-wrap").replaceChildren();
   if (why) {
@@ -638,7 +651,7 @@ async function run() {
         ? el("p", { class: "empty", text: `Stopped, because ${e.message}. The engine starts again in about a second; a query that joins every quad with every other one never ends here.` })
         : state.stored
         ? el("p", { class: "empty", text: e.message })
-        : el("div", { class: "failed", role: "alert" }, el("p", { text: failureLead(e.message) }), el("pre", { text: e.message })),
+        : el("div", { class: "failed", role: "alert" }, el("p", { text: failureLead(e.message) }), el("details", {}, el("summary", { text: "The parser's own words" }), el("pre", { text: e.message }))),
     );
   } finally {
     clearTimeout(limit);
@@ -693,6 +706,12 @@ async function metaFor(result, question) {
 
 // ------------------------------------------------------------------ trace
 
+// The build's stored answers and provenance, when the trace must come from them: the engine is off, or still
+// loading while its stored rows are on screen.
+function storedBook() {
+  return state.stored || (!state.engineReady && state.early) || null;
+}
+
 function selectRow(i) {
   const result = state.result;
   if (!result) return;
@@ -742,8 +761,9 @@ async function showTrace(body, graphs, subjects) {
   // build checks that the answer is the same with only these and the cited graphs visible).
   const reads = ((state.current && state.current.reads) || []).filter((g) => !graphs.includes(g));
   const byGraph = new Map();
-  if (state.stored) {
-    for (const g of [...shown, ...reads]) if (state.stored.prov[g]) byGraph.set(g, state.stored.prov[g]);
+  const book = storedBook();
+  if (book) {
+    for (const g of [...shown, ...reads]) if (book.prov[g]) byGraph.set(g, book.prov[g]);
   } else {
     for (const [g, o] of await provenance([...shown, ...reads])) byGraph.set(g, o);
   }
@@ -880,7 +900,7 @@ function checkIt(p) {
 }
 
 async function factsCard(graph, subject, what = "file") {
-  if (state.stored) return el("p", { class: "more", text: `What this ${what} says about the project needs the query engine.` });
+  if (storedBook()) return el("p", { class: "more", text: `What this ${what} says about the project needs the query engine${state.stored ? "" : ", which is still loading"}.` });
   const res = await ask(`SELECT ?p ?o WHERE { GRAPH <${graph}> { <${subject}> ?p ?o } } ORDER BY ?p ?o LIMIT 40`);
   const rows = res.rows.map((r) => el("tr", {}, el("td", { text: shorten(r[0].v) }), el("td", { text: r[1].k === "NamedNode" ? shorten(r[1].v) : r[1].v })));
   return el(
@@ -939,6 +959,13 @@ async function main() {
   window.addEventListener("popstate", () => {
     if (!$("trace").hidden && !(history.state && history.state.trace)) closeTrace();
   });
+  $("trace").addEventListener("keydown", (e) => {
+    if ((e.key !== "ArrowDown" && e.key !== "ArrowUp") || !state.result || state.selected < 0) return;
+    const next = state.selected + (e.key === "ArrowDown" ? 1 : -1);
+    if (next < 0 || next >= Math.min(state.result.rows.length, MAX_ROWS)) return;
+    e.preventDefault();
+    selectRow(next);
+  });
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape" || $("trace").hidden) return;
     const back = $("trace").contains(document.activeElement);
@@ -971,13 +998,15 @@ async function main() {
     const r = await startEngine(manifest);
     state.engineReady = true;
     showReady(r);
+    state.keepTrace = !$("trace").hidden; // a trace opened from the stored rows stays open
     window.__explorer = { ready: true, quads: r.quads, ms: r.ms, wall: r.wall, heap: r.heap, bytes: r.bytes, spare: () => Boolean(spare && spare.loaded) };
   } catch (e) {
     if (worker) worker.terminate();
     await useStored(manifest, `the query engine could not start (${e.message})`, false);
     return;
   }
-  route({ push: false });
+  await route({ push: false });
+  state.keepTrace = false;
   window.addEventListener("hashchange", () => route({ push: false }));
 }
 
@@ -1005,12 +1034,15 @@ function loadStored(manifest) {
 function showEarly(question) {
   const early = state.early && question && state.early.questions[question.id];
   if (!early || state.engineReady || state.current !== question && $("answer-title").textContent !== question.title) return;
-  renderTable({ kind: "select", vars: early.vars, rows: early.rows }, { interactive: false });
+  state.current = question; // its rows trace, and a traced row gets the question's address
+  state.result = { kind: "select", vars: early.vars, rows: early.rows, stored: true };
+  state.selected = -1;
+  renderTable(state.result);
   const n = early.rows.length;
   $("result-meta").replaceChildren(
     el("span", { class: "num", text: `${fmtInt.format(n)} row${n === 1 ? "" : "s"}` }),
     el("span", { class: "num", text: "stored by the Python build" }),
-    el("span", { class: "running", text: "Your browser checks it, and its rows open their sources, once the engine has loaded…" }),
+    el("span", { class: "running", text: "Your browser checks it against the build's digest once the engine has loaded…" }),
   );
 }
 

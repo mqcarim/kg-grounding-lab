@@ -225,12 +225,15 @@ try {
   check(state.quads === manifest.graph.quads, `browser holds ${state.quads} quads, manifest says ${manifest.graph.quads}`);
   await until("document.querySelector('.badge')", 20000);
   await shot(`${report.profile}-ready`);
+  const navLeft = "Math.round(document.querySelector('.site-nav').getBoundingClientRect().left)";
+  report.frame = { explorer: await js(navLeft) };
   report.first_screen = await js(`(() => ({ title: Math.round(document.getElementById('answer-title').getBoundingClientRect().top + scrollY),
     all: ((b) => (b && b.offsetParent ? b.textContent : null))(document.getElementById('rail-all')), engine: document.getElementById('engine-text').textContent }))()`);
   check(/kB graph \+ [\d.]+ MB engine downloaded/.test(report.first_screen.engine), `the download line leaves something out: ${report.first_screen.engine}`);
   if (phone) {
     check(report.first_screen.all === `All ${manifest.questions.length} questions`, `on a phone the button that lists every question is ${JSON.stringify(report.first_screen.all)}`);
-    check(report.first_screen.title < 667, `on a phone the answer starts ${report.first_screen.title}px down, below a 667px screen`);
+    report.first_screen.card = await js("Math.round(document.querySelector('#table-wrap tbody tr').getBoundingClientRect().top + scrollY)");
+    check(report.first_screen.card < 667, `on a phone the first answer card starts ${report.first_screen.card}px down, below a 667px screen`);
   }
 
   report.questions = [];
@@ -267,6 +270,12 @@ try {
   report.header = await js(`(() => { const th = [...document.querySelectorAll('#table-wrap thead th')];
     return { tops: [...new Set(th.map((t) => Math.round(t.getBoundingClientRect().top)))], fills: [...new Set(th.map((t) => getComputedStyle(t).backgroundColor))] } })()`);
   if (!phone) check(report.header.tops.length === 1 && report.header.fills.length === 1, `the table header is not one band: ${JSON.stringify(report.header)}`);
+  if (!phone) {
+    report.page_scroll = await js(`(() => { const w = document.getElementById('table-wrap'); const t = w.querySelector('tbody tr:nth-child(60)');
+      window.scrollTo(0, t.getBoundingClientRect().top + scrollY - 200); const th = w.querySelector('thead th').getBoundingClientRect().top;
+      const out = { inner: w.scrollHeight - w.clientHeight, header_top: Math.round(th), page: Math.round(scrollY) }; window.scrollTo(0, 0); return out })()`);
+    check(report.page_scroll.inner <= 1 && Math.abs(report.page_scroll.header_top) <= 1, `the answer scrolls inside a box, or its header does not stay: ${JSON.stringify(report.page_scroll)}`);
+  }
   report.row_names = await js("(() => { const tr = document.querySelector('#table-wrap tbody tr'); return { label: tr.getAttribute('aria-label'), hint: tr.getAttribute('aria-describedby') && document.getElementById(tr.getAttribute('aria-describedby')).textContent } })()");
   check(report.row_names.label === null && /opens the file/.test(report.row_names.hint || ""), `a row's name and hint: ${JSON.stringify(report.row_names)}`);
   check(look.current.filter((c) => c === "true").length === 1 && look.current.every((c) => c === "true" || c === "false"), `aria-current: ${look.current}`);
@@ -299,6 +308,10 @@ try {
         out[sel] = hit; }
       return { coarse, ...out } })()`);
     check(report.touch.coarse, "the phone run does not match pointer: coarse, so the touch rules go untested");
+    report.cards.beside = await js(`(() => { const a = document.querySelector('#table-wrap tbody td > a'); a.scrollIntoView({ block: 'center' });
+      const r = a.getBoundingClientRect(); const td = a.parentElement.getBoundingClientRect(); const x = Math.min(r.right + 24, td.right - 4);
+      const hit = document.elementFromPoint(x, r.top + r.height / 2); return { link: Math.round(r.width), cell: Math.round(td.width), hit: hit && hit.closest('a') ? 'link' : 'row' } })()`);
+    check(report.cards.beside.hit === "row" && report.cards.beside.link < report.cards.beside.cell, `a tap beside a card's link: ${JSON.stringify(report.cards.beside)}`);
     report.touch.nav = await js("Math.min(...[...document.querySelectorAll('.site-nav a')].map((a) => a.getBoundingClientRect().height))");
     check(report.touch.nav >= 44, `the page links are ${report.touch.nav}px tall to a finger`);
     for (const sel of [".theme", ".show-all"]) check(report.touch[sel] >= 44, `a finger gets ${report.touch[sel]} px on ${sel}, under 44`);
@@ -397,6 +410,19 @@ try {
   await send("Emulation.setDeviceMetricsOverride", phone
     ? { width: 390, height: 844, deviceScaleFactor: 3, mobile: true }
     : { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+
+  // a laptop: beside an open trace the table keeps a readable width (the rail gives way)
+  if (!phone) {
+    await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
+    await js(`document.querySelector('.question-list button[data-id="${first}"]').click()`);
+    await until("document.querySelector('.badge') && document.querySelector('#table-wrap tbody tr')");
+    await js("document.querySelector('#table-wrap tbody tr').click()");
+    await until("!document.getElementById('trace').hidden");
+    report.laptop_trace = await js("({ table: Math.round(document.getElementById('table-wrap').getBoundingClientRect().width), rail: getComputedStyle(document.querySelector('.questions')).display })");
+    check(report.laptop_trace.table >= 640, `at 1280x720 an open trace leaves the table ${report.laptop_trace.table}px`);
+    await js("document.getElementById('trace-close').click()");
+    await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+  }
 
   // the user's own queries: ASK, CONSTRUCT, and a row from a derived graph
   const own = async (text, ready) => {
@@ -550,6 +576,7 @@ try {
     20000,
   );
   check(report.ontology.terms >= 90 && /kgl:Project/.test(report.ontology.label), `ontology page: ${JSON.stringify(report.ontology)}`);
+  report.frame.ontology = await js(navLeft);
   check((await js("document.documentElement.dataset.theme")) === "paper", "the paper theme did not follow the reader to the ontology page");
   await js("localStorage.removeItem('kglab-theme')");
   // nothing saved and a light system: the page opens in the paper theme
@@ -575,6 +602,12 @@ try {
   );
   check(report.merges.groups >= 50 && /^Proposals, not facts/.test(report.merges.banner), `merges page: ${JSON.stringify(report.merges)}`);
   check(report.merges.wide <= 0, `the merges page is ${report.merges.wide}px wider than the screen`);
+  report.frame.merges = await js(navLeft);
+  check(report.frame.ontology === report.frame.explorer && report.frame.merges === report.frame.explorer, `the page links move between pages: ${JSON.stringify(report.frame)}`);
+  report.merges.top = await js(`(() => { const k = document.querySelector('.kicker'); const rg = document.createRange(); rg.selectNodeContents(k);
+    const t = document.getElementById('theme').getBoundingClientRect(); const w = rg.getBoundingClientRect();
+    return { name_right: Math.round(w.right), name_bottom: Math.round(w.bottom), switch_left: Math.round(t.left), switch_top: Math.round(t.top) } })()`);
+  check(report.merges.top.name_right <= report.merges.top.switch_left || report.merges.top.name_bottom <= report.merges.top.switch_top, `the page name runs under the theme switch: ${JSON.stringify(report.merges.top)}`);
   report.merges.find = await js(`(() => { const i = document.getElementById('find-input'); i.value = 'world bank'; i.dispatchEvent(new Event('input'));
     return { box: !document.getElementById('find').hidden, count: document.getElementById('find-count').textContent, shown: [...document.querySelectorAll('section.group')].filter((s) => !s.hidden).length } })()`);
   check(report.merges.find.box && report.merges.find.shown >= 1 && report.merges.find.shown < report.merges.groups && report.merges.find.count === `${report.merges.find.shown} of ${report.merges.groups}`,
@@ -586,6 +619,21 @@ try {
   await js("(() => { const i = document.getElementById('find-input'); i.value = ''; i.dispatchEvent(new Event('input')); })()");
   await sleep(300);
   await shot(`${report.profile}-merges`);
+
+  await send("Page.navigate", { url: "about:blank" });
+  await send("Fetch.enable", { patterns: [{ urlPattern: "*web_bg.wasm*" }] }); // hold the engine's download
+  const held = events.length;
+  await send("Page.navigate", { url: new URL(`#${first}`, url).href });
+  await until("document.querySelector('#table-wrap tbody tr[tabindex]') && /stored by the Python build/.test(document.getElementById('result-meta').textContent)", 30000);
+  await js("document.querySelector('#table-wrap tbody tr').click()");
+  report.early_trace = await until("(() => { const s = document.querySelector('#trace-body .sha'); return s && { sha: s.textContent.length, engine: Boolean(window.__explorer), hash: location.hash } })()", 10000);
+  check(report.early_trace.sha === 64 && !report.early_trace.engine && report.early_trace.hash === `#${first}/row=1`, `a stored row while the engine loads: ${JSON.stringify(report.early_trace)}`);
+  const paused = events.slice(held).find((e) => e.method === "Fetch.requestPaused");
+  if (paused) await send("Fetch.continueRequest", { requestId: paused.params.requestId });
+  await send("Fetch.disable");
+  await until("window.__explorer && window.__explorer.ready && document.querySelector('.badge.ok')", 60000);
+  report.early_trace.after = await js("({ open: !document.getElementById('trace').hidden, row: (document.querySelector('#table-wrap tbody tr.selected') || {}).dataset?.row, hash: location.hash })");
+  check(report.early_trace.after.open && report.early_trace.after.row === "0", `the trace opened from a stored row did not stay when the engine arrived: ${JSON.stringify(report.early_trace.after)}`);
 
   const errors = events.filter(
     (e) =>

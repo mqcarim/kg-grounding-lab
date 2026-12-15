@@ -20,7 +20,7 @@
     <p class="kicker"><a href="https://github.com/mqcarim/kg-grounding-lab">kg-grounding-lab</a><span class="kicker-sub"> · graph explorer</span></p>
     <div class="site-bar"><nav class="site-nav" aria-label="Pages"><a href="./" aria-current="page">Explorer</a><a href="ont/">Ontology</a><a href="er/">Proposed merges</a><a href="https://github.com/mqcarim/kg-grounding-lab">Code</a></nav><button class="theme" id="theme" type="button" hidden>Theme</button></div>
     <h1>Ask the graph. <em>Check the source.</em></h1>
-    <p class="lede">A knowledge graph of public development-finance data, built from <span data-stat="files">—</span> published files.<span class="lede-more"> It runs in this tab: no server answers your questions.</span> Choose any row to see the file it came from, its licence and its SHA-256.</p>
+    <p class="lede">A knowledge graph of public development-finance data, built from <span data-stat="files">—</span> published files.<span class="lede-more"> It runs in this tab: no server answers your questions.</span><span class="lede-invite"> Choose any row to see the file it came from, its licence and its SHA-256.</span></p>
     <div class="engine" id="engine" role="status" aria-live="polite">
       <div class="engine-bar" aria-hidden="true"><span id="engine-fill"></span></div>
       <p id="engine-text">Starting the query engine…</p>
@@ -32,8 +32,10 @@
   <nav class="questions" aria-label="Questions">
     <h2 class="rail-title">Questions</h2>
     <ol id="question-list" class="question-list"></ol>
-    <button class="rail-all" id="rail-all" type="button" aria-controls="question-list" aria-expanded="false">All questions</button>
-    <button class="own" id="write-own" type="button">Write your own SPARQL</button>
+    <div class="rail-tools">
+      <button class="rail-all" id="rail-all" type="button" aria-controls="question-list" aria-expanded="false">All questions</button>
+      <button class="own" id="write-own" type="button">Write your own SPARQL</button>
+    </div>
   </nav>
 
   <section class="answer" id="answer" tabindex="-1">
