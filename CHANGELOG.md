@@ -172,6 +172,16 @@ equal by a test, which also requires a CHANGELOG entry.
     match merge groups by name only, narrow the ontology's contents and headings, and say when nothing
     matches. Question notes are two plain sentences each. Picking a question closes the box that "Write your
     own" opened; the editor fits its query.
+- Explorer, after an external review (round 4, interface):
+  - On a phone the first answer card is on the first screen: the questions are a row of numerals (all titles
+    one tap away), the masthead keeps its essentials and the query box follows the rows. A tap beside a
+    card's link opens the trace instead of another page.
+  - On a desktop the page scrolls, not a box inside it, and the table's header row sticks to the window.
+    Beside an open trace on a laptop the question rail gives way to the table.
+  - Rows shown while the engine loads open their trace from the build's stored provenance, and the trace
+    stays open when the engine arrives. Arrow keys step through rows from inside the trace.
+  - The explorer, ontology and merges pages share one frame; their find boxes stay in view; on a phone the
+    merge groups open on a tap (the page is 17,938 px tall, from 70,102).
 - A mutant that dropped the sorting and de-duplication of SHACL results survived about one harness run in
   three, because pySHACL's order follows hashing. A test now feeds the validator a fixed results graph with a
   repeat and a reverse order, so the mutant dies on every run.
