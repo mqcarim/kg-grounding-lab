@@ -149,15 +149,23 @@ def _section(g: Group, names: dict[str, str]) -> str:
     reach = f" · reaches {_org_link(org)}" if org else ""
     # The find box matches a group by its names, not by the publishers and roles its table also lists.
     find = " ".join([g.title, *(str(m["name"]) for m in g.members)])
-    # A record is one name as one publisher writes it, so two publishers' records can share a name.
+    # A record is one name as one publisher writes it, so two publishers' records can share a name. The
+    # registry's own labels are counted apart: they are names the registry lists, not mentions in the data.
     n, distinct = len(g.members), len({str(m["name"]) for m in g.members})
+    labels = sum(1 for m in g.members if m.get("source") == "registry")
+    published = n - labels
     spelled = "1 distinct name" if distinct == 1 else f"{distinct} distinct names"
+    counted = f"{published} record{'' if published == 1 else 's'}"
+    if labels:
+        counted += f" · {labels} registry label{'' if labels == 1 else 's'}"
+    mentions = f"{g.mentions:,} mention{'' if g.mentions == 1 else 's'}"
+    show = f"Show all {n} names" if labels else f"Show the {n} records"
     return (
         f'<section class="term group" id="{html.escape(g.id)}" data-find="{html.escape(find)}">\n'
         f'<h3><a class="anchor" href="#{html.escape(g.id)}">{html.escape(g.title)}</a></h3>\n'
-        f'<p class="group-meta">{n} records · {spelled} · {g.mentions:,} mentions{reach}</p>\n'
+        f'<p class="group-meta">{counted} · {spelled} · {mentions}{reach}</p>\n'
         # On a phone filter.js closes the names until the reader opens them; elsewhere the summary is hidden.
-        f'<details class="group-names" open><summary>Show the {n} records</summary>\n'
+        f'<details class="group-names" open><summary>{show}</summary>\n'
         '<div class="table-scroll"><table class="group-table"><thead><tr>'
         "<th>Name as written</th><th>Publisher</th><th>Role</th>"
         '<th>Country</th><th class="num">Mentions</th></tr></thead><tbody>'

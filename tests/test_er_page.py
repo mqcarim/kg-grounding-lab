@@ -110,6 +110,13 @@ def test_a_group_counts_records_and_distinct_names_apart(tmp_path: Path) -> None
     assert "3</strong> of 6 records.\n    A record is one name as one publisher" in page
 
 
+def test_registry_labels_are_counted_apart_from_published_records(tmp_path: Path) -> None:
+    """The registry's labels name the organisation; no publisher wrote them, so they are not records."""
+    page = er_page.render(_write(tmp_path))
+    assert "1 record · 2 registry labels · 3 distinct names · 1 mention ·" in page
+    assert "<summary>Show all 3 names</summary>" in page
+
+
 def test_missing_files_are_refused(tmp_path: Path) -> None:
     folder = _write(tmp_path / "er")
     (folder / "pairs.jsonl").unlink()
