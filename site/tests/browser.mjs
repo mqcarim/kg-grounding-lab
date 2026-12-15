@@ -447,6 +447,27 @@ try {
       // a card's source line heads it; in a table the source is a cell of the first line, so the row's top counts
       check(m.source < height - 12 && m.wide <= 0, `at ${width}x${height} the first row's source line is not on the first screen: ${JSON.stringify(m)}`);
     }
+    // the narrowest phone: the four page links keep to one line
+    await send("Emulation.setDeviceMetricsOverride", { width: 280, height: 600, deviceScaleFactor: 2, mobile: true });
+    await sleep(150);
+    report.nav_280 = await js("(() => ({ lines: new Set([...document.querySelectorAll('.site-nav a')].map((a) => Math.round(a.getBoundingClientRect().top))).size, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth }))()");
+    check(report.nav_280.lines === 1 && report.nav_280.wide <= 0, `at 280 px the page links: ${JSON.stringify(report.nav_280)}`);
+    // a touch tablet: the table shows each row's source, and a tap on a link in a row opens the row's trace
+    await send("Emulation.setDeviceMetricsOverride", { width: 820, height: 1180, deviceScaleFactor: 2, mobile: true });
+    await js(`document.querySelector('.question-list button[data-id="${first}"]').click()`);
+    await until("document.querySelector('.badge') && document.querySelector('#table-wrap tbody td.trace-cell .hint')");
+    await js("window.scrollTo(0, 0)");
+    await sleep(150);
+    report.tablet = await js(`(() => { const h = document.querySelector('#table-wrap tbody td.trace-cell .hint'); const a = document.querySelector('#table-wrap tbody td > a'); a.scrollIntoView({ block: 'center' });
+      const r = a.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return { hint: h.getBoundingClientRect().width > 0 ? h.textContent : null, on_link: hit && hit.closest('a') ? 'link' : hit && hit.closest('tr') ? 'row' : String(hit && hit.tagName) } })()`);
+    check(Boolean(report.tablet.hint) && report.tablet.on_link === "row", `a touch tablet's table: ${JSON.stringify(report.tablet)}`);
+    await js("document.querySelector('#table-wrap tbody tr').click()");
+    await until("!document.getElementById('trace').hidden");
+    report.tablet.address = await js("location.hash");
+    check(/\/row=1$/.test(report.tablet.address), `a tap on a tablet row: ${report.tablet.address}`);
+    await js("document.getElementById('trace-close').click()");
+    await until("document.getElementById('trace').hidden");
     await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 3, mobile: true });
   } else {
     // a small laptop and a tablet: a chosen row is scrolled to the top, clear of the table's sticky header

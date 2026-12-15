@@ -432,7 +432,8 @@ details[open] > summary::before { transform: rotate(90deg); }
 .check-it code { min-width: 0; font: 0.75rem/1.5 var(--mono); color: var(--ink); overflow-wrap: anywhere; }
 .copy { flex: none; background: transparent; color: var(--accent); border: 1px solid var(--accent); border-radius: 3px; padding: 0.1rem 0.5rem; font: 0.74rem var(--sans); cursor: pointer; }
 .download-line { margin: 0.8rem 0 0; }
-.download { background: transparent; color: var(--accent); border: 1px solid var(--accent); border-radius: 3px; padding: 0.1rem 0.6rem; font: 0.75rem var(--sans); cursor: pointer; }
+.download { min-height: 36px; padding: 0 0.9rem; background: transparent; border: 1px solid var(--accent); border-radius: var(--radius); color: var(--accent); font: 600 0.85rem var(--sans); cursor: pointer; }
+.download:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
 @media (pointer: coarse) { .download { min-height: 44px; padding: 0 0.9rem; } }
 .stop { margin-left: 0.75rem; background: transparent; color: var(--accent); border: 1px solid var(--accent); border-radius: 3px; padding: 0.1rem 0.6rem; font: 0.75rem var(--sans); cursor: pointer; }
 .stop:hover { background: var(--accent); color: var(--accent-ink); }
@@ -492,7 +493,7 @@ details[open] > summary::before { transform: rotate(90deg); }
 
 @media (max-width: 70rem) {
   .layout, .layout.tracing { grid-template-columns: var(--rail-tracing) minmax(0, 1fr); }
-  td.trace-cell .hint { display: none; }
+  .layout.tracing td.trace-cell .hint { display: none; }
   td.iri, td.id { min-width: 0; }
   .layout.tracing { padding-bottom: 55vh; }
   .layout.tracing .trace {
@@ -569,7 +570,9 @@ details[open] > summary::before { transform: rotate(90deg); }
 @media (pointer: coarse) {
   #run, .own, details > summary { min-height: 44px; }
   .site-nav a { display: inline-flex; align-items: center; min-height: 44px; }
-  #table-wrap td a { display: inline-block; padding: 0.75rem 0; margin: -0.75rem 0; }
+  /* A tap anywhere on a row opens its trace, which links the project's page: links in rows take no tap (as on
+     the phone's cards), so a finger never leaves the page by landing on one. Keys and a mouse still reach them. */
+  #table-wrap tbody td a { pointer-events: none; }
   /* 48 px tall to a finger whatever the font: centred on the pill, not padded around it */
   .theme::after { content: ""; position: absolute; left: -6px; right: -6px; top: 50%; height: 48px; transform: translateY(-50%); }
   summary .hint { display: none; }
@@ -799,4 +802,24 @@ td a.term-link:hover { color: var(--accent); }
 /* The narrowest phones: the count and the time, without the words, keep the result line to one line. */
 @media (max-width: 22rem) {
   .computed-words { display: none; }
+}
+
+/* A short landscape screen: the headline gives way, so the answer has the screen. The page's name stays in the
+   tab title and the bar. */
+@media (max-width: 70rem) and (max-height: 32rem) {
+  h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+/* Very wide screens: the whole page grows with the screen, not only its margins. */
+@media (min-width: 150rem) {
+  html { font-size: 118.75%; }
+}
+@media (min-width: 200rem) {
+  html { font-size: 137.5%; }
+}
+/* The narrowest phones: the four page links keep to one line. */
+@media (max-width: 20rem) {
+  .site-nav { gap: 0.2rem 0.65rem; }
+}
+@media (max-width: 18rem) {
+  .site-nav { gap: 0.2rem 0.5rem; font-size: 0.75rem; }
 }
