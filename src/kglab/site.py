@@ -83,13 +83,28 @@ NOT_FOUND_STYLE = (
     "code{font:.85em ui-monospace,Consolas,monospace}"
     "[data-theme=paper] body{background:#f6f0e4;color:#2a1e15}"
     "[data-theme=paper] .kicker,[data-theme=paper] nav a{color:#6b5a45}[data-theme=paper] a{color:#8a6419}"
+    ".bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem 1rem}"
+    ".theme{background:transparent;color:inherit;border:1px solid #4a3727;border-radius:999px;"
+    "padding:.3rem .8rem;font:.8rem system-ui,sans-serif;cursor:pointer}"
+    "[data-theme=paper] .theme{border-color:#d9c9aa}"
+    "@media (pointer:coarse){nav a,.theme{display:inline-flex;align-items:center;min-height:44px}}"
 )
 
 # The theme the reader chose on the other pages (theme.js), or the system's; inline, allowed by its hash.
 THEME = (
-    "try { var t = localStorage.getItem('kglab-theme');"
-    " document.documentElement.dataset.theme = t === 'paper' || t === 'library' ? t"
+    "var root = document.documentElement;"
+    " try { var t = localStorage.getItem('kglab-theme');"
+    " root.dataset.theme = t === 'paper' || t === 'library' ? t"
     " : matchMedia('(prefers-color-scheme: light)').matches ? 'paper' : 'library'; } catch (e) {}"
+    " document.addEventListener('DOMContentLoaded', function () {"
+    " var b = document.getElementById('theme');"
+    " function show(t) { root.dataset.theme = t; b.textContent = 'Theme: ' + t;"
+    " var other = t === 'paper' ? 'library' : 'paper';"
+    " b.setAttribute('aria-label', 'Theme: ' + t + '. Switch to the ' + other + ' theme'); }"
+    " show(root.dataset.theme === 'paper' ? 'paper' : 'library'); b.hidden = false;"
+    " b.addEventListener('click', function () {"
+    " var t = root.dataset.theme === 'paper' ? 'library' : 'paper'; show(t);"
+    " try { localStorage.setItem('kglab-theme', t); } catch (e) {} }); });"
 )
 
 
@@ -121,8 +136,9 @@ def not_found_page() -> str:
 <body>
 <main>
 <p class="kicker">kg-grounding-lab · graph explorer</p>
-<nav aria-label="Pages"><a href="{SITE}">Explorer</a><a href="{SITE}ont/">Ontology</a>
+<div class="bar"><nav aria-label="Pages"><a href="{SITE}">Explorer</a><a href="{SITE}ont/">Ontology</a>
 <a href="{SITE}er/">Proposed merges</a><a href="https://github.com/mqcarim/kg-grounding-lab">Code</a></nav>
+<button class="theme" id="theme" type="button" hidden>Theme</button></div>
 <h1>Nothing at this address.</h1>
 <p>Resources of the graph live under <code>/id/</code> and <code>/vocab/</code>, the ontology under
 <code>/ont</code>.</p>

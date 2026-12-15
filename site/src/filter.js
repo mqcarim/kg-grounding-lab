@@ -39,3 +39,10 @@ if (box) {
     document.body.classList.toggle("searching", words.length > 0);
   });
 }
+
+// On a phone each merge group shows its title and counts, and its names open on a tap; the group an address
+// names opens by itself.
+if (matchMedia("(max-width: 40rem)").matches) {
+  const named = decodeURIComponent(location.hash.slice(1));
+  for (const d of document.querySelectorAll("details.group-names")) d.open = d.closest("section").id === named;
+}

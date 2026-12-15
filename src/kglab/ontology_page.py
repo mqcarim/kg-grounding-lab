@@ -201,12 +201,12 @@ def render(store: ox.Store, *, quads: int) -> str:
     <p class="lede">{html.escape(description)}</p>
     <p class="ont-meta"><code>{ONTOLOGY_IRI}</code> · version {html.escape(version)} · {len(terms)} terms ·
     <a href="kgl.ttl">Turtle</a> · the published graph holds {quads:,} quads</p>
-    {find_box("a term", "No class or property mentions these words.")}
   </div>
 </header>
 <main class="ont-layout">
 <nav class="ont-toc" aria-label="Contents"><ol>{"".join(toc)}</ol></nav>
 <div class="ont-body">
+{find_box("a term", "No class or property mentions these words.")}
 {chr(10).join(body)}
 </div>
 </main>

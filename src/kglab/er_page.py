@@ -153,12 +153,14 @@ def _section(g: Group, names: dict[str, str]) -> str:
         f'<section class="term group" id="{html.escape(g.id)}" data-find="{html.escape(find)}">\n'
         f'<h3><a class="anchor" href="#{html.escape(g.id)}">{html.escape(g.title)}</a></h3>\n'
         f'<p class="group-meta">{len(g.members)} names · {g.mentions:,} mentions{reach}</p>\n'
+        # On a phone filter.js closes the names until the reader opens them; elsewhere the summary is hidden.
+        f'<details class="group-names" open><summary>Show the {len(g.members)} names</summary>\n'
         '<div class="table-scroll"><table class="group-table"><thead><tr>'
         "<th>Name as written</th><th>Publisher</th><th>Role</th>"
         '<th>Country</th><th class="num">Mentions</th></tr></thead><tbody>'
         f"{''.join(_member_row(m) for m in g.members)}</tbody></table></div>\n"
         f"<details><summary>Why these were grouped</summary>{_why(g, names)}</details>\n"
-        "</section>"
+        "</details>\n</section>"
     )
 
 
@@ -204,12 +206,12 @@ def render(er_dir: Path) -> str:
     it is measured on {pairs if pairs is not None else "a sample of"} hand-labelled pairs first
     (<a href="https://github.com/mqcarim/kg-grounding-lab/blob/main/docs/DECISIONS.md">D-010</a>). A model
     pair joins a group at a match probability of {threshold:g} or more.</p>
-    {find_box("a name", "No proposed group has this name.")}
   </div>
 </header>
 <main class="ont-layout">
 <nav class="ont-toc" aria-label="Groups"><ol class="group-toc">{toc}</ol></nav>
 <div class="ont-body">
+{find_box("a name", "No proposed group has this name.")}
 {body}
 </div>
 </main>
