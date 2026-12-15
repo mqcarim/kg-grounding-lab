@@ -89,6 +89,11 @@ equal by a test, which also requires a CHANGELOG entry.
 - CI job "pages": on a push to `main`, once every other job has passed, it publishes the site the explorer job
   checked to GitHub Pages.
 
+- `tests/test_trace_truth.py`: for every row of every published question, the trace's file, SHA-256, size,
+  licence and retrieval time are checked against the downloaded bytes; each cited graph is bound to its file
+  by content (every project it holds is a record in that file); and every text fact the trace shows about a
+  project appears in that project's own record. Local only: `data/raw` is not in the repository.
+
 ### Fixed
 - The shape mutation check silently skipped every mutant that touched a blank node (every `sh:in` list, `sh:or`
   member and qualified value shape): each worker re-parsed the shapes, and rdflib gives blank nodes new
