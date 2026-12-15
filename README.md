@@ -42,13 +42,16 @@ Python pipeline uses, answers SPARQL there, so no server answers your questions.
 
 [![The explorer: a question answered in the browser, with one row traced to the file it came from, its licence and its SHA-256](docs/img/explorer-trace.png)](https://mqcarim.github.io/kg-grounding-lab/)
 
-- **Six questions, each checked against the build.** For every answer the page computes a SHA-256 over
+- **Ten questions, each checked against the build.** For every answer the page computes a SHA-256 over
   its rows, in a fixed canonical form. It then compares that digest with the one the Python build stored, and
-  shows "Same answer as the Python build" only when they match. They are written for the full graph; the table
-  below says how they relate to the lab's twelve competency questions. In CI the page's own engine files also
-  answer the twelve on the test fixture, and each digest must equal pyoxigraph's.
+  shows "Same answer as the Python build" only when they match. Four of them are the lab's competency
+  questions that answer on the full graph (the table below maps all twelve). In CI the page's own engine files
+  also answer the twelve on the test fixture, and each digest must equal pyoxigraph's.
 - **Every row traces to its source.** Click a row to see the file the row's facts came from: where it was
   published, its licence, SHA-256, size and retrieval time, and everything that file says about the resource.
+  The trace also lists the graphs the question reads for names and codes (a code list, the lab's geography
+  vocabulary). The build proves that list complete: it gets the same answer with only the row's graphs and
+  those in view, and each listed graph changes the answer when it is taken away.
 - **Your own SPARQL.** The explorer runs SELECT, ASK, CONSTRUCT and DESCRIBE. It refuses updates and `SERVICE`
   before the engine sees them, so the page never writes and never reaches the network.
 - **The merges the resolver proposes, shown as proposals.** [A page](https://mqcarim.github.io/kg-grounding-lab/er/)
@@ -70,14 +73,14 @@ full store, counted with `uv run kglab query --file tests/cq/<file>` on 2026-12-
 |---|---|---|---|
 | 01 | the status of one project | 0: names fixture project P000001 | any project's description (click its id) |
 | 02 | co-financiers in Eastern Africa that also lend there | 0; likely until name merges are accepted (inferred) | question I lists the co-financiers as written |
-| 03 | commitments by currency in one country | 2 (Kenya) | question II, for Bangladesh |
-| 04 | projects under a climate theme | 219 | question III (policy marker) and IV (sector hierarchy) |
+| 03 | commitments by currency in one country | 2 (Kenya) | question VII, split as question II is |
+| 04 | projects under a climate theme | 219 | question VIII, read from the source classifications |
 | 05 | text chunks with their source | 0: no chunks yet (they come with the pre-registration) | not yet |
 | 06 | the file and licence behind one fact | 0: names a fixture project | the trace on every row |
-| 07 | the names the World Bank goes by, with match scores | 535 | [the proposed merges](https://mqcarim.github.io/kg-grounding-lab/er/) |
+| 07 | the names the World Bank goes by, with match scores | 535 mentions | question IX, counted per name (14 names) |
 | 08 | records from other sources that match one record | 0: names a fixture record | not until the labels |
 | 09 | an amount no source reports | 0, by design (unanswerable) | not yet |
-| 10 | Eastern Africa projects that ended before 2019, against their planned end | 68 | not yet |
+| 10 | Eastern Africa projects that ended before 2019, against their planned end | 68 | question X, read from the source milestones |
 | 11 | an approval date IATI does not report | 0, by design (false premise; names a fixture record) | not yet |
 | 12 | what a property means | 1 | [the ontology page](https://mqcarim.github.io/kg-grounding-lab/ont/) |
 
@@ -92,7 +95,7 @@ safe path.
 ```mermaid
 flowchart LR
     subgraph build["kglab site (Python, at build time)"]
-        G["graph checked against<br/>the build report's SHA-256"] --> Z["graph.nq.gz<br/>sorted, gzip without timestamp"]
+        G["graph checked against<br/>the build report's SHA-256"] --> Z["graph.nq.gz<br/>sorted; the unpacked bytes are pinned"]
         G --> D["each question answered<br/>by pyoxigraph, digest stored"]
     end
     subgraph tab["Your browser tab"]

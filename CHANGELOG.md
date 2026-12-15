@@ -132,6 +132,25 @@ equal by a test, which also requires a CHANGELOG entry.
   - The update check names the update forms instead of the read forms, so text that is not SPARQL reaches
     the parser and gets its message.
   - A note for browsers without JavaScript, with links to the plain files.
+- Explorer, after an external review (round 2):
+  - Question IV counted 80 countries outside the scope, through multi-country projects; it now counts only
+    the 13 countries of the scope.
+  - Four competency questions that answer on the full graph are on the page (VII to X: CQ03, CQ04, CQ07,
+    CQ10). CQ04 and CQ10 read the source classifications and milestones that the rules turn into shortcuts,
+    so their rows trace to the source files, with the same projects as the test versions (219 and 68).
+  - A question names the graphs it reads for names and codes (`# reads:`), and the trace shows them. The
+    build refuses a question whose answer changes with only its cited and declared graphs in view, and one
+    that declares a graph it does not need. A schema graph links its file in the repository at the build's
+    commit.
+  - The manifest and the page foot name the commit the site was built from.
+  - A double click no longer restarts the engine: a new pick stops only a query older than 300 ms. A restart
+    reuses the compiled engine, the graph's gzip bytes and a spare worker loaded in advance, so it needs no
+    network.
+  - A prefixed name with an escaped quote (`ex:a\'`) hid a `SERVICE` keyword from the refusal, in the page and
+    in `kglab serve`; the escapes of prefixed names are now read as code.
+  - Decimals show their own digits, cut at six places, never rounded (0.005 no longer reads 0.01).
+  - The title "Your own query, edited from …" no longer sticks to later queries; an empty box and a syntax
+    error are said in words; a derived graph's trace says "graph", not "file", and shortens its activity.
 - The preview's content-type test now holds on every host: Ubuntu's tables agree with the site's own, so a
   mutant that dropped the site's table survived there.
 
