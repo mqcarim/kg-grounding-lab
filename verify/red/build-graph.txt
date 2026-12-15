@@ -1,0 +1,24 @@
+# made by 100x verify mutate
+# command: uv run pytest -q -p no:cacheprovider -p no:randomly tests/test_build.py tests/test_tables.py tests/test_organisations.py tests/test_namespaces.py
+# defect: src/kglab/tables.py:310 edit: harness mutant (scripts/logic_mutation.py)
+# exit: 1
+# digest: b12df0c88343ab06
+FAIL  build-graph. a planted defect made the check fail at src/kglab/tables.py:310: edit: harness mutant (scripts/logic_mutation.py) (exit 1)
+............................................F........................... [ 94%]
+....                                                                     [100%]
+================================== FAILURES ===================================
+_____________ test_a_run_over_the_error_threshold_writes_nothing ______________
+
+cache = <kglab.fetch.cache.RawCache object at 0x000001792DEF61E0>
+tmp_path = WindowsPath('<tmp>/pytest-of-qasim/pytest-3504/test_a_run_over_the_error_thre0')
+
+    def test_a_run_over_the_error_threshold_writes_nothing(cache: RawCache, tmp_path: Path) -> None:
+        out = tmp_path / "tables"
+>       with pytest.raises(ValueError, match="1 records failed to normalise"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\test_tables.py:241: Failed
+=========================== short test summary info ===========================
+FAILED tests/test_tables.py::test_a_run_over_the_error_threshold_writes_nothing
+1 failed, 75 passed in 12.90s

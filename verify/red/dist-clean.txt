@@ -1,0 +1,124 @@
+# made by 100x verify mutate
+# command: uv run pytest -q -p no:cacheprovider -p no:randomly tests/test_check_dist.py
+# defect: scripts/check_dist.py:87 edit: harness mutant (scripts/logic_mutation.py)
+# exit: 1
+# digest: b0b5eddc57f27b54
+FAIL  dist-clean. a planted defect made the check fail at scripts/check_dist.py:87: edit: harness mutant (scripts/logic_mutation.py) (exit 1)
+..........FF.....FFF..                                                   [100%]
+================================== FAILURES ===================================
+______________ test_private_file_in_sdist_fails[docs/.env.local] ______________
+
+tmp_path = WindowsPath('<tmp>/pytest-of-qasim/pytest-3433/test_private_file_in_sdist_fai1')
+private = 'docs/.env.local'
+
+    @pytest.mark.parametrize(
+        "private",
+        [
+            ".env",
+            "docs/.env.local",
+            "docs/_input/notes.txt",
+            "data/raw/wb/projects.json",
+            "data/cache/x.json",
+            "data/store/oxigraph.db",
+            "src/kglab/__pycache__/cli.cpython-312.pyc",
+            "tests/.hypothesis/examples/x",
+        ],
+    )
+    def test_private_file_in_sdist_fails(tmp_path: Path, private: str) -> None:
+        good = list(check_dist.SDIST_REQUIRED)
+        assert check_dist.check_sdist(_sdist(tmp_path, good)) == []
+        sdist = _sdist(tmp_path, [*good, private])
+        expected = [f"{sdist.name}: forbidden file {private}"]
+        if private.startswith("docs/"):  # also not one of the listed documents
+            expected.append(f"{sdist.name}: document not in the include list: {private}")
+>       assert [p.split(" (matches")[0] for p in check_dist.check_sdist(sdist)] == expected
+E       AssertionError: assert ['kg_groundin...s/.env.local'] == ['kg_groundin...s/.env.local']
+E         
+E         Right contains one more item: 'kg_grounding_lab-0.0.0.tar.gz: document not in the include list: docs/.env.local'
+E         Use -v to get more diff
+
+tests\test_check_dist.py:83: AssertionError
+___________ test_private_file_in_sdist_fails[docs/_input/notes.txt] ___________
+
+tmp_path = WindowsPath('<tmp>/pytest-of-qasim/pytest-3433/test_private_file_in_sdist_fai2')
+private = 'docs/_input/notes.txt'
+
+    @pytest.mark.parametrize(
+        "private",
+        [
+            ".env",
+            "docs/.env.local",
+            "docs/_input/notes.txt",
+            "data/raw/wb/projects.json",
+            "data/cache/x.json",
+            "data/store/oxigraph.db",
+            "src/kglab/__pycache__/cli.cpython-312.pyc",
+            "tests/.hypothesis/examples/x",
+        ],
+    )
+    def test_private_file_in_sdist_fails(tmp_path: Path, private: str) -> None:
+        good = list(check_dist.SDIST_REQUIRED)
+        assert check_dist.check_sdist(_sdist(tmp_path, good)) == []
+        sdist = _sdist(tmp_path, [*good, private])
+        expected = [f"{sdist.name}: forbidden file {private}"]
+        if private.startswith("docs/"):  # also not one of the listed documents
+            expected.append(f"{sdist.name}: document not in the include list: {private}")
+>       assert [p.split(" (matches")[0] for p in check_dist.check_sdist(sdist)] == expected
+E       AssertionError: assert ['kg_groundin...ut/notes.txt'] == ['kg_groundin...ut/notes.txt']
+E         
+E         Right contains one more item: 'kg_grounding_lab-0.0.0.tar.gz: document not in the include list: docs/_input/notes.txt'
+E         Use -v to get more diff
+
+tests\test_check_dist.py:83: AssertionError
+_____ test_document_not_in_the_include_list_fails[docs/private-notes.md] ______
+
+tmp_path = WindowsPath('<tmp>/pytest-of-qasim/pytest-3433/test_document_not_in_the_inclu0')
+doc = 'docs/private-notes.md'
+
+    @pytest.mark.parametrize("doc", ["docs/private-notes.md", "docs/brief.md", "docs/sub/anything.txt"])
+    def test_document_not_in_the_include_list_fails(tmp_path: Path, doc: str) -> None:
+        sdist = _sdist(tmp_path, [*check_dist.SDIST_REQUIRED, doc])
+>       assert check_dist.check_sdist(sdist) == [f"{sdist.name}: document not in the include list: {doc}"]
+E       AssertionError: assert [] == ['kg_groundin...ate-notes.md']
+E         
+E         Right contains one more item: 'kg_grounding_lab-0.0.0.tar.gz: document not in the include list: docs/private-notes.md'
+E         Use -v to get more diff
+
+tests\test_check_dist.py:89: AssertionError
+_________ test_document_not_in_the_include_list_fails[docs/brief.md] __________
+
+tmp_path = WindowsPath('<tmp>/pytest-of-qasim/pytest-3433/test_document_not_in_the_inclu1')
+doc = 'docs/brief.md'
+
+    @pytest.mark.parametrize("doc", ["docs/private-notes.md", "docs/brief.md", "docs/sub/anything.txt"])
+    def test_document_not_in_the_include_list_fails(tmp_path: Path, doc: str) -> None:
+        sdist = _sdist(tmp_path, [*check_dist.SDIST_REQUIRED, doc])
+>       assert check_dist.check_sdist(sdist) == [f"{sdist.name}: document not in the include list: {doc}"]
+E       AssertionError: assert [] == ['kg_groundin...ocs/brief.md']
+E         
+E         Right contains one more item: 'kg_grounding_lab-0.0.0.tar.gz: document not in the include list: docs/brief.md'
+E         Use -v to get more diff
+
+tests\test_check_dist.py:89: AssertionError
+_____ test_document_not_in_the_include_list_fails[docs/sub/anything.txt] ______
+
+tmp_path = WindowsPath('<tmp>/pytest-of-qasim/pytest-3433/test_document_not_in_the_inclu2')
+doc = 'docs/sub/anything.txt'
+
+    @pytest.mark.parametrize("doc", ["docs/private-notes.md", "docs/brief.md", "docs/sub/anything.txt"])
+    def test_document_not_in_the_include_list_fails(tmp_path: Path, doc: str) -> None:
+        sdist = _sdist(tmp_path, [*check_dist.SDIST_REQUIRED, doc])
+>       assert check_dist.check_sdist(sdist) == [f"{sdist.name}: document not in the include list: {doc}"]
+E       AssertionError: assert [] == ['kg_groundin...anything.txt']
+E         
+E         Right contains one more item: 'kg_grounding_lab-0.0.0.tar.gz: document not in the include list: docs/sub/anything.txt'
+E         Use -v to get more diff
+
+tests\test_check_dist.py:89: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_check_dist.py::test_private_file_in_sdist_fails[docs/.env.local]
+FAILED tests/test_check_dist.py::test_private_file_in_sdist_fails[docs/_input/notes.txt]
+FAILED tests/test_check_dist.py::test_document_not_in_the_include_list_fails[docs/private-notes.md]
+FAILED tests/test_check_dist.py::test_document_not_in_the_include_list_fails[docs/brief.md]
+FAILED tests/test_check_dist.py::test_document_not_in_the_include_list_fails[docs/sub/anything.txt]
+5 failed, 17 passed in 0.54s

@@ -1,0 +1,44 @@
+$ uv run pytest -q -p no:cacheprovider -p no:randomly tests/normalise
+mutate normalise-records
+files src/kglab/normalise/worldbank.py, src/kglab/normalise/iati.py, src/kglab/normalise/privacy.py
+planted 29 edits from the list you wrote.
+killed    29. The check failed on a planted defect.
+survived  0. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     29 of 29 caught of the defects that ran, 100%.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    src/kglab/normalise/worldbank.py:201  edit: harness mutant (scripts/logic_mutation.py). exit 1
+  killed    src/kglab/normalise/worldbank.py:262  edit: harness mutant (scripts/logic_mutation.py). exit 1
+  killed    src/kglab/normalise/worldbank.py:244  edit: harness mutant (scripts/logic_mutation.py). exit 1
+  killed    src/kglab/normalise/worldbank.py:96  edit: harness mutant (scripts/logic_mutation.py). exit 1
+  killed    src/kglab/normalise/worldbank.py:38  edit: harness mutant (scripts/logic_mutation.py). exit 1
+  killed    src/kglab/normalise/worldbank.py:109  edit: harness mutant (scripts/logic_mutation.py). exit 1
+  killed    src/kglab/normalise/worldbank.py:145  edit: harness mutant (scripts/logic_mutation.py). exit 1
+  killed    src/kglab/normalise/worldbank.py:400  edit: harness mutant (scripts/logic_mutation.py). exit 1
+  killed    src/kglab/normalise/worldbank.py:148  edit: harness mutant (scripts/logic_mutation.py). exit 1
+  killed    src/kglab/normalise/worldbank.py:44  edit: harness mutant (scripts/logic_mutation.py). exit 1
+  killed    src/kglab/normalise/worldbank.py:373  edit: harness mutant (scripts/logic_mutation.py). exit 1
+  killed    src/kglab/normalise/iati.py:87  edit: harness mutant (scripts/logic_mutation.py). exit 1
+  killed    src/kglab/normalise/iati.py:83  edit: harness mutant (scripts/logic_mutation.py). exit 1
+  killed    src/kglab/normalise/iati.py:147  edit: harness mutant (scripts/logic_mutation.py). exit 1
+  killed    src/kglab/normalise/iati.py:399  edit: harness mutant (scripts/logic_mutation.py). exit 1
+  killed    src/kglab/normalise/iati.py:407  edit: harness mutant (scripts/logic_mutation.py). exit 1
+  killed    src/kglab/normalise/iati.py:412  edit: harness mutant (scripts/logic_mutation.py). exit 1
+  killed    src/kglab/normalise/iati.py:126  edit: harness mutant (scripts/logic_mutation.py). exit 1
+  killed    src/kglab/normalise/iati.py:451  edit: harness mutant (scripts/logic_mutation.py). exit 1
+  killed    src/kglab/normalise/iati.py:528  edit: harness mutant (scripts/logic_mutation.py). exit 1
+  killed    src/kglab/normalise/iati.py:541  edit: harness mutant (scripts/logic_mutation.py). exit 1
+  killed    src/kglab/normalise/iati.py:575  edit: harness mutant (scripts/logic_mutation.py). exit 1
+  killed    src/kglab/normalise/iati.py:240  edit: harness mutant (scripts/logic_mutation.py). exit 1
+  killed    src/kglab/normalise/iati.py:311  edit: harness mutant (scripts/logic_mutation.py). exit 1
+  killed    src/kglab/normalise/iati.py:64  edit: harness mutant (scripts/logic_mutation.py). exit 1
+  killed    src/kglab/normalise/privacy.py:19  edit: harness mutant (scripts/logic_mutation.py). exit 1
+  killed    src/kglab/normalise/privacy.py:31  edit: harness mutant (scripts/logic_mutation.py). exit 1
+  killed    src/kglab/normalise/iati.py:322  edit: harness mutant (scripts/logic_mutation.py). exit 1
+  killed    src/kglab/normalise/iati.py:345  edit: harness mutant (scripts/logic_mutation.py). exit 1

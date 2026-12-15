@@ -1,0 +1,27 @@
+# made by 100x verify mutate
+# command: uv run pytest -q -p no:cacheprovider -p no:randomly tests/fetch tests/test_paths.py
+# defect: src/kglab/paths.py:21 edit: harness mutant (scripts/logic_mutation.py)
+# exit: 1
+# digest: e35d3e9d7b4c039f
+FAIL  fetch-polite. a planted defect made the check fail at src/kglab/paths.py:21: edit: harness mutant (scripts/logic_mutation.py) (exit 1)
+........................................................................ [ 85%]
+........F...                                                             [100%]
+================================== FAILURES ===================================
+_________________ test_kglab_root_overrides_the_project_root __________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001932D6F7140>
+tmp_path = WindowsPath('<tmp>/pytest-of-qasim/pytest-3437/test_kglab_root_overrides_the_0')
+
+    def test_kglab_root_overrides_the_project_root(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+        monkeypatch.setenv("KGLAB_ROOT", str(tmp_path))
+>       assert paths._project_root() == tmp_path.resolve()
+E       AssertionError: assert WindowsPath('<project>') == WindowsPath('<tmp>/pytest-of-qasim/pytest-3437/test_kglab_root_overrides_the_0')
+E        +  where WindowsPath('<project>') = <function _project_root at 0x000001932D681300>()
+E        +    where <function _project_root at 0x000001932D681300> = paths._project_root
+E        +  and   WindowsPath('<tmp>/pytest-of-qasim/pytest-3437/test_kglab_root_overrides_the_0') = resolve()
+E        +    where resolve = WindowsPath('<tmp>/pytest-of-qasim/pytest-3437/test_kglab_root_overrides_the_0').resolve
+
+tests\test_paths.py:19: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_paths.py::test_kglab_root_overrides_the_project_root - Asse...
+1 failed, 83 passed in 1.76s
