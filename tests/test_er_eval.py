@@ -156,6 +156,21 @@ def test_the_rule_of_three_floor() -> None:
     assert er_eval.recall_floor(tiny) == pytest.approx(100 / (100 + 50))  # 3 / 1 is capped at all of C
 
 
+def test_the_rule_of_three_floor_for_precision() -> None:
+    # A: 10 labelled, 5 merged and all right; B: 20 labelled, none merged
+    items = [item("A", 100, i < 5, "same") for i in range(10)]
+    items += [item("B", 1000, False, "different") for _ in range(20)]
+    assert er_eval.estimate(items)["precision"] == 1
+    # A's merges might hold 3 false ones among the 5 seen: 100 * 3 / 10 = 30 false merges in the frame
+    assert er_eval.precision_floor(items) == pytest.approx(50 / (50 + 30))
+    few = [item("A", 100, i < 2, "same") for i in range(10)]
+    assert er_eval.precision_floor(few) == pytest.approx(20 / (20 + 20))  # only 2 merged: at most both wrong
+    seen = [*items[:9], item("A", 100, True, "different")]
+    assert er_eval.precision_floor(seen) == pytest.approx(er_eval.estimate(seen)["precision"])
+    none_merged = [item("B", 1000, False, "different") for _ in range(5)]
+    assert er_eval.precision_floor(none_merged) is None
+
+
 # ------------------------------------------------------------------------------------------------ agreement
 
 

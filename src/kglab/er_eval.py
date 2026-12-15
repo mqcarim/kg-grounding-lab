@@ -1,4 +1,4 @@
-"""Evaluate organisation entity resolution against the owner's gold labels (D-010).
+"""Evaluate organisation entity resolution against the gold labels (D-010, D-012).
 
 The estimate is design-based. Stratum h of the frame holds N_h pairs; n_h of them were drawn at random and
 labelled, so each labelled pair stands for N_h / n_h pairs of its stratum. Weighted counts of true positives,
@@ -175,6 +175,27 @@ def recall_floor(items: Sequence[Labelled], **options: Any) -> float | None:
     return _ratio(found["tp"], found["tp"] + found["fn"] + extra)
 
 
+def precision_floor(items: Sequence[Labelled], **options: Any) -> float | None:
+    """Precision if each stratum in which no false merge was seen held, in truth, the most the rule of three
+    allows: 3 of its k merged pairs seen (or all k, if fewer), scaled to the frame as N_h / n_h. A lower bound
+    for precision where the bootstrap has no false merge to resample. Added after the first scores (D-012)."""
+    found = estimate(items, **options)
+    unsure = options.get("unsure", "drop")
+    include = options.get("include", lambda _s: True)
+    by_stratum: dict[str, list[tuple[Labelled, str]]] = defaultdict(list)
+    for it in items:
+        decided = _decided(it.label, unsure)
+        if include(it.stratum) and decided is not None:
+            by_stratum[it.stratum].append((it, decided))
+    extra = 0.0
+    for members in by_stratum.values():
+        merged = [label for it, label in members if it.predicted_same]
+        if not merged or "different" in merged:
+            continue  # nothing merged here, or a false merge was seen and is in the estimate already
+        extra += members[0][0].stratum_size * min(len(merged), 3) / len(members)
+    return _ratio(found["tp"], found["tp"] + found["fp"] + extra)
+
+
 def kappa(pairs: Sequence[tuple[str, str]]) -> float | None:
     """Cohen's kappa over the three labels: intra-rater agreement between a pair's two showings."""
     n = len(pairs)
@@ -228,6 +249,7 @@ def evaluate(
             **estimate(items, **options),
             "ci95": bootstrap(items, resamples=resamples, **options),
             "recall_floor_rule_of_three": recall_floor(items, **options),
+            "precision_floor_rule_of_three": precision_floor(items, **options),
         }
 
     return {
