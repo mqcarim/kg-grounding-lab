@@ -34,6 +34,8 @@ from typing import Any
 import pyoxigraph as ox
 
 from kglab import er_page, ontology_page, paths, serve
+from kglab.config import SCOPE_FILE, load_scope
+from kglab.store import canonical_nquads
 
 SITE_DIR = paths.REPO / "site"
 SRC_DIR = SITE_DIR / "src"
@@ -201,8 +203,18 @@ def answer(store: ox.Store, question: Question) -> Answer:
 # ------------------------------------------------------------------ the graph
 
 
-def check_graph(kg: Path, report: dict[str, object], store: ox.Store) -> str:
-    """Refuse unless the N-Quads file and the store are the ones the build report describes."""
+@dataclass(frozen=True)
+class CheckedGraph:
+    kg_sha256: str
+    nquads: bytes  # the store's canonical dump, which hashes to the build report's store_nquads_sha256
+
+
+def check_graph(kg: Path, report: dict[str, object], store: ox.Store) -> CheckedGraph:
+    """Refuse unless the N-Quads file and the store are the ones the build report describes.
+
+    The quad count is a quick first check; the hash of the store's canonical dump is the real one, because
+    those are the bytes that ship: a store with one quad changed and the same count is refused.
+    """
     if not kg.is_file():
         msg = f"{kg} is missing: run `kglab all --offline` first"
         raise SiteError(msg)
@@ -214,7 +226,15 @@ def check_graph(kg: Path, report: dict[str, object], store: ox.Store) -> str:
     if quads != report.get("store_quads"):
         msg = f"the store holds {quads} quads, not the build report's {report.get('store_quads')}"
         raise SiteError(msg)
-    return digest
+    nquads = dump(store)
+    store_sha = hashlib.sha256(nquads).hexdigest()
+    if store_sha != report.get("store_nquads_sha256"):
+        msg = (
+            f"the store dumps to {store_sha}, not to the build report's {report.get('store_nquads_sha256')}: "
+            "rebuild it with `kglab all --offline`"
+        )
+        raise SiteError(msg)
+    return CheckedGraph(digest, nquads)
 
 
 # ------------------------------------------------------------------ precomputed answers
@@ -286,11 +306,22 @@ def precomputed(store: ox.Store, questions: list[Question]) -> dict[str, object]
     return {"questions": answers, "prov": {g: prov[g] for g in sorted(prov)}}
 
 
+def scope_of(path: Path, report: dict[str, object]) -> dict[str, object]:
+    """What the graph covers, for the page's "Not complete": the scope file and the build report's counts."""
+    scope = load_scope(path)
+    projects = report.get("projects")
+    return {
+        "from_year": scope.approved_from_year,
+        "regions": [r.label for r in scope.regions],
+        "countries": len({c for r in scope.regions for c in r.countries}),
+        "sectors": [s.label for s in scope.sectors],
+        "projects": sum(int(n) for n in projects.values()) if isinstance(projects, dict) else None,
+    }
+
+
 def dump(store: ox.Store) -> bytes:
-    """Every quad of the store as N-Quads, one per line, lines sorted: the same bytes on every run."""
-    raw = store.dump(format=ox.RdfFormat.N_QUADS) or b""
-    lines = sorted(raw.decode("utf-8").splitlines())
-    return ("\n".join(lines) + "\n").encode("utf-8")
+    """The store's canonical N-Quads (sorted lines): the bytes the site publishes."""
+    return canonical_nquads(store)
 
 
 def compress(data: bytes) -> bytes:
@@ -361,6 +392,7 @@ class Inputs:
     vendor_licences: Path = VENDOR_LICENCES
     ontology: Path = paths.ONTOLOGY_FILE
     er: Path = paths.REPO / "data" / "er"
+    scope: Path = SCOPE_FILE
 
 
 @dataclass(frozen=True)
@@ -374,14 +406,14 @@ class Built:
 def build_site(store: ox.Store, inputs: Inputs, out: Path = OUT_DIR) -> Built:
     """Write the explorer to ``out``. All checks run before anything is written: a refusal writes nothing."""
     report = json.loads(inputs.report.read_text(encoding="utf-8"))
-    kg_sha = check_graph(inputs.kg, report, store)
+    checked = check_graph(inputs.kg, report, store)
     pins = json.loads(inputs.vendor_pins.read_text(encoding="utf-8"))
     engine = check_vendor(inputs.vendor_module, pins)
     questions = read_questions(inputs.questions)
     proposals = er_page.render(inputs.er)
     answers = {q.id: answer(store, q) for q in questions}
     stored = json.dumps(precomputed(store, questions), ensure_ascii=False, separators=(",", ":")).encode()
-    nquads = dump(store)
+    nquads = checked.nquads
     packed = compress(nquads)
 
     files = count_files(store)
@@ -400,8 +432,10 @@ def build_site(store: ox.Store, inputs: Inputs, out: Path = OUT_DIR) -> Built:
             "sha256": hashlib.sha256(stored).hexdigest(),
             "bytes": len(stored),
         },
+        "scope": scope_of(inputs.scope, report),
         "build": {
-            "kg_nquads_sha256": kg_sha,
+            "kg_nquads_sha256": checked.kg_sha256,
+            "store_nquads_sha256": report.get("store_nquads_sha256"),
             "scope_sha256": report.get("scope_sha256"),
             "engine": f"oxigraph {pins.get('version')}",
         },

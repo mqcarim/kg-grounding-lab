@@ -26,7 +26,7 @@ from kglab import build, materialise, organisations, paths, shacl, tables
 from kglab.config import load_scope
 from kglab.fetch.cache import RawCache
 from kglab.namespaces import INFERRED_GRAPH
-from kglab.store import load_schema
+from kglab.store import canonical_nquads, load_schema
 
 STORE_DIR = paths.REPO / "data" / "store"
 
@@ -113,6 +113,7 @@ def run_all(
     def do_store() -> str:
         store = load_store(out_dir / "kg.nq", store_dir)
         holder["store_quads"] = len(store)
+        holder["store_sha"] = hashlib.sha256(canonical_nquads(store)).hexdigest()
         inferred = sum(
             1 for _ in store.quads_for_pattern(None, None, None, ox.NamedNode(str(INFERRED_GRAPH)))
         )
@@ -128,6 +129,7 @@ def run_all(
         "kg_nquads_sha256": holder["sha"],
         "quads": holder["quads"],
         "store_quads": holder["store_quads"],
+        "store_nquads_sha256": holder["store_sha"],
         "inferred_quads": holder["inferred"],
         "projects": dict(sorted(stats.projects.items())),
         "mentions": stats.mentions,

@@ -150,3 +150,29 @@ ts	id	event	commit	hash	note	result
 2026-12-15T00:26:17Z	trace-truth	run	bcd7d89	e7c2951465a26de5	exit 0, 38.1 s	holds
 2026-12-15T00:29:30Z	trace-truth	run	bcd7d89	92f7cafdbb5ba7d3	exit 0, 38 s	holds
 2026-12-15T00:30:18Z	trace-truth	sync	bcd7d89	92f7cafdbb5ba7d3	test refactored into TraceCheck (lint: statement count, line length); same checks and counts: 566 rows, 21 files, 446 projects, 892 facts, 1035 identifiers, 0 problems; 3 passed	holds
+2026-12-15T00:53:58Z	trace-truth	run	cc905ed	0d66442a302a8463	exit 0, 36.3 s	holds
+2026-12-15T00:55:23Z	trace-truth	amend	cc905ed	0d66442a302a8463	was {"property":"for every row of every published question, the trace shows the true source: the named file is the downloaded file at that URL, whose SHA-256 and size recomputed from the bytes, licence and retrieval time are the ones shown; every project the cited graph holds is a record in that file; and every text fact the trace lists about the row's project appears in that project's own record (566 rows, 21 files, 446 projects, 892 facts, 1035 identifiers)","covers":"src/kglab/site.py,tests/test_trace_truth.py","command":"uv run python -c \"import os, sys, pytest; os.environ['KGLAB_REQUIRE_RAW'] = '1'; sys.exit(pytest.main(['-q', '-p', 'no:randomly', '-p', 'no:cacheprovider', 'tests/test_trace_truth.py']))\"","level":"exhaustive"} evidence: questions II and III now give one row per group and per project (round-1 review F2, F12); counts measured 2026-12-15	unchecked
+2026-12-15T00:55:23Z	site-graph-pin	amend	cc905ed	140dcbe89b09c399	was {"property":"kglab site writes nothing unless kg.nq hashes to the build report's kg_nquads_sha256, the store holds the report's store_quads and each engine file hashes to its pin; one changed byte in kg.nq refuses the build","covers":"src/kglab/site.py","command":"uv run pytest -q -p no:cacheprovider -p no:randomly tests/test_site.py -k \"graph or byte or engine or pinned\"","level":"sampled"} evidence: round-1 review F4: a store with one quad changed and the same count passed; the build now also compares the store's canonical dump with store_nquads_sha256	unchecked
+2026-12-15T00:55:24Z	site-live	amend	cc905ed	eb4b2cf3d0561276	was {"property":"in headless Chrome the page reaches ready (or a stated failure) within 60 s, every question's browser answer matches the build's digest, a trace shows a 64-hex SHA-256 and a licence, SERVICE and INSERT are refused, and the console stays clean","covers":"site/src","command":"node site/tests/browser.mjs --dir _site --overlay site/src","level":"sampled"} evidence: round-1 review F3, F5: the page states its scope and a running query can be stopped; browser.mjs checks both	unchecked
+2026-12-15T00:55:28Z	site-graph-pin	run	cc905ed	140dcbe89b09c399	exit 0, 3.5 s	holds
+2026-12-15T00:55:32Z	site-answers	run	cc905ed	9f153eb0baaf187c	exit 0, 4.7 s	holds
+2026-12-15T00:55:36Z	site-traceable	run	cc905ed	2da615a34f1cd2fb	exit 0, 2 s	holds
+2026-12-15T00:55:38Z	site-offline	run	cc905ed	c7a612ffddc1cbc2	exit 0, 2.2 s	holds
+2026-12-15T00:55:40Z	site-folder	run	cc905ed	140dcbe89b09c399	exit 0, 2.7 s	holds
+2026-12-15T00:55:43Z	site-live	run	cc905ed	eb4b2cf3d0561276	exit 0, 7.2 s	holds
+2026-12-15T00:55:50Z	er-clusters	run	cc905ed	f39db9985b8521b1	exit 0, 2.2 s	holds
+2026-12-15T00:55:52Z	er-estimate	run	cc905ed	d8a00d49c3cda1e1	exit 0, 1.6 s	holds
+2026-12-15T00:55:54Z	cli-exits	run	cc905ed	c7c290496cbef551	exit 0, 4.9 s	holds
+2026-12-15T00:55:59Z	site-iris	run	cc905ed	a32a253d7364d03c	exit 0, 2.8 s	holds
+2026-12-15T00:56:02Z	site-merges	run	cc905ed	fb0ef5f2bcba95c7	exit 0, 1.7 s	holds
+2026-12-15T00:56:03Z	site-stored	run	cc905ed	140dcbe89b09c399	exit 0, 3.5 s	holds
+2026-12-15T00:56:07Z	trace-truth	run	cc905ed	0d66442a302a8463	exit 0, 34.6 s	holds
+2026-12-15T00:57:33Z	site-graph-pin	mutate	cc905ed	140dcbe89b09c399	killed 10, survived 6, invalid 0. 16 planted. Report in verify/mutation/site-graph-pin.txt	killed 10 of 16
+2026-12-15T00:58:43Z	site-graph-pin	mutate	cc905ed	140dcbe89b09c399	killed 11, survived 0, invalid 0. 11 planted. Report in verify/mutation/site-graph-pin.txt	killed 11 of 11
+2026-12-15T00:58:52Z	site-graph-pin	run	cc905ed	140dcbe89b09c399	exit 0, 2.2 s	holds
+2026-12-15T00:58:54Z	site-answers	sync	cc905ed	9f153eb0baaf187c	read: describeQuery asks for MAX_ROWS+1, question III orders before joining, scope added to the manifest; terms.js and canon.js unchanged; the 12 CQ + 6 question parity passes	holds
+2026-12-15T00:58:54Z	site-traceable	sync	cc905ed	2da615a34f1cd2fb	read: questions II and III regrouped, each still names ?g or ?graphs; openTrace filters graph cells to IRIs; check passes	holds
+2026-12-15T00:58:55Z	site-offline	sync	cc905ed	c7a612ffddc1cbc2	read: the noscript note links local files only; no new network origin in app.js; check passes	holds
+2026-12-15T00:58:55Z	site-folder	sync	cc905ed	140dcbe89b09c399	read: build_site writes the store's checked dump and the scope; the folder listing is unchanged; check passes	holds
+2026-12-15T00:58:56Z	site-iris	sync	cc905ed	a32a253d7364d03c	read: the new grouped columns are literals; no raw IRI cell; check passes	holds
+2026-12-15T00:58:56Z	site-stored	sync	cc905ed	140dcbe89b09c399	read: answers.json rebuilt from the regrouped questions, pinned in the manifest; check passes	holds

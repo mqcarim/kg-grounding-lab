@@ -7,6 +7,7 @@ import gzip
 import hashlib
 import http.server
 import json
+import mimetypes
 import re
 import shutil
 import subprocess
@@ -79,11 +80,21 @@ def inputs(tmp_path: Path) -> tuple[ox.Store, site.Inputs]:
     """A store, its N-Quads file and build report, one question, an engine with its pins, licence texts."""
     store = make_store()
     kg = tmp_path / "kg.nq"
-    kg.write_bytes(site.dump(store))
+    # As in the real build, kg.nq is not the store's dump: the store also holds what reasoning added (here the
+    # project's type), so the two digests differ and a check that compares the wrong one is caught.
+    asserted = ox.Store()
+    for q in store:
+        if q.predicate != RDF_TYPE or q.subject != PROJECT:
+            asserted.add(q)
+    kg.write_bytes(site.dump(asserted))
     report = tmp_path / "build-report.json"
     report.write_text(
         json.dumps(
-            {"kg_nquads_sha256": hashlib.sha256(kg.read_bytes()).hexdigest(), "store_quads": len(store)}
+            {
+                "kg_nquads_sha256": hashlib.sha256(kg.read_bytes()).hexdigest(),
+                "store_quads": len(store),
+                "store_nquads_sha256": hashlib.sha256(site.dump(store)).hexdigest(),
+            }
         ),
         encoding="utf-8",
     )
@@ -173,6 +184,18 @@ def test_the_published_questions_are_traceable_select_queries() -> None:
         assert not serve.uses_service(q.sparql)
 
 
+def test_no_question_lists_distinct_values_in_hash_order() -> None:
+    """GROUP_CONCAT(DISTINCT ...) joins values in hash-set order, which changes from one process to the next.
+
+    The browser's engine and the Python build are two processes, so such a column would give two digests for
+    one answer (question III did, on 2026-12-15). Only ?graphs may use it: the canonical form sorts its items.
+    """
+    for q in site.read_questions(site.QUESTIONS_DIR):
+        body = "\n".join(line for line in q.sparql.splitlines() if not line.lstrip().startswith("#"))
+        for found in re.finditer(r"GROUP_CONCAT\s*\(\s*DISTINCT\b.*?\)\s*AS\s+\?(\w+)", body, re.I | re.S):
+            assert found.group(1) == "graphs", f"{q.id}: ?{found.group(1)} is listed in hash order"
+
+
 # ------------------------------------------------------------------ canonical answers
 
 
@@ -246,13 +269,29 @@ def test_only_answerable_select_questions_are_published(sparql: str, message: st
 def test_the_graph_must_be_the_one_the_build_report_names(inputs: tuple[ox.Store, site.Inputs]) -> None:
     store, i = inputs
     report = json.loads(i.report.read_text(encoding="utf-8"))
-    assert site.check_graph(i.kg, report, store) == report["kg_nquads_sha256"]
+    checked = site.check_graph(i.kg, report, store)
+    assert checked.kg_sha256 == report["kg_nquads_sha256"]
+    assert hashlib.sha256(checked.nquads).hexdigest() == report["store_nquads_sha256"]
     with pytest.raises(site.SiteError, match="not to the build report"):
         site.check_graph(i.kg, {**report, "kg_nquads_sha256": "0" * 64}, store)
     with pytest.raises(site.SiteError, match="quads"):
         site.check_graph(i.kg, {**report, "store_quads": len(store) + 1}, store)
     with pytest.raises(site.SiteError, match="kglab all"):
         site.check_graph(i.kg.with_name("none.nq"), report, store)
+
+
+def test_a_store_with_one_quad_changed_and_the_same_count_is_refused(
+    inputs: tuple[ox.Store, site.Inputs],
+) -> None:
+    """The bytes that ship are the store's dump: one quad's object changed, count unchanged, is refused."""
+    store, i = inputs
+    report = json.loads(i.report.read_text(encoding="utf-8"))
+    quad = next(iter(store))
+    store.remove(quad)
+    store.add(ox.Quad(quad.subject, quad.predicate, ox.Literal("forged"), quad.graph_name))
+    assert len(store) == report["store_quads"]
+    with pytest.raises(site.SiteError, match="dumps to"):
+        site.check_graph(i.kg, report, store)
 
 
 def test_one_changed_byte_in_the_graph_refuses_the_build(
@@ -572,7 +611,14 @@ def test_the_stored_answers_carry_the_provenance_of_aggregate_rows(tmp_path: Pat
     assert sorted(prov_records) == sorted([g1.value, g2.value])
 
 
-def test_preview_serves_404_html_for_a_missing_path_as_pages_does(tmp_path: Path) -> None:
+def test_preview_serves_404_html_for_a_missing_path_as_pages_does(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The served types come from the site's own table, never from the host: a Windows registry can call .js
+    # text/plain, and a module script then does not load. Ubuntu's tables happen to agree with the site's, so
+    # the host here is made to answer text/plain for everything, on every platform.
+    monkeypatch.setattr(http.server.SimpleHTTPRequestHandler, "extensions_map", {})
+    monkeypatch.setattr(mimetypes, "guess_type", lambda *_a, **_k: ("text/plain", None))
     (tmp_path / "index.html").write_text("home", encoding="utf-8")
     (tmp_path / "404.html").write_text("router", encoding="utf-8")
     (tmp_path / "e.wasm").write_bytes(b"\0asm")
@@ -589,7 +635,7 @@ def test_preview_serves_404_html_for_a_missing_path_as_pages_does(tmp_path: Path
             assert r.headers["Content-Type"] == "application/wasm"
         with urllib.request.urlopen(f"{base}/app.js") as r:  # a module script needs a JavaScript type
             assert r.headers["Content-Type"] == "text/javascript"
-        # Pages serves the graph as gzip bytes and the page inflates it; no system MIME table says so
+        # Pages serves the graph as gzip bytes and the page inflates it
         with urllib.request.urlopen(f"{base}/graph.nq.gz") as r:
             assert r.headers["Content-Type"] == "application/gzip"
         with pytest.raises(urllib.error.HTTPError) as caught:

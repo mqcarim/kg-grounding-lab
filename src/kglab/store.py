@@ -56,3 +56,14 @@ def open_dataset(trig: Path) -> ox.Store:
     load_schema(store)
     store.load(path=str(trig), format=ox.RdfFormat.TRIG)
     return store
+
+
+def canonical_nquads(store: ox.Store) -> bytes:
+    """Every quad of the store as N-Quads, one per line, lines sorted: the same bytes on every run.
+
+    ``kglab all`` records the SHA-256 of these bytes in the build report, and ``kglab site`` publishes these
+    bytes only when they hash to that value.
+    """
+    raw = store.dump(format=ox.RdfFormat.N_QUADS) or b""
+    lines = sorted(raw.decode("utf-8").splitlines())
+    return ("\n".join(lines) + "\n").encode("utf-8")
