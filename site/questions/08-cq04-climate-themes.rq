@@ -1,5 +1,5 @@
 # title: CQ04 · Which projects target a theme under climate change?
-# note: Competency question 4 of the lab (tests/cq/cq04), with each project's title and graph. It walks the World Bank theme hierarchy (skos:broader) and the lab's mapping of IATI policy markers onto it (skos:closeMatch), so a project from any source counts when its theme sits under "Climate change". Only projects in the lab's scope.
+# note: The lab's competency question 4: projects whose theme sits under "Climate change", from any source. IATI policy markers are mapped onto the World Bank's theme tree, so both sources count.
 # reads: graph:codelist-iati--codelists--PolicyMarker.json graph:vocab-mappings
 PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
 PREFIX kgv: <https://mqcarim.github.io/kg-grounding-lab/vocab/>

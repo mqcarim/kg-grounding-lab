@@ -1,5 +1,5 @@
 # title: CQ07 · Under which names does the World Bank appear?
-# note: Competency question 7 of the lab (tests/cq/cq07), counted per name: each way a source writes the World Bank, the method that resolved it to the one organisation, the match probability, and how many records use it. Only exact rules resolve names so far; the probabilistic model waits for the gold labels.
+# note: The lab's competency question 7: each way a source writes the World Bank, how the name was resolved, and how many records use it. Only exact rules resolve names so far; the statistical model waits for hand-checked pairs.
 # reads: graph:er
 PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
 PREFIX organisation: <https://mqcarim.github.io/kg-grounding-lab/id/organisation/>

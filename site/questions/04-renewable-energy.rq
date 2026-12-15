@@ -1,5 +1,5 @@
 # title: Where are the renewable-energy projects?
-# note: Projects under any DAC purpose code below 232 (energy generation, renewable sources), found by walking skos:broader, in each of the 13 countries of the lab's scope. A project in several of them counts once in each; countries outside the scope are left out, because the graph holds only the projects that also touch one inside it. World Bank sectors use their own taxonomy, which the lab has not mapped to DAC yet.
+# note: Projects under any DAC renewable-energy code, in each of the 13 countries in scope; a project in several counts once in each. World Bank sectors use their own taxonomy, not yet mapped to DAC, so they do not appear.
 # reads: graph:codelist-iati--codelists--Sector.json graph:vocab-geography
 PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
 PREFIX kgv: <https://mqcarim.github.io/kg-grounding-lab/vocab/>

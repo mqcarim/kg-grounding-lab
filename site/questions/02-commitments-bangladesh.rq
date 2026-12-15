@@ -1,5 +1,5 @@
 # title: How much has each institution committed in Bangladesh?
-# note: Commitments summed per reporting institution and per currency, as published. No sum mixes two currencies. A project that also covers other countries is counted on its own row at its whole amount: no source says how much of it goes to Bangladesh. Only projects in the lab's scope: see "Not complete" at the foot of the page.
+# note: Commitments per institution and currency, as published; no sum mixes two currencies. A project that also covers other countries counts on its own row at its whole amount, because no source splits it by country.
 # reads: graph:codelist-iati--codelists--Currency.json graph:er
 PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
 PREFIX kgv: <https://mqcarim.github.io/kg-grounding-lab/vocab/>

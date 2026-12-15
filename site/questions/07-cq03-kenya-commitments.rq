@@ -1,5 +1,5 @@
 # title: CQ03 · How much is committed in Kenya, by currency?
-# note: Competency question 3 of the lab (tests/cq/cq03), with a graphs column and the split of question II: a project that also covers other countries counts at its whole amount on its own row, because no source says how much of it goes to Kenya. No sum mixes two currencies. Records that two sources publish about one project are not merged yet (no match is accepted before the gold labels), so such a project would count once per source.
+# note: The lab's competency question 3: commitments in Kenya per institution and currency, never summed across currencies. A project that also covers other countries counts at its whole amount on its own row, and one that two sources report counts once per source.
 # reads: graph:codelist-iati--codelists--Currency.json
 PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
 PREFIX kgv: <https://mqcarim.github.io/kg-grounding-lab/vocab/>
