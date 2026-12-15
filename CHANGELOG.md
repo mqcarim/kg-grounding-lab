@@ -182,6 +182,22 @@ equal by a test, which also requires a CHANGELOG entry.
     stays open when the engine arrives. Arrow keys step through rows from inside the trace.
   - The explorer, ontology and merges pages share one frame; their find boxes stay in view; on a phone the
     merge groups open on a tap (the page is 17,938 px tall, from 70,102).
+- Explorer, after an external review (round 5, ship test):
+  - On a phone nothing is wider than the screen (hidden labels had widened the page to 530 px). Each card
+    starts with its source line, a tap anywhere on it opens the trace, and the first card's source line is on
+    the first 375x667 screen. On a short landscape screen the questions are a row of numerals too.
+  - A row address (`#q/row=40`) opens the trace and scrolls to the row, even past the first 25; a row the
+    answer does not have is named in a notice instead of being dropped. "↑ Questions" shows only while
+    scrolling up, so it no longer covers a card.
+  - Everything the graph says about a project or organisation comes 500 rows at a time with "Next 500 rows"
+    and a count ("rows 1–500 of 2,030"). The trace links to the project's full description.
+  - A query with `FROM` says that FROM is not applied, on the page and in `kglab query` (which reads the union
+    of all graphs, as the page does); a test checks that both find the same FROM clauses.
+  - A "Stored answers only" link opens the page without the query engine, for a browser that cannot run it.
+  - The ontology term an address names lands below the sticky find box, not under it.
+  - The merges page counts records and distinct names apart ("3 records · 2 distinct names"); a record is one
+    name as one publisher writes it.
+  - The README's picture is retaken from the current build.
 - A mutant that dropped the sorting and de-duplication of SHACL results survived about one harness run in
   three, because pySHACL's order follows hashing. A test now feeds the validator a fixed results graph with a
   repeat and a reverse order, so the mutant dies on every run.
