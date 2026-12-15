@@ -6,6 +6,7 @@ import { refusal } from "./sparql.js";
 const BASE = "https://mqcarim.github.io/kg-grounding-lab/";
 const PROV_GRAPH = `${BASE}id/graph/prov`;
 const MAX_ROWS = 500;
+const IRI = /^https?:\/\/[^\s<>"{}|\\^`]+$/; // what may be put between < and > in a query
 
 const PREFIXES = [
   ["kgl:", `${BASE}ont#`],
@@ -56,6 +57,15 @@ const el = (tag, attrs = {}, ...kids) => {
 
 const fmtInt = new Intl.NumberFormat("en-GB");
 const fmtDec = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 2 });
+// A number too large for a double, written from its own digits so none is lost (two decimals at most; the cell's
+// title holds the exact value).
+function groupDigits(text) {
+  const m = /^([+-]?)(\d+)(?:\.(\d+))?/.exec(text.trim());
+  if (!m) return text;
+  const int = m[2].replace(/^0+(?=\d)/, "").replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  const frac = (m[3] || "").slice(0, 2).replace(/0+$/, "");
+  return `${m[1] === "-" ? "-" : ""}${int}${frac ? "." + frac : ""}`;
+}
 const fmtMs = (ms) => (ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(2)} s`);
 const fmtBytes = (b) => (b >= 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${fmtInt.format(Math.round(b / 1e3))} kB`);
 
@@ -69,9 +79,15 @@ export function shorten(iri) {
 let worker;
 let nextId = 1;
 const pending = new Map();
+let restarting = null; // while a stopped engine starts again: the promise of its readiness
+const QUERY_LIMIT_S = 30;
 
-function ask(sparql) {
-  if (state.stored) return Promise.reject(new Error(NO_ENGINE));
+// A query the reader stopped, or one that ran past the limit: not an error of the query itself.
+class Stopped extends Error {}
+
+async function ask(sparql) {
+  if (state.stored) throw new Error(NO_ENGINE);
+  if (restarting) await restarting;
   const id = nextId++;
   return new Promise((resolve, reject) => {
     pending.set(id, { resolve, reject });
@@ -98,6 +114,38 @@ function startEngine(manifest) {
   });
 }
 
+// One engine runs one query at a time and cannot be interrupted, so stopping a query means ending the engine and
+// starting a new one: about a second, as the graph comes from the browser's cache.
+function stopEngine(reason) {
+  worker.terminate();
+  for (const waiting of pending.values()) waiting.reject(new Stopped(reason));
+  pending.clear();
+  $("engine").classList.remove("ready");
+  $("engine-text").textContent = "Starting the query engine again after a stopped query…";
+  restarting = startEngine(state.manifest).then(
+    (r) => {
+      restarting = null;
+      showReady(r);
+    },
+    (e) => {
+      restarting = null;
+      $("engine").classList.add("failed");
+      $("engine-text").textContent = `The query engine could not start again: ${e.message}. Reload the page.`;
+    },
+  );
+}
+
+function showReady(r) {
+  $("engine").classList.add("ready");
+  $("engine-fill").style.width = "100%";
+  $("engine-text").replaceChildren(
+    el("strong", { class: "num", text: fmtInt.format(r.quads) }),
+    ` quads loaded in `,
+    el("strong", { class: "num", text: fmtMs(r.wall) }),
+    ` · ${fmtBytes(r.bytes)} downloaded · ${fmtBytes(r.heap)} of engine memory (WebAssembly) · SHA-256 checked`,
+  );
+}
+
 function showProgress({ phase, loaded, total }) {
   const fill = $("engine-fill");
   const text = $("engine-text");
@@ -121,6 +169,7 @@ const state = {
   current: null, // the question shown, or null for the user's own query
   result: null,
   selected: -1,
+  capped: false, // the query asked for one row more than is shown: a full table means there are more
 };
 
 // ------------------------------------------------------------------ rendering terms
@@ -150,7 +199,7 @@ function cellFor(term, varName) {
   if (term.k === "BlankNode") return el("td", { class: "iri", text: `_:${term.v}` });
   if (term.d && NUMERIC.has(term.d)) {
     const n = Number(term.v);
-    const shown = Number.isFinite(n) ? (Number.isInteger(n) ? fmtInt.format(n) : fmtDec.format(n)) : term.v;
+    const shown = !Number.isFinite(n) ? term.v : Math.abs(n) >= 2 ** 53 ? groupDigits(term.v) : Number.isInteger(n) ? fmtInt.format(n) : fmtDec.format(n);
     return el("td", { class: "num", title: term.v }, shown);
   }
   if (varName === "graphs") {
@@ -215,7 +264,8 @@ function renderTable(result) {
   }
   wrap.append(el("table", {}, el("thead", {}, head), body));
   if (result.rows.length > MAX_ROWS) {
-    wrap.append(el("p", { class: "truncated", text: `Showing the first ${MAX_ROWS} of ${fmtInt.format(result.rows.length)} rows.` }));
+    const more = state.capped ? "more than " + fmtInt.format(MAX_ROWS) : fmtInt.format(result.rows.length);
+    wrap.append(el("p", { class: "truncated", text: `Showing the first ${fmtInt.format(MAX_ROWS)} of ${more} rows.` }));
   }
 }
 
@@ -316,7 +366,8 @@ function choose(id, { push = true } = {}) {
   const shown = $("sparql").value;
   $("sparql").value = q ? q.sparql : shown && !state.manifest.questions.some((x) => x.sparql === shown) ? shown : ownDefault();
   if (!q) $("query-box").open = true;
-  if (push) history.pushState(null, "", q ? `#${q.id}` : "#own");
+  const address = q ? `#${q.id}` : "#own";
+  if (push && location.hash !== address) history.pushState(null, "", address);
   run();
 }
 
@@ -329,7 +380,7 @@ SELECT ?subject ?property ?object ?g WHERE {
   { VALUES ?object { <${iri}> } GRAPH ?g { ?subject ?property ?object } }
 }
 ORDER BY ?property ?subject ?object
-LIMIT 500`;
+LIMIT ${MAX_ROWS + 1}`; // one more than is shown, so the page can say when there are more
 }
 
 async function describe(iri) {
@@ -356,10 +407,14 @@ SELECT ?name WHERE { <${iri}> skos:prefLabel|dct:title|rdfs:label ?name } ORDER 
 // The address says what to show: a question (#cofinanciers-east-africa), the box (#own) or a resource
 // (#describe=<IRI>). Links inside answers only change the address.
 function route({ push = true } = {}) {
-  const hash = decodeURIComponent(location.hash.slice(1));
+  let hash = "";
+  try {
+    hash = decodeURIComponent(location.hash.slice(1));
+  } catch {} // a malformed address: show the first question
+
   if (hash.startsWith("describe=")) {
     const iri = hash.slice("describe=".length);
-    if (/^https?:\/\/[^\s<>"{}|\\^`]+$/.test(iri)) return describe(iri);
+    if (IRI.test(iri)) return describe(iri);
   }
   const qs = state.manifest.questions;
   return choose(qs.some((q) => q.id === hash) || hash === "own" ? hash : qs[0].id, { push });
@@ -378,12 +433,20 @@ LIMIT 50`;
 }
 
 let runToken = 0;
+let running = false; // a query of the reader's is in the engine
 
 // Runs the query in the box. A newer run makes an older one's answer stale: it is dropped, never drawn.
 async function run() {
   const token = ++runToken;
   const sparql = $("sparql").value;
   const question = state.current && sparql === state.current.sparql ? state.current : null;
+  state.capped = sparql.trimEnd().endsWith(`LIMIT ${MAX_ROWS + 1}`);
+  if (state.current && !question) {
+    // The reader changed a question's query: what runs is theirs, and the title and the rail say so.
+    $("answer-title").textContent = `Your own query, edited from "${state.current.title}"`;
+    for (const b of document.querySelectorAll(".question-list button")) b.setAttribute("aria-current", "false");
+    state.current = null;
+  }
   const why = refusal(sparql);
   $("refusal").textContent = why;
   closeTrace();
@@ -393,9 +456,17 @@ async function run() {
     $("result-meta").replaceChildren();
     return;
   }
-  $("result-meta").replaceChildren(el("span", { class: "running", text: "Running in your browser…" }));
+  // A new question while a query still runs: the engine would answer it only after the old one, so stop that.
+  if (running && !state.stored) stopEngine("you asked another question");
+  const stop = el("button", { type: "button", class: "stop", text: "Stop" });
+  stop.addEventListener("click", () => stopEngine("you stopped it"));
+  $("result-meta").replaceChildren(el("span", { class: "running", text: "Running in your browser…" }), state.stored ? "" : stop);
+  const limit = setTimeout(() => {
+    if (token === runToken && running) stopEngine(`it ran for ${QUERY_LIMIT_S} s, the limit on this page`);
+  }, QUERY_LIMIT_S * 1000);
   const button = $("run");
   button.disabled = true;
+  running = true;
   try {
     const result = state.stored && question ? storedAnswer(question) : await ask(sparql);
     if (token !== runToken) return;
@@ -419,12 +490,18 @@ async function run() {
     if (token !== runToken) return;
     $("result-meta").replaceChildren();
     $("table-wrap").replaceChildren(
-      state.stored
+      e instanceof Stopped
+        ? el("p", { class: "empty", text: `Stopped, because ${e.message}. The engine starts again in about a second; a query that joins every quad with every other one never ends here.` })
+        : state.stored
         ? el("p", { class: "empty", text: e.message })
         : el("div", { class: "failed", role: "alert" }, el("p", { text: "The engine could not run this query." }), el("pre", { text: e.message })),
     );
   } finally {
-    if (token === runToken) button.disabled = false;
+    clearTimeout(limit);
+    if (token === runToken) {
+      button.disabled = false;
+      running = false;
+    }
   }
 }
 
@@ -485,6 +562,14 @@ function closeTrace() {
 
 async function openTrace(graphs, subjects) {
   const body = $("trace-body");
+  try {
+    await showTrace(body, graphs.filter((g) => IRI.test(g)), subjects);
+  } catch (e) {
+    body.replaceChildren(el("p", { class: "more", text: `The provenance of this row could not be read: ${e.message}` }));
+  }
+}
+
+async function showTrace(body, graphs, subjects) {
   for (const hint of document.querySelectorAll(".invite-hint")) hint.remove();
   try {
     localStorage.setItem("kglab-traced", "1");
@@ -654,13 +739,31 @@ function setupTheme() {
 
 // ------------------------------------------------------------------ start
 
+// "Not complete": the scope the build read from config/scope.toml, and its project count from the build report.
+function showScope(scope) {
+  if (!scope || !scope.projects) return;
+  const list = (xs) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`);
+  const sectors = list(scope.sectors.map((s, i) => (i ? s.charAt(0).toLowerCase() + s.slice(1) : s)));
+  $("scope-text").textContent =
+    `The graph holds ${fmtInt.format(scope.projects)} projects approved or started in ${scope.from_year} or later, ` +
+    `in ${fmtInt.format(scope.countries)} countries of ${list(scope.regions)}, ` +
+    `in ${fmtInt.format(scope.sectors.length)} groups of sectors: ${sectors}.`;
+}
+
 async function main() {
   setupTheme();
-  const manifest = await (await fetch("manifest.json")).json();
+  const res = await fetch("manifest.json");
+  if (!res.ok) throw new Error(`manifest.json: HTTP ${res.status}`);
+  const manifest = await res.json();
   state.manifest = manifest;
   for (const n of document.querySelectorAll('[data-stat="files"]')) n.textContent = fmtInt.format(manifest.graph.files);
+  showScope(manifest.scope);
   renderQuestions();
-  preview(location.hash.slice(1));
+  try {
+    preview(decodeURIComponent(location.hash.slice(1)));
+  } catch {
+    preview("");
+  }
   $("run").addEventListener("click", run);
   $("sparql").addEventListener("keydown", (e) => {
     if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
@@ -688,14 +791,7 @@ async function main() {
   }
   try {
     const r = await startEngine(manifest);
-    engine.classList.add("ready");
-    $("engine-fill").style.width = "100%";
-    $("engine-text").replaceChildren(
-      el("strong", { class: "num", text: fmtInt.format(r.quads) }),
-      ` quads loaded in `,
-      el("strong", { class: "num", text: fmtMs(r.wall) }),
-      ` · ${fmtBytes(r.bytes)} downloaded · ${fmtBytes(r.heap)} of WebAssembly memory · SHA-256 checked`,
-    );
+    showReady(r);
     window.__explorer = { ready: true, quads: r.quads, ms: r.ms, wall: r.wall, heap: r.heap, bytes: r.bytes };
   } catch (e) {
     if (worker) worker.terminate();
@@ -736,4 +832,9 @@ async function useStored(manifest, why, asked) {
   window.addEventListener("hashchange", () => route({ push: false }));
 }
 
-main();
+// A page that cannot start says so where the reader looks, not only in the console.
+main().catch((e) => {
+  $("engine").classList.add("failed");
+  $("engine-text").textContent = `The page could not start: ${e.message}. Reload it; if that does not help, the site may be updating.`;
+  window.__explorer = { ready: false, error: e.message };
+});

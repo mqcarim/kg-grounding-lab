@@ -364,9 +364,21 @@ try {
   report.refused_update = await refuse("PREFIX ex: <http://example.org/> INSERT DATA { ex:a ex:b ex:c }");
   check(/INSERT/.test(report.refused_update), "an update was not refused");
 
+  // a query that never ends: Stop ends it, the engine starts again and answers the next one
+  await js(`(() => { const t = document.getElementById('sparql'); t.value = "SELECT (COUNT(*) AS ?n) WHERE { ?a ?b ?c . ?d ?e ?f . ?g ?h ?i }"; document.getElementById('run').click(); })()`);
+  await until("document.querySelector('#result-meta .stop')", 5000);
+  await js("document.querySelector('#result-meta .stop').click()");
+  report.stopped = await until("(() => { const p = document.querySelector('#table-wrap .empty'); return p && /^Stopped/.test(p.textContent) && p.textContent })()", 5000);
+  check(/you stopped it/.test(report.stopped), `Stop said: ${report.stopped}`);
+  await until("document.getElementById('engine').classList.contains('ready')", 60000);
+  report.after_stop = await own("ASK { ?s ?p ?o }", "(() => { const p = document.querySelector('#table-wrap .empty'); return p && /^Yes/.test(p.textContent) && p.textContent })()");
+  check(/^Yes/.test(report.after_stop), `after a stop the engine answered: ${report.after_stop}`);
+
   // the limits are stated on the page, in the footer
   report.limits = await js("[...document.querySelectorAll('.limits li strong')].map((e) => e.textContent)");
-  check(report.limits.length === 4, "the page does not state its four limits");
+  check(report.limits.length === 5 && report.limits[0] === "Not complete.", `the page states its limits as ${JSON.stringify(report.limits)}`);
+  report.scope = await js("document.getElementById('scope-text').textContent");
+  check(report.scope.includes(`${manifest.scope.projects.toLocaleString("en-US")} projects`) && /in 13 countries of Eastern Africa, South Asia and Central Asia/.test(report.scope), `the scope reads: ${report.scope}`);
   await js("document.querySelector('.limits').scrollIntoView({ block: 'center' })");
   await shot(`${report.profile}-limits`);
   await js("window.scrollTo(0, 0)");

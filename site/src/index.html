@@ -12,6 +12,7 @@
 <script type="module" src="app.js"></script>
 </head>
 <body>
+<noscript><p class="noscript">This page runs the graph in your browser with JavaScript, which is off. The graph file, the build report and the ontology are plain files: <a href="graph.nq.gz">graph.nq.gz</a>, <a href="manifest.json">manifest.json</a>, <a href="ont/">ontology</a>.</p></noscript>
 <a class="skip" href="#answer">Skip to the answer</a>
 <header class="masthead">
   <div class="mast-inner">
@@ -63,6 +64,7 @@
   <section class="limits" aria-labelledby="limits-h">
     <h2 id="limits-h">What this page is not</h2>
     <ul>
+      <li><strong>Not complete.</strong> <span id="scope-text">The graph is a slice of development finance: some countries, sectors and years only.</span> A total on this page is a total over that slice, not over all development finance.</li>
       <li><strong>Not live.</strong> It is a snapshot of the graph the repository's build report describes. The build checked it against that report's SHA-256 before publishing it. A later change at a source shows here only after the next build.</li>
       <li><strong>Not yet deduplicated.</strong> Co-financier, borrower and most implementer names appear as each source writes them. The lab merges them only after it has measured its merge rules against hand-labelled pairs. Until then you can read <a href="er/">the merges the resolver proposes</a>.</li>
       <li><strong>Not all from the sources.</strong> The graph <code>inferred</code> holds facts the lab's own rules derive from the source facts, such as a project's broader sector. A trace says when a row rests on it, and which rule activity made it.</li>
