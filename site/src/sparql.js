@@ -64,3 +64,39 @@ export function refusal(text) {
   }
   return "";
 }
+
+// Prefixed names the text uses (kgl:Project, dct:title) without a PREFIX line for them, in order of first use.
+// Strings, IRIs and comments are blanked first, so <http://x> or "12:30" never count as a use.
+const DECLARED = /PREFIX\s+([^\s:]*):/giu;
+const USED = new RegExp(String.raw`(?<![${W}?$:.\-])([A-Za-z][${W}\-.]*)?:(?![/:])`, "gu");
+export function undeclaredPrefixes(text) {
+  const code = text.replace(NOT_CODE, " ");
+  const declared = new Set([...code.matchAll(DECLARED)].map((m) => m[1]));
+  const out = [];
+  for (const m of code.replace(DECLARED, " ").matchAll(USED)) {
+    const name = m[1] || "";
+    if (!declared.has(name) && !out.includes(name)) out.push(name);
+  }
+  return out;
+}
+
+// The text with a PREFIX line put in front for each undeclared prefix the page knows ([name:, namespace] pairs),
+// and the names added. A prefix the page does not know is left for the parser, and the page names it.
+export function withKnownPrefixes(text, known) {
+  const table = new Map(known.map(([p, ns]) => [p.replace(/:$/, ""), ns]));
+  const added = undeclaredPrefixes(text).filter((name) => table.has(name));
+  if (!added.length) return { text, added };
+  return { text: added.map((name) => `PREFIX ${name}: <${table.get(name)}>\n`).join("") + text, added };
+}
+
+// SELECT * leaves the column order to the engine, which sorts the names (o, p, s). The order a reader expects is
+// the order the pattern first names them: this gives that order for vars, or null when the query names its columns.
+export function starOrder(text, vars) {
+  const code = text.replace(NOT_CODE, " ");
+  if (!/\bSELECT\s+(?:(?:DISTINCT|REDUCED)\s+)?\*/iu.test(code)) return null;
+  const at = (v) => {
+    const m = new RegExp(String.raw`[?$]${v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![${W}])`, "u").exec(code);
+    return m ? m.index : Infinity;
+  };
+  return [...vars].map((v, i) => [v, i, at(v)]).sort((a, b) => a[2] - b[2] || a[1] - b[1]).map(([v]) => v);
+}

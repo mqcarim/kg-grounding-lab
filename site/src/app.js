@@ -1,7 +1,7 @@
 // The explorer page: questions on the left, the answer in the middle, the trace on the right. The graph itself
 // lives in worker.js; this file only asks it questions and draws what comes back.
 import { digest } from "./canon.js";
-import { FROM_NOTE, refusal, usesFrom } from "./sparql.js";
+import { FROM_NOTE, refusal, starOrder, undeclaredPrefixes, usesFrom, withKnownPrefixes } from "./sparql.js";
 
 const BASE = "https://mqcarim.github.io/kg-grounding-lab/";
 const PROV_GRAPH = `${BASE}id/graph/prov`;
@@ -382,7 +382,9 @@ function sourceHint(row, vars) {
   if (graphs.length === 1) {
     const parts = label(graphs[0]).split(" / ");
     const publisher = parts[0] === "iati" ? parts[1] : parts[0];
-    const text = parts.length > 1 ? `${publisher} · ${parts[parts.length - 1]} ` : `${parts[0]} `; // a derived graph has one name
+    // A country code in the path tells apart files that share a name (worldbank / projects / UG / page-0000.json).
+    const country = parts.slice(1, -1).find((x) => /^[A-Z]{2}$/.test(x));
+    const text = parts.length > 1 ? `${[publisher, country, parts[parts.length - 1]].filter(Boolean).join(" · ")} ` : `${parts[0]} `; // a derived graph has one name
     return one(text);
   }
   return one(`${fmtInt.format(graphs.length)} files `);
@@ -488,7 +490,7 @@ function showPicked() {
   list.dispatchEvent(new Event("scroll"));
 }
 
-function choose(id, { push = true } = {}) {
+function choose(id, { push = true, text = null } = {}) {
   const q = state.manifest.questions.find((x) => x.id === id) || null;
   state.current = q;
   for (const b of document.querySelectorAll(".question-list button")) b.setAttribute("aria-current", String(b.dataset.id === id));
@@ -496,7 +498,7 @@ function choose(id, { push = true } = {}) {
   $("answer-title").textContent = q ? q.title : "Your own query";
   $("answer-note").replaceChildren(...(q ? [q.note] : ownNote()));
   const shown = $("sparql").value;
-  $("sparql").value = q ? q.sparql : shown && !state.manifest.questions.some((x) => x.sparql === shown) ? shown : ownDefault();
+  $("sparql").value = q ? q.sparql : text !== null ? text : shown && !state.manifest.questions.some((x) => x.sparql === shown) ? shown : ownDefault();
   if (!q) {
     state.ownOpened = !$("query-box").open; // the box was opened for the reader's own query: a question closes it
     $("query-box").open = true;
@@ -574,6 +576,8 @@ function route({ push = true } = {}) {
     const iri = hash.slice("describe=".length);
     if (IRI.test(iri)) return describe(iri);
   }
+  // A query of the reader's own, carried in the address so it can be sent, bookmarked or reloaded.
+  if (hash.startsWith("own=") && !bad) return choose("own", { push, text: hash.slice("own=".length) });
   const qs = state.manifest.questions;
   const known = qs.some((q) => q.id === hash) || hash === "own";
   const shown = choose(known ? hash : qs[0].id, { push });
@@ -614,8 +618,14 @@ ORDER BY ?title
 LIMIT 50`;
 }
 
-// The parser reports "error at 3:14: expected …": the lead sentence says where, in words.
-function failureLead(message) {
+// The parser reports "error at 3:14: expected …": the lead sentence says where, in words. A prefix the query
+// uses without a PREFIX line, and the page does not know, is the likelier cause: that is said instead.
+function failureLead(message, sparql = "") {
+  const unknown = undeclaredPrefixes(sparql).filter((n) => !PREFIXES.some(([p]) => p === `${n}:`));
+  if (unknown.length) {
+    const names = unknown.map((n) => `${n}:`).join(", ");
+    return `The prefix ${names} is not declared. Add a line such as PREFIX ${unknown[0]}: <http://example.org/ns#> at the top.`;
+  }
   const at = /^error at (\d+):(\d+)/.exec(message);
   return at ? `The query has a syntax error at line ${at[1]}, column ${at[2]}.` : "The engine could not run this query.";
 }
@@ -634,6 +644,7 @@ async function run() {
   if (state.current && !question) {
     // The reader changed a question's query: what runs is theirs, and the title and the rail say so.
     $("answer-title").textContent = `Your own query, edited from "${state.current.title}"`;
+    $("answer-note").replaceChildren(...ownNote());
     state.titled = sparql;
     for (const b of document.querySelectorAll(".question-list button")) b.setAttribute("aria-current", "false");
     state.current = null;
@@ -644,6 +655,12 @@ async function run() {
     state.titled = sparql;
   }
   if (state.describing !== sparql) state.describing = null;
+  // The reader's own query: on a phone its editor comes before the answer, as it is what they came to use.
+  $("answer").classList.toggle("own", !question && !state.describing);
+  if (!question && !state.describing) {
+    const address = sparql === ownDefault() ? "#own" : `#own=${encodeURIComponent(sparql)}`;
+    if (location.hash !== address) history.replaceState(history.state, "", address);
+  }
   const why = sparql.trim() ? refusal(sparql) : "The box is empty. Write a query, or pick a question above.";
   $("refusal").textContent = why;
   if (!state.keepTrace) closeTrace();
@@ -669,19 +686,33 @@ async function run() {
   running = true;
   try {
     if (!state.engineReady && !state.stored) showEarly(question); // the stored rows, while the engine loads
-    const result = state.stored && question ? storedAnswer(question) : await ask(sparql);
+    // A prefix the page prints (kgl:, dct:, prov: …) and the query forgot to declare is declared for it, and said.
+    const sent = question ? { text: sparql, added: [] } : withKnownPrefixes(sparql, PREFIXES);
+    const result = state.stored && question ? storedAnswer(question) : await ask(sent.text);
     if (token !== runToken) return;
     if (result.refused) {
       $("refusal").textContent = result.refused;
       $("result-meta").replaceChildren();
       return;
     }
+    // SELECT * of the reader's own: the columns in the order the pattern names them, not the engine's sort.
+    const order = !question && result.vars ? starOrder(sparql, result.vars) : null;
+    if (order) {
+      const from = order.map((v) => result.vars.indexOf(v));
+      result.vars = order;
+      result.rows = result.rows.map((r) => from.map((i) => r[i]));
+    }
     const meta = await metaFor(result, question);
+    if (sent.added.length) {
+      meta.push(el("span", { class: "from-note", text: `Declared for you: ${sent.added.map((n) => `PREFIX ${n}:`).join(", ")}, as the page writes ${sent.added.length === 1 ? "it" : "them"}.` }));
+    }
     if (token !== runToken) return;
     state.result = result;
     state.selected = -1;
     renderTable(result);
     $("result-meta").replaceChildren(...meta);
+    // Below the rows, so it costs the first screen nothing.
+    if (result.kind !== "ask" && result.rows.length) $("table-wrap").append(el("p", { class: "download-line" }, csvButton(result, question)));
     // Until the reader has opened a trace once, say that a row opens one.
     if (!traced() && document.querySelector("#table-wrap tbody tr[tabindex]")) {
       const verb = matchMedia("(pointer: coarse)").matches ? "Tap" : "Click";
@@ -695,8 +726,11 @@ async function run() {
         ? el("p", { class: "empty", text: `Stopped, because ${e.message}. The engine starts again in about a second; a query that joins every quad with every other one never ends here.` })
         : state.stored
         ? el("p", { class: "empty", text: e.message })
-        : el("div", { class: "failed", role: "alert" }, el("p", { text: failureLead(e.message) }), el("details", {}, el("summary", { text: "The parser's own words" }), el("pre", { text: e.message }))),
+        : el("div", { class: "failed", role: "alert" }, el("p", { text: failureLead(e.message, sparql) }), el("details", {}, el("summary", { text: "The parser's own words" }), el("pre", { text: e.message }))),
     );
+    // A failure off the screen is no answer at all: bring its first line into view.
+    const said = $("table-wrap").firstElementChild.getBoundingClientRect();
+    if (said.top < 0 || said.top > innerHeight - 60) $("table-wrap").firstElementChild.scrollIntoView({ block: "center" });
   } finally {
     clearTimeout(limit);
     if (token === runToken) {
@@ -712,6 +746,26 @@ function storedAnswer(question) {
   return { kind: "select", vars: a.vars, rows: a.rows, ms: null, stored: true };
 }
 
+// Every row the engine returned, not only the 500 on screen, as SPARQL 1.1 CSV results: a header of the
+// variable names, IRIs and literals as their bare values, an unbound cell empty, CRLF row ends.
+export function toCsv(vars, rows) {
+  const cell = (t) => {
+    const v = !t ? "" : t.k === "BlankNode" ? `_:${t.v}` : String(t.v);
+    return /[",\r\n]/.test(v) ? `"${v.replaceAll('"', '""')}"` : v;
+  };
+  return [vars.map((v) => cell({ v })), ...rows.map((r) => r.map(cell))].map((r) => r.join(",")).join("\r\n") + "\r\n";
+}
+
+function csvButton(result, question) {
+  const b = el("button", { type: "button", class: "download", text: `Download CSV (${fmtInt.format(result.rows.length)} rows)` });
+  b.addEventListener("click", () => {
+    const a = el("a", { href: URL.createObjectURL(new Blob([toCsv(result.vars, result.rows)], { type: "text/csv;charset=utf-8" })), download: `${question ? question.id : "query"}.csv` });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+  return b;
+}
+
 async function metaFor(result, question) {
   const parts = [];
   if (result.kind !== "ask") {
@@ -725,7 +779,9 @@ async function metaFor(result, question) {
     parts.push(el("span", { class: "num", text }));
   }
   if (!question && usesFrom($("sparql").value)) parts.push(el("span", { class: "from-note", text: FROM_NOTE }));
-  parts.push(el("span", { class: "num", text: result.stored ? "stored by the Python build" : `computed in your browser in ${fmtMs(result.ms)}` }));
+  parts.push(result.stored
+    ? el("span", { class: "num", text: "stored by the Python build" })
+    : el("span", { class: "num" }, el("span", { class: "computed-words", text: "computed in your browser in " }), fmtMs(result.ms)));
   if (question && result.kind === "select") {
     const mine = await digest(result.vars, result.rows);
     const same = mine === question.expected.sha256 && result.rows.length === question.expected.rows;
@@ -769,13 +825,17 @@ function selectRow(i) {
   if (state.current) history.replaceState(history.state, "", `#${state.current.id}/row=${i + 1}`);
   const row = result.rows[i];
   const tr = document.querySelector(`#table-wrap tbody tr[data-row="${i}"]`);
-  if (tr && window.matchMedia("(max-width: 70rem)").matches) tr.scrollIntoView({ block: "start", behavior: "smooth" });
   const subjects = row.filter((t) => t && t.k === "NamedNode" && t.v.startsWith(`${BASE}id/project/`)).map((t) => t.v);
-  openTrace(graphsOf(row, result.vars), subjects);
+  // Open first, then scroll: opening hides the question rail and pads the page, which moves the row; a scroll
+  // measured before that would leave the row under the table's sticky header.
+  const opened = openTrace(graphsOf(row, result.vars), subjects);
+  if (tr && window.matchMedia("(max-width: 70rem)").matches) tr.scrollIntoView({ block: "start", behavior: "smooth" });
+  return opened;
 }
 
-function closeTrace() {
-  if (/\/row=\d+$/.test(location.hash)) history.replaceState(history.state, "", location.hash.replace(/\/row=\d+$/, ""));
+// keepAddress: on popstate the address is already the one the browser moved to (it may name a new row), so leave it.
+function closeTrace({ keepAddress = false } = {}) {
+  if (!keepAddress && /\/row=\d+$/.test(location.hash)) history.replaceState(history.state, "", location.hash.replace(/\/row=\d+$/, ""));
   $("trace").hidden = true;
   document.querySelector(".layout").classList.remove("tracing");
 }
@@ -1014,11 +1074,17 @@ async function main() {
   });
   $("write-own").addEventListener("click", () => {
     choose("own");
-    reveal();
+    // On a phone the editor heads the answer: bring it to the top of the screen, so Run is in reach.
+    if (matchMedia("(max-width: 40rem)").matches) $("answer").scrollIntoView({ block: "start" });
+    else reveal();
   });
   $("trace-close").addEventListener("click", () => (history.state && history.state.trace ? history.back() : closeTrace()));
   window.addEventListener("popstate", () => {
-    if (!$("trace").hidden && !(history.state && history.state.trace)) closeTrace();
+    if ($("trace").hidden || (history.state && history.state.trace)) return;
+    // Back from the phone's sheet returns to the address of the row that is open: the row goes from it. An
+    // address typed into the tab (another row, another question) is kept for the router, which reads it next.
+    const open = state.current && `#${state.current.id}/row=${state.selected + 1}`;
+    closeTrace({ keepAddress: location.hash !== open });
   });
   $("trace").addEventListener("keydown", (e) => {
     if ((e.key !== "ArrowDown" && e.key !== "ArrowUp") || !state.result || state.selected < 0) return;

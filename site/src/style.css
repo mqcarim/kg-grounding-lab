@@ -394,8 +394,10 @@ td.trace-cell { text-align: right; }
   justify-content: space-between;
   gap: 0.6rem;
   margin: -1.1rem -1.1rem 0;
-  padding: 1.1rem 1.1rem 0.4rem;
+  padding: 1.1rem 1.1rem 0.5rem;
   background: var(--panel);
+  /* a rule under the head: text scrolling beneath it reads as scrolled, not as a stray mark */
+  box-shadow: 0 1px 0 var(--line);
 }
 .close {
   flex: none;
@@ -429,6 +431,9 @@ details[open] > summary::before { transform: rotate(90deg); }
 .check-it p code { font-size: 0.78rem; }
 .check-it code { min-width: 0; font: 0.75rem/1.5 var(--mono); color: var(--ink); overflow-wrap: anywhere; }
 .copy { flex: none; background: transparent; color: var(--accent); border: 1px solid var(--accent); border-radius: 3px; padding: 0.1rem 0.5rem; font: 0.74rem var(--sans); cursor: pointer; }
+.download-line { margin: 0.8rem 0 0; }
+.download { background: transparent; color: var(--accent); border: 1px solid var(--accent); border-radius: 3px; padding: 0.1rem 0.6rem; font: 0.75rem var(--sans); cursor: pointer; }
+@media (pointer: coarse) { .download { min-height: 44px; padding: 0 0.9rem; } }
 .stop { margin-left: 0.75rem; background: transparent; color: var(--accent); border: 1px solid var(--accent); border-radius: 3px; padding: 0.1rem 0.6rem; font: 0.75rem var(--sans); cursor: pointer; }
 .stop:hover { background: var(--accent); color: var(--accent-ink); }
 .sha { font: 0.76rem/1.45 var(--mono); color: var(--ink); }
@@ -550,9 +555,12 @@ details[open] > summary::before { transform: rotate(90deg); }
   .engine-detail { display: none; }
   .site-bar { margin-bottom: 0.5rem; }
 }
-/* A short desktop: the masthead gives way to the answer. */
+/* A short desktop: the masthead gives way to the answer; the lede and the engine line take one line each. */
 @media (max-height: 50rem) and (min-width: 52.01rem) {
   .lede-more { display: none; }
+  .lede, .engine { max-width: 62rem; }
+  #engine-text { font-size: 0.82rem; margin-top: 0.35rem; }
+  .site-bar { margin-bottom: 0.6rem; }
   .masthead { padding: 1.4rem 1.5rem 1rem; }
   h1 { font-size: 2.3rem; }
   .lede { margin: 0.6rem 0 0.8rem; }
@@ -663,6 +671,7 @@ details[open] > summary::before { transform: rotate(90deg); }
 @media (max-width: 52rem) { body.searching .ont-toc { display: none; } }
 /* The ontology and merges pages: the same frame as the explorer, the find box in view as the page scrolls. */
 .ont-body > section.term, .ont-body > h2 { scroll-margin-top: 4.5rem; }
+.missing { margin: 0 0 0.8rem; padding: 0.6rem 0.8rem; border-left: 3px solid var(--accent); background: var(--panel); color: var(--ink); font: 0.92rem/1.5 var(--sans); }
 .ont-body > .find { position: sticky; top: 0; z-index: 2; margin: 0 0 0.6rem; padding: 0.6rem 0; background: var(--bg); border-bottom: 1px solid var(--line); }
 .group-names > summary { display: none; }
 @media (max-width: 40rem) {
@@ -693,8 +702,9 @@ td a.term-link:hover { color: var(--accent); }
 /* Shown only on phones, below; it must come before that block or it hides the button there too. */
 .show-all { display: none; width: 100%; min-height: 44px; margin: 0.2rem 0 0.8rem; background: transparent; border: 1px solid var(--accent); border-radius: var(--radius); color: var(--accent); font: 600 0.9rem var(--sans); cursor: pointer; }
 
-/* Phones: each row is a card, its column names beside its values, so no column hides off the side. */
-@media (max-width: 40rem) {
+/* Phones, and landscape phones up to 48rem wide: each row is a card, its column names beside its values, so no
+   column hides off the side and no column is squeezed to a word a line. */
+@media (max-width: 40rem), (max-width: 48rem) and (max-height: 32rem) {
   #table-wrap { overflow: visible; }
   #table-wrap table, #table-wrap tbody, #table-wrap tr, #table-wrap td { display: block; }
   #table-wrap thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -715,6 +725,7 @@ td a.term-link:hover { color: var(--accent); }
   .lede-invite { display: none; }
   .answer { display: flex; flex-direction: column; }
   .answer .query { order: 1; margin: 1rem 0 0; }
+  .answer.own .query { order: 0; margin: 0 0 1rem; }
   .answer-head h2 { font-size: 1.4rem; }
   .note { font-size: 0.88rem; margin-bottom: 0.7rem; }
   /* The note shows two lines; a tap shows the rest. */
@@ -752,4 +763,40 @@ td a.term-link:hover { color: var(--accent); }
   .question-list button { padding: 0.6rem 0.75rem; font-size: 0.95rem; }
   #table-wrap.collapsed tbody tr:nth-child(n + 26) { display: none; }
   .show-all { display: block; }
+}
+
+/* Short screens: the first screen holds the questions, the answer's title and its first row. */
+@media (max-width: 70rem) and (max-height: 32rem) {
+  .kicker { display: none; }
+  .site-bar { margin-bottom: 0.2rem; }
+  body:has(#theme) .site-bar { padding-right: 8.5rem; }
+  h1 { font-size: 1.3rem; margin: 0.1rem 0 0.3rem; }
+  .engine-bar { margin-top: 0.3rem; }
+  .masthead { padding: 0.5rem 1rem 0.5rem; }
+  .questions { display: flex; align-items: center; gap: 0.6rem; }
+  .question-list { flex: 1 1 0; min-width: 9rem; }
+  .question-list.expanded { flex-basis: 100%; }
+  .questions:has(.question-list.expanded) { flex-wrap: wrap; }
+  .rail-tools { flex: none; }
+  .rail-tools .own { flex: none; width: auto; min-height: 44px; padding: 0 0.9rem; white-space: nowrap; }
+  .rail-all { white-space: nowrap; }
+  .answer-head h2 { font-size: 1.25rem; margin-bottom: 0.2rem; }
+  .note { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; cursor: pointer; margin-bottom: 0.4rem; }
+  .note.open { display: block; }
+  .answer { display: flex; flex-direction: column; }
+  .answer .query { order: 1; margin: 1rem 0 0; }
+  .answer.own .query { order: 0; margin: 0 0 1rem; }
+  .layout, .layout.tracing { padding-top: 0.6rem; }
+}
+/* A small phone held upright: the lede gives way, the note takes one line. */
+@media (max-width: 40rem) and (max-height: 40rem) {
+  .lede { display: none; }
+  h1 { font-size: 1.35rem; margin-bottom: 0.4rem; }
+  .masthead { padding-top: 0.9rem; padding-bottom: 0.7rem; }
+  .layout { padding-top: 0.7rem; }
+  .note { -webkit-line-clamp: 1; margin-bottom: 0.4rem; }
+}
+/* The narrowest phones: the count and the time, without the words, keep the result line to one line. */
+@media (max-width: 22rem) {
+  .computed-words { display: none; }
 }

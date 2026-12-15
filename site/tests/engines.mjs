@@ -88,8 +88,8 @@ async function run(name) {
   report.version = browser.version();
   const context = await browser.newContext(
     phone
-      ? { ...devices["iPhone 15"], colorScheme: "dark", reducedMotion: "reduce" }
-      : { viewport: { width: 1440, height: 900 }, colorScheme: "dark", reducedMotion: "reduce" },
+      ? { ...devices["iPhone 15"], colorScheme: "dark", reducedMotion: "reduce", acceptDownloads: true }
+      : { viewport: { width: 1440, height: 900 }, colorScheme: "dark", reducedMotion: "reduce", acceptDownloads: true },
   );
   const page = await context.newPage();
   const errors = [];
@@ -244,6 +244,20 @@ async function run(name) {
       return c && /^[0-9,]+$/.test(c.textContent) ? c.textContent : null;
     });
     check(/^[0-9,]+$/.test(report.own_query), `a query of one's own answered ${JSON.stringify(report.own_query)}`);
+    // the prefixes the page prints are declared for a query that forgot them, and said so; the query is kept in
+    // the address, and every row comes out as CSV
+    const titles = "SELECT ?title WHERE { ?p a kgl:Project ; dct:title ?title } ORDER BY ?title LIMIT 3";
+    await ask(titles);
+    report.own_prefixes = await until(() => {
+      const note = [...document.querySelectorAll("#result-meta .from-note")].map((n) => n.textContent).find((t) => /Declared for you/.test(t));
+      return note && document.querySelectorAll("#table-wrap tbody tr").length === 3 ? { note, hash: location.hash } : null;
+    });
+    check(/PREFIX kgl:, PREFIX dct:/.test(report.own_prefixes.note), `undeclared prefixes: ${report.own_prefixes.note}`);
+    check(report.own_prefixes.hash === `#own=${encodeURIComponent(titles)}`, `the own query's address is ${report.own_prefixes.hash}`);
+    const [download] = await Promise.all([page.waitForEvent("download"), press(".download")]);
+    const csv = readFileSync(await download.path(), "utf8").split("\r\n");
+    report.csv = { file: download.suggestedFilename(), lines: csv.length, head: csv[0] };
+    check(report.csv.file === "query.csv" && report.csv.head === "title" && report.csv.lines === 5 && csv[4] === "", `the CSV: ${JSON.stringify(report.csv)}`);
     // the theme switch changes the page and is remembered on the next visit
     const before = await js(() => document.documentElement.dataset.theme);
     await press(".theme");

@@ -35,6 +35,9 @@ async function engineAnswer(nquads, sparql) {
 const calls = {
   usesService: (text) => sparql.usesService(text),
   usesFrom: (text) => sparql.usesFrom(text),
+  undeclaredPrefixes: (text) => sparql.undeclaredPrefixes(text),
+  withKnownPrefixes: (text, known) => sparql.withKnownPrefixes(text, known),
+  starOrder: (text, vars) => sparql.starOrder(text, vars),
   queryForm: (text) => sparql.queryForm(text),
   refusal: (text) => sparql.refusal(text),
   quoted: (text) => terms.quoted(text),

@@ -127,6 +127,51 @@ def test_the_from_check_finds_the_clause_and_only_the_clause(js: Bridge, text: s
     assert js("usesFrom", text) is has
 
 
+@pytest.mark.parametrize(
+    ("text", "undeclared"),
+    [
+        ("SELECT * WHERE { ?p a kgl:Project ; dct:title ?t }", ["kgl", "dct"]),
+        ("PREFIX kgl: <http://e.org/> SELECT * { ?p a kgl:Project ; dct:title ?t }", ["dct"]),
+        ('SELECT * { ?s <http://e.org/a> "12:30" ; ?p ?o } # see rdfs:label', []),
+        ("SELECT * { ?s ?p ?o FILTER(?o = xsd:date) } ", ["xsd"]),
+        ('SELECT * { ?s ?p "1"^^xsd:int }', ["xsd"]),
+        ("SELECT * { ?s :local ?o }", [""]),
+        ("SELECT * { ?s foo:bar ?o . ?s foo:baz ?o }", ["foo"]),
+        ("SELECT * { ?s ?p ?o }", []),
+        ("PREFIX a: <http://e.org/> SELECT * { ?s a:x/skos:broader ?o }", ["skos"]),
+    ],
+)
+def test_the_page_finds_each_undeclared_prefix(js: Bridge, text: str, undeclared: list[str]) -> None:
+    assert js("undeclaredPrefixes", text) == undeclared
+
+
+def test_the_page_declares_only_the_prefixes_it_knows(js: Bridge) -> None:
+    known = [["kgl:", "https://e.org/ont#"], ["dct:", "http://purl.org/dc/terms/"]]
+    out = js("withKnownPrefixes", "SELECT * { ?p a kgl:Project ; foo:x ?y }", known)
+    assert out == {
+        "text": "PREFIX kgl: <https://e.org/ont#>\nSELECT * { ?p a kgl:Project ; foo:x ?y }",
+        "added": ["kgl"],
+    }
+    declared = "PREFIX kgl: <https://other.org/> SELECT * { ?p a kgl:Project }"
+    assert js("withKnownPrefixes", declared, known) == {"text": declared, "added": []}
+
+
+@pytest.mark.parametrize(
+    ("text", "vars", "order"),
+    [
+        ("SELECT * WHERE { ?s ?p ?o }", ["o", "p", "s"], ["s", "p", "o"]),
+        ("select distinct * { ?b ?a $c } # ?z", ["a", "b", "c"], ["b", "a", "c"]),
+        ('SELECT * { ?x ?y "?z" BIND(1 AS ?z) }', ["x", "y", "z"], ["x", "y", "z"]),
+        ("SELECT ?o ?s WHERE { ?s ?p ?o }", ["o", "s"], None),
+        ("SELECT * { ?item ?i ?it }", ["i", "it", "item"], ["item", "i", "it"]),
+    ],
+)
+def test_select_star_columns_follow_the_pattern(
+    js: Bridge, text: str, vars: list[str], order: list[str] | None
+) -> None:
+    assert js("starOrder", text, vars) == order
+
+
 @given(text=_SPARQLISH)
 def test_the_from_check_agrees_on_generated_text(js: Bridge, text: str) -> None:
     assert js("usesFrom", text) is serve.uses_from(text)

@@ -46,3 +46,27 @@ if (matchMedia("(max-width: 40rem)").matches) {
   const named = decodeURIComponent(location.hash.slice(1));
   for (const d of document.querySelectorAll("details.group-names")) d.open = d.closest("section").id === named;
 }
+
+// An address that names nothing on this page (ont/#NoSuchTerm, er/#gone) says so, instead of opening the top of
+// the page without a word.
+const body = document.querySelector(".ont-body");
+if (body) {
+  const note = document.createElement("p");
+  note.className = "missing";
+  note.setAttribute("role", "status");
+  note.hidden = true;
+  body.prepend(note);
+  const check = () => {
+    let id = "";
+    try {
+      id = decodeURIComponent(location.hash.slice(1));
+    } catch {
+      id = location.hash.slice(1);
+    }
+    const gone = id !== "" && !document.getElementById(id);
+    note.hidden = !gone;
+    note.textContent = gone ? `Nothing on this page is named “${id}”. The find box below searches every name.` : "";
+  };
+  check();
+  addEventListener("hashchange", check);
+}

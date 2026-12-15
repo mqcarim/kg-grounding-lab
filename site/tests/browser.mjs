@@ -433,6 +433,40 @@ try {
     await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
   }
 
+  // short screens: the first card's source line (or a landscape table's first row) is on the first screen
+  if (phone) {
+    report.short_screens = {};
+    for (const [width, height] of [[320, 568], [640, 360], [667, 375], [844, 390]]) {
+      await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 2, mobile: true });
+      await js(`document.querySelector('.question-list button[data-id="${first}"]').click()`);
+      await until("document.querySelector('.badge') && document.querySelector('#table-wrap tbody tr')");
+      await js("window.scrollTo(0, 0)");
+      await sleep(150);
+      const m = await js("(() => { const c = document.querySelector('#table-wrap tbody td.trace-cell').getBoundingClientRect(); const tr = document.querySelector('#table-wrap tbody tr').getBoundingClientRect(); return { row: Math.round(tr.top), source: Math.round(c.top), source_end: Math.round(c.bottom), wide: document.documentElement.scrollWidth - document.documentElement.clientWidth } })()");
+      report.short_screens[`${width}x${height}`] = m;
+      // a card's source line heads it; in a table the source is a cell of the first line, so the row's top counts
+      check(m.source < height - 12 && m.wide <= 0, `at ${width}x${height} the first row's source line is not on the first screen: ${JSON.stringify(m)}`);
+    }
+    await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 3, mobile: true });
+  } else {
+    // a small laptop and a tablet: a chosen row is scrolled to the top, clear of the table's sticky header
+    report.under_header = {};
+    for (const [width, height] of [[1024, 768], [820, 1180]]) {
+      await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
+      await js(`document.querySelector('.question-list button[data-id="${first}"]').click()`);
+      await until("document.querySelector('.badge') && document.querySelector('#table-wrap tbody tr')");
+      await js("document.querySelectorAll('#table-wrap tbody tr')[3].click()");
+      await until("!document.getElementById('trace').hidden");
+      await sleep(900); // the scroll is smooth
+      const m = await js("(() => ({ row: Math.round(document.querySelector('#table-wrap tbody tr.selected').getBoundingClientRect().top), head: Math.round(document.querySelector('#table-wrap thead th').getBoundingClientRect().bottom) }))()");
+      report.under_header[`${width}x${height}`] = m;
+      check(m.row >= m.head - 1, `at ${width}x${height} the chosen row is under the sticky header: ${JSON.stringify(m)}`);
+      await js("document.getElementById('trace-close').click()");
+      await until("document.getElementById('trace').hidden");
+    }
+    await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+  }
+
   // the user's own queries: ASK, CONSTRUCT, and a row from a derived graph
   const own = async (text, ready) => {
     await js(`(() => { const t = document.getElementById('sparql'); t.value = ${JSON.stringify(text)}; document.getElementById('run').click(); })()`);
@@ -536,6 +570,12 @@ try {
   await sleep(600); // a phone scrolls the row in smoothly
   Object.assign(report.row_address.far, await js("(() => { const r = document.querySelector('#table-wrap tbody tr.selected').getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom) } })()"));
   check(report.row_address.far.row === "39" && report.row_address.far.shown && report.row_address.far.bottom > 0 && report.row_address.far.top < report.row_address.far.height, `row 40's address: ${JSON.stringify(report.row_address.far)}`);
+  // the address of another row, typed into this tab while a trace is open: the browser fires popstate first,
+  // which must not strip the row from the new address before the router reads it
+  await js(`location.hash = "#${first}/row=3"`);
+  report.row_address.typed = await until(`(() => { const tr = document.querySelector('#table-wrap tbody tr.selected');
+    return tr && tr.dataset.row === "2" && !document.getElementById('trace').hidden ? location.hash : null })()`, 20000).catch(() => null);
+  check(report.row_address.typed === `#${first}/row=3`, `a row address typed into an open tab gave ${report.row_address.typed}`);
   await js("document.getElementById('trace-close').click()");
   await until("document.getElementById('trace').hidden && !(history.state && history.state.trace)", 5000);
   await js(`location.hash = "#${first}/row=9999"`);
@@ -547,6 +587,17 @@ try {
   // "Write your own" opens the query box; picking a question closes it again, so the rows come first
   await js("document.getElementById('write-own').click()");
   await until("document.getElementById('query-box').open");
+  if (phone) {
+    // on a phone the editor heads the answer and is on the screen, and a failed query says so where it is seen
+    await sleep(400);
+    report.own_phone = await js("(() => { const t = document.getElementById('sparql').getBoundingClientRect(); return { editor: Math.round(t.top), height: innerHeight, before: document.getElementById('query-box').compareDocumentPosition(document.getElementById('table-wrap')) & 4 ? 'query first' : 'rows first' } })()");
+    check(report.own_phone.editor >= 0 && report.own_phone.editor < report.own_phone.height - 100 && report.own_phone.before === "query first", `own query on a phone: ${JSON.stringify(report.own_phone)}`);
+    await js(`(() => { const t = document.getElementById('sparql'); t.value = "SELECT * WHERE { ?s ?p }"; document.getElementById('run').click(); })()`);
+    report.own_phone.failure = await until("(() => { const f = document.querySelector('#table-wrap .failed'); if (!f) return null; const r = f.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom) } })()", 10000);
+    await sleep(300);
+    Object.assign(report.own_phone.failure, await js("(() => { const r = document.querySelector('#table-wrap .failed').getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom) } })()"));
+    check(report.own_phone.failure.top >= 0 && report.own_phone.failure.top < report.own_phone.height, `a failed query on a phone is off the screen: ${JSON.stringify(report.own_phone.failure)}`);
+  }
   await js(`document.querySelector('.question-list button[data-id="${first}"]').click()`);
   await until("document.querySelector('.badge')");
   check(!(await js("document.getElementById('query-box').open")), "the query box stayed open after a question was picked");
