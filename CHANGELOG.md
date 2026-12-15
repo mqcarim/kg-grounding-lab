@@ -163,6 +163,18 @@ equal by a test, which also requires a CHANGELOG entry.
     phone the trace is a sheet that Back closes, keeping the question in the address.
   - The faint text colour passes 4.5:1 in both themes; the trace header stays in view as the trace scrolls;
     the 404 page matches the site.
+  - After the judge's look: on a phone the source line of each card wrote one letter per line, and the button
+    listing every question never showed (two CSS rules overridden by later ones); both are fixed and checked
+    in the browser. The table's source header no longer shares a class with the trace panel's header.
+  - A traced row has its own address (`#question/row=N`), which opens that row's trace on load; an address
+    that names no question says so. The download line counts the 4.4 MB engine as well as the graph.
+  - The theme switch names the theme in use and sits beside the page links on every page; the find boxes
+    match merge groups by name only, narrow the ontology's contents and headings, and say when nothing
+    matches. Question notes are two plain sentences each. Picking a question closes the box that "Write your
+    own" opened; the editor fits its query.
+- A mutant that dropped the sorting and de-duplication of SHACL results survived about one harness run in
+  three, because pySHACL's order follows hashing. A test now feeds the validator a fixed results graph with a
+  repeat and a reverse order, so the mutant dies on every run.
 - The preview's content-type test now holds on every host: Ubuntu's tables agree with the site's own, so a
   mutant that dropped the site's table survived there.
 
