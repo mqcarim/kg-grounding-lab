@@ -423,6 +423,70 @@ from the build would not show which side was wrong.
 
 ---
 
+## D-012 The gold labels come from two AI models, not from the owner. *Approved 2026-12-15. A post-hoc change to D-007 and D-010, made after their design was fixed and the sample drawn.*
+
+**What changed.** D-007 and D-010 planned for the owner to label the gold sample by hand. The owner chose
+instead to use AI labels as the answer key. The owner had labelled three pairs in the offline tool before that
+choice; they are not used. Nothing else in D-010 changed: the frame, the strata, the frozen predictions, the
+threshold, the weights, the intervals and the top-up rule are as fixed there, and so is the labelling guide
+(version 2).
+
+**The raters.** Two models labelled every pair shown, each in a fresh session given only the guide and the
+pairs to label: no score, no design file, no prediction and no other rater's answers. Round 1 is Claude Sonnet
+5.5 (`claude-sonnet-5-5`); round 2 is Claude Opus 5.5 (`claude-opus-5-5`). Each could look up facts about an
+organisation, as the guide allows. Round 1 also read the docstring of `er.py` that states the cluster rules (no
+score in it). Both rounds are committed as they were written (`data/er/gold/ai-round-1.jsonl`,
+`ai-round-2.jsonl`), with each label's confidence and reason.
+
+**The answer key** (`labels.jsonl`), by a rule fixed before any score was computed: where the two rounds agree,
+their label; where they differ, *unsure*. D-010 leaves unsure pairs out of the estimate and reports the scores
+again with them counted as same, then as different.
+
+**Agreement.** The rounds agree on 355 of the 360 distinct pairs (Cohen's kappa 0.97): 221 of the first 225 and
+134 of the 135 added by the top-up. Each model gave every one of the 30 repeated pairs, shown again with its
+sides swapped, the same label both times (intra-rater kappa 1.0). The five disagreements are hard cases
+the guide does not settle: a division and its ministry (Pakistan), a ministry renamed several times (Uganda), a
+planning department with no province, a roads ministry and the ministry of infrastructure (Rwanda), and a fund
+line tied to IBRD or to IDA.
+
+**The top-up.** The first 225 pairs held 75 *same* labels, short of D-007's 100. As D-010 requires, `kglab er
+--topup` drew 20 more pairs per stratum with the next seed (135 in all, as two strata had fewer left), and both
+models labelled them the same way. The key now holds 120 same, 233 different and 7 unsure pairs, and no further
+top-up is due.
+
+**Results** (`data/er/gold/evaluation.json`; headline without the exact-name stratum, as D-010 fixed):
+
+| | Precision | Recall | F1 |
+|---|---|---|---|
+| Headline (exact names left out) | 1.000 | 0.227 (95% interval 0.151 to 0.372) | 0.370 (0.262 to 0.542) |
+| All strata | 1.000 | 0.531 (0.419 to 0.684) | 0.694 (0.591 to 0.812) |
+| Scored strata only (recall given blocking) | 1.000 | 0.627 (0.488 to 0.849) | 0.771 (0.656 to 0.918) |
+
+- No pair the resolver merges was labelled different. Over all strata, with unsure pairs counted as different,
+  precision is 0.993 and recall 0.533; counted as same, 1.000 and 0.523.
+- Recall is low because the resolver is cautious: 25 of the 55 pairs scored just below the threshold are the same
+  organisation, and so are 5 of 60 drawn from the 2,250 pairs scored far below it, which stand for about 190.
+- The cannot-link rule was wrong once in 40 pairs: "Department of Tourism-Sikkim State", an Indian state body,
+  is named on regional projects in Nepal and in Bangladesh. The rule takes a body's country from its projects.
+- The rule-of-three recall floor is 0.017, because the 67,632 never-scored pairs that share a word are covered by
+  40 labels.
+
+**Added after the first scores (descriptive only).** With no false merge to resample, the bootstrap interval for
+precision is 1.000 to 1.000, which says nothing. `er_eval.precision_floor` gives a lower bound by the rule of
+three, as D-010 does for recall: in each stratum where no false merge was seen among its *k* merged pairs, up to
+3 of them (or all *k*, if fewer) may be wrong, scaled to the frame. Headline precision is at least 0.893 by
+that bound. No acceptance criterion changes.
+
+**Limits.**
+- *Not hand-checked.* The page and the README say the pairs were labelled by two AI models, not by hand.
+- *One model family.* Both raters are Claude models and may share blind spots; their agreement measures
+  consistency, not correctness. A third rater from another family is planned (a labelling pack is prepared
+  locally for the owner). Its labels will be reported beside these, not used to change this key.
+- *The owner's three labels.* Of the three pairs the owner labelled before this decision, the owner and both
+  models differed on one: a name that lists two bodies, which the guide's rule 4 calls different from either.
+- D-007's rule that the question-answering gold for the KG arm comes from hand-verified links is not changed by
+  this decision.
+
 ## Proposed for the owner's decision (Phase 3 pre-registration)
 
 The figures below are the reviewer's original proposals. [EVAL_DESIGN.md](EVAL_DESIGN.md) develops them and

@@ -1,7 +1,8 @@
 # Labelling guide: are these two names the same organisation?
 
-Guide version 2. For the owner, who labels the organisation entity-resolution gold set (decisions D-007 and
-D-010). **Read it once in full before the first pair**, and keep it open while labelling.
+Guide version 2. For whoever labels the organisation entity-resolution gold set (decisions D-007 and D-010).
+It was written for the owner; the gold set was in the end labelled by two AI models that followed it as
+written, each blind to the other and to every score (D-012). **Read it once in full before the first pair**, and keep it open while labelling.
 
 ## 1. What you are doing, and why
 

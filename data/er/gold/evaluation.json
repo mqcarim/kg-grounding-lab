@@ -1,0 +1,200 @@
+{
+  "all_strata": {
+    "ci95": {
+      "f1": [
+        0.5907663977331741,
+        0.8123992522311159
+      ],
+      "precision": [
+        1.0,
+        1.0
+      ],
+      "recall": [
+        0.4192111206991484,
+        0.684067649635073
+      ]
+    },
+    "f1": 0.6935620086570294,
+    "fn": 316.00381384581885,
+    "fp": 0.0,
+    "precision": 1.0,
+    "precision_floor_rule_of_three": 0.9203679249549588,
+    "recall": 0.5308801590683022,
+    "recall_floor_rule_of_three": 0.062235565505115706,
+    "tp": 357.6061814556331
+  },
+  "by_stratum": {
+    "exact-name": {
+      "drawn": 40,
+      "frame": 265,
+      "labelled": 40,
+      "same": 40
+    },
+    "unscored-cannot-link": {
+      "drawn": 40,
+      "frame": 1052,
+      "labelled": 40,
+      "same": 1
+    },
+    "unscored-other": {
+      "drawn": 40,
+      "frame": 67632,
+      "labelled": 40,
+      "same": 0
+    },
+    "unscored-similar": {
+      "drawn": 60,
+      "frame": 344,
+      "labelled": 60,
+      "same": 13
+    },
+    "w-5..0": {
+      "drawn": 55,
+      "frame": 55,
+      "labelled": 55,
+      "same": 25
+    },
+    "w0..t": {
+      "drawn": 5,
+      "frame": 5,
+      "labelled": 5,
+      "same": 2
+    },
+    "w<-5": {
+      "drawn": 60,
+      "frame": 2250,
+      "labelled": 60,
+      "same": 5
+    },
+    "wt..10": {
+      "drawn": 60,
+      "frame": 154,
+      "labelled": 60,
+      "same": 34
+    }
+  },
+  "headline_without_exact_names": {
+    "ci95": {
+      "f1": [
+        0.2619734689186083,
+        0.5418842368689984
+      ],
+      "precision": [
+        1.0,
+        1.0
+      ],
+      "recall": [
+        0.15073041995257097,
+        0.3716332067526753
+      ]
+    },
+    "f1": 0.36952590818119113,
+    "fn": 316.00381384581885,
+    "fp": 0.0,
+    "precision": 1.0,
+    "precision_floor_rule_of_three": 0.8932613984978314,
+    "recall": 0.22663709287706715,
+    "recall_floor_rule_of_three": 0.016895824224918216,
+    "tp": 92.60618145563315
+  },
+  "intra_rater": {
+    "kappa": 1.0,
+    "repeats": 30
+  },
+  "labels": {
+    "different": 233,
+    "same": 120,
+    "unsure": 7
+  },
+  "pairs_drawn": 360,
+  "pairs_labelled": 360,
+  "pr_curve": [
+    {
+      "match_weight": -5.0,
+      "precision": 0.7989698267757617,
+      "recall": 0.5681426191639601
+    },
+    {
+      "match_weight": -2.5,
+      "precision": 0.830653834798484,
+      "recall": 0.5441280251094346
+    },
+    {
+      "match_weight": 0.0,
+      "precision": 0.8390230252638311,
+      "recall": 0.5281182957397509
+    },
+    {
+      "match_weight": 2.5,
+      "precision": 0.8442619635128028,
+      "recall": 0.5251492186566459
+    },
+    {
+      "match_weight": 4.247927513443584,
+      "precision": 0.8442619635128028,
+      "recall": 0.5251492186566459
+    },
+    {
+      "match_weight": 6.0,
+      "precision": 1.0,
+      "recall": 0.498024938185568
+    },
+    {
+      "match_weight": 8.0,
+      "precision": 1.0,
+      "recall": 0.49027514376526005
+    },
+    {
+      "match_weight": 10.0,
+      "precision": 1.0,
+      "recall": 0.39340271351141065
+    },
+    {
+      "match_weight": 12.0,
+      "precision": 1.0,
+      "recall": 0.39340271351141065
+    }
+  ],
+  "sample_id": "er-gold-20261214",
+  "scored_strata_only": {
+    "ci95": {
+      "f1": [
+        0.6562287358342238,
+        0.9180842711332111
+      ],
+      "precision": [
+        1.0,
+        1.0
+      ],
+      "recall": [
+        0.4883485406585293,
+        0.8485728108369617
+      ]
+    },
+    "f1": 0.7708585374572607,
+    "fn": 212.6003655699568,
+    "fp": 0.0,
+    "precision": 1.0,
+    "precision_floor_rule_of_three": 0.9203679249549588,
+    "recall": 0.6271520089010558,
+    "recall_floor_rule_of_three": 0.06337606183867976,
+    "tp": 357.6061814556331
+  },
+  "topup_due": false,
+  "unsure_as_different": {
+    "f1": 0.693462438263582,
+    "fn": 311.9,
+    "fp": 2.566666666666667,
+    "precision": 0.9928358764421288,
+    "recall": 0.5328040742959856,
+    "tp": 355.7
+  },
+  "unsure_as_same": {
+    "f1": 0.6864003576332344,
+    "fn": 327.3666666666667,
+    "fp": 0.0,
+    "precision": 1.0,
+    "recall": 0.5225339102532938,
+    "tp": 358.26666666666665
+  }
+}
