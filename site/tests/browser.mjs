@@ -603,6 +603,10 @@ try {
   check(report.merges.groups >= 50 && /^Proposals, not facts/.test(report.merges.banner), `merges page: ${JSON.stringify(report.merges)}`);
   check(report.merges.wide <= 0, `the merges page is ${report.merges.wide}px wider than the screen`);
   report.frame.merges = await js(navLeft);
+  report.merges.layout = await js(`(() => { window.scrollTo(0, 2500); const f = document.getElementById('find').getBoundingClientRect().top;
+    const out = { height: document.documentElement.scrollHeight, find_top: Math.round(f) }; window.scrollTo(0, 0); return out })()`);
+  check(report.merges.layout.find_top >= 0 && report.merges.layout.find_top < 80, `the merges find box scrolls away: ${JSON.stringify(report.merges.layout)}`);
+  if (phone) check(report.merges.layout.height < 20000, `the merges page is ${report.merges.layout.height}px tall on a phone`);
   check(report.frame.ontology === report.frame.explorer && report.frame.merges === report.frame.explorer, `the page links move between pages: ${JSON.stringify(report.frame)}`);
   report.merges.top = await js(`(() => { const k = document.querySelector('.kicker'); const rg = document.createRange(); rg.selectNodeContents(k);
     const t = document.getElementById('theme').getBoundingClientRect(); const w = rg.getBoundingClientRect();
