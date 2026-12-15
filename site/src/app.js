@@ -205,6 +205,7 @@ function renderTable(result) {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         selectRow(i);
+        $("trace-close").focus({ preventScroll: true });
       } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
         e.preventDefault();
         const next = body.querySelector(`tr[data-row="${i + (e.key === "ArrowDown" ? 1 : -1)}"]`);
@@ -265,7 +266,9 @@ function renderQuestions() {
   );
   list.addEventListener("click", (e) => {
     const b = e.target.closest("button[data-id]");
-    if (b) choose(b.dataset.id);
+    if (!b) return;
+    choose(b.dataset.id);
+    reveal();
   });
   // On a phone the questions scroll sideways: fade the right edge while more lies past it.
   const cue = () => list.classList.toggle("more-right", list.scrollLeft + list.clientWidth < list.scrollWidth - 4);
@@ -284,6 +287,15 @@ function preview(hash) {
   $("answer-note").textContent = q.note;
   $("sparql").value = q.sparql;
   $("result-meta").replaceChildren(el("span", { class: "running", text: "The answer appears when the graph has loaded…" }));
+}
+
+// After a pick, bring the answer into view when it is off the screen: on a landscape phone the rail is taller
+// than the screen, and the answer would change out of sight.
+function reveal() {
+  const top = $("answer").getBoundingClientRect().top;
+  if (top >= 0 && top < innerHeight - 120) return;
+  const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  $("answer").scrollIntoView({ block: "start", behavior: smooth ? "smooth" : "auto" });
 }
 
 function choose(id, { push = true } = {}) {
@@ -430,7 +442,7 @@ async function metaFor(result, question) {
     const m = document.querySelector(`[data-meta="${question.id}"]`);
     if (m) m.classList.toggle("ok", same);
   } else if (result.kind !== "ask") {
-    parts.push(el("span", { class: "badge plain", text: "Not one of the stored questions: nothing to compare with" }));
+    parts.push(el("span", { class: "badge plain", text: "No stored answer to compare with" }));
   }
   return parts;
 }
@@ -531,7 +543,7 @@ function sourceCard(p) {
       el("dt", { text: "Licence" }),
       el("dd", {}, el("a", { class: "licence", href: p.licence, rel: "noopener noreferrer", target: "_blank" }, lic)),
       el("dt", { text: "SHA-256" }),
-      el("dd", { class: "sha", text: p.sha }),
+      el("dd", { class: "sha hash", text: p.sha }),
       el("dt", { text: "Size" }),
       el("dd", { class: "num", text: fmtBytes(Number(p.bytes)) }),
       el("dt", { text: "Retrieved" }),
@@ -595,10 +607,16 @@ async function main() {
       $("run").click();
     }
   });
-  $("own").addEventListener("click", () => choose("own"));
+  $("write-own").addEventListener("click", () => {
+    choose("own");
+    reveal();
+  });
   $("trace-close").addEventListener("click", closeTrace);
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeTrace();
+    if (e.key !== "Escape" || $("trace").hidden) return;
+    const back = $("trace").contains(document.activeElement);
+    closeTrace();
+    if (back) document.querySelector(`#table-wrap tbody tr[data-row="${state.selected}"]`)?.focus();
   });
 
   const engine = $("engine");

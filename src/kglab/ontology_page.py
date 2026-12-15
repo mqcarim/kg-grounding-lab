@@ -162,7 +162,8 @@ def render(store: ox.Store, *, quads: int) -> str:
 <header class="masthead">
   <div class="mast-inner">
     <p class="kicker"><a href="../">kg-grounding-lab<span class="kicker-sub">
-      · graph explorer</span></a> · ontology</p>
+      · graph explorer</span></a>
+      <span class="kicker-tail">· ontology</span></p>
     <h1>{html.escape(title)}</h1>
     <p class="lede">{html.escape(description)}</p>
     <p class="ont-meta"><code>{ONTOLOGY_IRI}</code> · version {html.escape(version)} · {len(terms)} terms ·

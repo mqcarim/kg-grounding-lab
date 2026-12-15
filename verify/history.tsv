@@ -133,3 +133,9 @@ ts	id	event	commit	hash	note	result
 2026-12-14T23:50:42Z	site-live	run	15f7fb0	674917840e3ac145	exit 0, 6.1 s	holds
 2026-12-14T23:50:52Z	site-traceable	sync	15f7fb0	809c94d9119d9023	question notes reworded (active voice); SPARQL bodies unchanged, digests unchanged. Check passes.	holds
 2026-12-14T23:50:52Z	site-live	sync	15f7fb0	674917840e3ac145	browser.mjs reads the DevTools port from Chrome's stderr line or DevToolsActivePort, waits 30 s, and prints Chrome's stderr if it never opens (CI cold start failed at 10 s). Check passes.	holds
+2026-12-15T00:01:25Z	site-live	run	2450ccd	326ef0e5145bde60	exit 0, 7 s	holds
+2026-12-15T00:01:33Z	site-iris	run	2450ccd	a619d0ac020003af	exit 0, 2.7 s	holds
+2026-12-15T00:01:36Z	site-merges	run	2450ccd	fb0ef5f2bcba95c7	exit 0, 2.2 s	holds
+2026-12-15T00:01:43Z	site-live	sync	2450ccd	326ef0e5145bde60	browser.mjs gains: Enter on a row moves focus into the trace, Escape returns it to the row; landscape 844x390 pick near the rail's end must bring the answer into view. Shown to fail: with reveal() disabled via --overlay, 'landscape: after a pick the answer starts at -285px, out of view'. Passes with the fix (answer at 0).	holds
+2026-12-15T00:01:43Z	site-iris	sync	2450ccd	a619d0ac020003af	app.js: reveal() after a user pick, button id own -> write-own (the #own route no longer anchors to it), keyboard focus to trace and back, SHA dd class hash, pill text shortened. IRI links and router unchanged; check passes.	holds
+2026-12-15T00:01:44Z	site-merges	sync	2450ccd	fb0ef5f2bcba95c7	er_page.py: kicker tail wrapped in span.kicker-tail (nowrap); groups, banner, table unchanged. Check passes.	holds

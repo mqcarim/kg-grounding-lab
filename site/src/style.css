@@ -102,6 +102,7 @@ a:hover { text-decoration-thickness: 2px; }
   color: var(--mute);
 }
 .kicker a { color: var(--accent); text-decoration: none; }
+.kicker-tail { white-space: nowrap; }
 
 h1 {
   margin: 0;
@@ -268,6 +269,7 @@ h1 em { font-style: italic; color: var(--accent); }
 .primary:disabled { opacity: 0.5; cursor: wait; }
 .refusal { color: var(--oxblood-ink); font-size: 0.88rem; }
 .refusal:not(:empty) { background: var(--oxblood); padding: 0.35rem 0.6rem; border-radius: var(--radius); }
+.query-actions { flex-wrap: wrap; }
 
 .result-meta {
   display: flex;
@@ -324,7 +326,8 @@ td.num { text-align: right; white-space: nowrap; }
 td.iri { font: 0.8rem var(--mono); color: var(--mute); overflow-wrap: anywhere; min-width: 12rem; }
 td.id { font: 0.8rem var(--mono); color: var(--mute); white-space: nowrap; }
 td.unbound { color: var(--faint); }
-tbody tr { cursor: pointer; scroll-margin-top: 2.6rem; }  /* clear of the sticky header */
+tbody tr { cursor: pointer; scroll-margin-top: 2.6rem; }
+tbody tr:focus-visible { outline-offset: -2px; border-radius: 0; }  /* clear of the sticky header */
 tbody tr:hover { background: var(--row-hover); }
 tbody tr[aria-selected="true"] { background: var(--row-hover); box-shadow: inset 3px 0 0 var(--accent); }
 td .lang { margin-left: 0.3rem; font: 0.75rem var(--mono); color: var(--faint); }
@@ -383,6 +386,8 @@ td.trace-cell { text-align: right; }
 .source dt { color: var(--faint); }
 .source dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 .sha { font: 0.76rem/1.45 var(--mono); color: var(--ink); }
+/* A SHA-256 always breaks into two rows of 32, at every width; a copy is still one string. */
+.sha.hash { max-width: 32ch; word-break: break-all; }
 .licence { display: inline-block; padding: 0.05rem 0.45rem; border: 1px solid var(--accent); border-radius: 3px; text-decoration: none; }
 .facts { margin-top: 1rem; }
 .facts h4 { margin: 0 0 0.4rem; font: 600 0.75rem var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); }
@@ -450,7 +455,9 @@ td.trace-cell { text-align: right; }
 @media (max-width: 52rem) {
   .layout, .layout.tracing { grid-template-columns: 1fr; padding: 1rem; }
   .masthead { padding: 2.2rem 1rem 1.2rem; }
-  .kicker { padding-right: 6rem; line-height: 1.4; }
+  .kicker { line-height: 1.4; }
+  body:has(#theme) .kicker { padding-right: 6rem; }
+  .refusal:not(:empty) { flex-basis: 100%; }
   /* The row of questions scrolls sideways; the fade says there is more. */
   .question-list.more-right { mask-image: linear-gradient(to right, #000 calc(100% - 4rem), transparent); }
   .question-list { grid-auto-flow: column; grid-auto-columns: 78%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 0.4rem; }
@@ -466,11 +473,17 @@ td.trace-cell { text-align: right; }
 
 @media (max-width: 32rem) {
   .kicker-sub { display: none; }
+  .kicker { letter-spacing: 0.1em; }
+}
+
+/* A short screen: the editor gives room to the answer. */
+@media (max-height: 45rem) {
+  .query textarea { min-height: 9rem; }
 }
 
 @media (pointer: coarse) {
   #run, .own, details > summary { min-height: 44px; }
-  .theme { min-height: 44px; top: 0.9rem; }
+  .theme::after { content: ""; position: absolute; inset: -8px -4px; }
   summary .hint { display: none; }
   .close { min-width: 44px; min-height: 44px; }
   .licence { position: relative; }

@@ -294,6 +294,25 @@ try {
   check((await js("document.activeElement.dataset.row")) === "1", "ArrowUp did not move back a row");
   await key("Enter", "Enter");
   await until("document.querySelector('#table-wrap tbody tr[data-row=\"1\"][aria-selected=\"true\"]') && !document.getElementById('trace').hidden", 5000);
+  // focus goes into the trace it opened, and Escape brings it back to the row
+  check((await js("document.activeElement.id")) === "trace-close", "Enter on a row did not move focus into the trace");
+  await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+  await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape" });
+  check(await js("document.getElementById('trace').hidden"), "Escape did not close the trace");
+  check((await js("document.activeElement.dataset.row")) === "1", "Escape did not return focus to the row");
+
+  // a landscape phone: the rail is taller than the screen, so a pick near its end must bring the answer into view
+  await send("Emulation.setDeviceMetricsOverride", { width: 844, height: 390, deviceScaleFactor: 3, mobile: true });
+  const last = await js("[...document.querySelectorAll('.question-list button')].at(-1).dataset.id");
+  await js("(() => { const b = [...document.querySelectorAll('.question-list button')].at(-1); b.scrollIntoView({ block: 'end' }); b.click(); })()");
+  await until(`location.hash === '#${last}' && document.querySelector('.badge')`);
+  await until("Math.abs(document.getElementById('answer').getBoundingClientRect().top) < 2", 5000).catch(() => {});
+  const answerTop = await js("document.getElementById('answer').getBoundingClientRect().top");
+  check(answerTop >= -1 && answerTop < 390 - 120, `landscape: after a pick the answer starts at ${Math.round(answerTop)}px, out of view`);
+  report.landscape = { answer_top: Math.round(answerTop) };
+  await send("Emulation.setDeviceMetricsOverride", phone
+    ? { width: 390, height: 844, deviceScaleFactor: 3, mobile: true }
+    : { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
 
   // the user's own queries: ASK, CONSTRUCT, and a row from a derived graph
   const own = async (text, ready) => {
@@ -386,7 +405,7 @@ try {
   report.stored.trace = await until("(() => { const s = document.querySelector('#trace-body .sha'); return s && s.textContent })()", 10000);
   check(/^[0-9a-f]{64}$/.test(report.stored.trace), `the stored mode's trace shows no SHA-256: ${report.stored.trace}`);
   await shot(`${report.profile}-stored`);
-  await js("document.getElementById('own').click()");
+  await js("document.getElementById('write-own').click()");
   await js("document.getElementById('run').click()");
   report.stored.own = await until("(() => { const p = document.querySelector('#table-wrap .empty'); return p && p.textContent })()", 10000);
   check(/need the query engine/.test(report.stored.own), `the stored mode's own query: ${report.stored.own}`);
