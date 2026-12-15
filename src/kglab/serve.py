@@ -45,7 +45,8 @@ class QueryError(ValueError):
 # IRIREF character class is the grammar's, so a match never spans whitespace, "{" or "}": it can never hide
 # a SERVICE clause, which needs a group graph pattern after the keyword.
 _NOT_CODE = re.compile(
-    r"'''(?:[^'\\]|\\.|'(?!''))*'''"
+    r"\\[_~.\-!$&'()*+,;=/?#@%]"  # an escape in a prefixed name (PN_LOCAL_ESC): \' there opens no string
+    r"|'''(?:[^'\\]|\\.|'(?!''))*'''"
     r'|"""(?:[^"\\]|\\.|"(?!""))*"""'
     r"|'(?:[^'\\\n\r]|\\.)*'"
     r'|"(?:[^"\\\n\r]|\\.)*"'

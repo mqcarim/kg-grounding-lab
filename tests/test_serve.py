@@ -31,6 +31,10 @@ FEDERATED = [
     + U
     + "0022 AS ?y) }",
     "ASK { FILTER(?a<1) SERVICE <http://example.org/sparql> { } }",
+    # an escaped quote in a prefixed name (PN_LOCAL_ESC) opens no string: found by review, round 2
+    "PREFIX ex: <http://example.org/> SELECT * WHERE { OPTIONAL { ?s ?p ex:a" + BS + "' }"
+    " SERVICE SILENT <http://example.org/sparql> { ?a ?b ?c } FILTER(BOUND(?s) || 'x' = 'x') } LIMIT 3",
+    "PREFIX ex: <http://e/> SELECT * { ?s ex:p" + BS + "' ex:q" + BS + "' . SERVICE <http://e/q> {} }",
 ]
 
 LOCAL = [
@@ -72,6 +76,7 @@ _TOKEN = st.one_of(
     st.from_regex(r"<http://example\.org/[a-z]{0,6}>", fullmatch=True),
     st.from_regex(r"#[a-zA-Z <>{}'\"]{0,10}\n", fullmatch=True),
     st.from_regex(r"[?$][a-zA-Z]{1,6}", fullmatch=True),
+    st.from_regex(r"ex:[a-z]{0,3}\\[_~.!$&'()*+,;=/?#@%-][a-z]{0,3}", fullmatch=True),  # local-name escapes
     st.sampled_from(["{", "}", ".", "(", ")", "<", ">", "=", " ", "\n", "FILTER", "a", "1"]),
 )
 _KEYWORD = st.tuples(*(st.sampled_from([c, c.upper()]) for c in "service")).map("".join)

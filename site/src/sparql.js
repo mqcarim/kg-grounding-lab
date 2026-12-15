@@ -5,9 +5,11 @@
 // the browser runs "SERVICE SILENT <x> { ... }" as an empty match and returns a row, an answer that would look
 // real; refusing the keyword outright means a federated query never produces anything.
 
-// Everything that is not SPARQL code: string literals (long forms first), IRI references and comments.
+// Everything that is not SPARQL code: escapes in prefixed names (PN_LOCAL_ESC, so ex:a\' opens no string),
+// string literals (long forms first), IRI references and comments.
 const NOT_CODE = new RegExp(
   [
+    String.raw`\\[_~.\-!$&'()*+,;=/?#@%]`,
     String.raw`'''(?:[^'\\]|\\[\s\S]|'(?!''))*'''`,
     String.raw`"""(?:[^"\\]|\\[\s\S]|"(?!""))*"""`,
     String.raw`'(?:[^'\\\n\r]|\\[\s\S])*'`,
