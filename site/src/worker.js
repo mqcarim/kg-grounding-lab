@@ -37,8 +37,11 @@ async function fetchBytes(url, phase) {
   return gz;
 }
 
+let engineBytes = 0; // the engine's download, for the line that says what the page fetched
 async function compileEngine(url) {
-  return WebAssembly.compile(await fetchBytes(url, "engine"));
+  const bytes = await fetchBytes(url, "engine");
+  engineBytes = bytes.byteLength;
+  return WebAssembly.compile(bytes);
 }
 
 async function open({ graph, sha256, module, gz }) {
@@ -64,6 +67,7 @@ async function open({ graph, sha256, module, gz }) {
     type: "ready",
     quads: store.size,
     bytes: bytes.byteLength,
+    engineBytes: module ? 0 : engineBytes,
     chars: text.length,
     sha256: digest,
     ms: { engine: t1 - t0, download: t2 - t1, load: t3 - t2, total: t3 - t0 },

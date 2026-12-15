@@ -173,7 +173,8 @@ function showReady(r) {
     el("strong", { class: "num", text: fmtInt.format(r.quads) }),
     ` quads loaded in `,
     el("strong", { class: "num", text: fmtMs(r.wall) }),
-    ` · ${fmtBytes(r.bytes)} ${r.reused ? "kept from the first load" : "downloaded"} · ${fmtBytes(r.heap)} of engine memory (WebAssembly) · SHA-256 checked`,
+    r.reused ? ` · engine and graph kept from the first load · ` : ` · ${fmtBytes(r.bytes)} graph + ${fmtBytes(r.engineBytes)} engine downloaded · `,
+    `${fmtBytes(r.heap)} of engine memory (WebAssembly) · SHA-256 checked`,
   );
 }
 
@@ -209,6 +210,7 @@ const state = {
   engineReady: false,
   capped: false, // the query asked for one row more than is shown: a full table means there are more
   describing: null, // the describe query of the resource the address names, while it is the one shown
+  ownOpened: false, // the box was opened by "Write your own", so picking a question closes it again
   titled: null, // the query text the title above the answer belongs to; any other text is the reader's own
 };
 
@@ -283,7 +285,7 @@ function renderTable(result, { interactive = true } = {}) {
     // One row is in the tab order at a time (the arrow keys move between rows), and so are only its links.
     const tr = el(
       "tr",
-      { "data-row": String(i), tabindex: clickable ? (i === 0 ? "0" : "-1") : null, "aria-selected": "false", "aria-label": clickable ? `Row ${i + 1}: open where it comes from` : null },
+      { "data-row": String(i), tabindex: clickable ? (i === 0 ? "0" : "-1") : null, "aria-describedby": clickable ? "row-hint" : null },
       cells,
       traceable ? el("td", { class: "trace-cell", "data-label": "source" }, ...sourceHint(row, result.vars)) : null,
     );
@@ -349,13 +351,15 @@ function traced() {
 
 function sourceHint(row, vars) {
   const graphs = graphsOf(row, vars);
+  const one = (text) => [el("span", { class: "src" }, el("span", { class: "hint", text }), el("span", { class: "arrow", text: "→" }))];
+  if (graphs.length === 0) return [el("span", { class: "hint", text: "no graph" })];
   if (graphs.length === 1) {
     const parts = label(graphs[0]).split(" / ");
     const publisher = parts[0] === "iati" ? parts[1] : parts[0];
     const text = parts.length > 1 ? `${publisher} · ${parts[parts.length - 1]} ` : `${parts[0]} `; // a derived graph has one name
-    return [el("span", { class: "hint", text }), el("span", { class: "arrow", text: "→" })];
+    return one(text);
   }
-  return [el("span", { class: "hint", text: `${fmtInt.format(graphs.length)} files ` }), el("span", { class: "arrow", text: "→" })];
+  return one(`${fmtInt.format(graphs.length)} files `);
 }
 
 function graphsOf(row, vars) {
@@ -364,7 +368,7 @@ function graphsOf(row, vars) {
     const t = row[j];
     if (!t) continue;
     if (v === "g" && t.k === "NamedNode") graphs.add(t.v);
-    if (v === "graphs") for (const g of t.v.split(" ")) if (g) graphs.add(g);
+    if (v === "graphs") for (const g of t.v.split(" ")) if (IRI.test(g)) graphs.add(g);
   }
   return [...graphs].sort();
 }
@@ -410,7 +414,11 @@ function renderQuestions() {
   };
   all.addEventListener("click", () => toggleAll(!list.classList.contains("expanded")));
   // On a phone the questions scroll sideways: fade the right edge while more lies past it.
-  const cue = () => list.classList.toggle("more-right", !list.classList.contains("expanded") && list.scrollLeft + list.clientWidth < list.scrollWidth - 4);
+  const cue = () => {
+    const row = !list.classList.contains("expanded");
+    list.classList.toggle("more-right", row && list.scrollLeft + list.clientWidth < list.scrollWidth - 4);
+    list.classList.toggle("more-left", row && list.scrollLeft > 4);
+  };
   list.addEventListener("scroll", cue, { passive: true });
   addEventListener("resize", cue);
   toggleAll(false);
@@ -438,21 +446,38 @@ function reveal() {
   $("answer").scrollIntoView({ block: "start", behavior: smooth ? "smooth" : "auto" });
 }
 
-const OWN_NOTE = "Any SELECT, ASK, CONSTRUCT or DESCRIBE query over the whole graph. Name a graph with GRAPH ?g to make each row traceable.";
+const OWN_NOTE = "Any SELECT, ASK, CONSTRUCT or DESCRIBE query over the whole graph. Name a graph with GRAPH\u00a0?g to make each row traceable.";
+
+// On a phone the questions are a row that scrolls sideways: bring the one shown into it.
+function showPicked() {
+  const list = $("question-list");
+  const b = list.querySelector('button[aria-current="true"]');
+  if (!b || list.scrollWidth <= list.clientWidth) return;
+  const off = b.getBoundingClientRect().left - list.getBoundingClientRect().left;
+  if (off < 0 || off + b.offsetWidth > list.clientWidth) list.scrollLeft += off;
+  list.dispatchEvent(new Event("scroll"));
+}
 
 function choose(id, { push = true } = {}) {
   const q = state.manifest.questions.find((x) => x.id === id) || null;
   state.current = q;
   for (const b of document.querySelectorAll(".question-list button")) b.setAttribute("aria-current", String(b.dataset.id === id));
+  showPicked();
   $("answer-title").textContent = q ? q.title : "Your own query";
   $("answer-note").textContent = q ? q.note : OWN_NOTE;
   const shown = $("sparql").value;
   $("sparql").value = q ? q.sparql : shown && !state.manifest.questions.some((x) => x.sparql === shown) ? shown : ownDefault();
-  if (!q) $("query-box").open = true;
+  if (!q) {
+    state.ownOpened = !$("query-box").open; // the box was opened for the reader's own query: a question closes it
+    $("query-box").open = true;
+  } else if (state.ownOpened) {
+    $("query-box").open = false;
+    state.ownOpened = false;
+  }
   const address = q ? `#${q.id}` : "#own";
   if (push && location.hash !== address) history.pushState(null, "", address);
   state.titled = $("sparql").value;
-  run();
+  return run();
 }
 
 // Everything the graph says about one resource, in both directions, each statement with the graph it sits in.
@@ -492,18 +517,32 @@ SELECT ?name WHERE { <${iri}> skos:prefLabel|dct:title|rdfs:label ?name } ORDER 
 
 // The address says what to show: a question (#cofinanciers-east-africa), the box (#own) or a resource
 // (#describe=<IRI>). Links inside answers only change the address.
-function route({ push = true } = {}) {
+export function parseHash(raw) {
   let hash = "";
   try {
-    hash = decodeURIComponent(location.hash.slice(1));
+    hash = decodeURIComponent(raw.replace(/^#/, ""));
   } catch {} // a malformed address: show the first question
+  const m = /^(.*)\/row=(\d+)$/.exec(hash);
+  return m ? { id: m[1], row: Number(m[2]) } : { id: hash, row: 0 };
+}
+
+function route({ push = true } = {}) {
+  const { id: hash, row } = parseHash(location.hash);
 
   if (hash.startsWith("describe=")) {
     const iri = hash.slice("describe=".length);
     if (IRI.test(iri)) return describe(iri);
   }
   const qs = state.manifest.questions;
-  return choose(qs.some((q) => q.id === hash) || hash === "own" ? hash : qs[0].id, { push });
+  const known = qs.some((q) => q.id === hash) || hash === "own";
+  const shown = choose(known ? hash : qs[0].id, { push });
+  if (!known && hash) {
+    // A link to a question this build does not have: say so, and show the address of the one shown instead.
+    history.replaceState(history.state, "", `#${qs[0].id}`);
+    $("answer-note").prepend(el("strong", { class: "moved", text: "No question at this address, so here is the first one. " }));
+  }
+  if (known && row > 0) shown.then(() => (state.result && row <= Math.min(state.result.rows.length, MAX_ROWS) ? selectRow(row - 1) : null));
+  return shown;
 }
 
 function ownDefault() {
@@ -658,7 +697,9 @@ function selectRow(i) {
   const result = state.result;
   if (!result) return;
   state.selected = i;
-  for (const tr of document.querySelectorAll("#table-wrap tbody tr")) tr.setAttribute("aria-selected", String(Number(tr.dataset.row) === i));
+  for (const tr of document.querySelectorAll("#table-wrap tbody tr")) tr.classList.toggle("selected", Number(tr.dataset.row) === i);
+  // A traced row of a question has its own address, which a reader can send or reload.
+  if (state.current) history.replaceState(history.state, "", `#${state.current.id}/row=${i + 1}`);
   const row = result.rows[i];
   const tr = document.querySelector(`#table-wrap tbody tr[data-row="${i}"]`);
   if (tr && window.matchMedia("(max-width: 70rem)").matches) tr.scrollIntoView({ block: "start", behavior: "smooth" });
@@ -667,6 +708,7 @@ function selectRow(i) {
 }
 
 function closeTrace() {
+  if (/\/row=\d+$/.test(location.hash)) history.replaceState(history.state, "", location.hash.replace(/\/row=\d+$/, ""));
   $("trace").hidden = true;
   document.querySelector(".layout").classList.remove("tracing");
 }
@@ -850,26 +892,6 @@ async function factsCard(graph, subject, what = "file") {
   );
 }
 
-// ------------------------------------------------------------------ theme
-
-function setupTheme() {
-  const root = document.documentElement;
-  const b = $("theme");
-  const apply = (t) => {
-    root.dataset.theme = t;
-    b.textContent = t === "library" ? "Paper" : "Library";
-    b.setAttribute("aria-pressed", String(t === "paper"));
-  };
-  apply(root.dataset.theme === "paper" ? "paper" : "library"); // theme.js chose it before the first paint
-  b.addEventListener("click", () => {
-    const t = root.dataset.theme === "library" ? "paper" : "library";
-    apply(t);
-    try {
-      localStorage.setItem("kglab-theme", t);
-    } catch {}
-  });
-}
-
 // ------------------------------------------------------------------ start
 
 // "Not complete": the scope the build read from config/scope.toml, and its project count from the build report.
@@ -884,7 +906,6 @@ function showScope(scope) {
 }
 
 async function main() {
-  setupTheme();
   const res = await fetch("manifest.json");
   if (!res.ok) throw new Error(`manifest.json: HTTP ${res.status}`);
   const manifest = await res.json();
@@ -894,12 +915,15 @@ async function main() {
   for (const n of document.querySelectorAll('[data-stat="files"]')) n.textContent = fmtInt.format(manifest.graph.files);
   showScope(manifest.scope);
   renderQuestions();
-  let first = null;
-  try {
-    first = preview(decodeURIComponent(location.hash.slice(1)));
-  } catch {
-    first = preview("");
-  }
+  const first = preview(parseHash(location.hash).id);
+  // On a phone, a button back to the questions while they are out of view.
+  const up = $("to-questions");
+  up.addEventListener("click", () => {
+    const b = document.querySelector('.question-list button[aria-current="true"]') || document.querySelector(".question-list button");
+    $("question-list").scrollIntoView({ block: "center" });
+    b.focus({ preventScroll: true });
+  });
+  new IntersectionObserver(([e]) => up.classList.toggle("show", !e.isIntersecting && e.boundingClientRect.top < 0)).observe($("question-list"));
   $("run").addEventListener("click", run);
   $("sparql").addEventListener("keydown", (e) => {
     if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
@@ -918,9 +942,15 @@ async function main() {
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape" || $("trace").hidden) return;
     const back = $("trace").contains(document.activeElement);
-    if (history.state && history.state.trace) history.back(); // the sheet's own history entry goes with it
+    const toRow = () => back && document.querySelector(`#table-wrap tbody tr[data-row="${state.selected}"]`)?.focus();
+    if (history.state && history.state.trace) {
+      // The sheet's own history entry goes with it; the popstate handler closes it, then focus returns.
+      addEventListener("popstate", toRow, { once: true });
+      history.back();
+      return;
+    }
     closeTrace();
-    if (back) document.querySelector(`#table-wrap tbody tr[data-row="${state.selected}"]`)?.focus();
+    toRow();
   });
 
   const engine = $("engine");

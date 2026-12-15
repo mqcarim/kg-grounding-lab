@@ -18,15 +18,14 @@
 <header class="masthead">
   <div class="mast-inner">
     <p class="kicker"><a href="https://github.com/mqcarim/kg-grounding-lab">kg-grounding-lab</a><span class="kicker-sub"> · graph explorer</span></p>
-    <nav class="site-nav" aria-label="Pages"><a href="./" aria-current="page">Explorer</a><a href="ont/">Ontology</a><a href="er/">Proposed merges</a><a href="https://github.com/mqcarim/kg-grounding-lab">Code</a></nav>
+    <div class="site-bar"><nav class="site-nav" aria-label="Pages"><a href="./" aria-current="page">Explorer</a><a href="ont/">Ontology</a><a href="er/">Proposed merges</a><a href="https://github.com/mqcarim/kg-grounding-lab">Code</a></nav><button class="theme" id="theme" type="button" hidden>Theme</button></div>
     <h1>Ask the graph. <em>Check the source.</em></h1>
-    <p class="lede">A knowledge graph of public development-finance data, built from <span data-stat="files">—</span> published files. It runs in this tab: no server answers your questions. Choose any row to see the file it came from, its licence and its SHA-256.</p>
+    <p class="lede">A knowledge graph of public development-finance data, built from <span data-stat="files">—</span> published files.<span class="lede-more"> It runs in this tab: no server answers your questions.</span> Choose any row to see the file it came from, its licence and its SHA-256.</p>
     <div class="engine" id="engine" role="status" aria-live="polite">
       <div class="engine-bar" aria-hidden="true"><span id="engine-fill"></span></div>
       <p id="engine-text">Starting the query engine…</p>
     </div>
   </div>
-  <button class="theme" id="theme" type="button" aria-pressed="false" title="Switch between the library and paper themes">Paper</button>
 </header>
 
 <main class="layout">
@@ -54,9 +53,9 @@
     <div class="table-wrap" id="table-wrap"></div>
   </section>
 
-  <aside class="trace" id="trace" role="dialog" aria-labelledby="trace-h" hidden>
+  <aside class="trace" id="trace" aria-labelledby="trace-h" hidden>
     <div class="trace-inner">
-      <div class="trace-head">
+      <div class="trace-top">
         <h2 id="trace-h">Where this row comes from</h2>
         <button class="close" id="trace-close" type="button" aria-label="Close the trace">×</button>
       </div>
@@ -64,6 +63,8 @@
     </div>
   </aside>
 </main>
+<button class="to-questions" id="to-questions" type="button">↑ Questions</button>
+<span id="row-hint" hidden>Enter opens the file this row comes from.</span>
 
 <footer class="colophon">
   <section class="limits" aria-labelledby="limits-h">

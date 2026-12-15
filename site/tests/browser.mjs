@@ -225,6 +225,13 @@ try {
   check(state.quads === manifest.graph.quads, `browser holds ${state.quads} quads, manifest says ${manifest.graph.quads}`);
   await until("document.querySelector('.badge')", 20000);
   await shot(`${report.profile}-ready`);
+  report.first_screen = await js(`(() => ({ title: Math.round(document.getElementById('answer-title').getBoundingClientRect().top + scrollY),
+    all: ((b) => (b && b.offsetParent ? b.textContent : null))(document.getElementById('rail-all')), engine: document.getElementById('engine-text').textContent }))()`);
+  check(/kB graph \+ [\d.]+ MB engine downloaded/.test(report.first_screen.engine), `the download line leaves something out: ${report.first_screen.engine}`);
+  if (phone) {
+    check(report.first_screen.all === `All ${manifest.questions.length} questions`, `on a phone the button that lists every question is ${JSON.stringify(report.first_screen.all)}`);
+    check(report.first_screen.title < 667, `on a phone the answer starts ${report.first_screen.title}px down, below a 667px screen`);
+  }
 
   report.questions = [];
   for (const q of manifest.questions) {
@@ -257,6 +264,11 @@ try {
   check(look.raw_iris === 0, `${look.raw_iris} cells show a raw IRI`);
   check(look.en_tags === 0, `${look.en_tags} cells show an English language tag`);
   check(look.ragged === 0, `${look.ragged} rows do not have one cell per column`);
+  report.header = await js(`(() => { const th = [...document.querySelectorAll('#table-wrap thead th')];
+    return { tops: [...new Set(th.map((t) => Math.round(t.getBoundingClientRect().top)))], fills: [...new Set(th.map((t) => getComputedStyle(t).backgroundColor))] } })()`);
+  if (!phone) check(report.header.tops.length === 1 && report.header.fills.length === 1, `the table header is not one band: ${JSON.stringify(report.header)}`);
+  report.row_names = await js("(() => { const tr = document.querySelector('#table-wrap tbody tr'); return { label: tr.getAttribute('aria-label'), hint: tr.getAttribute('aria-describedby') && document.getElementById(tr.getAttribute('aria-describedby')).textContent } })()");
+  check(report.row_names.label === null && /opens the file/.test(report.row_names.hint || ""), `a row's name and hint: ${JSON.stringify(report.row_names)}`);
   check(look.current.filter((c) => c === "true").length === 1 && look.current.every((c) => c === "true" || c === "false"), `aria-current: ${look.current}`);
 
   // the moment: the first question, its first row, the trace
@@ -273,6 +285,10 @@ try {
       return { display: getComputedStyle(td).display, label: getComputedStyle(td, '::before').content, over: tr.getBoundingClientRect().right - document.documentElement.clientWidth,
                shown: [...document.querySelectorAll('#table-wrap tbody tr')].filter((r) => r.offsetParent).length, all: ((b) => (b && b.offsetParent ? b.textContent : null))(document.querySelector('.show-all')) } })()`);
     check(report.cards.display === "grid" && /cofinancier/.test(report.cards.label) && report.cards.over <= 0, `phone cards: ${JSON.stringify(report.cards)}`);
+    report.cards.source = await js(`(() => { const c = document.querySelector('#table-wrap tbody td.trace-cell').getBoundingClientRect();
+      const tall = Math.max(...[...document.querySelectorAll('#table-wrap tbody tr')].slice(0, 25).map((r) => r.getBoundingClientRect().height));
+      return { width: Math.round(c.width), height: Math.round(c.height), tallest: Math.round(tall) } })()`);
+    check(report.cards.source.width > 150 && report.cards.source.height < 60 && report.cards.source.tallest < 300, `phone card source line: ${JSON.stringify(report.cards.source)}`);
     check(report.cards.shown === 25 && /^Show all 221 rows$/.test(report.cards.all || ""), `phone cards before the button: ${JSON.stringify(report.cards)}`);
     // a finger reaches the small controls: each takes a touch 44 px tall, measured where the page says it is hit
     report.touch = await js(`(() => { const out = {}; const coarse = matchMedia('(pointer: coarse)').matches;
@@ -282,6 +298,8 @@ try {
         out[sel] = hit; }
       return { coarse, ...out } })()`);
     check(report.touch.coarse, "the phone run does not match pointer: coarse, so the touch rules go untested");
+    report.touch.nav = await js("Math.min(...[...document.querySelectorAll('.site-nav a')].map((a) => a.getBoundingClientRect().height))");
+    check(report.touch.nav >= 44, `the page links are ${report.touch.nav}px tall to a finger`);
     for (const sel of [".theme", ".show-all"]) check(report.touch[sel] >= 44, `a finger gets ${report.touch[sel]} px on ${sel}, under 44`);
     await js("document.querySelector('.show-all').click()");
     report.cards.after = await js("[...document.querySelectorAll('#table-wrap tbody tr')].filter((r) => r.offsetParent).length");
@@ -305,8 +323,10 @@ try {
   check(Boolean(sh) && sh.includes("bulk-data.iatistandard.org") && sh.endsWith("| shasum -a 256"), `no fetch-and-hash command for macOS and Linux: ${sh}`);
   check(Boolean(ps) && ps.includes("bulk-data.iatistandard.org") && ps.startsWith("(Get-FileHash -Algorithm SHA256"), `no fetch-and-hash command for Windows PowerShell: ${ps}`);
   await shot(`${report.profile}-trace`);
+  report.trace.address = await js("location.hash");
+  check(report.trace.address === `#${first}/row=1`, `the traced row's address is ${report.trace.address}`);
   if (phone) {
-    const hash = await js("location.hash");
+    const hash = `#${first}`;
     await js("history.back()");
     await until("document.getElementById('trace').hidden", 5000).catch(() => null);
     report.sheet_back = await js("({ hidden: document.getElementById('trace').hidden, hash: location.hash })");
@@ -353,7 +373,7 @@ try {
   await send("Input.dispatchKeyEvent", { type: "keyUp", key: "ArrowUp", code: "ArrowUp" });
   check((await js("document.activeElement.dataset.row")) === "1", "ArrowUp did not move back a row");
   await key("Enter", "Enter");
-  await until("document.querySelector('#table-wrap tbody tr[data-row=\"1\"][aria-selected=\"true\"]') && !document.getElementById('trace').hidden", 5000);
+  await until("document.querySelector('#table-wrap tbody tr[data-row=\"1\"].selected') && !document.getElementById('trace').hidden", 5000);
   // focus goes into the trace it opened, and Escape brings it back to the row
   check((await js("document.activeElement.id")) === "trace-close", "Enter on a row did not move focus into the trace");
   await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
@@ -459,11 +479,25 @@ try {
   await js(`document.querySelector('.question-list button[data-id="${first}"]').click()`);
   await until("document.querySelector('.badge')");
   await shot(`${report.profile}-paper`);
-  check((await js("document.getElementById('theme').getAttribute('aria-pressed')")) === "true", "the theme switch does not say it is pressed");
+  report.theme_switch = await js("(() => { const b = document.getElementById('theme'); return { text: b.textContent, label: b.getAttribute('aria-label'), pressed: b.getAttribute('aria-pressed') } })()");
+  check(report.theme_switch.text === "Theme: paper" && /Switch to the library theme/.test(report.theme_switch.label) && report.theme_switch.pressed === null, `the theme switch: ${JSON.stringify(report.theme_switch)}`);
   await send("Page.reload");
   await until("window.__explorer && document.querySelector('.badge')", 60000);
   check((await js("document.documentElement.dataset.theme")) === "paper", "the paper theme was not kept across a reload");
   await js("document.getElementById('theme').click()");
+  await js(`history.replaceState(null, "", "#${first}/row=2")`);
+  await send("Page.reload");
+  report.row_address = await until("window.__explorer && !document.getElementById('trace').hidden && document.querySelector('#table-wrap tbody tr.selected') && { row: document.querySelector('#table-wrap tbody tr.selected').dataset.row, file: (document.querySelector('#trace-body h3') || {}).textContent }", 60000);
+  check(report.row_address.row === "1", `a row's address opened row ${report.row_address.row}, not row 2`);
+  await js("location.hash = '#no-such-question'");
+  report.wrong_address = await until("(() => { const m = document.querySelector('#answer-note .moved'); return m && { notice: m.textContent, hash: location.hash } })()", 20000);
+  check(report.wrong_address.hash === `#${first}`, `a wrong question address left the address at ${report.wrong_address.hash}`);
+  // "Write your own" opens the query box; picking a question closes it again, so the rows come first
+  await js("document.getElementById('write-own').click()");
+  await until("document.getElementById('query-box').open");
+  await js(`document.querySelector('.question-list button[data-id="${first}"]').click()`);
+  await until("document.querySelector('.badge')");
+  check(!(await js("document.getElementById('query-box').open")), "the query box stayed open after a question was picked");
 
   const words = await js("document.body.innerText");
   check(!/\b(null|undefined|NaN|\[object Object\])\b/.test(words), "the page shows null, undefined, NaN or [object Object]");
@@ -486,7 +520,8 @@ try {
       20000,
     );
     await send("Page.navigate", { url: new URL("id/no-such-thing/x", url).href.replace("/id/", "/nowhere/") });
-    report.not_found = await until("document.body && document.body.innerText.includes('nothing at this address')", 10000);
+    report.not_found = await until("document.body && /nothing at this address/i.test(document.body.innerText) && { links: document.querySelectorAll('nav a').length, theme: document.documentElement.dataset.theme }", 10000);
+    check(report.not_found.links === 4, `the missing-page page has ${report.not_found.links} page links`);
   }
 
   // without the engine: the stored answers, each hashed against the build's digest, and the trace still works
@@ -519,6 +554,12 @@ try {
   await until("document.readyState === 'complete' && document.getElementById('Project')", 20000);
   check((await js("document.documentElement.dataset.theme")) === "paper", "a light system setting did not open the paper theme");
   await media("dark");
+  report.ontology.find = await js(`(() => { const i = document.getElementById('find-input'); i.value = 'milestone'; i.dispatchEvent(new Event('input'));
+    const vis = (e) => !e.closest('[hidden]');
+    return { sections: [...document.querySelectorAll('section.term')].filter(vis).length, toc: [...document.querySelectorAll('.ont-toc p a')].filter(vis).length,
+             empty_headings: [...document.querySelectorAll('.ont-body h2')].filter(vis).filter((h) => { for (let n = h.nextElementSibling; n && n.tagName !== 'H2'; n = n.nextElementSibling) if (vis(n)) return false; return true }).length } })()`);
+  check(report.ontology.find.sections > 0 && report.ontology.find.toc === report.ontology.find.sections && report.ontology.find.empty_headings === 0, `the ontology find box: ${JSON.stringify(report.ontology.find)}`);
+  await js("(() => { const i = document.getElementById('find-input'); i.value = ''; i.dispatchEvent(new Event('input')); })()");
   await sleep(300);
   await shot(`${report.profile}-ontology`);
 
@@ -534,6 +575,10 @@ try {
     return { box: !document.getElementById('find').hidden, count: document.getElementById('find-count').textContent, shown: [...document.querySelectorAll('section.group')].filter((s) => !s.hidden).length } })()`);
   check(report.merges.find.box && report.merges.find.shown >= 1 && report.merges.find.shown < report.merges.groups && report.merges.find.count === `${report.merges.find.shown} of ${report.merges.groups}`,
     `the find box on the merges page: ${JSON.stringify(report.merges.find)}`);
+  check(report.merges.find.shown <= 10, `"world bank" keeps ${report.merges.find.shown} merge groups: the find box matches publishers, not only names`);
+  report.merges.none = await js(`(() => { const i = document.getElementById('find-input'); i.value = 'zzzzqq'; i.dispatchEvent(new Event('input'));
+    const n = document.getElementById('find-none'); return n && !n.hidden ? n.textContent : null })()`);
+  check(Boolean(report.merges.none), "the merges page says nothing when no group matches");
   await js("(() => { const i = document.getElementById('find-input'); i.value = ''; i.dispatchEvent(new Event('input')); })()");
   await sleep(300);
   await shot(`${report.profile}-merges`);
