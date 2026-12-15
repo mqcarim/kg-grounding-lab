@@ -42,10 +42,11 @@ Python pipeline uses, answers SPARQL there, so no server answers your questions.
 
 [![The explorer: a question answered in the browser, with one row traced to the file it came from, its licence and its SHA-256](docs/img/explorer-trace.png)](https://mqcarim.github.io/kg-grounding-lab/)
 
-- **Six competency questions, each checked against the build.** For every answer the page computes a SHA-256 over
+- **Six questions, each checked against the build.** For every answer the page computes a SHA-256 over
   its rows, in a fixed canonical form. It then compares that digest with the one the Python build stored, and
-  shows "Same answer as the Python build" only when they match. In CI the page's own engine files also answer the
-  twelve competency questions on the test fixture, and each digest must equal pyoxigraph's.
+  shows "Same answer as the Python build" only when they match. They are written for the full graph; the table
+  below says how they relate to the lab's twelve competency questions. In CI the page's own engine files also
+  answer the twelve on the test fixture, and each digest must equal pyoxigraph's.
 - **Every row traces to its source.** Click a row to see the file the row's facts came from: where it was
   published, its licence, SHA-256, size and retrieval time, and everything that file says about the resource.
 - **Your own SPARQL.** The explorer runs SELECT, ASK, CONSTRUCT and DESCRIBE. It refuses updates and `SERVICE`
@@ -60,6 +61,33 @@ Python pipeline uses, answers SPARQL there, so no server answers your questions.
 - **Every IRI of the graph resolves.** `/id/...` and `/vocab/...` open the explorer's description of that resource,
   and `ont#Term` opens [the ontology page](https://mqcarim.github.io/kg-grounding-lab/ont/), with one anchor per
   class and property and its count in the graph.
+
+**The twelve competency questions on the full graph.** The twelve in [`tests/cq/`](tests/cq/) are written against
+the test fixture, with its record identifiers, so they are the parity test, not the page's questions. Rows on the
+full store, counted with `uv run kglab query --file tests/cq/<file>` on 2026-12-15:
+
+| CQ | Asks | Rows on the full graph | On the page |
+|---|---|---|---|
+| 01 | the status of one project | 0: names fixture project P000001 | any project's description (click its id) |
+| 02 | co-financiers in Eastern Africa that also lend there | 0; likely until name merges are accepted (inferred) | question I lists the co-financiers as written |
+| 03 | commitments by currency in one country | 2 (Kenya) | question II, for Bangladesh |
+| 04 | projects under a climate theme | 219 | question III (policy marker) and IV (sector hierarchy) |
+| 05 | text chunks with their source | 0: no chunks yet (they come with the pre-registration) | not yet |
+| 06 | the file and licence behind one fact | 0: names a fixture project | the trace on every row |
+| 07 | the names the World Bank goes by, with match scores | 535 | [the proposed merges](https://mqcarim.github.io/kg-grounding-lab/er/) |
+| 08 | records from other sources that match one record | 0: names a fixture record | not until the labels |
+| 09 | an amount no source reports | 0, by design (unanswerable) | not yet |
+| 10 | Eastern Africa projects that ended before 2019, against their planned end | 68 | not yet |
+| 11 | an approval date IATI does not report | 0, by design (false premise; names a fixture record) | not yet |
+| 12 | what a property means | 1 | [the ontology page](https://mqcarim.github.io/kg-grounding-lab/ont/) |
+
+The explorer is tested in Chrome only (headless, on a desktop and an emulated phone profile, in CI). Firefox and
+Safari are not tested yet. It needs module workers and `DecompressionStream`. Measured in headless Chrome on
+2026-12-14: on a 1440x900 desktop the page is ready in 0.88 s and the engine holds 313 MB of WebAssembly
+memory; the page's own tab uses more (one 124,237-row answer added 131 MB of JavaScript heap). On the phone
+profile (390x844, CPU slowed 4x, 20 Mbit/s) it was ready in 1.04 s, but that is not a phone measurement: the
+CPU slow-down may not apply to the engine's worker. On a real phone short of memory, `?precomputed` is the
+safe path.
 
 ```mermaid
 flowchart LR

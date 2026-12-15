@@ -115,6 +115,25 @@ equal by a test, which also requires a CHANGELOG entry.
 - Explorer craft: one easing and two durations for all motion (none under reduced motion); a failed query
   shows the engine's message as an error, not as an empty answer; on phones the row of questions fades at
   the edge while more lies past it, the theme button is 44px tall, and the keyboard hint is hidden.
+- Explorer, after an external review (round 1):
+  - The build compared kg.nq and the store's quad count, but published the store's dump: a store with one quad
+    changed and the same count passed. The build report now pins the dump's SHA-256
+    (`store_nquads_sha256`, from `kglab.store.canonical_nquads`) and `kglab site` refuses any other.
+  - The page says the graph is a slice (1,404 projects since 2000, 13 countries, three groups of sectors),
+    read from the scope file at build time; totals are over that slice.
+  - Question II no longer adds Bangladesh-only commitments to commitments that also cover other countries
+    (the whole amount, not a Bangladesh share); question III gives one row per project with its countries.
+  - Question III listed its countries in hash order, so the browser and the Python build could give two
+    digests for one answer. The order is now fixed, and a test refuses `GROUP_CONCAT(DISTINCT ...)` outside
+    the sorted graphs column.
+  - A running query can be stopped, and stops itself after 30 s; the engine restarts and answers the next.
+  - "First 500 rows" now says when there are more; a malformed address or manifest shows an error, not a
+    blank page; a trace on a non-IRI cell is refused; numbers of 2^53 or more keep their digits.
+  - The update check names the update forms instead of the read forms, so text that is not SPARQL reaches
+    the parser and gets its message.
+  - A note for browsers without JavaScript, with links to the plain files.
+- The preview's content-type test now holds on every host: Ubuntu's tables agree with the site's own, so a
+  mutant that dropped the site's table survived there.
 
 ## [0.2.0] - 2026-12-14
 
