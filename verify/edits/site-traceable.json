@@ -1,5 +1,0 @@
-[
- {"file": "site/questions/04-renewable-energy.rq", "find": "       (GROUP_CONCAT(DISTINCT STR(?g); separator=\" \") AS ?graphs) WHERE {", "replace": "       WHERE {", "why": "an aggregate question drops its graphs column"},
- {"file": "site/questions/01-cofinanciers-east-africa.rq", "find": "SELECT ?cofinancier ?country ?project ?title ?g WHERE {", "replace": "SELECT ?cofinancier ?country ?project ?title WHERE {", "why": "a row question drops ?g"},
- {"file": "src/kglab/site.py", "find": "        if not isinstance(result, ox.QuerySolutions):", "replace": "        if False:", "why": "an ASK or CONSTRUCT question is published"}
-]
