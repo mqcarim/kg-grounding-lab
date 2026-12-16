@@ -141,6 +141,8 @@ T_FZG = ("tests/test_feasibility_signature.py",)
 T_FZT = ("tests/test_feasibility_templates.py",)
 FZK = "src/kglab/feasibility/frame_kinds.py"
 T_FZK = ("tests/test_feasibility_frame_kinds.py",)
+FZI = "src/kglab/feasibility/standins.py"
+T_FZI = ("tests/test_feasibility_standins.py",)
 T_GOLD = ("tests/test_gold_dataset.py",)
 DOCTOR = "src/kglab/doctor.py"
 T_DOCTOR = ("tests/test_doctor.py",)
@@ -1340,6 +1342,21 @@ MUTANTS = [
         "hit = sum(1 for c in mine if c.id in linked)",
         T_ENRICH,
     ),
+    # ------------------------------------------------------------- the stand-ins for unverified layers (F1)
+    Mutant(
+        FZI,
+        "rest = [q for q in er if ox.Triple(q.subject, q.predicate, q.object) not in exact]",
+        "rest = er",
+        T_FZI,
+    ),
+    Mutant(
+        FZI,
+        "elif q.predicate.value != _BROADER and subject != ENRICH_GRAPH:",
+        "elif subject != ENRICH_GRAPH:",
+        T_FZI,
+    ),
+    Mutant(FZI, "if size[clusters[record]] > 1)", "if size[clusters[record]] >= 1)", T_FZI),
+    Mutant(FZI, "        materialise.materialise(store, into=GOLD_INFERRED)\n", "", T_FZI),
     # ------------------------------------------------------------------------- (e)'s frame kinds (D-025)
     Mutant(
         FZK,

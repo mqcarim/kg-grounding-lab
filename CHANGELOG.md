@@ -88,6 +88,12 @@ equal by a test, which also requires a CHANGELOG entry.
 - **The build report counts named graphs** (`named_graphs`, 522), and a test holds it equal to the graph names in
   `kg.nq`. `tests/test_doc_numbers.py` now also checks the README's document, chunk and named-graph figures
   against the documents index and the build report (D-016 audit, Eng 4). One more logic mutant (601), killed.
+- **The stand-ins for the unverified layers (D-022 F1, step 3).** `kglab.feasibility.standins` cuts the AI
+  proposals into the items a pack verifies: the resolver's links by organisation (687; 114 in merge groups),
+  the 223 D-014 decisions by concept (167 links, 56 non-links with no quad, never the 13 `skos:broader`), and
+  the 34 AI-accepted census pairs as matches between every record of the two units. `store_for` gives the gold
+  dataset with a set of items added and the rules rerun, cached (the full set takes under 2 s). A quad no item
+  accounts for is refused. 4 more logic mutants (617), all killed.
 - **(e)'s frame kinds (D-025).** `kglab.feasibility.frame_kinds` holds the chair's list: 25 pairs over 14
   kinds, by stratum, with strata read only from a document's type and date and its project's
   `instrument_code`. Components and policy actions are not kinds, because the open text slice holds them.
