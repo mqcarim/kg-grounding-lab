@@ -49,11 +49,11 @@
   "@type": "sc:Dataset",
   "conformsTo": "http://mlcommons.org/croissant/1.0",
   "name": "kg-grounding-lab",
-  "description": "Data products of kg-grounding-lab 0.5.0, a research lab that builds a development-finance knowledge graph from open World Bank, ADB, AfDB, EBRD and GCF project records and will compare vector RAG, knowledge-graph querying and a hybrid for grounding LLM answers. Included: the normalised source tables, the graph's build report and ontology, entity-resolution outputs and gold sets (v1, v2 holdout, recall addendum), the sector-to-DAC enrichment links and labels, and the cross-source project census. Every label is the consensus of two Claude models (Sonnet 5.5 and Opus 5.5), not checked by a person; the owner's verification is pending (D-012, D-013, D-018, D-019, D-020). The built graph itself is not in git: it is rebuilt by `kglab all --offline` and published, with inferred quads and the ontology, as graph.nq.gz on the project site; its unpacked N-Quads hash to the build report's store_nquads_sha256. Files are pinned to tag v0.5.0, except four added after it (census labels and summary, addendum labels and evaluation), pinned to commit 73f799d on main. Licences: the lab's own labels and data products are CC BY 4.0. Source data keeps its own licence: World Bank, ADB, AfDB and IATI code lists CC BY 4.0, EBRD ODC-BY 1.0, GCF CC0 1.0. See data/README.md and DATA_SOURCES.md. World Bank project document text is not included in any form.",
+  "description": "Data products of kg-grounding-lab 0.5.1, a research lab that builds a development-finance knowledge graph from open World Bank, ADB, AfDB, EBRD and GCF project records and will compare vector RAG, knowledge-graph querying and a hybrid for grounding LLM answers. Included: the normalised source tables, the graph's build report and ontology, the published graph, the source data deposit, entity-resolution outputs and gold sets (v1, v2 holdout, recall addendum), the sector-to-DAC enrichment links and labels, and the cross-source project census. Every label is the consensus of two Claude models (Sonnet 5.5 and Opus 5.5), not checked by a person; the owner's verification is pending (D-012, D-013, D-018, D-019, D-020). Files in git are pinned to tag {TAG}; the graph and the deposit are release assets of that tag. Licences: the lab's own labels and data products are CC BY 4.0. Source data keeps its own licence: World Bank, ADB, AfDB and IATI code lists CC BY 4.0, EBRD ODC-BY 1.0, GCF CC0 1.0. See data/README.md and DATA_SOURCES.md. World Bank project document text is not included in any form.",
   "license": "https://creativecommons.org/licenses/by/4.0/",
   "url": "https://github.com/mqcarim/kg-grounding-lab",
   "sameAs": "https://mqcarim.github.io/kg-grounding-lab/",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "datePublished": "2026-12-16",
   "inLanguage": "en",
   "creator": {
@@ -73,46 +73,57 @@
     "gold labels",
     "LLM evaluation"
   ],
-  "citeAs": "@software{carim_kg_grounding_lab_2026, author = {Carim, Qasim}, title = {kg-grounding-lab: when does vector RAG, knowledge-graph querying or a hybrid best ground LLM answers?}, version = {0.5.0}, year = {2026}, url = {https://github.com/mqcarim/kg-grounding-lab}}",
+  "citeAs": "@software{carim_kg_grounding_lab_2026, author = {Carim, Qasim}, title = {kg-grounding-lab: when does vector RAG, knowledge-graph querying or a hybrid best ground LLM answers?}, version = {0.5.1}, year = {2026}, url = {https://github.com/mqcarim/kg-grounding-lab}}",
   "rai:dataCollection": "Project records fetched once from the World Bank Projects API and the IATI Bulk Data Service, checksummed in data/manifests/raw.jsonl, normalised through a field allow-list and a privacy filter.",
   "rai:dataAnnotationProtocol": "Two AI models label every item, each in a fresh session given only the guide and the items, blind to scores, design and the other model. Agree: their label. Differ: unsure (ER) or review (census). Guides: docs/LABELLING_GUIDE.md, docs/ENRICHMENT_GUIDE.md, docs/PROJECT_MATCH_GUIDE.md.",
   "rai:dataAnnotationPlatform": "Claude Sonnet 5.5 (claude-sonnet-5-5) and Claude Opus 5.5 (claude-opus-5-5).",
   "rai:dataLimitations": "No label is verified by a person yet (D-020). Both raters are Claude models and may share blind spots. The recall addendum (D-019) is post hoc. Scope: 13 countries, 3 sectors, approved or started from 2000.",
-  "rai:personalSensitiveInformation": "Personal fields are never requested (World Bank) or never read (IATI contact-info); free-text sentences that name people are dropped (DATA_SOURCES.md section 1).",
+  "rai:personalSensitiveInformation": "Personal fields are never requested (World Bank) or never read (IATI contact-info); free-text sentences that name people are dropped (DATA_SOURCES.md section 1). The source deposit removes the same from its copies of the source files (D-021).",
   "distribution": [
     {
       "@type": "cr:FileObject",
       "@id": "data/build/build-report.json",
       "name": "data/build/build-report.json",
       "description": "The graph build's report: N-Quads SHA-256 of the built graph and of the store dump, quad, project, mention and chunk counts, SHACL result, values not stored. The lab's own; CC BY 4.0.",
-      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.0/data/build/build-report.json",
+      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.1/data/build/build-report.json",
       "encodingFormat": "application/json",
-      "sha256": "4b460c0332c45f151f241f2b7bc62fce4d286f024869a5d716db0d545d1b2b29"
+      "sha256": "9085da26313e1d19f338f4320c0d0c11065a76b76771be0a09432796c6b7e082"
     },
     {
       "@type": "cr:FileObject",
       "@id": "graph.nq.gz",
       "name": "graph.nq.gz",
-      "description": "The published graph: the built graph, the quads the rules infer and the ontology (206,740 quads, build-report.json store_quads), gzip-compressed N-Quads, as the project site serves it. Not in git; rebuilt by `kglab all --offline` and `kglab site`. The unpacked N-Quads hash to the build report's store_nquads_sha256 (a4ad4218...). The sha256 below is of the gzip bytes served on 2026-12-16 (built on Ubuntu CI); a rebuild elsewhere can differ in the gzip header only. Mixed licence: the lab's own triples CC BY 4.0, source values under their source's licence; each named graph states its source file's licence in graph:prov.",
-      "contentUrl": "https://mqcarim.github.io/kg-grounding-lab/graph.nq.gz",
+      "description": "The published graph: the built graph, the quads the rules infer and the ontology, gzip-compressed N-Quads, a release asset (the project site serves the same graph). Not in git; rebuilt by `kglab all --offline` and `kglab site`. The unpacked N-Quads hash to build-report.json's store_nquads_sha256. Mixed licence: the lab's own triples CC BY 4.0, source values under their source's licence; each named graph states its source file's licence in graph:prov.",
+      "contentUrl": "https://github.com/mqcarim/kg-grounding-lab/releases/download/v0.5.1/graph-0.5.1.nq.gz",
+      "contentSize": "2235164 B",
       "encodingFormat": "application/gzip",
-      "sha256": "15cd3d11ed995adb9d0544f6245fd89e8c17d6108bcf0aed413f3a8cbd547270"
+      "sha256": "415c5a1fa0c9486ff6cd9a24537482b8ad20cd5fb3f919709881aaf834bf6e2e"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "kglab-sources.tar.gz",
+      "name": "kglab-sources.tar.gz",
+      "description": "The open deposit (D-021): the 39 source files the graph was built from, each under its publisher's licence, with personal data removed (IATI contact-info; sentences naming staff in World Bank text), and the public chunk list of the World Bank project documents (no text). `kglab fetch --from-archive` restores the raw cache from it; the tables rebuild byte for byte.",
+      "contentUrl": "https://github.com/mqcarim/kg-grounding-lab/releases/download/v0.5.1/kglab-sources-0.5.1.tar.gz",
+      "contentSize": "32913989 B",
+      "encodingFormat": "application/gzip",
+      "sha256": "bc75e86d21254580443a732f5b69221c3e6c70b546c5e7d157ae2be31052e9a9"
     },
     {
       "@type": "cr:FileObject",
       "@id": "ontology/kgl.ttl",
       "name": "ontology/kgl.ttl",
-      "description": "The OWL ontology (version 0.5.0) the graph uses. CC BY 4.0 (D-017).",
-      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.0/ontology/kgl.ttl",
+      "description": "The OWL ontology (version 0.5.1) the graph uses. CC BY 4.0 (D-017).",
+      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.1/ontology/kgl.ttl",
       "encodingFormat": "text/turtle",
-      "sha256": "7b45485053afc6984dbb39597a94106b7ad945c522a2cd2009f069a42a08fd5e"
+      "sha256": "7db2e51bc2de609366e1fea836550fe8487b6273c6022c7549c461d98fb78dea"
     },
     {
       "@type": "cr:FileObject",
       "@id": "data/normalised/worldbank.jsonl",
       "name": "data/normalised/worldbank.jsonl",
       "description": "World Bank projects in scope, allow-listed fields. Source data: World Bank, CC BY 4.0.",
-      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.0/data/normalised/worldbank.jsonl",
+      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.1/data/normalised/worldbank.jsonl",
       "encodingFormat": "application/jsonlines",
       "sha256": "194704699f8f9a04e43d5859ba4d08860ba586f7a8b2c92d85da29e43b00e213"
     },
@@ -121,7 +132,7 @@
       "@id": "data/normalised/iati.jsonl",
       "name": "data/normalised/iati.jsonl",
       "description": "IATI activities in scope of ADB, AfDB, EBRD and GCF. Source data under each publisher's declared licence: ADB and AfDB CC BY 4.0, EBRD ODC-BY 1.0, GCF CC0 1.0.",
-      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.0/data/normalised/iati.jsonl",
+      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.1/data/normalised/iati.jsonl",
       "encodingFormat": "application/jsonlines",
       "sha256": "4f1772fe535b2a9ef1f78e73d1d55cb1f801adb8bf46572718888b559b5ec557"
     },
@@ -130,7 +141,7 @@
       "@id": "data/normalised/codes.jsonl",
       "name": "data/normalised/codes.jsonl",
       "description": "IATI code lists (Sector, SectorCategory, Country, Currency, PolicyMarker) and the World Bank country list. Source data: IATI Standard and World Bank, CC BY 4.0.",
-      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.0/data/normalised/codes.jsonl",
+      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.1/data/normalised/codes.jsonl",
       "encodingFormat": "application/jsonlines",
       "sha256": "0fc554a74d56f17ec319b48351d6e717462f990b416df9c0b5c813373b56e860"
     },
@@ -139,7 +150,7 @@
       "@id": "data/normalised/tables.json",
       "name": "data/normalised/tables.json",
       "description": "Counts per source, exclusions by reason, scope hash and table version. The lab's own; CC BY 4.0.",
-      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.0/data/normalised/tables.json",
+      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.1/data/normalised/tables.json",
       "encodingFormat": "application/json",
       "sha256": "71bc1623cedb4179582930a2a7ab39324c619cd090aa9446b7a5787fa7581995"
     },
@@ -148,7 +159,7 @@
       "@id": "data/er/records.jsonl",
       "name": "data/er/records.jsonl",
       "description": "Organisation name records as each source wrote them, with source, country and roles. Names stay under their source's licence; the record structure is the lab's (CC BY 4.0).",
-      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.0/data/er/records.jsonl",
+      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.1/data/er/records.jsonl",
       "encodingFormat": "application/jsonlines",
       "sha256": "c7f2d1e4690d6a4e9a9816b800ea52bebd7e86421bc6d37966448c3f3a24d246"
     },
@@ -157,7 +168,7 @@
       "@id": "data/er/pairs.jsonl",
       "name": "data/er/pairs.jsonl",
       "description": "Scored and rule-joined name pairs. The lab's own; CC BY 4.0.",
-      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.0/data/er/pairs.jsonl",
+      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.1/data/er/pairs.jsonl",
       "encodingFormat": "application/jsonlines",
       "sha256": "3e36b87c7eef6e20f5234a0b906cf6f775812fd01efe5f59de9e5414b4a4c84e"
     },
@@ -166,7 +177,7 @@
       "@id": "data/er/clusters.jsonl",
       "name": "data/er/clusters.jsonl",
       "description": "Resolver version 2 clusters: one row per name record. The lab's own; CC BY 4.0.",
-      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.0/data/er/clusters.jsonl",
+      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.1/data/er/clusters.jsonl",
       "encodingFormat": "application/jsonlines",
       "sha256": "73172895d7e41240c72f9ce72a7d75ae12bcb6684144a8e2daeacba279f71ab3"
     },
@@ -175,7 +186,7 @@
       "@id": "data/er/summary.json",
       "name": "data/er/summary.json",
       "description": "Resolver run summary and frame sizes. The lab's own; CC BY 4.0.",
-      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.0/data/er/summary.json",
+      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.1/data/er/summary.json",
       "encodingFormat": "application/json",
       "sha256": "fb62de8116cc374a7bb6bf1618a5807feec99cc091254afd119385dfafc0ec6f"
     },
@@ -184,7 +195,7 @@
       "@id": "data/er/gold/labels.jsonl",
       "name": "data/er/gold/labels.jsonl",
       "description": "Entity-resolution gold v1 answer key (D-012): AI consensus of two Claude models, not hand-checked. CC BY 4.0.",
-      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.0/data/er/gold/labels.jsonl",
+      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.1/data/er/gold/labels.jsonl",
       "encodingFormat": "application/jsonlines",
       "sha256": "d5bec29bc7ebbf69e1444a4705608b51e3147d5740f1e323256cc54b18dd41b7"
     },
@@ -193,7 +204,7 @@
       "@id": "data/er/gold/design.jsonl",
       "name": "data/er/gold/design.jsonl",
       "description": "Gold v1 sample: pairs, strata, stratum sizes and the prediction frozen at draw time. CC BY 4.0.",
-      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.0/data/er/gold/design.jsonl",
+      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.1/data/er/gold/design.jsonl",
       "encodingFormat": "application/jsonlines",
       "sha256": "a651efac160874d9ee457dfb0ac1b9af719745ac04a7dadac8416a755a3aa42f"
     },
@@ -202,7 +213,7 @@
       "@id": "data/er/gold/candidates.jsonl",
       "name": "data/er/gold/candidates.jsonl",
       "description": "Gold v1 pairs as shown to the labellers (names as the sources wrote them). Mixed: names under their source's licence, structure CC BY 4.0.",
-      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.0/data/er/gold/candidates.jsonl",
+      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.1/data/er/gold/candidates.jsonl",
       "encodingFormat": "application/jsonlines",
       "sha256": "dafa0267afeba0f9f22f2f6cff3b17ed3c66a9f0420d9c81b8a91e029ce14de3"
     },
@@ -211,7 +222,7 @@
       "@id": "data/er/gold/ai-round-1.jsonl",
       "name": "data/er/gold/ai-round-1.jsonl",
       "description": "Gold v1, round 1 (Claude Sonnet 5.5) labels.",
-      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.0/data/er/gold/ai-round-1.jsonl",
+      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.1/data/er/gold/ai-round-1.jsonl",
       "encodingFormat": "application/jsonlines",
       "sha256": "2a2afed432abf5669a5f825f5e194d26fa0afa1bcce95666a829f113bda6c758"
     },
@@ -220,7 +231,7 @@
       "@id": "data/er/gold/ai-round-2.jsonl",
       "name": "data/er/gold/ai-round-2.jsonl",
       "description": "Gold v1, round 2 (Claude Opus 5.5) labels.",
-      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.0/data/er/gold/ai-round-2.jsonl",
+      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.1/data/er/gold/ai-round-2.jsonl",
       "encodingFormat": "application/jsonlines",
       "sha256": "806c3e1490e753b5337ca3db7cf7b3107069c9def02e54cbf97ad949a56dd9d2"
     },
@@ -229,7 +240,7 @@
       "@id": "data/er/gold/evaluation.json",
       "name": "data/er/gold/evaluation.json",
       "description": "Gold v1 evaluation of resolver version 1.",
-      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.0/data/er/gold/evaluation.json",
+      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.1/data/er/gold/evaluation.json",
       "encodingFormat": "application/json",
       "sha256": "50a62b631c11f6f1a43c13e53c08abdfe8c39080b30a1522b7f6ef7f234d7607"
     },
@@ -238,7 +249,7 @@
       "@id": "data/er/gold-v2/labels.jsonl",
       "name": "data/er/gold-v2/labels.jsonl",
       "description": "Entity-resolution gold v2 (holdout) answer key (D-013): AI consensus of two Claude models, not hand-checked. CC BY 4.0.",
-      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.0/data/er/gold-v2/labels.jsonl",
+      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.1/data/er/gold-v2/labels.jsonl",
       "encodingFormat": "application/jsonlines",
       "sha256": "670856bab412d164b0c92b60619e8ee19c3dc570ca0a30cac4668323d198e4d7"
     },
@@ -247,7 +258,7 @@
       "@id": "data/er/gold-v2/design.jsonl",
       "name": "data/er/gold-v2/design.jsonl",
       "description": "Gold v2 holdout sample: pairs, strata, stratum sizes, match weight and the prediction frozen at draw time. CC BY 4.0.",
-      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.0/data/er/gold-v2/design.jsonl",
+      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.1/data/er/gold-v2/design.jsonl",
       "encodingFormat": "application/jsonlines",
       "sha256": "7d1968361bdc9e53985c0e4ba17c00591e112b9de9f81e7f8eba60e726633c67"
     },
@@ -256,7 +267,7 @@
       "@id": "data/er/gold-v2/candidates.jsonl",
       "name": "data/er/gold-v2/candidates.jsonl",
       "description": "Gold v2 pairs as shown to the labellers (names as the sources wrote them). Mixed licence, as v1.",
-      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.0/data/er/gold-v2/candidates.jsonl",
+      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.1/data/er/gold-v2/candidates.jsonl",
       "encodingFormat": "application/jsonlines",
       "sha256": "face898c6ab85f5020000ad6cf2f57ac0c53c7244a374d5c6da64138bf40fa1c"
     },
@@ -265,7 +276,7 @@
       "@id": "data/er/gold-v2/ai-round-1.jsonl",
       "name": "data/er/gold-v2/ai-round-1.jsonl",
       "description": "Gold v2, round 1 (Claude Sonnet 5.5) labels.",
-      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.0/data/er/gold-v2/ai-round-1.jsonl",
+      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.1/data/er/gold-v2/ai-round-1.jsonl",
       "encodingFormat": "application/jsonlines",
       "sha256": "0d1fdfe1e8625fa234725ef702104aebb1eee2ddf9c78092803b759ab26351bb"
     },
@@ -274,7 +285,7 @@
       "@id": "data/er/gold-v2/ai-round-2.jsonl",
       "name": "data/er/gold-v2/ai-round-2.jsonl",
       "description": "Gold v2, round 2 (Claude Opus 5.5) labels.",
-      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.0/data/er/gold-v2/ai-round-2.jsonl",
+      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.1/data/er/gold-v2/ai-round-2.jsonl",
       "encodingFormat": "application/jsonlines",
       "sha256": "56d5cabbe41489a0c3157d44c317447de652ce7e7ae5156e0d4f0d9e5250a7b1"
     },
@@ -283,7 +294,7 @@
       "@id": "data/er/gold-v2/evaluation.json",
       "name": "data/er/gold-v2/evaluation.json",
       "description": "Gold v2 evaluation of resolver version 2.",
-      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.0/data/er/gold-v2/evaluation.json",
+      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.1/data/er/gold-v2/evaluation.json",
       "encodingFormat": "application/json",
       "sha256": "edb0579051837501339dbd4fbd893672a39c4d7447cb92b2674fcf0a0c394683"
     },
@@ -292,7 +303,7 @@
       "@id": "data/er/gold-v2-addendum/design.jsonl",
       "name": "data/er/gold-v2-addendum/design.jsonl",
       "description": "Recall addendum sample (D-019, post hoc): 3,500 drawn never-scored pairs and all 1,113 cannot-link pairs, with strata and sub-strata. CC BY 4.0.",
-      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.0/data/er/gold-v2-addendum/design.jsonl",
+      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.1/data/er/gold-v2-addendum/design.jsonl",
       "encodingFormat": "application/jsonlines",
       "sha256": "7601ad6fb54902bb5e7b95818ac5dff1b576020c3661a596a8a928d1aafde8bd"
     },
@@ -301,7 +312,7 @@
       "@id": "data/er/gold-v2-addendum/draw.json",
       "name": "data/er/gold-v2-addendum/draw.json",
       "description": "Recall addendum draw record (D-019).",
-      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.0/data/er/gold-v2-addendum/draw.json",
+      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.1/data/er/gold-v2-addendum/draw.json",
       "encodingFormat": "application/json",
       "sha256": "e30455dd987df0c203cf574276de9ed7deb37097543c4ecbc92acc1115458e92"
     },
@@ -309,8 +320,8 @@
       "@type": "cr:FileObject",
       "@id": "data/er/gold-v2-addendum/labels.jsonl",
       "name": "data/er/gold-v2-addendum/labels.jsonl",
-      "description": "Recall addendum answer key (D-019, post hoc): AI consensus of two Claude models. Added after the v0.5.0 tag; pinned to a commit on main. CC BY 4.0.",
-      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/73f799dba85f576cd44064339244fd1aa7ffdbda/data/er/gold-v2-addendum/labels.jsonl",
+      "description": "Recall addendum answer key (D-019, post hoc): AI consensus of two Claude models. CC BY 4.0.",
+      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.1/data/er/gold-v2-addendum/labels.jsonl",
       "encodingFormat": "application/jsonlines",
       "sha256": "2dd5e9b06a1f2d0721efd0f68a70b5f2f5a58d1166c5f65b9b3a1c0b5babffc6"
     },
@@ -318,8 +329,8 @@
       "@type": "cr:FileObject",
       "@id": "data/er/gold-v2-addendum/evaluation.json",
       "name": "data/er/gold-v2-addendum/evaluation.json",
-      "description": "Recall addendum estimates (D-019, post hoc). Added after the v0.5.0 tag; pinned to a commit on main.",
-      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/73f799dba85f576cd44064339244fd1aa7ffdbda/data/er/gold-v2-addendum/evaluation.json",
+      "description": "Recall addendum estimates (D-019, post hoc).",
+      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.1/data/er/gold-v2-addendum/evaluation.json",
       "encodingFormat": "application/json",
       "sha256": "d1d025cb7320b30ec339a0a2b9e3adca417d190ce777ad315b0ca22846881aa4"
     },
@@ -328,7 +339,7 @@
       "@id": "data/enrich/links.jsonl",
       "name": "data/enrich/links.jsonl",
       "description": "World Bank sector and theme concepts linked to DAC purpose codes (D-014): one row per concept, the published link and both AI rounds. CC BY 4.0.",
-      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.0/data/enrich/links.jsonl",
+      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.1/data/enrich/links.jsonl",
       "encodingFormat": "application/jsonlines",
       "sha256": "96a98a4230f5c6518bba5b4f52c2efaae45cfa309befd8bd744c037884cd3cd2"
     },
@@ -337,7 +348,7 @@
       "@id": "data/enrich/concepts.jsonl",
       "name": "data/enrich/concepts.jsonl",
       "description": "World Bank sector and theme concepts in scope, with split. Names: World Bank, CC BY 4.0.",
-      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.0/data/enrich/concepts.jsonl",
+      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.1/data/enrich/concepts.jsonl",
       "encodingFormat": "application/jsonlines",
       "sha256": "b984066975ad1ea4866078ea185966e753261d50576c5fb584d73044ca6d0ba5"
     },
@@ -346,7 +357,7 @@
       "@id": "data/enrich/targets.jsonl",
       "name": "data/enrich/targets.jsonl",
       "description": "DAC purpose codes, categories and groups (names only, from the IATI code lists, CC BY 4.0).",
-      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.0/data/enrich/targets.jsonl",
+      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.1/data/enrich/targets.jsonl",
       "encodingFormat": "application/jsonlines",
       "sha256": "9117062123fd03474a66118925a767413a6fd3d78d36e4db5eaf38e60cb2b471"
     },
@@ -355,7 +366,7 @@
       "@id": "data/enrich/evaluation.json",
       "name": "data/enrich/evaluation.json",
       "description": "Enrichment link counts and spot-check status.",
-      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.0/data/enrich/evaluation.json",
+      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.1/data/enrich/evaluation.json",
       "encodingFormat": "application/json",
       "sha256": "a112c126adc1d8ce2bfd6d3228a6f7799a0f37395118d64317b8147175d4c78a"
     },
@@ -364,7 +375,7 @@
       "@id": "data/enrich/method.json",
       "name": "data/enrich/method.json",
       "description": "The frozen baseline matcher's method.",
-      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.0/data/enrich/method.json",
+      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.1/data/enrich/method.json",
       "encodingFormat": "application/json",
       "sha256": "0513a27ebd64a7224ee685d4ce7e54bd2d94cc3634245289810be89f9eb03ef8"
     },
@@ -373,7 +384,7 @@
       "@id": "data/enrich/baseline.jsonl",
       "name": "data/enrich/baseline.jsonl",
       "description": "The frozen embedding baseline's predictions.",
-      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.0/data/enrich/baseline.jsonl",
+      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.1/data/enrich/baseline.jsonl",
       "encodingFormat": "application/jsonlines",
       "sha256": "0a38b942e0e23e6f1680fd100ed95714bc6dba2c84f8d80f1858c69ef78ec215"
     },
@@ -382,7 +393,7 @@
       "@id": "data/enrich/gold-dev/labels.jsonl",
       "name": "data/enrich/gold-dev/labels.jsonl",
       "description": "Enrichment development split key (65 concepts): AI consensus. CC BY 4.0.",
-      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.0/data/enrich/gold-dev/labels.jsonl",
+      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.1/data/enrich/gold-dev/labels.jsonl",
       "encodingFormat": "application/jsonlines",
       "sha256": "632186f6b8af387aa13f0e71439239128f1e3948900e2771866f1d8dc92d3fec"
     },
@@ -391,7 +402,7 @@
       "@id": "data/enrich/gold-test/labels.jsonl",
       "name": "data/enrich/gold-test/labels.jsonl",
       "description": "Enrichment test split key (158 concepts): AI consensus. CC BY 4.0.",
-      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.0/data/enrich/gold-test/labels.jsonl",
+      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.1/data/enrich/gold-test/labels.jsonl",
       "encodingFormat": "application/jsonlines",
       "sha256": "5185ce9fca1cd7b195ccca56af1ad319da293e991a33e29ba1412c579b3a1e7f"
     },
@@ -400,7 +411,7 @@
       "@id": "data/enrich/spot-check/sample.jsonl",
       "name": "data/enrich/spot-check/sample.jsonl",
       "description": "The 30 links drawn for the owner's spot-check (pending).",
-      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.0/data/enrich/spot-check/sample.jsonl",
+      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.1/data/enrich/spot-check/sample.jsonl",
       "encodingFormat": "application/jsonlines",
       "sha256": "6894815e55718a17f00233bb60d26081da1b15f8866adfa53304a9833af97f33"
     },
@@ -409,7 +420,7 @@
       "@id": "data/census/candidates.jsonl",
       "name": "data/census/candidates.jsonl",
       "description": "Cross-source project census candidate pairs (D-018), frozen before rating, with the tiers that found them. CC BY 4.0.",
-      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.0/data/census/candidates.jsonl",
+      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.1/data/census/candidates.jsonl",
       "encodingFormat": "application/jsonlines",
       "sha256": "f660b178b1297c09562a19e5b3e54fec8bf9933b89553987c197c523d33d805d"
     },
@@ -418,7 +429,7 @@
       "@id": "data/census/audit.jsonl",
       "name": "data/census/audit.jsonl",
       "description": "The 300 random pairs the title filter drops, rated with the candidates (D-018). CC BY 4.0.",
-      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.0/data/census/audit.jsonl",
+      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.1/data/census/audit.jsonl",
       "encodingFormat": "application/jsonlines",
       "sha256": "370eeddfbf91858ded083d8bf88a5dc1e5a6dd9a59ba8dc36d2c6cc46fc77b5b"
     },
@@ -427,7 +438,7 @@
       "@id": "data/census/design.json",
       "name": "data/census/design.json",
       "description": "Census draw record: seed, stop words, counts (D-018).",
-      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.0/data/census/design.json",
+      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.1/data/census/design.json",
       "encodingFormat": "application/json",
       "sha256": "2fea8be1668a424ed83b4ecc696ca1802b97826dd6eb9068d5341c0686583674"
     },
@@ -435,8 +446,8 @@
       "@type": "cr:FileObject",
       "@id": "data/census/labels.jsonl",
       "name": "data/census/labels.jsonl",
-      "description": "Census AI key (D-018): both rounds and the decision for each of the 2,794 pairs; pending the owner (D-020). Added after the v0.5.0 tag; pinned to a commit on main. CC BY 4.0.",
-      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/73f799dba85f576cd44064339244fd1aa7ffdbda/data/census/labels.jsonl",
+      "description": "Census AI key (D-018): both rounds and the decision for each of the 2,794 pairs; pending the owner (D-020). CC BY 4.0.",
+      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.1/data/census/labels.jsonl",
       "encodingFormat": "application/jsonlines",
       "sha256": "95140c3dc77dba62b0dc2f51951a202b44e7376e1ebf7340aca5fd78037086fe"
     },
@@ -444,8 +455,8 @@
       "@type": "cr:FileObject",
       "@id": "data/census/summary.json",
       "name": "data/census/summary.json",
-      "description": "Census summary of the AI key (D-018). Added after the v0.5.0 tag; pinned to a commit on main.",
-      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/73f799dba85f576cd44064339244fd1aa7ffdbda/data/census/summary.json",
+      "description": "Census summary of the AI key (D-018).",
+      "contentUrl": "https://raw.githubusercontent.com/mqcarim/kg-grounding-lab/v0.5.1/data/census/summary.json",
       "encodingFormat": "application/json",
       "sha256": "35a82e9603ab4004c19a98da04fc20707911728e1f5d7f4a44c6377a69b2f953"
     }

@@ -72,6 +72,7 @@ def asset(fid: str, path: Path, fmt: str, desc: str) -> dict[str, Any]:
         "name": fid,
         "description": desc,
         "contentUrl": f"{SITE}/releases/download/{TAG}/{path.name}",
+        "contentSize": f"{path.stat().st_size} B",
         "encodingFormat": fmt,
         "sha256": file_sha(path),
     }
