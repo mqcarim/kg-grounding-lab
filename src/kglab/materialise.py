@@ -47,12 +47,15 @@ def rules_sha256(rule_set: list[Rule]) -> str:
     return h.hexdigest()
 
 
-def materialise(store: ox.Store, rules_dir: Path = paths.RULES_DIR) -> int:
-    """Rebuild ``graph:inferred`` from the rules and record the run. Returns the inferred graph's size."""
+def materialise(
+    store: ox.Store, rules_dir: Path = paths.RULES_DIR, *, into: str = str(INFERRED_GRAPH)
+) -> int:
+    """Rebuild ``graph:inferred`` (or the graph ``into`` names) from the rules and record the run. Returns the
+    inferred graph's size. The gold dataset (:mod:`kglab.gold_dataset`) infers into its own graph."""
     rule_set = rules(rules_dir)
-    graph = ox.NamedNode(str(INFERRED_GRAPH))
+    graph = ox.NamedNode(into)
     store.remove_graph(graph)
-    _record_run(store, rule_set)
+    _record_run(store, rule_set, graph)
     total = 0
     for _ in range(MAX_ROUNDS):
         added = sum(_apply(store, rule, graph) for rule in rule_set)
@@ -83,10 +86,9 @@ def _holds(store: ox.Store, quad: ox.Quad) -> bool:
     )
 
 
-def _record_run(store: ox.Store, rule_set: list[Rule]) -> None:
-    """Replace the provenance description of ``graph:inferred`` with one for this rule set."""
+def _record_run(store: ox.Store, rule_set: list[Rule], inferred: ox.NamedNode) -> None:
+    """Replace the provenance description of the inferred graph with one for this rule set."""
     prov = ox.NamedNode(str(PROV_GRAPH))
-    inferred = ox.NamedNode(str(INFERRED_GRAPH))
     stale = list(store.quads_for_pattern(inferred, None, None, prov))
     for old in store.quads_for_pattern(None, _RDF_TYPE, _RULE_ACTIVITY, prov):
         stale += store.quads_for_pattern(old.subject, None, None, prov)

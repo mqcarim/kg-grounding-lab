@@ -86,7 +86,8 @@ build figures against item 11; the rest are checked by nothing, so go through th
 8. `docs/ONTOLOGY.md`: the title, `# Ontology (KGL) vX.Y.Z`.
 9. `README.md`: the Phase 1 row of the status table names the ontology version.
 10. `uv.lock`: run `uv lock`; the lock records the project's own version, and every CI job runs `--locked`.
-11. `data/build/build-report.json`: run `uv run kglab all --offline` and commit the report. The store holds the
+11. `data/build/build-report.json`: run `uv run kglab all --offline` and commit the report, with
+    `data/feasibility/v1/gold-dataset.json` from `uv run kglab gold-dataset --write` (it names the graph's hash). The store holds the
     ontology, so its version triples change `store_nquads_sha256`; `kg_nquads_sha256` and every count stay the
     same (checked on a trial bump to 0.4.1, 2026-12-16). Any other change in the report means the release
     changed the graph: find out why before releasing.
@@ -172,7 +173,8 @@ retrieval times, when it was accepted and the reason. An empty reason is refused
 the files and look at the differences:
 
 1. `uv run kglab normalise`, then `git diff --stat data/normalised`.
-2. `uv run kglab all --offline`; the build report's hashes and counts will change.
+2. `uv run kglab all --offline`; the build report's hashes and counts will change. Then
+   `uv run kglab gold-dataset --write`: the gold dataset's summary names the graph's hash (D-022).
 3. `uv run --group er kglab er`, `kglab er --evaluate`, `kglab enrich --evaluate`; `git diff data/er data/enrich`.
    Entity-resolution clusters drawn from changed names can move, and the gold sets were labelled on the old ones.
 4. For documents: the index's chunk digests change for each changed document; run `uv run kglab overlap`.
@@ -247,7 +249,7 @@ version and SHA-256. A newer push cancels an older run of the same pull request,
 |---|---|
 | `lint` | `ruff check`, `ruff format --check`, `mypy` (strict, over src, tests and scripts) |
 | `test` (Ubuntu, Windows) | the test suite, with branch coverage of at least 95%; the fixture validates through the command line |
-| `graph` (Ubuntu, Windows) | `kglab all --offline` reproduces the committed build report byte for byte; `kglab er`, `er --evaluate` and `enrich --evaluate` reproduce `data/er` and `data/enrich`; the store answers a query |
+| `graph` (Ubuntu, Windows) | `kglab all --offline` reproduces the committed build report byte for byte; `kglab er`, `er --evaluate` and `enrich --evaluate` reproduce `data/er` and `data/enrich`; `kglab gold-dataset --check` reproduces the gold dataset's summary; the store answers a query |
 | `explorer` | the page's WebAssembly engine answers every competency question as pyoxigraph does; `kglab site`; headless Chrome (desktop and phone), Firefox and WebKit |
 | `ontology` | OWL 2 DL profile and the ROBOT quality report |
 | `mutation` | every shape mutant and every logic mutant is killed |

@@ -595,6 +595,45 @@ def _enrich(args: argparse.Namespace) -> int:
     return _enrich_frame(folder)
 
 
+def _gold_dataset(args: argparse.Namespace) -> int:
+    """D-022's gold dataset of the current build: write or check its committed summary."""
+    from kglab import gold_dataset  # noqa: PLC0415 (only this command needs it)
+
+    kg, report_file = build.BUILD_DIR / "kg.nq", build.BUILD_DIR / "build-report.json"
+    if not kg.is_file():
+        raise InputError(f"{kg} is missing; run `kglab all --offline` first")
+    report = json.loads(report_file.read_text(encoding="utf-8"))
+    try:
+        tabs = tables.read_tables()
+    except FileNotFoundError as exc:
+        raise InputError(f"{exc}; run `kglab normalise` first") from exc
+    try:
+        gold = gold_dataset.build_gold(kg, report, tabs, organisations.load_registry(), build.read_manifest())
+    except gold_dataset.GoldDatasetError as exc:
+        print(f"FAIL: {exc}", file=sys.stderr)
+        return 1
+    text = gold_dataset.summary_text(gold.summary)
+    target = gold_dataset.SUMMARY_FILE
+    links = gold.summary["exact_links"]
+    line = (
+        f"gold dataset: {gold.summary['gold_quads']} quads; exact links {sum(links.values())} {links};"
+        f" {gold.summary['sub_organisation_triples']} sub-organisation triples;"
+        f" {gold.summary['gold_inferred_quads']} inferred; excluded {gold.summary['excluded_quads']}"
+    )
+    if args.check:
+        same = target.is_file() and target.read_text(encoding="utf-8") == text
+        print(
+            line
+            if same
+            else f"FAIL: the gold dataset differs from {target.name}; run `kglab gold-dataset --write`"
+        )
+        return 0 if same else 1
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(text, encoding="utf-8", newline="\n")
+    print(line)
+    return 0
+
+
 def _census(args: argparse.Namespace) -> int:
     if args.key:
         return _census_key()
@@ -888,6 +927,11 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915 - one block per 
         "--evaluate", action="store_true", help="score the clusters against the gold labels (no retraining)"
     )
     e.set_defaults(func=_er)
+    gd = sub.add_parser("gold-dataset", help="the gold dataset, without graph:er, enrich or inferred (D-022)")
+    how5 = gd.add_mutually_exclusive_group(required=True)
+    how5.add_argument("--write", action="store_true", help="build it and write its summary")
+    how5.add_argument("--check", action="store_true", help="fail if it differs from the committed summary")
+    gd.set_defaults(func=_gold_dataset)
     c = sub.add_parser("census", help="the cross-source project census (D-002, D-018)")
     how3 = c.add_mutually_exclusive_group(required=True)
     how3.add_argument(

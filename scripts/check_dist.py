@@ -49,6 +49,7 @@ SDIST_REQUIRED = (
     "data/enrich/baseline.jsonl",
     "data/documents/worldbank.jsonl",
     "data/manifests/raw.jsonl",
+    "data/feasibility/v1/gold-dataset.json",
     "tools/labelling/label.html",
     "site/src/index.html",
     "site/vendor.json",

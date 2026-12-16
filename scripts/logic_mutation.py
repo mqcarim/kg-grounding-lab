@@ -36,6 +36,7 @@ COPY = (
     "data/er",
     "data/enrich",
     "data/census",
+    "data/feasibility",
     "data/documents",
     "data/manifests",
     "docs/ENRICHMENT_GUIDE.md",
@@ -128,6 +129,8 @@ OVERLAP = "src/kglab/overlap.py"
 T_OVERLAP = ("tests/test_overlap.py",)
 ARCHIVE = "src/kglab/archive.py"
 T_ARCHIVE = ("tests/test_archive.py",)
+GOLD = "src/kglab/gold_dataset.py"
+T_GOLD = ("tests/test_gold_dataset.py",)
 DOCTOR = "src/kglab/doctor.py"
 T_DOCTOR = ("tests/test_doctor.py",)
 
@@ -1203,6 +1206,26 @@ MUTANTS = [
         T_ER_APPLY,
     ),
     Mutant(BUILD, "            if r is None:\n", "            if False:\n", T_ER_APPLY),
+    # ---------------------------------------------------------------- the gold dataset (D-022)
+    Mutant(GOLD, "if _graph_of(q) not in EXCLUDED and _graph_of(q) !=", "if _graph_of(q) !=", T_GOLD),
+    Mutant(GOLD, "    dropped = EXCLUDED | only_excluded", "    dropped = only_excluded", T_GOLD),
+    Mutant(GOLD, "if graphs <= EXCLUDED}", "if False}", T_GOLD),
+    Mutant(GOLD, "    if missing := triples - er:", "    if False:", T_GOLD),
+    Mutant(GOLD, "    if extra := built - triples:", "    if False:", T_GOLD),
+    Mutant(GOLD, "t.object.value in EXACT_METHODS", "t.object.value not in EXACT_METHODS", T_GOLD),
+    Mutant(GOLD, "    if other := sorted(", "    if False and sorted(", T_GOLD),
+    Mutant(GOLD, "(SERVICE|BASE|LOAD|", "(LOAD|", T_GOLD),
+    Mutant(GOLD, "named |= {iri + m for m in local.findall(body)}", "named |= set()", T_GOLD),
+    Mutant(GOLD, "    text = _STRING.sub('\"\"', sparql)", "    text = sparql", T_GOLD),
+    Mutant(GOLD, 'if digest != report.get("kg_nquads_sha256"):', "if False:", T_GOLD),
+    Mutant(GOLD, "into=GOLD_INFERRED)", "into=str(ER_GRAPH))", T_GOLD),
+    Mutant(MAT, "    graph = ox.NamedNode(into)", "    graph = ox.NamedNode(str(INFERRED_GRAPH))", T_GOLD),
+    Mutant(
+        CLI,
+        'same = target.is_file() and target.read_text(encoding="utf-8") == text',
+        "same = target.is_file()",
+        T_GOLD,
+    ),
     # ---------------------------------------------------------------- the open deposit (D-016 item 7)
     Mutant(ARCHIVE, 'rb"(?:\\r?\\n[ \\t]*)?<contact-info', 'rb"<contact-info', T_ARCHIVE),
     Mutant(ARCHIVE, "    if after or cut != before:", "    if after:", T_ARCHIVE),
