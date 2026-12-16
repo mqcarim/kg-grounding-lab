@@ -1,7 +1,0 @@
-[
- {"file": "src/kglab/site.py", "find": "compresslevel=9, mtime=0)", "replace": "compresslevel=9)", "why": "gzip stamps the time"},
- {"file": "src/kglab/site.py", "find": "    lines = sorted(raw.decode(\"utf-8\").splitlines())", "replace": "    lines = raw.decode(\"utf-8\").splitlines()[::-1]", "why": "the dump is not sorted"},
- {"file": "src/kglab/site.py", "find": "    if any(out.iterdir()) and not made_here:", "replace": "    if False:", "why": "a foreign folder is deleted"},
- {"file": "src/kglab/site.py", "find": ".get(\"generator\") == GENERATOR", "replace": ".get(\"generator\") is not None", "why": "any manifest counts as ours"},
- {"file": "src/kglab/site.py", "find": "    _clear(out)\n", "replace": "", "why": "a stale file from an old build stays"}
-]

@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import json
+import os
+import subprocess
+import sys
 from collections.abc import Callable
 from pathlib import Path
 
@@ -343,3 +346,56 @@ def test_a_port_outside_the_tcp_range_is_refused_by_the_parser(
     with pytest.raises(SystemExit) as caught:
         cli.main(["serve", "--port", port])
     assert caught.value.code == 2 and "--port" in capsys.readouterr().err
+
+
+# ----------------------------------------------------------------------------------- missing input
+
+MISSING_INPUT = [
+    ["validate", "{root}/absent.trig"],
+    ["fetch", "--offline"],  # no scope file
+    ["normalise"],  # no scope file, no raw cache
+    ["documents", "--offline"],  # no tables
+    ["all", "--offline"],  # no tables
+    ["query"],  # no query text
+    ["query", "--file", "{root}/absent.rq"],
+    ["query", "ASK {}"],  # no store
+    ["serve"],
+    ["site"],
+    ["preview"],
+    ["er"],
+    ["er", "--evaluate"],  # no labels
+    ["enrich"],  # no tables, no code lists
+    ["enrich", "--pack", "dev", "{root}/pack"],  # no frame
+    ["enrich", "--predict"],  # no method
+    ["enrich", "--evaluate"],  # no frame, no rounds
+]
+
+
+def test_every_command_returns_2_with_one_error_line_when_its_input_is_missing(tmp_path: Path) -> None:
+    """Every command, run with KGLAB_ROOT at an empty folder, stops with exit 2 and an ``error:`` line.
+
+    A fresh interpreter, because every default path is fixed when kglab is imported: only a new process sees
+    a project root with no config, tables, store, site, labels or enrichment frame."""
+    code = (
+        "import contextlib, io, json, sys\n"
+        "from kglab import cli\n"
+        "out = []\n"
+        "for argv in json.loads(sys.argv[1]):\n"
+        "    err = io.StringIO()\n"
+        "    try:\n"
+        "        with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):\n"
+        "            out.append([cli.main(argv), err.getvalue()])\n"
+        "    except BaseException as exc:\n"
+        "        out.append([type(exc).__name__, str(exc)])\n"
+        "print(json.dumps(out))\n"
+    )
+    argvs = [[a.replace("{root}", str(tmp_path)) for a in argv] for argv in MISSING_INPUT]
+    env = {**os.environ, "KGLAB_ROOT": str(tmp_path)}
+    done = subprocess.run(
+        [sys.executable, "-c", code, json.dumps(argvs)], capture_output=True, env=env, check=False
+    )
+    assert done.returncode == 0, done.stderr.decode(errors="replace")
+    results = json.loads(done.stdout)
+    for argv, (status, err) in zip(MISSING_INPUT, results, strict=True):
+        assert status == 2, (argv, status, err)
+        assert err.startswith("error: ") and err.count("\n") == 1, (argv, err)
