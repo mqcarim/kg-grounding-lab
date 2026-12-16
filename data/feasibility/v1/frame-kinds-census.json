@@ -1,0 +1,373 @@
+{
+  "status": "Consulted before the (e) list, on the full corpus including test-split documents; patterns tuned with shares visible; the chair saw the shares. It decided no pair (frame-kinds-ruling.md, Q3). Written by the first version of scripts/frame_kind_census.py (this commit).",
+  "about": "Documents per stratum with a heading for each (e) frame kind. Counts only; no text.",
+  "heading_rule": {
+    "prefix": "^\\s*(?:(?:section\\s+)?(?:[ivxl]+|[a-h]|\\d+(?:\\.\\d+)*)[.:)]?\\s+)?",
+    "max_line": 110
+  },
+  "patterns": {
+    "context-problem": [
+      "sectoral and institutional context",
+      "country and sector (?:issues|background)",
+      "sector(?:al)? (?:issues|context|background)",
+      "country context",
+      "strategic context",
+      "(?:country|program|project) context",
+      "macroeconomic policy framework"
+    ],
+    "components": [
+      "(?:project )?components\\b",
+      "project description\\b",
+      "(?:concept|preliminary) description\\b",
+      "(?:objectives and )?description$"
+    ],
+    "policy-actions": [
+      "prior actions",
+      "(?:the )?proposed (?:operation|program)",
+      "program description",
+      "(?:operation )?description of (?:the )?policy areas",
+      "operation description",
+      "policy (?:areas|and institutional|content)"
+    ],
+    "implementation-arrangements": [
+      "(?:institutional and )?implementation(?: and institutional)? arrangements",
+      "implementation$"
+    ],
+    "appraisal-risks": [
+      "key risks",
+      "critical risks",
+      "(?:summary of )?risks? and (?:risk )?mitigation",
+      "benefits and risks",
+      "(?:major |main )?risks?$"
+    ],
+    "safeguards-design": [
+      "safeguard policies",
+      "safeguards?$",
+      "environmental and social(?: \\(including safeguards\\))?$",
+      "environmental, social and legal operational policies",
+      "summary of screening of environmental",
+      "summary of assessment of environmental and social",
+      "initial environmental and social screening",
+      "environmental and social standards",
+      "environment(?:al)? aspects"
+    ],
+    "design-lessons": [
+      "lessons learned",
+      "lessons\\b"
+    ],
+    "change-description": [
+      "description of (?:the )?proposed changes",
+      "summary of project status and proposed changes",
+      "proposed project restructuring",
+      "detailed changes",
+      "proposed changes",
+      "description of (?:the )?additional financing",
+      "summary of changes"
+    ],
+    "change-rationale": [
+      "rationale for (?:the )?(?:restructuring|additional financing)",
+      "project status and rationale",
+      "background and rationale",
+      "rationale\\b"
+    ],
+    "achievement": [
+      "achievement of (?:the )?(?:project(?:/program)? |program )?(?:development )?objectives",
+      "achievement of (?:the )?pdos?",
+      "assessment of (?:the )?outcomes?\\b",
+      "efficacy"
+    ],
+    "implementation-factors": [
+      "key factors (?:that )?affect(?:ing|ed)? implementation"
+    ],
+    "bank-performance": [
+      "(?:assessment of )?bank (?:and borrower )?performance",
+      "bank performance"
+    ],
+    "me-quality": [
+      "(?:quality of )?monitoring (?:and|&) evaluation",
+      "m\\s?&\\s?e\\b"
+    ],
+    "compliance": [
+      "safeguards?(?:,)? (?:and )?fiduciary compliance",
+      "environmental(?:,)? social(?:,)? (?:and )?fiduciary compliance",
+      "other issues",
+      "fiduciary compliance"
+    ],
+    "sustainability-risk": [
+      "(?:rationale for )?(?:assessment of )?risk to development outcomes?",
+      "sustainability\\b"
+    ],
+    "completion-lessons": [
+      "lessons\\b"
+    ]
+  },
+  "pairs": {
+    "pid": [
+      "context-problem",
+      "components",
+      "implementation-arrangements",
+      "safeguards-design"
+    ],
+    "pad": [
+      "context-problem",
+      "components",
+      "implementation-arrangements",
+      "appraisal-risks",
+      "safeguards-design",
+      "design-lessons"
+    ],
+    "program-document": [
+      "context-problem",
+      "policy-actions",
+      "appraisal-risks"
+    ],
+    "project-paper": [
+      "change-description",
+      "change-rationale"
+    ],
+    "icr": [
+      "achievement",
+      "implementation-factors",
+      "bank-performance",
+      "me-quality",
+      "compliance",
+      "sustainability-risk",
+      "completion-lessons"
+    ],
+    "icr-review": [
+      "achievement",
+      "bank-performance",
+      "me-quality",
+      "compliance",
+      "sustainability-risk",
+      "completion-lessons"
+    ]
+  },
+  "cut_dates": {
+    "esf": "2018-10-01",
+    "ieg_2017": "2017-07-01"
+  },
+  "strata": {
+    "icr-review/dpf/2017+": {
+      "documents": 11,
+      "with_heading": {
+        "achievement": 11,
+        "bank-performance": 11,
+        "me-quality": 2,
+        "compliance": 2,
+        "sustainability-risk": 11,
+        "completion-lessons": 11
+      }
+    },
+    "icr-review/dpf/pre-2017": {
+      "documents": 53,
+      "with_heading": {
+        "achievement": 45,
+        "bank-performance": 42,
+        "me-quality": 45,
+        "compliance": 42,
+        "sustainability-risk": 42,
+        "completion-lessons": 53
+      }
+    },
+    "icr-review/ipf/2017+": {
+      "documents": 110,
+      "with_heading": {
+        "achievement": 110,
+        "bank-performance": 110,
+        "me-quality": 110,
+        "compliance": 110,
+        "sustainability-risk": 110,
+        "completion-lessons": 110
+      }
+    },
+    "icr-review/ipf/pre-2017": {
+      "documents": 80,
+      "with_heading": {
+        "achievement": 78,
+        "bank-performance": 74,
+        "me-quality": 78,
+        "compliance": 74,
+        "sustainability-risk": 74,
+        "completion-lessons": 80
+      }
+    },
+    "icr/dpf/2017+": {
+      "documents": 18,
+      "with_heading": {
+        "achievement": 18,
+        "implementation-factors": 7,
+        "bank-performance": 18,
+        "me-quality": 10,
+        "compliance": 5,
+        "sustainability-risk": 12,
+        "completion-lessons": 18
+      }
+    },
+    "icr/dpf/pre-2017": {
+      "documents": 33,
+      "with_heading": {
+        "achievement": 24,
+        "implementation-factors": 21,
+        "bank-performance": 33,
+        "me-quality": 22,
+        "compliance": 10,
+        "sustainability-risk": 30,
+        "completion-lessons": 30
+      }
+    },
+    "icr/ipf/2017+": {
+      "documents": 106,
+      "with_heading": {
+        "achievement": 105,
+        "implementation-factors": 106,
+        "bank-performance": 106,
+        "me-quality": 106,
+        "compliance": 103,
+        "sustainability-risk": 106,
+        "completion-lessons": 106
+      }
+    },
+    "icr/ipf/pre-2017": {
+      "documents": 95,
+      "with_heading": {
+        "achievement": 91,
+        "implementation-factors": 91,
+        "bank-performance": 95,
+        "me-quality": 92,
+        "compliance": 87,
+        "sustainability-risk": 94,
+        "completion-lessons": 93
+      }
+    },
+    "pad/2017+": {
+      "documents": 91,
+      "with_heading": {
+        "context-problem": 90,
+        "components": 85,
+        "implementation-arrangements": 90,
+        "appraisal-risks": 86,
+        "safeguards-design": 85,
+        "design-lessons": 83
+      }
+    },
+    "pad/pre-2017": {
+      "documents": 211,
+      "with_heading": {
+        "context-problem": 205,
+        "components": 207,
+        "implementation-arrangements": 207,
+        "appraisal-risks": 200,
+        "safeguards-design": 199,
+        "design-lessons": 191
+      }
+    },
+    "pid/additional-financing/esf": {
+      "documents": 2,
+      "with_heading": {
+        "context-problem": 2,
+        "components": 2,
+        "implementation-arrangements": 2,
+        "safeguards-design": 2
+      }
+    },
+    "pid/additional-financing/pre-esf": {
+      "documents": 36,
+      "with_heading": {
+        "context-problem": 25,
+        "components": 32,
+        "implementation-arrangements": 23,
+        "safeguards-design": 31
+      }
+    },
+    "pid/appraisal/esf": {
+      "documents": 44,
+      "with_heading": {
+        "context-problem": 39,
+        "components": 43,
+        "implementation-arrangements": 42,
+        "safeguards-design": 40
+      }
+    },
+    "pid/appraisal/pre-esf": {
+      "documents": 200,
+      "with_heading": {
+        "context-problem": 180,
+        "components": 189,
+        "implementation-arrangements": 175,
+        "safeguards-design": 180
+      }
+    },
+    "pid/concept/esf": {
+      "documents": 5,
+      "with_heading": {
+        "context-problem": 5,
+        "components": 2,
+        "implementation-arrangements": 0,
+        "safeguards-design": 5
+      }
+    },
+    "pid/concept/pre-esf": {
+      "documents": 29,
+      "with_heading": {
+        "context-problem": 13,
+        "components": 26,
+        "implementation-arrangements": 6,
+        "safeguards-design": 18
+      }
+    },
+    "pid/unstated/pre-esf": {
+      "documents": 24,
+      "with_heading": {
+        "context-problem": 22,
+        "components": 22,
+        "implementation-arrangements": 22,
+        "safeguards-design": 22
+      }
+    },
+    "program-document/dpf": {
+      "documents": 56,
+      "with_heading": {
+        "context-problem": 47,
+        "policy-actions": 47,
+        "appraisal-risks": 52
+      }
+    },
+    "program-document/other": {
+      "documents": 8,
+      "with_heading": {
+        "context-problem": 4,
+        "policy-actions": 2,
+        "appraisal-risks": 6
+      }
+    },
+    "project-paper/additional-financing": {
+      "documents": 77,
+      "with_heading": {
+        "change-description": 73,
+        "change-rationale": 74
+      }
+    },
+    "project-paper/both": {
+      "documents": 16,
+      "with_heading": {
+        "change-description": 12,
+        "change-rationale": 11
+      }
+    },
+    "project-paper/restructuring": {
+      "documents": 192,
+      "with_heading": {
+        "change-description": 165,
+        "change-rationale": 128
+      }
+    },
+    "project-paper/unstated": {
+      "documents": 15,
+      "with_heading": {
+        "change-description": 9,
+        "change-rationale": 10
+      }
+    }
+  }
+}
