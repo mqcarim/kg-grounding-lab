@@ -6,7 +6,7 @@ readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 authors = [{ name = "Qasim Carim" }]
-requires-python = ">=3.12,<3.13"
+requires-python = ">=3.12,<3.14"
 keywords = ["knowledge graph", "RAG", "GraphRAG", "SPARQL", "SHACL", "ontology", "LLM evaluation", "IATI"]
 classifiers = [
     "Development Status :: 3 - Alpha",
