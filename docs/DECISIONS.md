@@ -881,6 +881,177 @@ built by adding country counts. This affects 31 records (30 GCF, 1 EBRD).
 
 **Licences.** The ontology, the lab's labels and its data products are CC BY 4.0; the code stays Apache-2.0.
 
+## D-018 The cross-source project census (D-002): protocol. *Adopted 2026-12-16, under D-016 (council resolution D3). Fixed, committed and pushed before any candidate pair is rated; the candidate count below was measured on a draft before this entry, and no pair had been looked at for a match.*
+
+**Why.** D-002 pre-registered a widening trigger on "confirmed cross-source project matches", but no census was
+ever run (data audit, D-016). The count decides whether the scope is widened, so how it is counted is fixed
+here, before the count is known.
+
+**What a match is.** Two project records from different sources match when they describe *the same financed
+operation*: the same physical investment or programme, financed jointly or in parallel, with overlapping scope
+in the same place. These are **not** matches: a follow-on phase or a predecessor; another project in the same
+series or umbrella programme; a different component, sub-loan or technical-assistance grant that finances
+something else; two projects in the same sector, country and years with no shared operation. A World Bank
+additional-financing record matches if it finances the same operation as the other record. The guide
+(`docs/PROJECT_MATCH_GUIDE.md`, version 1) states this with examples and is what the raters see.
+
+**The unit.** A World Bank project; an AfDB, EBRD or GCF activity; and an **ADB source project** (D-017: the
+activities that share ADB's project number). The frame is the in-scope records of the committed tables:
+515 World Bank, 388 ADB projects (557 activities), 158 AfDB, 134 EBRD, 40 GCF, so 1,235 units. Only pairs of
+units from different publishers are candidates (the African Development Fund publishes in the AfDB's file and
+counts as the AfDB).
+
+**Candidates: three tiers, their union, every pair kept with the tiers that found it** (`kglab census --draw`,
+frozen in `data/census/candidates.jsonl`).
+1. *Exact references.* An identifier of one record found in the other: a World Bank project number
+   (`P` and six digits) in an IATI activity's identifier, `other-identifier`, title, description or document
+   link, or an IATI identifier in a World Bank record. Measured before this entry: IATI `other-identifier`
+   holds only publisher codes (2,844 of type B1, the publisher's previous identifier, and 350 of type A1, GCF's
+   internal number), and no IATI title or description holds a World Bank project number. The tier runs anyway,
+   so the code says what was looked for.
+2. *Explicit co-financing evidence.* A participating organisation or World Bank financing line of one record
+   that names the other record's publisher (by an exact registry reference, or the publisher's registry label
+   or alternative label), and the two records share a country and fall in the date window below. Measured
+   before this entry: 13 GCF activities name another publisher as implementing entity, and 14 World Bank
+   financing lines name another publisher.
+3. *Blocked similarity.* The two records share at least one study country, their dates are at most three
+   years apart, and their titles share at least one content word: lower-cased letters only, words of three or
+   more letters, less a fixed stop list (articles and prepositions, and the words *project, programme,
+   program, phase, additional, financing, sector, development, support, loan, grant, tranche, facility,
+   investment* and roman numerals I to V). The date of a World Bank project is its approval date; of an IATI
+   activity, its earliest commitment transaction, else its actual start, else its planned start; of an ADB
+   source project, the earliest over its activities. A draft of this rule (with start dates only for IATI)
+   gave 10,012 pairs in the country and date block and 2,157 with a shared title word; the frozen code's
+   counts are recorded in `data/census/design.json`.
+
+**What the title filter misses is measured.** 300 pairs are drawn at random (seed 20261216) from the pairs that
+meet the country and date block but share no title word and no evidence of tiers 1 and 2. They are rated with
+the candidates, unmarked. A match found there is a real match and counts if confirmed; the number the filter
+misses over the whole block is estimated from them with an exact 95% bound and reported beside the count.
+
+**Raters.** Two AI models, each in a fresh session given only the guide and the pairs, blind to the tier, the
+draw, every score and the other rater: round 1 Claude Sonnet 5.5 (`claude-sonnet-5-5`), round 2 Claude Opus 5.5
+(`claude-opus-5-5`), as in D-012 and D-013. Each pair shows both records' source, title, countries, date and
+how it was dated, status, amount with currency and measure, sector names, participating organisations as
+named, and up to 600 characters of open-tier description (World Bank abstract or development objective, IATI
+description; never local-use document text, DATA_SOURCES.md section 2a). Order and sides are shuffled with
+the seed; batches hold at most 150 pairs. Each label is *same*, *different* or *unsure*, with a confidence
+from 1 to 5 and one sentence of reason. The prompts, the batch files and each model's snapshot id are
+committed with the labels.
+
+**The AI key.** Both *same*: accepted, pending the owner. Both *different*: rejected. Anything else: review.
+
+**The owner confirms** (D-020): every pair accepted or in review, and 30 rejected near misses (the rejected
+pairs with the highest title overlap, ties broken by the seed), with decoys. **The census count is the number
+of pairs the owner confirms as the same operation.** If the owner does not confirm, the AI-accepted count is
+reported as such, and is not the census count.
+
+**What is counted.** Distinct confirmed pairs of units from different publishers (an ADB project once, however
+many of its activities). Also reported: the operations they form (connected components), the count by pair of
+publishers, and the miss estimate of the title filter. Every candidate pair is written to the graph as a
+`kgl:ProjectMatch` (accepted, rejected or review), the method `census-1`, in `graph:er`; for an ADB project,
+one match per activity in scope, carrying the project's decision. CQ08 then answers.
+
+**The organisation condition of D-002** ("fewer than 100 true-match organisation pairs") is counted as the pairs
+of distinct name records inside one merge group the owner has verified (D-020, pack A). Before the owner
+verifies, resolver version 2's within-cluster pairs are reported with its measured precision, and are not used
+for the trigger.
+
+**The trigger, reconciled** (a clarification, marked: D-002 says widening "is proposed", DATA_SOURCES.md says the
+scope "is widened only if"). The trigger firing means widening is *proposed*. Nothing is widened without the
+owner's written decision, recorded as a new entry.
+
+**If it fires.** The same frozen census, code and guide unchanged, runs offline on the widened scope (D-002's
+lever: agriculture and irrigation, World Bank major sector AX and DAC 311xx) from the existing raw cache, which
+holds every World Bank record of the 13 countries and the publishers' whole IATI files. **Default: do not widen
+unless the widened census reaches 40 confirmed matches.** The owner decides in writing either way. If the scope
+is not widened, questions across sources are capped at the confirmed matches, and the write-up says the
+trigger fired.
+
+**Frozen.** The code, the guide, the stop list, the seed and `candidates.jsonl` are committed and tagged
+`census-v1`, and the tag is pushed, before any pair is rated.
+
+## D-019 Recall addendum to D-013: design. *Adopted 2026-12-16, under D-016 (council resolution D4). Post hoc: D-013's verdict stands as written. Fixed, committed and pushed before any pair is labelled.*
+
+**Why.** D-013's headline recall, 0.728, rests on strata where most true matches were seen, but 67,534
+never-scored pairs that share a word stand behind 30 labels, so the rule-of-three floor is 0.031 and the 95%
+interval is not a valid statement about them. The council chose to narrow the headline now and to measure the
+two never-scored strata properly, with AI labels, as a post-hoc addendum.
+
+**The headline now** (README and the ER page): "recall among scored and similar-name pairs 0.855", with the
+frame-wide estimate 0.728, the floor 0.031, and "target met on the point estimate; not established at 95%".
+
+**What is labelled** (`data/er/gold-v2-addendum/`; `gold-v2` is never edited):
+1. *`unscored-other`*: **3,500 pairs** drawn without replacement from its 67,534, less the 30 pairs D-013 drew.
+   The draw is proportional to six sub-strata, so every pair has the same chance and a bound on the whole
+   stratum holds: same specific country or not, by Jaccard similarity of version 1's core-name words in
+   [0, 0.2), [0.2, 0.4) or [0.4, 1]. Sub-stratum sizes are rounded by largest remainder. Seed 20261216.
+2. *`unscored-cannot-link`*: **all 1,113 pairs**, a census. The 30 that D-013 labelled are labelled again
+   and compared with their gold-v2 labels.
+
+**The bound this design can reach, stated in advance.** Headline recall is 221.97 / (221.97 + 82.79 + X), where X
+is the true matches missed among the never-scored pairs. It falls below 0.60 at X = 65.2. If none of the 3,500
+pairs is a match, the exact one-sided 95% bound on X is 67,534 × (1 − 0.05^(1/3,500)) = 57.8 pairs, so recall
+would be at least 0.612. With 3,200 pairs the bound would be 63.2 (0.603); with 2,000, 101 (0.547).
+
+**Labels.** As D-013: guide version 2; round 1 Claude Sonnet 5.5, round 2 Claude Opus 5.5, each blind to the
+stratum, the sub-stratum, every score and prediction and the other rater; agree gives the label, differ gives
+*unsure*. No pair is shown twice: the repeat flag is gone and intra-rater kappa is no longer reported (D-013's
+1.0 said little, as it noted). Prompts, seed, batch files and model snapshot ids are committed with the labels.
+
+**Estimates, all marked post hoc.**
+- Recall with the two never-scored strata replaced by the addendum's labels, unsure pairs left out, and again
+  with them counted as same and as different.
+- *Intervals by stratum.* For each stratum and sub-stratum the count of true matches has a Beta posterior
+  (Jeffreys, Beta(s + 1/2, n − s + 1/2) on the match rate); 100,000 draws combine them into an interval for
+  recall (seed 20261216), and a stratum with no match also gets its exact one-sided 95% bound.
+- *Clustered.* A bootstrap that resamples gold entities, not pairs: a pair belongs to the entity of its
+  left-hand record's resolver cluster, and the entities are resampled with replacement within each stratum
+  (2,000 rounds), because pairs that share a record are not independent.
+- If the addendum's estimate is below 0.60, the README says so in the sentence that gives D-013's verdict.
+
+**Frozen.** The draw code, the sample, the seed and this entry are committed and tagged
+`er-addendum-v1`, and the tag is pushed, before any label exists.
+
+## D-020 What the owner verifies, and how. *Adopted 2026-12-16, under D-016 (council resolution D1, Asks 3 to 5). Fixed before any pack is built.*
+
+**Why.** Gold answers in Phase 3 may read only links the owner has verified (D-016, item 1). The owner checks
+AI proposals; that anchors judgment, so each pack measures attention with decoys, hides what it can, and records
+every verdict with its time.
+
+**Packs** (offline HTML tools in `tools/labelling/`, verdicts saved to a local file the owner returns; nothing
+is sent anywhere):
+- *ER pack A* (about 45 to 60 minutes): the 115 merge groups of resolver version 2 (each shows its names with
+  sources, countries and roles), the 15 misses D-013 found, and 10 decoys.
+- *ER pack B* (about 45 to 60 minutes): for each anchor organisation (at most 30), every name record that could
+  be it (the resolver's cluster, its blocking candidates and the D-013 labelled pairs that involve it), shown
+  as one list **without the resolver's cluster ids or scores**. The owner ticks the names that are the anchor.
+- *Enrichment pack* (about 30 minutes): the frozen whitelist of D-014 decisions that gold answers cross (the 19
+  fallback links included; non-links included, as for energy codes LZ, LP and LC), then a random 40 of the
+  rest (seed 20261216), and 10 decoys. The whitelist is listed first, so the owner can go on to all 223.
+- *Census pack* (D-018): every accepted and review pair, the 30 near misses, and 10 decoys.
+
+**Decoys.** Items built to be wrong by a rule that needs no judgment, shown as ordinary proposals: in ER, two
+registry organisations that are certainly distinct (for example two development banks) presented as one group;
+in enrichment, a sector linked to a DAC code of another sector family; in the census, two records of one country that share a title word but are dated more than ten years apart,
+presented as a match. The
+decoys are drawn with the seed and their positions are shuffled in. The report gives the decoy catch rate per
+pack and the rate at which the owner differs from the AI labels.
+
+**Blinding.** Pack B hides cluster ids and scores. Pack A cannot hide that its items are proposals, and says so.
+No pack shows the AI raters' confidence or reasons.
+
+**Anchors and whitelist** are chosen by the feasibility census of Stage 3 (each question category reaching its
+family and instance counts with disjoint anchors) and frozen in a pushed commit before any pack is built.
+
+**Verdicts** go to `data/gold-links/` with a verification log (date, pack, item count, time taken, decoy catch
+rate, disagreement with the AI labels). Gold answers read only this folder; a test proves no arm's dataset
+holds it. An item the owner skips stays unverified, and a gold item that would need it is dropped, not guessed.
+
+**If the owner declines a pack.** As the resolution states: gold uses only items that depend on nothing or on an
+exact registry link; ER precision stays "AI-rated, not independently verified"; the feasibility census reports
+how much each category shrinks. If only half is possible, pack A comes first.
+
 ## Proposed for the owner's decision (Phase 3 pre-registration)
 
 The figures below are the reviewer's original proposals. [EVAL_DESIGN.md](EVAL_DESIGN.md) develops them and

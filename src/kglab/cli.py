@@ -352,7 +352,8 @@ def _er_evaluate() -> int:
             p_same, p_diff, r_same, r_diff = ("n/a" if v is None else f"{v:.3f}" for v in bounds)
             print(f"  unsure counted as same, then as different: precision {p_same}, {p_diff}; "
                   f"recall {r_same}, {r_diff}")  # fmt: skip
-        print(f"  intra-rater kappa: {report['intra_rater']['kappa']}")
+        # Intra-rater kappa stays in evaluation.json as D-013's record but is not reported: a model may
+        # remember its first answer within a session, so 1.0 says little (D-013, D-019).
         if report["topup_due"] and sample == er.CURRENT:
             enough = f"{er_eval.ENOUGH_SAME} same or {er_eval.ENOUGH_DIFFERENT} different"
             print(f"  top-up due: fewer than {enough} labels; run `kglab er --topup`")
