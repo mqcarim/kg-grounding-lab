@@ -40,6 +40,19 @@ UNSURE = "unsure"
 GUIDE_VERSION = 2
 GRAB_BAGS = frozenset({"430", "910", "930", "998"})  # categories of unrelated codes: never a cover
 MODEL = "BAAI/bge-small-en-v1.5"  # MIT licence; fastembed's quantised ONNX build, run on the CPU
+# The exact build: the Hugging Face repository fastembed 0.10.0 takes MODEL from, the commit of it that the
+# frozen baseline was embedded with, and the SHA-256 of every file fastembed reads from it. A model whose
+# files differ is refused (ModelMismatchError), so only the model that made the baseline can regenerate it.
+MODEL_SOURCE = "Qdrant/bge-small-en-v1.5-onnx-Q"
+MODEL_REVISION = "aa8f8b060edb00e03bfdd08813a2949946c8ba55"
+MODEL_SHA256 = (  # (SHA-256, file), as sha256sum prints them
+    ("13582bcf2effc85b7bf3d3f5532e686bc1c9ce86bb009d10f0ec33cbe92299dd", "config.json"),
+    ("51f1bd0addd6e859e42c2c8021a5e5461385bb676a649f4b269aa445449f2431", "model_optimized.onnx"),
+    ("5d5b662e421ea9fac075174bb0688ee0d9431699900b90662acd44b2a350503a", "special_tokens_map.json"),
+    ("d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66", "tokenizer.json"),
+    ("0b29c7bfc889e53b36d9dd3e686dd4300f6525110eaa98c76a5dafceb2029f53", "tokenizer_config.json"),
+)
+MODEL_FILES = {name: digest for digest, name in MODEL_SHA256}
 CONCEPTS = "concepts.jsonl"
 TARGETS = "targets.jsonl"
 PREDICTIONS = "baseline.jsonl"  # the automatic matcher's links, frozen before the test labels (the baseline)
@@ -244,11 +257,49 @@ def predict(row: Sequence[float], tgts: Sequence[Target], th: Thresholds, concep
     return Prediction(concept_id, label, round(score, 6), t5.id, round(row[i5], 6), t3.id, round(row[i3], 6))
 
 
+class ModelMismatchError(Exception):
+    """The embedding model's files are not the pinned ones."""
+
+
+def model_snapshot(cache_dir: Path) -> Path:
+    """Where the pinned revision's files are in the model cache (the Hugging Face cache layout)."""
+    return cache_dir / f"models--{MODEL_SOURCE.replace('/', '--')}" / "snapshots" / MODEL_REVISION
+
+
+def check_model_files(folder: Path, expected: Mapping[str, str] = MODEL_FILES) -> None:
+    """Refuse a model folder unless every pinned file is there with its pinned SHA-256."""
+    wrong = []
+    for name, pinned in sorted(expected.items()):
+        path = folder / name
+        if not path.is_file():
+            wrong.append(f"{name}: expected sha256 {pinned}, found no file")
+            continue
+        with path.open("rb") as fh:
+            digest = hashlib.file_digest(fh, "sha256").hexdigest()
+        if digest != pinned:
+            wrong.append(f"{name}: expected sha256 {pinned}, found {digest}")
+    if wrong:
+        msg = f"{folder} is not {MODEL_SOURCE} at revision {MODEL_REVISION}: " + "; ".join(wrong)
+        raise ModelMismatchError(msg)
+
+
 def fastembed_model(cache_dir: Path) -> Embed:  # pragma: no cover - needs the enrich group and the model
-    """The local embedding model, loaded once (the ``enrich`` dependency group)."""
+    """The local embedding model at its pinned revision, its files checked, loaded once (the ``enrich``
+    dependency group). Downloads that revision's files into ``cache_dir`` only when they are not there."""
     from fastembed import TextEmbedding  # noqa: PLC0415 - optional dependency
 
-    model = TextEmbedding(MODEL, cache_dir=str(cache_dir))
+    folder = model_snapshot(cache_dir)
+    if not folder.is_dir():
+        from huggingface_hub import snapshot_download  # noqa: PLC0415 - fastembed's own downloader
+
+        snapshot_download(
+            MODEL_SOURCE,
+            revision=MODEL_REVISION,
+            cache_dir=str(cache_dir),
+            allow_patterns=sorted(MODEL_FILES),
+        )
+    check_model_files(folder)
+    model = TextEmbedding(MODEL, cache_dir=str(cache_dir), specific_model_path=str(folder))
     return lambda texts: [list(map(float, v)) for v in model.embed(list(texts))]
 
 

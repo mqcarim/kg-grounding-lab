@@ -649,6 +649,22 @@ MUTANTS = [
     Mutant(DIST, "if not any(fnmatch(n, g) for n in names)", "if False", ("tests/test_check_dist.py",)),
     Mutant(JS_TERMS, " || c === 0xfffe || c === 0xffff)", ")", T_PARITY),
     # semantic enrichment (D-014): frame, matcher, key, published links, spot-check, graph, CLI
+    Mutant(ENRICH, "        if digest != pinned:", "        if False:", T_ENRICH),
+    Mutant(ENRICH, "        if not path.is_file():", "        if False:", T_ENRICH),
+    Mutant(
+        ENRICH,
+        '    if wrong:\n        msg = f"{folder} is not',
+        '    if False:\n        msg = f"{folder} is not',
+        T_ENRICH,
+    ),
+    Mutant(
+        ENRICH,
+        'f"{name}: expected sha256 {pinned}, found {digest}"',
+        'f"{name}: expected sha256 {pinned}"',
+        T_ENRICH,
+    ),
+    Mutant(ENRICH, "MODEL_SOURCE.replace('/', '--')", "MODEL_SOURCE", T_ENRICH),
+    Mutant(CLI, "except enrich.ModelMismatchError as exc:", "except LookupError as exc:", T_ENRICH),
     Mutant(ENRICH, 'and len(str(r["code"])) == 5', "", T_ENRICH),
     Mutant(
         ENRICH,

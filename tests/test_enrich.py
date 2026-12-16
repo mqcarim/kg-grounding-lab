@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import zlib
@@ -481,6 +482,71 @@ def test_cli_enrich_predict_and_pack(tmp_path: Path, monkeypatch: pytest.MonkeyP
     assert (tmp_path / "pack" / "ENRICHMENT_GUIDE.md").read_bytes() == (
         paths.REPO / "docs" / "ENRICHMENT_GUIDE.md"
     ).read_bytes()
+
+
+def _model_folder(folder: Path) -> dict[str, str]:
+    """A stand-in model folder, and the SHA-256 of its files: the pinned files of a test."""
+    folder.mkdir(parents=True)
+    pins = {}
+    for name, data in (("model.onnx", b"weights"), ("tokenizer.json", b"{}")):
+        (folder / name).write_bytes(data)
+        pins[name] = hashlib.sha256(data).hexdigest()
+    return pins
+
+
+def test_the_pinned_model_files_pass(tmp_path: Path) -> None:
+    pins = _model_folder(tmp_path / "m")
+    enrich.check_model_files(tmp_path / "m", pins)
+    (tmp_path / "m" / "extra.txt").write_bytes(b"not read by fastembed")
+    enrich.check_model_files(tmp_path / "m", pins)
+
+
+def test_a_changed_model_file_is_refused_naming_both_hashes(tmp_path: Path) -> None:
+    pins = _model_folder(tmp_path / "m")
+    (tmp_path / "m" / "model.onnx").write_bytes(b"other weights")
+    found = hashlib.sha256(b"other weights").hexdigest()
+    with pytest.raises(enrich.ModelMismatchError) as exc:
+        enrich.check_model_files(tmp_path / "m", pins)
+    assert f"model.onnx: expected sha256 {pins['model.onnx']}, found {found}" in str(exc.value)
+    assert "tokenizer.json" not in str(exc.value)
+    assert f"revision {enrich.MODEL_REVISION}" in str(exc.value)
+
+
+def test_a_missing_model_file_is_refused(tmp_path: Path) -> None:
+    pins = _model_folder(tmp_path / "m")
+    (tmp_path / "m" / "tokenizer.json").unlink()
+    with pytest.raises(
+        enrich.ModelMismatchError, match=r"tokenizer\.json: expected sha256 \w+, found no file"
+    ):
+        enrich.check_model_files(tmp_path / "m", pins)
+
+
+def test_the_model_is_pinned_by_revision_and_every_file_fastembed_reads() -> None:
+    assert re.fullmatch(r"[0-9a-f]{40}", enrich.MODEL_REVISION)
+    assert all(re.fullmatch(r"[0-9a-f]{64}", h) for h in enrich.MODEL_FILES.values())
+    assert {"model_optimized.onnx", "tokenizer.json", "tokenizer_config.json"} <= set(enrich.MODEL_FILES)
+    snapshot = enrich.model_snapshot(Path("cache"))
+    assert (
+        snapshot == Path("cache/models--Qdrant--bge-small-en-v1.5-onnx-Q/snapshots") / enrich.MODEL_REVISION
+    )
+
+
+def test_cli_enrich_predict_refuses_a_model_that_is_not_the_pinned_one(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(enrich, "ENRICH_DIR", tmp_path)
+    _frame(tmp_path)
+    method = {"concept_texts": ["leaf"], "target_texts": ["name"], "query_prefix": False,
+              "thresholds": {"dac5": 0.9, "dac3": 0.5}, "model": enrich.MODEL}  # fmt: skip
+    (tmp_path / enrich.METHOD).write_text(json.dumps(method), encoding="utf-8")
+
+    def wrong_model(_cache: Path) -> enrich.Embed:
+        raise enrich.ModelMismatchError("model.onnx: expected sha256 aa, found bb")
+
+    monkeypatch.setattr(enrich, "fastembed_model", wrong_model)
+    assert cli.main(["enrich", "--predict"]) == 1
+    assert capsys.readouterr().err == "error: model.onnx: expected sha256 aa, found bb\n"
+    assert not (tmp_path / enrich.PREDICTIONS).exists()
 
 
 def test_cli_enrich_frame_is_refused_once_frozen(tmp_path: Path, monkeypatch: pytest.MonkeyPatch,

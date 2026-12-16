@@ -440,6 +440,9 @@ def _enrich_predict(folder: Path) -> int:
     except ImportError:
         print("error: enrichment needs fastembed: run `uv sync --group enrich`", file=sys.stderr)
         return 2
+    except enrich.ModelMismatchError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
     method = enrich.Method.from_json(json.loads((folder / enrich.METHOD).read_text(encoding="utf-8")))
     items = enrich.read_concepts(folder / enrich.CONCEPTS)
     tgts = list(enrich.read_targets(folder / enrich.TARGETS).values())
