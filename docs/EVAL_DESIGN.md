@@ -35,7 +35,9 @@ provider's own pricing page, among models that:
 - have a dated, pinned snapshot;
 - support temperature 0;
 - have a context of at least 16k tokens;
-- have terms verified as no training on inputs and limited retention.
+- have terms verified as no training on inputs and limited retention;
+- are not from the Anthropic (Claude) family, which wrote the design, the labels and the question templates
+  (D-022).
 
 ## 2. Questions and splits
 
@@ -53,11 +55,17 @@ provider's own pricing page, among models that:
   model that is not evaluated, and the owner checks 40 of them.
 - **Splitting by template family.** A family is one gold-query shape or question frame, and it goes wholly to dev
   or wholly to test. Each category has at least 8 test families, with at most 8 instances per family.
-- **Disjoint anchors.** No project, organisation or document anchors questions in both splits.
+- **Disjoint anchors.** No project, organisation, document or concept anchors questions in both splits. Dev is
+  three whole study countries, one per region, drawn by a fixed hash rule; test is the other ten (D-022). A
+  family's signature, its split and every draw are computed by `kglab feasibility`, never chosen by hand.
+- **Who wrote the templates.** A Claude-family model (the maintainer) wrote the template pool and saw all of
+  it, test families included; families are assigned to dev or test by the seed after the pool is frozen
+  (D-022).
 - **Few-shot examples** come from dev families and competency-question fixtures only.
 - **Sealed test file.** Its hash is committed at the tag, and the test split is run **once**.
 - **Gold answers:**
-  - (a)–(d): deterministic SPARQL over **hand-verified** entity-resolution links, never over the pipeline's own
+  - (a)–(d): deterministic SPARQL over **owner-verified AI proposals** (D-016, D-020: `gold-links`), on a gold
+    dataset that excludes `graph:er`, `graph:enrich` and `graph:inferred`; never over the pipeline's own
     output.
   - (e): spans drafted by a model that is not evaluated. The owner reviews 20, stratified.
   - (f): the answer is checked to be absent from every source (structured data and documents); the owner
@@ -238,10 +246,15 @@ About 280 judgements in total:
 - 160 judge-validation items, plus 30 re-labels;
 - 30 (f) questions checked as truly unanswerable against the sources (see §2).
 
-Separately, about 250 entity-resolution pairs are labelled following the labelling guide (D-007).
+Separately, the verification packs of D-020 (entity resolution, enrichment, the project census): about 3 to
+3.75 hours, with a 30-day expiry (D-022). The entity-resolution gold itself is AI-labelled (D-012).
 
 ## Changes to this design
 
 | Date | Change | Reason |
 |---|---|---|
 | 2026-12-14 | First version | From the methodology review of P-1 to P-6 |
+| 2026-12-16 | The Anthropic family is excluded from the evaluated API tiers | The authoring family wrote the design, labels and templates (D-016 item 5 of section 2; D-022) |
+| 2026-12-16 | Gold (a)–(d) reads owner-verified AI proposals on an isolated gold dataset, not "hand-verified" links | D-012 and D-016: the ER labels are AI; `graph:inferred` is built from `graph:er` (D-022) |
+| 2026-12-16 | Disjointness covers concepts; dev is three whole countries; families and draws are computed | Council resolution on feasibility (D-022) |
+| 2026-12-16 | Section 9: the owner's burden is the D-020 packs, with an expiry | It said 250 ER pairs, which D-012 replaced |

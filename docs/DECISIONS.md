@@ -1184,6 +1184,73 @@ CC BY 4.0 (D-016 item 12).
 Software Heritage save (D-016 item 7). Zenodo needs the owner's login (Ask 6); until then the GitHub asset is
 the only copy, which the README states.
 
+## D-022 The feasibility census, the anchors, the D-002 trigger and the pack expiry. *Adopted 2026-12-16 by a council under the owner's delegation; fixed, committed and pushed before any template, anchor or pack exists.*
+
+**Authority.** The owner, on 2026-12-16: "keep going until everything is done.. dont wait for me.. any
+questions.. fomr council and cinsult fable", after "i approve all.. just do wat must be done.. carry on going..
+only ata the end if theres anything you simply cannot do then ill do it". Four members voted (methodology and
+delivery: Fable 5.2; KGQA engineering: Opus 5.5; reviewer: Sonnet 5.5); the chair (Fable 5.2) ruled. All are
+Claude-family models. The papers, unedited, are in
+[docs/reviews/2026-12-16-phase3-feasibility/](reviews/2026-12-16-phase3-feasibility/); the resolution's text
+governs where this summary is shorter. (The resolution calls this record D-021; that number went to the open
+deposit first.)
+
+**The rulings, in short.**
+1. *The tool.* `kglab feasibility` runs over a frozen pool of templates (`eval/templates/`), each with gold
+   SPARQL and a second implementation in Python over the tables, which must agree. Families are defined by a
+   computed signature; an instance counts only if its names are unambiguous, its answer is non-empty, within
+   the cap, untied and not the whole population. Scenarios S0 (nothing verified) to S4 (every pack). Outputs
+   in `data/feasibility/v1/`, checked in CI by `--check`. The tool writes counts and ids, never answers.
+2. *The gold dataset* excludes `graph:er`, `graph:enrich` and `graph:inferred`: the role shortcuts in
+   `graph:inferred` are built from the resolver's `resolvedTo` links, so gold that used them would read the
+   resolver. A gold-only inferred graph and link layers replace them; a test fails if gold can reach any of the
+   three. Dependency tags are derived, never typed: `none`, `registry-exact`, `er-verified`,
+   `enrich-verified` and a fifth, `census-verified`.
+3. *The split.* Dev is three whole study countries, one per region; test is the other ten. The qualifying
+   combinations (15% to 25% of records wholly inside; at most 4 of the 17 AI-accepted census operations; a
+   multi-source cluster in each country) are ordered by the SHA-256 of `20261216|dev-countries|XX-YY-ZZ` and the
+   smallest is taken, with no redraw. The rule on census operations was written after the members saw that
+   Uzbekistan holds 10 of them; it is disclosed. Entities follow their country; an entity that spans both sides
+   anchors test only. Concepts alone in a slot split by hash. Families go to dev or test by the seed. Every draw
+   orders by SHA-256 of `20261216|<purpose>|<id>`, so it survives a change of language or library.
+4. *Pack B:* 30 anchor organisations (24 test, 6 dev), a seeded, stratified draw (several-record and
+   single-record clusters), capped at 600 candidate rows. *The enrichment whitelist:* every D-014 decision any
+   instance crosses, dev and test, non-links included, as a computed closure; all 62 sector decisions once a
+   cross-taxonomy template survives; hard cap 110.
+5. *The D-002 trigger,* following D-018 as written (not a departure):
+
+   | Case | Outcome |
+   |---|---|
+   | 40 or more project pairs confirmed, and 100 or more organisation pairs verified in pack A | The trigger does not fire; the scope stays |
+   | Fewer than 40 confirmed | The trigger fires; the scope is not widened |
+   | The census pack not returned by its expiry | 0 confirmed; the trigger fires; not widened; no cross-source stratum |
+   | Pack A not returned, or fewer than 100 organisation pairs verified | The trigger fires on D-002's organisation condition; not widened |
+
+   In every case cross-source project questions are a flagged descriptive stratum outside C1 to C5, and no gold
+   reads an unconfirmed match. When the trigger fires, the frozen census runs on the widened scope offline,
+   after the packs, and gates nothing. Widening happens only on the owner's written yes.
+6. *A category that falls short* follows a fixed ladder: reserve instances, then reserve templates tagged `none`
+   or `registry-exact`; at two thirds of the planned questions, run at the reachable number with power
+   recomputed; below 8 test families or two thirds, the category's confirmatory test is "not assessed" and Holm
+   runs over the tests `prereg-v1` registers. Never merge, lower the floor, pad or redesign. (d) is reported as
+   d1 (within a source) and d2 (cross-taxonomy); C3 needs at least 3 families on each side. (b) includes shapes
+   that need no resolved organisation.
+7. *What proceeds without verdicts:* the tool, the templates, both gold implementations, the freeze, the packs,
+   questions tagged `none` or `registry-exact`, the arm datasets and scoring code. *What waits:* `gold-links`,
+   gold for tagged instances, the `ProjectMatch` rebuild, the sealed test file, `prereg-v1`. The SPARQL floor is
+   measured once, on the final dev set. No arm runs on a test-country item before `prereg-v1`.
+
+**D-020 amended (marked).** The packs are tagged `packs-v1` and delivered with a dated note: a reminder at day
+21; a pack not returned by day 30 counts as declined, unless the owner sets another date in writing first. On
+or after day 30 a "scenario in force" commit records what came back; from it the ladder and the trigger table
+apply mechanically. A verdict that arrives later goes into a marked post-hoc `gold-links` version 2, for
+descriptive tables only. If no ER or enrichment pack is returned, no table uses the word "verified". Sitting
+order: pack A (the 14 addendum pairs first), the enrichment whitelist, pack B, the census pack, the random 40.
+
+**What still needs the owner's own word.** (1) Sitting the packs (default at day 30: declined). (2) One line at
+the closing signature: "trigger rule ratified" or "widen" (default: the rule stands as "not ratified by the
+owner"; never widened). (3) Optionally, another expiry date.
+
 ## Proposed for the owner's decision (Phase 3 pre-registration)
 
 The figures below are the reviewer's original proposals. [EVAL_DESIGN.md](EVAL_DESIGN.md) develops them and
