@@ -978,7 +978,7 @@ trigger fired.
 **Frozen.** The code, the guide, the stop list, the seed and `candidates.jsonl` are committed and tagged
 `census-v1`, and the tag is pushed, before any pair is rated.
 
-**Amended before any valid rating** (2026-12-16, tag `census-v1.1`; marked as an amendment). Under the first
+**Amended before any valid rating** (2026-12-16, tag `census-v1.2`; marked as an amendment; the tag `census-v1.1` was pushed by mistake on the commit before this amendment and is void). Under the first
 prompt, round 1 rated batches 01 to 03 (450 pairs). Two of the three sessions reported that they had read the
 records through scripts that cut descriptions to 130-260 characters and had written the reasons for
 *different* labels from a template; the third rated 150 pairs in under a minute. Each batch line is about
