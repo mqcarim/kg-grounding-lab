@@ -143,6 +143,9 @@ FZK = "src/kglab/feasibility/frame_kinds.py"
 T_FZK = ("tests/test_feasibility_frame_kinds.py",)
 FZI = "src/kglab/feasibility/standins.py"
 T_FZI = ("tests/test_feasibility_standins.py",)
+FZL = "src/kglab/feasibility/links.py"
+FZA = "src/kglab/feasibility/tags.py"
+T_FZL = ("tests/test_feasibility_links.py",)
 T_GOLD = ("tests/test_gold_dataset.py",)
 DOCTOR = "src/kglab/doctor.py"
 T_DOCTOR = ("tests/test_doctor.py",)
@@ -1357,6 +1360,57 @@ MUTANTS = [
     ),
     Mutant(FZI, "if size[clusters[record]] > 1)", "if size[clusters[record]] >= 1)", T_FZI),
     Mutant(FZI, "        materialise.materialise(store, into=GOLD_INFERRED)\n", "", T_FZI),
+    Mutant(FZI, 'if item.layer == "anchor":', "if False:", T_FZI + T_FZL),
+    # ---------------------------------------------------------- the Links accessor and its tags (F1, Q3-Q5)
+    Mutant(
+        FZL,
+        '            return None\n        self._log.append(Lookup("exact" if link.exact',
+        '            return None\n        self._log.append(Lookup("exact" if True',
+        T_FZL,
+    ),
+    Mutant(FZL, "        elif r.record in resolver:", "        if r.record in resolver:", T_FZL),
+    Mutant(FZL, "if (role is not None and m.role != role) or (", "if (", T_FZL),
+    Mutant(FZL, " or (scope is not None and m.project not in scope):", ":", T_FZL),
+    Mutant(
+        FZL,
+        "                self._log.append("
+        'Lookup("exact" if link.exact else "resolver", organisation, m.id))\n',
+        "",
+        T_FZL,
+    ),
+    Mutant(FZL, "if organisation not in self.registry_ids and not any(", "if False and not any(", T_FZL),
+    Mutant(
+        FZL,
+        '        self._log.append(Lookup("decision", concept))\n'
+        "        if label == NONE_LABEL:\n            return None\n",
+        "        if label == NONE_LABEL:\n            return None\n"
+        '        self._log.append(Lookup("decision", concept))\n',
+        T_FZL,
+    ),
+    Mutant(FZL, '"closeMatch" if level == "dac5" else "broadMatch"', '"closeMatch"', T_FZL),
+    Mutant(FZL, "in ((m.left, m.right), (m.right, m.left)):", "in ((m.left, m.right),):", T_FZL),
+    Mutant(FZL, "        self._log.clear()", "        pass", T_FZL),
+    Mutant(FZL, 'self._log.append(Lookup("part-of", organisation))', "pass", T_FZL),
+    Mutant(FZA, "            if x.key in anchors:\n                continue", "            pass", T_FZL),
+    Mutant(FZA, "            elif answer in SINGLE_ANSWERS:", "            else:", T_FZL),
+    Mutant(FZA, "            if x.key in registry_ids:", "            if False:", T_FZL),
+    Mutant(FZA, 'frozenset(tags or {"none"})', "frozenset(tags)", T_FZL),
+    Mutant(FZA, "                walk(node.graph)", "                pass", T_FZL),
+    Mutant(FZA, 'for name in ("args", "arg", "path"):', 'for name in ("arg", "path"):', T_FZL),
+    Mutant(FZA, "        if not requirement.tags & need:", "        if False:", T_FZL),
+    Mutant(FZA, '            items.add(Item("census", x.key))', "            pass", T_FZL),
+    Mutant(
+        FZA,
+        '                items.add(Item("anchor", x.key))\n        elif x.kind == "resolver":',
+        '                pass\n        elif x.kind == "resolver":',
+        T_FZL,
+    ),
+    Mutant(
+        BUILD, "                exact=b.resolutions.get(mention),", "                exact=None,", T_BUILD
+    ),
+    Mutant(
+        BUILD, "                role=role.removeprefix(role_prefix),", "                role=role,", T_BUILD
+    ),
     # ------------------------------------------------------------------------- (e)'s frame kinds (D-025)
     Mutant(
         FZK,

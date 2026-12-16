@@ -538,3 +538,35 @@ def test_identifiers_become_safe_iri_segments(text: str, expected: str) -> None:
 def test_node_iris_are_typed_by_namespace(built: tuple[rdflib.Dataset, build.BuildStats]) -> None:
     g = graph(built[0], PAGE_KE)
     assert all(str(n).startswith(str(NODE)) for n in g.objects(P, KGL.hasClassification))
+
+
+def test_mention_rows_are_the_mentions_the_build_writes(
+    built: tuple[rdflib.Dataset, build.BuildStats],
+) -> None:
+    """The Python twins of the feasibility census read mentions from these rows (D-022 F1): every mention the
+    graph holds, with its project, role, printed name and reference, and its exact link where it has one."""
+    ds, _ = built
+    g, er = union(ds), ds.graph(URIRef(str(ER_GRAPH)))
+    rows = build.mention_rows(tables(), REG, MANIFEST)
+    expected = set()
+    for project, part in g.subject_objects(KGL.hasParticipation):
+        mention = g.value(part, KGL.orgMention)
+        name, ref = g.value(mention, KGL.mentionName), g.value(mention, KGL.mentionRef)
+        org = er.value(mention, KGL.resolvedTo)
+        expected.add(
+            (
+                str(mention).rsplit("/", 1)[1],
+                str(project).rsplit("/", 1)[1],
+                str(g.value(part, KGL.participationRole)).removeprefix(str(KGV["role-"])),
+                None if name is None else str(name),
+                None if ref is None else str(ref),
+                None
+                if org is None
+                else (str(org).removeprefix(str(ORGANISATION)), str(er.value(mention, KGL.matchMethod))),
+            )
+        )
+    assert {(r.mention, r.project, r.role, r.name, r.ref, r.exact) for r in rows} == expected
+    assert len(rows) == len(expected) > 0
+    assert any(r.exact is None for r in rows) and any(r.exact is not None for r in rows)
+    assert [r.mention for r in rows] == sorted(r.mention for r in rows)
+    assert all(r.record.startswith("r-") for r in rows)

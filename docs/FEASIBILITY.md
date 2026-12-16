@@ -135,17 +135,25 @@ The failing check is recorded for every rejected binding; the counts go in the t
 
 ## 6. Tags and required items: derived from what the Python side reads
 
-Every lookup the Python implementation makes through `Links` is recorded, with its layer and item. `Links`
-keeps no cache and its log is reset for each instance. Two guards stop a Python side that reads less than its
-SPARQL twin: **statically**, the link predicates in the gold query (`resolvedTo`, the role shortcuts, `closeMatch`,
-`broadMatch`, `correspondsTo`) imply a minimum tag set, which the recorded tags must contain; **per instance**, the
-SPARQL is rerun on the gold dataset with the stand-in layers cut down to the instance's required items (the bare
-gold dataset for `none` and `registry-exact`), and must give the same answer.
+Every lookup the Python implementation makes through `Links` (`kglab.feasibility.links`) is recorded, with its
+layer and item. `Links` keeps no cache and its log is reset for each instance. A mention carries only what the
+record prints (project, role, name, reference), so a twin reads a link only through a logged lookup; the
+mentions come from the builder's own rules (`build.mention_rows`), the rules that write the graph's mentions
+and the exact layer. A pack B anchor is an item of its own, `anchor:<organisation>`: the owner verifies its
+whole mention set, so it stands in with the organisation's resolver links and needs no pack A item beside it.
+
+Two guards stop a Python side that reads less than its SPARQL twin: **statically**, the link predicates in the
+gold query (`resolvedTo`, the role shortcuts, `org:subOrganizationOf`, `closeMatch`, `broadMatch`,
+`correspondsTo`), found inside paths, `EXISTS` groups and subqueries too, imply a minimum tag set, which the
+recorded tags must contain; **per instance**, the SPARQL is rerun on the gold dataset with the stand-in layers
+cut down to the instance's required items (the bare gold dataset for `none` and `registry-exact`), and must give
+the same answer.
 
 | Lookup | Tag | Item |
 |---|---|---|
-| A mention resolved by an exact crosswalk or the registry | `registry-exact` | none (no owner verdict) |
+| A mention resolved by an exact crosswalk or the registry; a registry organisation's parent | `registry-exact` | none (no owner verdict) |
 | A mention resolved inside a resolver merge group | `er-verified` | the merge group (pack A) |
+| A mention resolved to an unmerged organisation (a one-record cluster) | `er-verified` | none in a set or count answer (D-024, Q3); in a single answer, its anchor (pack B; reading R1, the tool's, awaiting confirmation) |
 | A registry organisation whose cluster holds a non-registry record the lookup touches, in its country and role scope (D-024, Q4) | `registry-exact` and `er-verified` | that merge group (pack A) |
 | An organisation's mentions, for any aggregate over an organisation slot: set, count, sum or superlative (D-024, Q3 and Q5) | `er-verified` | the anchor (pack B) |
 | A D-014 decision, a link or a non-link | `enrich-verified` | the concept |
@@ -153,13 +161,15 @@ gold dataset for `none` and `registry-exact`), and must give the same answer.
 
 An instance with no lookup is `none`. A single answer that is an unmerged organisation is the name the record
 prints, read through `orgMention` and `mentionName`, so it is `none` too, and its frame says "named on the record
-as" (D-024, Q3); a query that uses `resolvedTo` or a role shortcut is never `none`. A set or count over a DAC code reads every decision of the World Bank
-taxonomy for the projects in its scope, so its required items are that closure (F3); a reverse lookup (which
-sectors map to code X) reads all 62 sector decisions. A set of organisations as the answer needs every merge
-group its mentions touch. The enrichment stand-in is the D-014 links and non-links only, never the 13
-`skos:broader` triples of `graph:enrich`. For the census the
-unverified layers are stood in by the AI proposals (the resolver's clusters, the D-014 links, the AI-accepted
-pairs); the SPARQL side runs on the gold dataset plus those stand-in layers, materialised.
+as" (D-024, Q3); a query that uses `resolvedTo` or a role shortcut is never `none`. Reading R1 follows: a single
+answer read through `resolvedTo` claims the organisation's identity, and only pack B verifies a one-record
+cluster. A set or count over a DAC code reads every decision of the World Bank taxonomy for the projects in its
+scope, so its required items are that closure (F3); a reverse lookup (which sectors map to code X) reads all 62
+sector decisions. A set of organisations as the answer needs every merge group its mentions touch. The
+enrichment stand-in is the D-014 links and non-links only, never the 13 `skos:broader` triples of
+`graph:enrich`. For the census the unverified layers are stood in by the AI proposals (the resolver's clusters,
+the D-014 links, the AI-accepted pairs); the SPARQL side runs on the gold dataset plus those stand-in layers,
+materialised.
 
 **Scenarios** are item sets read from a file, because F6 freezes which packs *and items* came back. S0 to S4 are
 presets: S0 nothing verified; S1 pack A; S2 pack A and the enrichment whitelist; S3 packs A and B; S4 every

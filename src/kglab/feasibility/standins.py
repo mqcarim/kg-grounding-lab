@@ -6,7 +6,8 @@ in by what the AI proposed, cut into the items a pack verifies:
 * **er**: the resolver's links (``graph:er`` of the build, without the exact layer that the gold dataset
   already holds), one item per organisation. Each resolver cluster resolves all its mentions to one
   organisation and each organisation comes from one cluster, so an organisation names its cluster. A cluster
-  of several records is a merge group (pack A); one of a single record verifies only as a pack B anchor.
+  of several records is a merge group (pack A). A pack B anchor is an item of its own (layer ``anchor``):
+  the owner verifies its whole mention set, so it stands in with the same links and needs no pack A item.
 * **enrich**: the D-014 decisions, one item per World Bank concept: its ``skos:closeMatch`` or
   ``skos:broadMatch`` quads from ``graph:enrich``, or none for a non-link (reading a non-link is still a
   lookup). The 13 ``skos:broader`` triples of ``graph:enrich`` are not D-014 decisions and are never stood in.
@@ -24,7 +25,7 @@ from collections import defaultdict
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 import pyoxigraph as ox
 from rdflib.namespace import SKOS
@@ -33,10 +34,13 @@ from kglab import materialise, paths
 from kglab.gold_dataset import GOLD_INFERRED, LINKS_EXACT
 from kglab.namespaces import ER_GRAPH, GRAPH, KGL, KGV, MATCH, ORGANISATION, PROJECT
 
-Layer = Literal["er", "enrich", "census"]
+if TYPE_CHECKING:
+    from kglab.er.apply import Applied
+
+Layer = Literal["er", "anchor", "enrich", "census"]
 ENRICH_GRAPH = str(GRAPH["enrich"])
-STANDIN_GRAPH = {"er": str(GRAPH["standin-er"]), "enrich": str(GRAPH["standin-enrich"]),
-                 "census": str(GRAPH["standin-census"])}  # fmt: skip
+STANDIN_GRAPH = {"er": str(GRAPH["standin-er"]), "anchor": str(GRAPH["standin-er"]),
+                 "enrich": str(GRAPH["standin-enrich"]), "census": str(GRAPH["standin-census"])}  # fmt: skip
 _RESOLVED_TO = ox.NamedNode(str(KGL.resolvedTo))
 _LINKS = frozenset({str(SKOS.closeMatch), str(SKOS.broadMatch)})
 _BROADER = str(SKOS.broader)
@@ -50,7 +54,7 @@ class StandInError(ValueError):
 @dataclass(frozen=True, order=True)
 class Item:
     layer: Layer
-    id: str  # er: an organisation's local id; enrich: a concept's local id; census: a pair id
+    id: str  # er, anchor: an organisation's local id; enrich: a concept's local id; census: a pair id
 
 
 @dataclass
@@ -61,6 +65,13 @@ class StandIns:
 
     def items(self, layer: Layer) -> list[Item]:
         return sorted(i for i in self.quads if i.layer == layer)
+
+    def quads_of(self, item: Item) -> tuple[ox.Quad, ...]:
+        """An item's quads. A pack B anchor (layer ``anchor``) verifies its organisation's whole mention set,
+        so its stand-in is the same resolver links as the organisation's ``er`` item."""
+        if item.layer == "anchor":
+            return self.quads[Item("er", item.id)]
+        return self.quads[item]
 
 
 def _local(iri: str, prefix: str) -> str:
@@ -184,7 +195,7 @@ def store_for(gold_quads: list[ox.Quad], standins: StandIns, items: Iterable[Ite
         store = ox.Store()
         store.extend(gold_quads)
         for item in sorted(key):
-            store.extend(standins.quads[item])
+            store.extend(standins.quads_of(item))
         materialise.materialise(store, into=GOLD_INFERRED)
         standins._cache[key] = store
     return standins._cache[key]
@@ -211,10 +222,19 @@ class Sources:
     census_dir: Path = paths.REPO / "data" / "census"
 
 
-def load(
-    build_nquads: Path, gold: ox.Store, units: Mapping[str, tuple[str, ...]], sources: Sources = Sources()
-) -> StandIns:
-    """The stand-ins from the committed files; ``units`` maps a census unit id to its records' local ids."""
+@dataclass(frozen=True)
+class Proposals:
+    """The AI proposals as committed: the resolver's links, its merge groups, the D-014 labels by concept
+    and the accepted census pairs with their units' records."""
+
+    applied: Applied
+    merge_groups: frozenset[str]
+    labels: dict[str, str]
+    pairs: dict[str, tuple[tuple[str, ...], tuple[str, ...]]]
+
+
+def proposals(units: Mapping[str, tuple[str, ...]], sources: Sources = Sources()) -> Proposals:
+    """The committed proposals; ``units`` maps a census unit id to its records' local ids."""
     from kglab.er import apply as er_apply  # noqa: PLC0415 (the resolver package is heavy to import)
     from kglab.er.io import read_jsonl  # noqa: PLC0415
 
@@ -224,10 +244,18 @@ def load(
         raise StandInError(msg)
     clusters = {str(r["record_id"]): str(r["cluster"]) for r in read_jsonl(sources.er_dir / "clusters.jsonl")}
     groups = merge_groups(clusters, {r: res.organisation for r, res in applied.resolutions.items()})
-    decided = [str(r["concept"]) for r in read_jsonl(sources.enrich_dir / "links.jsonl")]
+    labels = {str(r["concept"]): str(r["label"]) for r in read_jsonl(sources.enrich_dir / "links.jsonl")}
     candidates = {str(r["pair"]): r for r in read_jsonl(sources.census_dir / "candidates.jsonl")}
     accepted = sorted(
         str(r["pair"]) for r in read_jsonl(sources.census_dir / "labels.jsonl") if r["decision"] == "accepted"
     )
     pairs = {p: (units[str(candidates[p]["left"])], units[str(candidates[p]["right"])]) for p in accepted}
-    return assemble(build_nquads, gold, decided, pairs, groups)
+    return Proposals(applied, groups, labels, pairs)
+
+
+def load(
+    build_nquads: Path, gold: ox.Store, units: Mapping[str, tuple[str, ...]], sources: Sources = Sources()
+) -> StandIns:
+    """The stand-ins from the committed files; ``units`` maps a census unit id to its records' local ids."""
+    p = proposals(units, sources)
+    return assemble(build_nquads, gold, sorted(p.labels), p.pairs, p.merge_groups)

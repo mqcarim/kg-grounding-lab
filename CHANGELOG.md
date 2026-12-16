@@ -94,6 +94,17 @@ equal by a test, which also requires a CHANGELOG entry.
   the 34 AI-accepted census pairs as matches between every record of the two units. `store_for` gives the gold
   dataset with a set of items added and the rules rerun, cached (the full set takes under 2 s). A quad no item
   accounts for is refused. 4 more logic mutants (617), all killed.
+- **The `Links` accessor and the tags it derives (D-022 F1; D-024 Q3 to Q5).** The Python twin of a gold
+  query reads every link layer through `kglab.feasibility.links`, which logs each lookup and keeps no cache:
+  a mention's exact or resolver link, an organisation's mention set, a registry parent, a D-014 decision (a
+  non-link too) and an accepted census pair. A mention carries only what the record prints, so a twin cannot
+  read a link past the log. The mentions come from the builder's own rules (`build.mention_rows`; the graph's
+  bytes are unchanged), and on the real data the accessor gives the same 4,036 `resolvedTo` links and 167
+  enrichment links as the build. `kglab.feasibility.tags` turns a log into tags and required items, with a
+  pack B anchor as its own item, and checks statically that the twin looked up every link layer its query's
+  predicates read (inside paths, `EXISTS` and subqueries too). One reading is the tool's, awaiting
+  confirmation: a single answer read through `resolvedTo` that lands on an unmerged organisation needs that
+  organisation's pack B anchor. 23 more logic mutants (640), all killed.
 - **(e)'s frame kinds (D-025).** `kglab.feasibility.frame_kinds` holds the chair's list: 25 pairs over 14
   kinds, by stratum, with strata read only from a document's type and date and its project's
   `instrument_code`. Components and policy actions are not kinds, because the open text slice holds them.

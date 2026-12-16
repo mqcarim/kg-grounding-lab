@@ -130,5 +130,7 @@ def test_the_store_for_items_holds_only_their_links_and_what_the_rules_derive_fr
     both = si.store_for([*gold, exact], stand, stand.quads)
     assert lenders(both) == {(str(PROJECT["wb-P1"]), MINTED.value), (str(PROJECT["wb-P2"]), REGISTRY.value)}
     assert si.store_for([*gold, exact], stand, [si.Item("er", "er/r-1")]) is one  # cached
+    anchor = si.store_for([*gold, exact], stand, [si.Item("anchor", "er/r-1")])
+    assert lenders(anchor) == lenders(one)  # a pack B anchor stands in with its organisation's links
     graphs = {v(q.graph_name) for q in both.quads_for_pattern(MENTION_A, kgl("resolvedTo"), None, None)}
     assert graphs == {si.STANDIN_GRAPH["er"]}

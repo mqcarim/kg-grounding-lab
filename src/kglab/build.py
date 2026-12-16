@@ -743,6 +743,55 @@ def read_manifest(path: Path = RAW_MANIFEST) -> dict[str, dict[str, object]]:
     return out
 
 
+def _projects(tables: Tables, registry: Registry, manifest: dict[str, dict[str, object]]) -> _Builder:
+    """A builder that has written the code lists, the World Bank concepts and every project."""
+    b = _Builder(tables, registry, manifest)
+    b.code_lists()
+    b.worldbank_concepts()
+    for row in tables.worldbank:
+        b.worldbank_project(row.source_file, row.project)
+    for irow in tables.iati:
+        b.iati_activity(irow.source_file, irow.activity)
+    return b
+
+
+@dataclass(frozen=True)
+class MentionRow:
+    """One organisation mention as the builder writes it, for readers that may not query the graph."""
+
+    mention: str  # the mention's local id
+    project: str  # the project's local id
+    role: str  # lender, cofinancier, borrower, implementing or accountable
+    name: str | None
+    ref: str | None
+    exact: tuple[str, str] | None  # (organisation id, method) when an exact rule resolves it
+    record: str  # the resolver's name record that stands for it
+
+
+def mention_rows(
+    tables: Tables, registry: Registry, manifest: dict[str, dict[str, object]]
+) -> list[MentionRow]:
+    """Every mention the build writes, by the builder's own rules, sorted by mention id."""
+    b = _projects(tables, registry, manifest)
+    role_prefix = str(KGV["role-"])
+    out = []
+    for mention, (g, project, name, ref) in b.mentions.items():
+        node = next(g.subjects(KGL.orgMention, mention))
+        role = str(g.value(node, KGL.participationRole))
+        out.append(
+            MentionRow(
+                mention=mention.rsplit("/", 1)[1],
+                project=project.rsplit("/", 1)[1],
+                role=role.removeprefix(role_prefix),
+                name=name,
+                ref=ref,
+                exact=b.resolutions.get(mention),
+                record=b.name_record(mention),
+            )
+        )
+    return sorted(out, key=lambda r: r.mention)
+
+
 def build(  # noqa: PLR0913 - the document inputs are keyword-only
     tables: Tables,
     registry: Registry,
@@ -759,13 +808,7 @@ def build(  # noqa: PLR0913 - the document inputs are keyword-only
     World Bank project documents, whose document lists must be in ``manifest``) and ``open_text``, the
     documents of D-015; with ``resolved`` (resolver version 2's committed clusters), its links in ``graph:er``
     (D-017)."""
-    b = _Builder(tables, registry, manifest)
-    b.code_lists()
-    b.worldbank_concepts()
-    for row in tables.worldbank:
-        b.worldbank_project(row.source_file, row.project)
-    for irow in tables.iati:
-        b.iati_activity(irow.source_file, irow.activity)
+    b = _projects(tables, registry, manifest)
     projects = {wb_project(r.project.id) for r in tables.worldbank}
     for r in sorted(documents, key=lambda r: r.id):
         b.worldbank_document(r, projects)
