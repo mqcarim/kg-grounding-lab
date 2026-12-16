@@ -433,7 +433,7 @@ def test_the_page_and_the_build_reduce_an_answer_to_the_same_lines(
 
 
 def _engine_questions() -> list[site.Question]:
-    """The twelve competency questions and the explorer's own, all run on the materialised fixture."""
+    """The competency questions and the explorer's own, all run on the materialised fixture."""
     files = sorted(CQ_DIR.glob("cq*.rq"))
     cqs = [site.Question(p.stem, p.stem, "", p.read_text(encoding="utf-8")) for p in files]
     return cqs + site.read_questions(site.QUESTIONS_DIR)

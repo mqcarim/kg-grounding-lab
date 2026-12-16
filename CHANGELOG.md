@@ -88,6 +88,13 @@ equal by a test, which also requires a CHANGELOG entry.
 - **The build report counts named graphs** (`named_graphs`, 522), and a test holds it equal to the graph names in
   `kg.nq`. `tests/test_doc_numbers.py` now also checks the README's document, chunk and named-graph figures
   against the documents index and the build report (D-016 audit, Eng 4). One more logic mutant (601), killed.
+- **Five competency questions for D-017's conventions** (D-016 audit, data findings 6 and 9). CQ13 to CQ17 ask
+  about resolved organisations, ADB source projects, lending windows, sums in one currency and multi-country
+  records, and each states its convention in the question. The fixture now holds the data that tells each
+  right answer from the answer a query that ignores the convention gives: an organisation the resolver built
+  from three names, three ADB records in two projects, IBRD, IDA and the AfDB under their groups, and a
+  two-country World Bank record. The README and ONTOLOGY give the full-graph answers. All 17 CQs pass, in
+  pyoxigraph and in the explorer's engine.
 - **EVAL_DESIGN lists what is open before `prereg-v1`** (D-016 data audit, finding 6): eight items, each closed
   by a commit or by the owner's word.
 

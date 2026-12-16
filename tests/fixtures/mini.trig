@@ -9,11 +9,17 @@
 #   * an accepted and a rejected project match (only the accepted one yields kgl:correspondsTo);
 #   * a theme hierarchy plus a cross-scheme mapping (vocab/mappings.ttl), for taxonomy questions;
 #   * a local-use document (offsets and hashes only) and an open-tier text field (text allowed);
-#   * a provenance description for every named graph.
+#   * a provenance description for every named graph;
+#   * the D-017 conventions, each with a competency question (CQ13 to CQ17): an organisation the resolver
+#     built from three publishers' names; ADB records grouped into source projects; World Bank lines that
+#     name IBRD or IDA, windows of the World Bank, and the AfDB a window of the AfDB Group; World Bank
+#     commitments beside an IATI source's commitment and disbursement in the same currency; and a World
+#     Bank record in two countries.
 
 @prefix kgl:          <https://w3id.org/kg-grounding-lab/ont#> .
 @prefix kgv:          <https://w3id.org/kg-grounding-lab/vocab/> .
 @prefix project:      <https://w3id.org/kg-grounding-lab/id/project/> .
+@prefix sourceproject: <https://w3id.org/kg-grounding-lab/id/source-project/> .
 @prefix organisation: <https://w3id.org/kg-grounding-lab/id/organisation/> .
 @prefix mention:      <https://w3id.org/kg-grounding-lab/id/mention/> .
 @prefix node:         <https://w3id.org/kg-grounding-lab/id/node/> .
@@ -52,6 +58,12 @@ graph:prov {
         kgl:sha256 "3333333333333333333333333333333333333333333333333333333333333333" ;
         dcat:byteSize 30500 ;
         prov:generatedAtTime "2026-12-14T09:02:00Z"^^xsd:dateTime .
+    srcfile:adb-fixture a kgl:SourceFile ;
+        dcat:downloadURL <https://example.org/fixture/adb-activities.xml> ;
+        dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+        kgl:sha256 "9999999999999999999999999999999999999999999999999999999999999999" ;
+        dcat:byteSize 41800 ;
+        prov:generatedAtTime "2026-12-14T09:03:00Z"^^xsd:dateTime .
     srcfile:codelists-fixture a kgl:SourceFile ;
         dcat:downloadURL <https://example.org/fixture/codelists.json> ;
         dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
@@ -65,6 +77,8 @@ graph:prov {
         prov:wasDerivedFrom srcfile:afdb-fixture ; prov:wasGeneratedBy activity:ingest-fixture .
     graph:src-gcf-fixture a kgl:AssertionGraph ;
         prov:wasDerivedFrom srcfile:gcf-fixture ; prov:wasGeneratedBy activity:ingest-fixture .
+    graph:src-adb-fixture a kgl:AssertionGraph ;
+        prov:wasDerivedFrom srcfile:adb-fixture ; prov:wasGeneratedBy activity:ingest-fixture .
     graph:codelists-fixture a kgl:AssertionGraph ;
         prov:wasDerivedFrom srcfile:codelists-fixture ; prov:wasGeneratedBy activity:ingest-fixture .
     graph:er a kgl:DerivedGraph ;
@@ -194,6 +208,43 @@ graph:src-wb-fixture {
         kgl:textSha256 "7777777777777777777777777777777777777777777777777777777777777777" ;
         kgl:section "project_abstract" ;
         kgl:chunkText "Synthetic abstract: extend the electricity grid to rural areas." .
+
+    # D-017 lending windows: each financing line names a window (IDA here, IBRD below), so the lender
+    # resolves to that window, not to the World Bank; "the World Bank" is reached through org:subOrganizationOf.
+    project:wb-P000002 a kgl:Project ;
+        dcterms:identifier "P000002" ;
+        dcterms:title "Example Water Security Project (synthetic)"@en ;
+        kgl:hasStatus kgv:status-2 ; kgl:sourceStatus kgv:wb-status-active ;
+        kgl:locatedIn kgv:country-UGA ;
+        kgl:reportedBy organisation:world-bank ;
+        kgl:hasParticipation node:wb-P000002-participation-1 , node:wb-P000002-participation-2 ;
+        kgl:hasFinancing node:wb-P000002-financing-1 .
+    node:wb-P000002-participation-1 a kgl:Participation ;
+        kgl:participationRole kgv:role-lender ; kgl:orgMention mention:wb-4 .
+    node:wb-P000002-participation-2 a kgl:Participation ;
+        kgl:participationRole kgv:role-borrower ; kgl:orgMention mention:wb-5 .
+    mention:wb-4 a kgl:OrgMention ; kgl:mentionName "Ida Credit" .
+    mention:wb-5 a kgl:OrgMention ;
+        kgl:mentionName "Ministry of Finance, Planning and Economic Development (synthetic)" .
+    node:wb-P000002-financing-1 a kgl:Financing ;
+        kgl:amount 80000000.00 ; kgl:currency kgv:currency-USD ; kgl:flowType kgv:flow-commitment ;
+        kgl:provider organisation:world-bank .
+
+    # D-017 multi-country records: one record in two countries counts in each; a sum by country leaves it out.
+    project:wb-P000003 a kgl:Project ;
+        dcterms:identifier "P000003" ;
+        dcterms:title "Example Regional Power Interconnector (synthetic)"@en ;
+        kgl:hasStatus kgv:status-2 ; kgl:sourceStatus kgv:wb-status-active ;
+        kgl:locatedIn kgv:country-UGA , kgv:country-TZA ;
+        kgl:reportedBy organisation:world-bank ;
+        kgl:hasParticipation node:wb-P000003-participation-1 ;
+        kgl:hasFinancing node:wb-P000003-financing-1 .
+    node:wb-P000003-participation-1 a kgl:Participation ;
+        kgl:participationRole kgv:role-lender ; kgl:orgMention mention:wb-6 .
+    mention:wb-6 a kgl:OrgMention ; kgl:mentionName "International Bank For Reconstruction And Development" .
+    node:wb-P000003-financing-1 a kgl:Financing ;
+        kgl:amount 50000000.00 ; kgl:currency kgv:currency-USD ; kgl:flowType kgv:flow-commitment ;
+        kgl:provider organisation:world-bank .
 }
 
 # ------------------------------------------------------------------------------------------ AfDB record (IATI)
@@ -206,7 +257,7 @@ graph:src-afdb-fixture {
         kgl:reportedBy organisation:afdb ;
         kgl:hasClassification node:iati-46002-XX-0001-classification-1 , node:iati-46002-XX-0001-classification-2 ;
         kgl:hasParticipation node:iati-46002-XX-0001-participation-1 , node:iati-46002-XX-0001-participation-2 ,
-            node:iati-46002-XX-0001-participation-3 ;
+            node:iati-46002-XX-0001-participation-3 , node:iati-46002-XX-0001-participation-4 ;
         kgl:hasFinancing node:iati-46002-XX-0001-financing-1 ;
         kgl:hasMilestone node:iati-46002-XX-0001-milestone-1 , node:iati-46002-XX-0001-milestone-2 ,
             node:iati-46002-XX-0001-milestone-3 ;
@@ -231,6 +282,11 @@ graph:src-afdb-fixture {
         kgl:mentionRef "XM-DAC-World Bank" .
     # A reference with no name, not (yet) resolved: yields no kgl:implementedBy.
     mention:afdb-3 a kgl:OrgMention ; kgl:mentionRef "KE-GOV-EXAMPLE-WATER" .
+    # The borrowing ministry, written differently by three publishers; the resolver merges the three (D-017).
+    node:iati-46002-XX-0001-participation-4 a kgl:Participation ;
+        kgl:participationRole kgv:role-borrower ; kgl:orgMention mention:afdb-4 .
+    mention:afdb-4 a kgl:OrgMention ;
+        kgl:mentionName "Ministry of Finance Planning and Economic Development (synthetic)" .
 
     node:iati-46002-XX-0001-financing-1 a kgl:Financing ;
         kgl:amount 40000000.00 ; kgl:currency kgv:currency-XDR ; kgl:flowType kgv:flow-commitment .
@@ -257,7 +313,9 @@ graph:src-gcf-fixture {
         kgl:reportedBy organisation:gcf ;
         kgl:hasClassification node:iati-XM-DAC-47000-FP000-classification-1 ,
             node:iati-XM-DAC-47000-FP000-classification-2 ;
-        kgl:hasParticipation node:iati-XM-DAC-47000-FP000-participation-1 ;
+        kgl:hasParticipation node:iati-XM-DAC-47000-FP000-participation-1 ,
+            node:iati-XM-DAC-47000-FP000-participation-2 ;
+        kgl:hasFinancing node:iati-XM-DAC-47000-FP000-financing-1 , node:iati-XM-DAC-47000-FP000-financing-2 ;
         kgl:hasMilestone node:iati-XM-DAC-47000-FP000-milestone-1 , node:iati-XM-DAC-47000-FP000-milestone-2 .
 
     node:iati-XM-DAC-47000-FP000-classification-1 a kgl:Classification ;
@@ -267,11 +325,49 @@ graph:src-gcf-fixture {
     node:iati-XM-DAC-47000-FP000-participation-1 a kgl:Participation ;
         kgl:participationRole kgv:role-accountable ; kgl:orgMention mention:gcf-1 .
     mention:gcf-1 a kgl:OrgMention ; kgl:mentionName "African Development Bank (AfDB)" ; kgl:mentionRef "XI-IATI-AfDB" .
+    node:iati-XM-DAC-47000-FP000-participation-2 a kgl:Participation ;
+        kgl:participationRole kgv:role-implementing ; kgl:orgMention mention:gcf-2 .
+    mention:gcf-2 a kgl:OrgMention ;
+        kgl:mentionName "Ministry of Finance, Planning and Economic Development - Uganda (synthetic)" .
+    # US dollars in another measure than the World Bank's: an IATI source's commitment and disbursement.
+    node:iati-XM-DAC-47000-FP000-financing-1 a kgl:Financing ;
+        kgl:amount 25000000.00 ; kgl:currency kgv:currency-USD ; kgl:flowType kgv:flow-commitment .
+    node:iati-XM-DAC-47000-FP000-financing-2 a kgl:Financing ;
+        kgl:amount 10000000.00 ; kgl:currency kgv:currency-USD ; kgl:flowType kgv:flow-disbursement .
     # IATI reports start dates, not board approval: no kgl:approvalDate may be derived.
     node:iati-XM-DAC-47000-FP000-milestone-1 a kgl:Milestone ;
         kgl:milestoneType kgv:milestone-start-planned ; kgl:milestoneDate "2020-01-15"^^xsd:date .
     node:iati-XM-DAC-47000-FP000-milestone-2 a kgl:Milestone ;
         kgl:milestoneType kgv:milestone-end-planned ; kgl:milestoneDate "2026-01-15"^^xsd:date .
+}
+
+# ------------------------------------------------------------------------------------------ ADB records (IATI)
+# D-017 ADB projects: ADB publishes one IATI activity per loan, grant or technical-assistance operation of a
+# project, so three records report two ADB projects.
+graph:src-adb-fixture {
+    project:iati-XM-DAC-46004-00001-001-LN0001 a kgl:Project ;
+        dcterms:identifier "XM-DAC-46004-00001-001-LN0001" ;
+        dcterms:title "Example Coastal Towns Water Project: loan (synthetic)"@en ;
+        kgl:hasStatus kgv:status-2 ;
+        kgl:locatedIn kgv:country-BGD ;
+        kgl:reportedBy organisation:adb ;
+        kgl:partOfSourceProject sourceproject:adb-00001-001 .
+    project:iati-XM-DAC-46004-00001-001-TA0001 a kgl:Project ;
+        dcterms:identifier "XM-DAC-46004-00001-001-TA0001" ;
+        dcterms:title "Example Coastal Towns Water Project: technical assistance (synthetic)"@en ;
+        kgl:hasStatus kgv:status-2 ;
+        kgl:locatedIn kgv:country-BGD ;
+        kgl:reportedBy organisation:adb ;
+        kgl:partOfSourceProject sourceproject:adb-00001-001 .
+    project:iati-XM-DAC-46004-00002-001-GR0001 a kgl:Project ;
+        dcterms:identifier "XM-DAC-46004-00002-001-GR0001" ;
+        dcterms:title "Example Hill Roads Project: grant (synthetic)"@en ;
+        kgl:hasStatus kgv:status-3 ;
+        kgl:locatedIn kgv:country-NPL ;
+        kgl:reportedBy organisation:adb ;
+        kgl:partOfSourceProject sourceproject:adb-00002-001 .
+    sourceproject:adb-00001-001 a kgl:SourceProject ; dcterms:identifier "00001-001" .
+    sourceproject:adb-00002-001 a kgl:SourceProject ; dcterms:identifier "00002-001" .
 }
 
 # ------------------------------------------------------------------------------------------ entity resolution
@@ -289,6 +385,33 @@ graph:er {
     mention:afdb-1 kgl:resolvedTo organisation:afdb ; kgl:matchProbability 1.0 ; kgl:matchMethod "iati-ref-crosswalk-1" .
     mention:afdb-2 kgl:resolvedTo organisation:world-bank ; kgl:matchProbability 0.93 ; kgl:matchMethod "splink-1" .
     mention:gcf-1 kgl:resolvedTo organisation:afdb ; kgl:matchProbability 1.0 ; kgl:matchMethod "iati-ref-crosswalk-1" .
+
+    # D-017 lending windows: IBRD and IDA are windows of the World Bank, the AfDB a window of the AfDB Group.
+    # A line that names a window resolves to it by an exact rule; the resolver's merges resolve to the group.
+    organisation:ibrd a kgl:Organisation ;
+        skos:prefLabel "International Bank for Reconstruction and Development"@en ; skos:altLabel "IBRD"@en ;
+        <http://www.w3.org/ns/org#subOrganizationOf> organisation:world-bank .
+    organisation:ida a kgl:Organisation ;
+        skos:prefLabel "International Development Association"@en ; skos:altLabel "IDA"@en ;
+        <http://www.w3.org/ns/org#subOrganizationOf> organisation:world-bank .
+    organisation:afdb-group a kgl:Organisation ; skos:prefLabel "African Development Bank Group"@en .
+    organisation:afdb <http://www.w3.org/ns/org#subOrganizationOf> organisation:afdb-group .
+    organisation:adb a kgl:Organisation ; skos:prefLabel "Asian Development Bank"@en .
+    mention:wb-4 kgl:resolvedTo organisation:ida ; kgl:matchProbability 1.0 ; kgl:matchMethod "source-crosswalk-1" .
+    mention:wb-6 kgl:resolvedTo organisation:ibrd ; kgl:matchProbability 1.0 ; kgl:matchMethod "source-crosswalk-1" .
+
+    # D-017 resolved organisations: a cluster that reaches no registry record is a new organisation, named
+    # after its representative record; every other member's name is an alternative label.
+    <https://w3id.org/kg-grounding-lab/id/organisation/er/r-00000000000000a1> a kgl:Organisation ;
+        skos:prefLabel "Ministry of Finance, Planning and Economic Development (synthetic)"@en ;
+        skos:altLabel "Ministry of Finance Planning and Economic Development (synthetic)"@en ,
+            "Ministry of Finance, Planning and Economic Development - Uganda (synthetic)"@en .
+    mention:wb-5 kgl:resolvedTo <https://w3id.org/kg-grounding-lab/id/organisation/er/r-00000000000000a1> ;
+        kgl:matchProbability 1.0 ; kgl:matchMethod "canonical-name-2" .
+    mention:afdb-4 kgl:resolvedTo <https://w3id.org/kg-grounding-lab/id/organisation/er/r-00000000000000a1> ;
+        kgl:matchProbability 1.0 ; kgl:matchMethod "canonical-name-2" .
+    mention:gcf-2 kgl:resolvedTo <https://w3id.org/kg-grounding-lab/id/organisation/er/r-00000000000000a1> ;
+        kgl:matchProbability 0.94 ; kgl:matchMethod "splink-2" .
 
     match:iati-46002-XX-0001--iati-XM-DAC-47000-FP000 a kgl:ProjectMatch ;
         kgl:matchedProject project:iati-46002-XX-0001 , project:iati-XM-DAC-47000-FP000 ;

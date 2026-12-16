@@ -1,0 +1,19 @@
+# CQ13 (D-017 resolved organisations): Which organisations are named in the records of more than one
+# publisher, and by how many publishers and under how many different names? Organisations are those of
+# entity resolution in graph:er (D-017): each mention kgl:resolvedTo one organisation, a registry one or one
+# the resolver built from a cluster of names; a publisher is the organisation a record is kgl:reportedBy; the
+# names are the mentions' own, as each publisher wrote them. Grouping by the written name instead finds none,
+# and grouping by the organisation's label would merge different organisations of the same name.
+#@expect [["African Development Bank", "2", "2"], ["Ministry of Finance, Planning and Economic Development (synthetic)", "3", "3"], ["World Bank", "2", "2"]]
+PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT ?organisation (COUNT(DISTINCT ?publisher) AS ?publishers) (COUNT(DISTINCT ?name) AS ?names) WHERE {
+    ?p kgl:reportedBy ?publisher ; kgl:hasParticipation/kgl:orgMention ?m .
+    ?m kgl:resolvedTo ?org ; kgl:mentionName ?name .
+    ?org skos:prefLabel ?organisation .
+}
+GROUP BY ?org ?organisation
+HAVING (COUNT(DISTINCT ?publisher) > 1)
+ORDER BY ?organisation

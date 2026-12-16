@@ -1,0 +1,14 @@
+# CQ14 (D-017 ADB projects): How many ADB projects does the graph hold, and how many ADB records report
+# them? ADB publishes one IATI activity per loan, grant or technical-assistance operation of a project, so
+# "ADB projects" counts source projects (kgl:SourceProject, one per ADB project number, its
+# dcterms:identifier), not records; each record is kgl:partOfSourceProject its project (D-017).
+#@expect [["2", "3"]]
+PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX organisation: <https://w3id.org/kg-grounding-lab/id/organisation/>
+SELECT (COUNT(DISTINCT ?number) AS ?projects) (COUNT(DISTINCT ?record) AS ?records) WHERE {
+    ?record kgl:reportedBy organisation:adb .
+    OPTIONAL { ?record kgl:partOfSourceProject/dcterms:identifier ?number }
+}

@@ -16,8 +16,9 @@ from kglab.namespaces import PREFIXES
 from tests._paths import CQ_DIR, FIXTURE
 
 CQ_FILES = sorted(CQ_DIR.glob("cq*.rq"))
-EXPECTED_CATALOGUE = [f"cq{n:02d}" for n in range(1, 13)]
-ALSO_ALLOWED = {"xsd": "http://www.w3.org/2001/XMLSchema#"}
+EXPECTED_CATALOGUE = [f"cq{n:02d}" for n in range(1, 18)]  # CQ13 to CQ17: one per D-017 convention
+# W3C ORG, which the ontology reuses for org:subOrganizationOf (D-017 lending windows); not a prompt prefix.
+ALSO_ALLOWED = {"xsd": "http://www.w3.org/2001/XMLSchema#", "org": "http://www.w3.org/ns/org#"}
 
 
 def _norm(value: str) -> str | Decimal:

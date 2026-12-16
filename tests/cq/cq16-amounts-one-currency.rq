@@ -1,0 +1,16 @@
+# CQ16 (D-017 amounts): What is the World Bank's total commitment, in US dollars, to projects in Uganda alone?
+# A sum is taken within one currency and one measure, and the question names both (D-017): here US dollars
+# and the World Bank's total commitment (the commitment on each World Bank record), never converted, with no
+# other source's commitments or disbursements added. A sum by country uses single-country records only
+# (D-017), so a record that also names another country is left out.
+#@expect [["80000000"]]
+PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX organisation: <https://w3id.org/kg-grounding-lab/id/organisation/>
+SELECT (SUM(?amt) AS ?total) WHERE {
+    ?p kgl:reportedBy organisation:world-bank ; kgl:locatedIn kgv:country-UGA ; kgl:hasFinancing ?f .
+    ?f kgl:flowType kgv:flow-commitment ; kgl:currency kgv:currency-USD ; kgl:amount ?amt .
+    FILTER NOT EXISTS { ?p kgl:locatedIn ?other . ?other a kgl:Country . FILTER (?other != kgv:country-UGA) }
+}

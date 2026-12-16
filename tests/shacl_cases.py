@@ -526,15 +526,8 @@ CASES: list[Case] = [
         "Organisation-subOrganizationOf",
     ),
     case(
-        "org-part-of-two-organisations",
-        seq(
-            add("organisation:ida", "rdf:type", "kgl:Organisation", ER_GRAPH),
-            add("organisation:ida", "skos:prefLabel", '"International Development Association"@en', ER_GRAPH),
-            add("organisation:ibrd", "rdf:type", "kgl:Organisation", ER_GRAPH),
-            add("organisation:ibrd", "skos:prefLabel", '"IBRD"@en', ER_GRAPH),
-            add("organisation:ida", f"<{SUB_ORGANIZATION_OF}>", WORLD_BANK, ER_GRAPH),
-            add("organisation:ida", f"<{SUB_ORGANIZATION_OF}>", "organisation:ibrd", ER_GRAPH),
-        ),
+        "org-part-of-two-organisations",  # the fixture's IDA is already part of the World Bank (D-017)
+        add("organisation:ida", f"<{SUB_ORGANIZATION_OF}>", "organisation:ibrd", ER_GRAPH),
         "Organisation-subOrganizationOf",
     ),
     case(

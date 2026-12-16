@@ -45,8 +45,8 @@ Python pipeline uses, answers SPARQL there, so no server answers your questions.
 - **Eleven questions, each checked against the build.** For every answer the page computes a SHA-256 over
   its rows, in a fixed canonical form. It then compares that digest with the one the Python build stored, and
   shows "Same answer as the Python build" only when they match. Four of them are the lab's competency
-  questions that answer on the full graph (the table below maps all twelve). In CI the page's own engine files
-  also answer the twelve on the test fixture, and each digest must equal pyoxigraph's.
+  questions that answer on the full graph (the table below maps all seventeen). In CI the page's own engine
+  files also answer the seventeen on the test fixture, and each digest must equal pyoxigraph's.
 - **Every row traces to its source.** Click a row to see the file the row's facts came from: where it was
   published, its licence, SHA-256, size and retrieval time, and everything that file says about the resource.
   The trace also lists the graphs the question reads for names and codes (a code list, the lab's geography
@@ -74,9 +74,10 @@ Python pipeline uses, answers SPARQL there, so no server answers your questions.
   resource, and `ont#Term` opens [the ontology page](https://mqcarim.github.io/kg-grounding-lab/ont/), with one anchor per
   class and property and its count in the graph.
 
-**The twelve competency questions on the full graph.** The twelve in [`tests/cq/`](tests/cq/) are written against
-the test fixture, with its record identifiers, so they are the parity test, not the page's questions. Rows on the
-full store, counted with `uv run kglab query --file tests/cq/<file>` on 2026-12-16:
+**The seventeen competency questions on the full graph.** The seventeen in [`tests/cq/`](tests/cq/) are written
+against the test fixture, with its record identifiers, so they are the parity test, not the page's questions.
+CQ13 to CQ17 each test one graph convention of [D-017](docs/DECISIONS.md). Rows on the full store, counted with
+`uv run kglab query --file tests/cq/<file>` on 2026-12-17:
 
 | CQ | Asks | Rows on the full graph | On the page |
 |---|---|---|---|
@@ -92,6 +93,11 @@ full store, counted with `uv run kglab query --file tests/cq/<file>` on 2026-12-
 | 10 | Eastern Africa projects that ended before 2019, against their planned end | 68 | question X, read from the source milestones |
 | 11 | an approval date IATI does not report | 0, by design (false premise; names a fixture record) | not yet |
 | 12 | what a property means | 1 | [the ontology page](https://mqcarim.github.io/kg-grounding-lab/ont/) |
+| 13 | organisations named by more than one publisher, with how many publishers and names | 66 (through the resolver's links) | not yet |
+| 14 | ADB projects, and the ADB records that report them | 1: 388 projects, 557 records | not yet |
+| 15 | records each group lends to: the World Bank (IBRD and IDA) and the AfDB Group | 2: World Bank 452, AfDB Group 134 (asked without `org:subOrganizationOf*`, none) | not yet |
+| 16 | the World Bank's total commitment in US dollars to Uganda alone | 1: 4,881,170,000 over 46 records (every source's US-dollar commitments would give 10,619,319,637.05; no World Bank record in Uganda names a second country) | not yet |
+| 17 | records that include each Eastern Africa country | 5: ETH 87, KEN 98, RWA 65, TZA 86, UGA 97 (they add up to 433; the region holds 404 records) | not yet |
 
 CI tests the explorer in three browser engines. Chrome (headless, desktop and an emulated phone profile) gets the
 full check. Firefox (desktop) and WebKit, Safari's engine, emulating an iPhone with touch, get the core check

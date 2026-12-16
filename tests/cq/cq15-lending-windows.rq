@@ -1,0 +1,19 @@
+# CQ15 (D-017 lending windows): How many project records does each group lend to, the World Bank and the
+# AfDB Group? At group level "World Bank" means IBRD and IDA together and "AfDB Group" means the African
+# Development Bank and the African Development Fund (D-017): a lender that is a window is
+# org:subOrganizationOf its group, so the question follows kgl:financedBy/org:subOrganizationOf*. Asking for
+# kgl:financedBy the group alone misses the IBRD and IDA lines and every AfDB line.
+#@expect [["African Development Bank Group", "1"], ["World Bank", "3"]]
+PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX organisation: <https://w3id.org/kg-grounding-lab/id/organisation/>
+PREFIX org: <http://www.w3.org/ns/org#>
+SELECT ?group (COUNT(DISTINCT ?p) AS ?records) WHERE {
+    VALUES ?g { organisation:world-bank organisation:afdb-group }
+    ?p kgl:financedBy/org:subOrganizationOf* ?g .
+    ?g skos:prefLabel ?group .
+}
+GROUP BY ?group
+ORDER BY ?group

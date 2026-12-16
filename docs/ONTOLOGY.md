@@ -12,7 +12,7 @@ and every derived fact to the rule that derived it.
 | [`ontology/vocab/mappings.ttl`](../ontology/vocab/mappings.ttl) | Mappings between source taxonomies (`skos:closeMatch`) |
 | [`ontology/shapes.ttl`](../ontology/shapes.ttl) | SHACL: 37 node shapes, 99 property shapes and 8 SHACL-SPARQL constraints |
 | [`ontology/rules/`](../ontology/rules/) | 7 SPARQL CONSTRUCT rules that materialise shortcuts, superclass types and labels |
-| [`tests/cq/`](../tests/cq/) | 12 competency questions, each with its exact expected answer on the fixture |
+| [`tests/cq/`](../tests/cq/) | 17 competency questions, each with its exact expected answer on the fixture |
 
 The vocabulary files hold 64 concepts in 14 concept schemes. Concepts from source code lists (World Bank sectors
 and themes, DAC purpose codes, IATI policy markers, currencies) are not written by hand: ingestion (Phase 2)
@@ -56,9 +56,16 @@ materialised store.
 | [10](../tests/cq/cq10-temporal.rq) | (c) temporal | Which projects in Eastern Africa actually ended before 2019, and how late? | Planned and actual dates kept apart |
 | [11](../tests/cq/cq11-approval-semantics.rq) | (f) false premise | When was the GCF record approved by its board? | No approval date exists; a start date must not stand in for one |
 | [12](../tests/cq/cq12-definitional.rq) | (d) definitional | What does "corresponds to" mean, and which property comes from an approval milestone? | Answered from the ontology and vocabularies alone |
+| [13](../tests/cq/cq13-resolved-organisations.rq) | D-017 resolved organisations | Which organisations are named by more than one publisher, by how many and under how many names? | Mentions read through `kgl:resolvedTo` in `graph:er`, including an organisation the resolver built; grouping by the written name finds none |
+| [14](../tests/cq/cq14-adb-source-projects.rq) | D-017 ADB projects | How many ADB projects, and how many ADB records report them? | ADB projects are `kgl:SourceProject`s (by project number), not records |
+| [15](../tests/cq/cq15-lending-windows.rq) | D-017 lending windows | How many records does each group, the World Bank and the AfDB Group, lend to? | `kgl:financedBy/org:subOrganizationOf*`: lines naming IBRD, IDA or the AfDB count for their group |
+| [16](../tests/cq/cq16-amounts-one-currency.rq) | D-017 amounts | The World Bank's total commitment in US dollars to projects in Uganda alone | One currency and one measure; another source's US dollars and a two-country record are left out |
+| [17](../tests/cq/cq17-multi-country-records.rq) | D-017 multi-country records | How many records include each country of Eastern Africa? | A two-country record counts in both; the counts add up to more than the region's records |
 
 Categories are those of [EVAL_DESIGN.md](EVAL_DESIGN.md) §2: temporal questions fall under (c), false-premise
-questions under (f), and CQ05 checks the provenance chain that (e) relies on.
+questions under (f), and CQ05 checks the provenance chain that (e) relies on. CQ13 to CQ17 each test one graph
+convention of [D-017](DECISIONS.md) and state it in the question text, as D-017 requires; the fixture holds the
+data that tells each right answer from the one a query that ignores the convention gives.
 
 ## 2. Overview
 
