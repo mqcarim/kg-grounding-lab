@@ -67,7 +67,8 @@ command line survives a legacy Windows console. No variable holds a secret: no j
 ## 3. Release checklist
 
 The release version is one string, `X.Y.Z`, in all of these places. `tests/test_ontology.py::test_versions_agree`
-checks items 1 to 5 and the CHANGELOG heading; the rest are checked by nothing, so go through the list.
+checks items 1 to 5 and the CHANGELOG heading, and `tests/test_doc_numbers.py` checks item 7 and the README's
+build figures against item 11; the rest are checked by nothing, so go through the list.
 
 1. `pyproject.toml`: `[project] version`.
 2. `src/kglab/__init__.py`: `__version__`. It is also `kglab --version` and the fetcher's User-Agent
@@ -78,7 +79,7 @@ checks items 1 to 5 and the CHANGELOG heading; the rest are checked by nothing, 
    file under `ontology/vocab/`).
 6. `CHANGELOG.md`: rename `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD` and open a new `## [Unreleased]`.
    The versioning rule (major, minor, patch for the ontology) is at the top of that file.
-7. `CITATION.cff`: `version: X.Y.Z` (not tested; it read `0.2.0` while the package was `0.4.0`).
+7. `CITATION.cff`: `version: X.Y.Z` (tested since it read `0.2.0` while the package was `0.4.0`).
 8. `docs/ONTOLOGY.md`: the title, `# Ontology (KGL) vX.Y.Z`.
 9. `README.md`: the Phase 1 row of the status table names the ontology version.
 10. `uv.lock`: run `uv lock`; the lock records the project's own version, and every CI job runs `--locked`.
@@ -173,7 +174,7 @@ workflow must be re-enabled there.
 
 | Job | Fails when | What to do |
 |---|---|---|
-| dependency audit | `osv-scanner` finds a known vulnerability in a package of `uv.lock` | Read the advisory. If it affects how the lab uses the package, upgrade that package alone (`uv lock --upgrade-package NAME`) and prove the outputs unchanged (section 7). If it does not, record why in DECISIONS.md; osv-scanner reads an ignore list from `osv-scanner.toml` with a reason per entry. |
+| dependency audit | `osv-scanner` finds a known vulnerability in a package of `uv.lock` or `site/package-lock.json` | Read the advisory. If it affects how the lab uses the package, upgrade that package alone (`uv lock --upgrade-package NAME`, or `npm update NAME` in `site/` and then `site/vendor.json`) and prove the outputs unchanged (section 7). If it does not, record why in DECISIONS.md; osv-scanner reads an ignore list from `osv-scanner.toml` with a reason per entry. |
 | link check | a link in README.md, DATA_SOURCES.md or docs/*.md is broken (config: `.github/lychee.toml`) | Fix the link. A site that refuses automated checks is never worked around: exclude it in the config with a comment and the date, and check it by hand. |
 | source canary | `scripts/source_canary.py` finds a source whose response the fetcher's parsers refuse, a scope file whose publisher or licence changed, a missing in-scope country or document list, or a block | Run the canary locally (`uv run python scripts/source_canary.py`). A changed API needs a fetcher change with tests; a changed licence is a decision (DATA_SOURCES.md, DECISIONS.md) before anything is fetched again; a block is recorded and never worked around. The canary never writes to the cache. |
 

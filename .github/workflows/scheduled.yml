@@ -32,7 +32,7 @@ env:
 
 jobs:
   dependencies:
-    name: dependency audit (osv-scanner over uv.lock)
+    name: dependency audit (osv-scanner over uv.lock and the explorer's package-lock.json)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -51,12 +51,14 @@ jobs:
             "https://github.com/google/osv-scanner/releases/download/v${OSV_SCANNER_VERSION}/osv-scanner_linux_amd64"
           echo "${OSV_SCANNER_SHA256}  osv-scanner" | sha256sum -c -
           chmod +x osv-scanner
-      - name: known vulnerabilities in the locked Python dependencies (OSV database)
-        run: ./osv-scanner scan source --lockfile uv.lock 2>&1 | tee "$RUNNER_TEMP/check.log"
+      - name: known vulnerabilities in the locked Python and explorer dependencies (OSV database)
+        run: |
+          ./osv-scanner scan source --lockfile uv.lock --lockfile site/package-lock.json 2>&1 \
+            | tee "$RUNNER_TEMP/check.log"
       - if: failure()
         uses: ./.github/actions/report-failure
         with:
-          title: "Scheduled check failed: dependency audit (uv.lock)"
+          title: "Scheduled check failed: dependency audit"
           log: ${{ runner.temp }}/check.log
 
   links:
