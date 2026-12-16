@@ -1133,6 +1133,12 @@ family and instance counts with disjoint anchors) and frozen in a pushed commit 
 rate, disagreement with the AI labels). Gold answers read only this folder; a test proves no arm's dataset
 holds it. An item the owner skips stays unverified, and a gold item that would need it is dropped, not guessed.
 
+**Amended 2026-12-16, before any pack is built (marked):** ER pack A also holds the recall addendum's
+(D-019) 7 pairs the two models split on and its 7 matches the resolver misses, shown as pairs like the
+other items, without the models' labels. The split pairs decide the addendum's recall between 0.73 and 0.58,
+so a few minutes of the owner's time buy the largest change in any estimate; the 7 misses are checked as
+D-013's 15 are. The report states the addendum's recall again with the owner's verdicts, still post hoc.
+
 **If the owner declines a pack.** As the resolution states: gold uses only items that depend on nothing or on an
 exact registry link; ER precision stays "AI-rated, not independently verified"; the feasibility census reports
 how much each category shrinks. If only half is possible, pack A comes first.
