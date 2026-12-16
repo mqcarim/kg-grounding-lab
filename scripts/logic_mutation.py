@@ -1312,6 +1312,8 @@ MUTANTS = [
         "if r.activity.parent_project",
         T_FZS,
     ),
+    # -------------------------------------------------------- the build report's graph count (D-016 audit, 4)
+    Mutant(PIPE, "if g.identifier != DEFAULT_GRAPH)", "if True)", T_PIPE),
     # ----------------------------------------------------------- the endpoint's Host check (D-016 audit, 14b)
     Mutant(SERVE, '            if host_allowed(self.headers.get("Host")):', "            if True:", T_SERVE),
     Mutant(

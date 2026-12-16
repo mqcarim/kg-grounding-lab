@@ -62,6 +62,9 @@ def test_the_pipeline_builds_validates_stores_and_infers(
     assert report["shacl"] == {"violations": 0, "warnings": 0}
     assert report["inferred_quads"] > 0
     assert len(report["kg_nquads_sha256"]) == 64
+    graphs = ox.Store()
+    graphs.bulk_load(path=where.out_dir / "kg.nq", format=ox.RdfFormat.N_QUADS)
+    assert report["named_graphs"] == len({q.graph_name for q in graphs}) > 1  # the graph names in kg.nq
     assert [line.split()[0] for line in result.log] == ["build", "validate", "store"]
     assert (where.out_dir / "shacl-report.json").is_file()
 

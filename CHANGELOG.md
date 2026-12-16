@@ -85,6 +85,11 @@ equal by a test, which also requires a CHANGELOG entry.
   - Each folder says that these files were committed after the labels.
 - 4 more logic mutants for the merges page, 3 for coverage by use and 5 for the endpoint's Host check (600 in
   all), all killed.
+- **The build report counts named graphs** (`named_graphs`, 522), and a test holds it equal to the graph names in
+  `kg.nq`. `tests/test_doc_numbers.py` now also checks the README's document, chunk and named-graph figures
+  against the documents index and the build report (D-016 audit, Eng 4). One more logic mutant (601), killed.
+- **EVAL_DESIGN lists what is open before `prereg-v1`** (D-016 data audit, finding 6): eight items, each closed
+  by a commit or by the owner's word.
 
 ### Fixed
 - **The merges page stated D-013's 95% recall interval as valid** (D-016 audit, finding 3; D-019 required the
@@ -97,6 +102,10 @@ equal by a test, which also requires a CHANGELOG entry.
   heuristic floor, which allows 3 errors even in strata labelled in full (audit, finding 10).
 - **`kglab serve` answered any `Host`, so a DNS-rebinding page could read it.** It now answers only `localhost`
   or an IP address (audit, 14b).
+- **EVAL_DESIGN's PC2 said the KG holds no narrative text.** It holds the open text slice (D-015). PC2 now rests
+  on (e) being answered from World Bank documents the KG never holds, with (e)'s frame kinds leaving out what
+  the slice holds (D-024). Section 1 gives the corpus as built (1,512 documents, 214,752 chunks), and section 8
+  says which cost lines the larger corpus changes (data audit, 6).
 - **Stale documents** (audit, finding 4 of each audit):
   - DATA_SOURCES records the corpus as built (D-015) against the Phase 0 plan, the date of its revision, and
     the licence-reading risk (data audit, 11).

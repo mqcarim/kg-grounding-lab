@@ -1,7 +1,7 @@
 """The figures the README and CITATION.cff quote are the build's and the package's own (D-016, stage 0).
 
 A rebuild that changes a count fails here until the README says the new number, so the front page cannot drift
-from `data/build/build-report.json`."""
+from `data/build/build-report.json` or the document index (`data/documents/worldbank.jsonl`)."""
 
 from __future__ import annotations
 
@@ -9,12 +9,19 @@ import json
 import re
 import sys
 import tomllib
+from collections import Counter
 
 import pytest
 
 from tests._paths import REPO
 
 REPORT = json.loads((REPO / "data" / "build" / "build-report.json").read_text(encoding="utf-8"))
+DOCUMENTS = [
+    json.loads(line)
+    for line in (REPO / "data" / "documents" / "worldbank.jsonl").read_text(encoding="utf-8").splitlines()
+    if line.strip()
+]
+DISTINCT = {d["id"]: d for d in DOCUMENTS}
 README = (REPO / "README.md").read_text(encoding="utf-8")
 FLAT = re.sub(r"\s+", " ", README)  # a figure may wrap onto the next line
 
@@ -31,6 +38,13 @@ FLAT = re.sub(r"\s+", " ", README)  # a figure may wrap onto the next line
         ("EBRD {:,}", REPORT["projects"]["ebrd"]),
         ("GCF {:,}", REPORT["projects"]["gcf"]),
         ("**{:,} projects**", sum(REPORT["projects"].values())),
+        ("{:,} quads in", REPORT["quads"]),
+        ("in {:,} named graphs", REPORT["named_graphs"]),
+        ("documents done: {:,} World Bank project documents", len(DISTINCT)),
+        ("| {:,} for", len(DISTINCT)),
+        ("for {:,} projects (39 serve more than one)", len({d["project"] for d in DOCUMENTS})),
+        ("| {:,}, median", sum(d["chunks"] for d in DISTINCT.values())),
+        ("({:,} serve more than one)", sum(n > 1 for n in Counter(d["id"] for d in DOCUMENTS).values())),
     ],
 )
 def test_the_readme_quotes_the_build_report(phrase: str, value: int) -> None:

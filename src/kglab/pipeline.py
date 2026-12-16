@@ -21,6 +21,7 @@ from typing import Any
 
 import pyoxigraph as ox
 import rdflib
+from rdflib.graph import DATASET_DEFAULT_GRAPH_ID as DEFAULT_GRAPH
 
 from kglab import build, documents, enrich, materialise, organisations, paths, shacl, tables
 from kglab.config import load_scope
@@ -115,7 +116,12 @@ def run_all(
         nquads = build.to_nquads(ds)
         path = out_dir / "kg.nq"
         path.write_text(nquads, encoding="utf-8", newline="\n")
-        holder.update(ds=ds, stats=stats, sha=hashlib.sha256(nquads.encode("utf-8")).hexdigest())
+        holder.update(
+            ds=ds,
+            stats=stats,
+            sha=hashlib.sha256(nquads.encode("utf-8")).hexdigest(),
+            named_graphs=sum(1 for g in ds.graphs() if g.identifier != DEFAULT_GRAPH),
+        )
         holder["quads"] = nquads.count("\n")
         return (
             f"{holder['quads']} quads in {len(list(ds.graphs()))} graphs; projects {dict(stats.projects)};"
@@ -156,6 +162,7 @@ def run_all(
         "scope_sha256": scope.sha256,
         "kg_nquads_sha256": holder["sha"],
         "quads": holder["quads"],
+        "named_graphs": holder["named_graphs"],
         "store_quads": holder["store_quads"],
         "store_nquads_sha256": holder["store_sha"],
         "inferred_quads": holder["inferred"],

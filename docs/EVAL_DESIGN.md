@@ -14,7 +14,7 @@ design assumptions**, to be replaced by measurements on the dev split where mark
 
 | Arm | Grounding |
 |---|---|
-| `vector` | Dense (bge-small) + BM25 hybrid retrieval with a cross-encoder reranker. It indexes **document chunks and one templated fact sheet per project**, rendered deterministically from the same normalised tables the KG is built from. |
+| `vector` | Dense (bge-small) + BM25 hybrid retrieval with a cross-encoder reranker. It indexes **document chunks and one templated fact sheet per project**, rendered deterministically from the same normalised tables the KG is built from. The chunks are D-015's: 1,512 World Bank project documents (1,560 selections, for 484 of the 515 World Bank projects in scope) cut into 214,752 chunks and kept locally, plus the open text slice (project abstracts and IATI descriptions of 1,983 records), which is also in the graph. |
 | `kg_sparql` | LLM-written SPARQL over the ontology. The prompt contains the schema and few-shot examples. Each query is validated for syntax, allowed terms, domain/range, `LIMIT` and empty-result admissibility, with one retry that is shown the error. The answer is then verbalised. |
 | `hybrid_ppr` | Transparent hybrid: personalised PageRank over the KG, seeded by linked entities, plus retrieved chunks. |
 | `closed_book` | No retrieval. Used to measure grounding gain and to flag answers a model may have memorised. |
@@ -137,7 +137,10 @@ the tests uninformative.
 **Positive controls** (outside the family):
 - **PC1:** each grounded arm beats closed book on pooled (a)–(e) at p < 0.05. If an arm fails, its confirmatory
   results are reported as "not assessed".
-- **PC2:** vector beats KG on (e). This is structural, because the KG holds no narrative text.
+- **PC2:** vector beats KG on (e). This is structural: (e) is answered from World Bank project documents, which
+  the KG never holds. Its only narrative text is the open text slice (abstracts, development objectives and
+  IATI descriptions, D-015), and (e)'s frame kinds leave out what that slice holds, such as the development
+  objective (D-024).
 
 **Secondary** (directional, unadjusted, CIs only):
 - H-S1: on (e), hybrid minus vector has a CI lower bound above −0.15.
@@ -240,6 +243,15 @@ assessed", and C4 and C5 are computed on (a)–(d) only (n = 200).
 qwen2.5:3b. Every run can be resumed from cache. A 20-question benchmark on dev replaces this estimate with a
 measurement.
 
+**The corpus as built (2026-12-16).** These figures were set when the corpus was planned at about 200 documents.
+D-015 built 1,512 documents and 214,752 chunks. The API lines do not depend on corpus size: each prompt holds
+the top-ranked chunks only. Two lines do:
+- Embedding the chunks once, locally, is a new runtime line. It is measured with the dev benchmark, before the
+  tag, and recorded here.
+- GraphRAG's index keeps its $3 cap, so it indexes only the documents its 40 questions draw on, chosen by a rule
+  committed before the index is built. If that is too few to be a fair test, GraphRAG is dropped, as the
+  spending controls already allow.
+
 ## 9. The owner's labelling burden
 
 About 280 judgements in total:
@@ -261,3 +273,18 @@ Separately, the verification packs of D-020 (entity resolution, enrichment, the 
 | 2026-12-16 | Disjointness covers concepts; dev is three whole countries; families and draws are computed | Council resolution on feasibility (D-022) |
 | 2026-12-16 | The dev countries drawn: Rwanda, Pakistan, Kazakhstan (an outcome of the rule, not a change to it) | D-023 |
 | 2026-12-16 | Section 9: the owner's burden is the D-020 packs, with an expiry | It said 250 ER pairs, which D-012 replaced |
+| 2026-12-16 | Section 1 gives the corpus as built; PC2's reason corrected; section 8 notes what the larger corpus changes | The D-016 data audit (finding 6): PC2 said the KG holds no narrative text, but it holds the open text slice (D-015); the corpus is 1,512 documents, not about 200 |
+
+### Open before `prereg-v1`
+
+Listed after the Phase 2 audit (finding 6); each closes with a commit, or with the owner's word where named:
+1. The feasibility census (D-022, D-024, [FEASIBILITY.md](FEASIBILITY.md)): (e)'s frame kinds, the template
+   pool and both gold implementations, the freeze (`feasibility-v1`), and the table with each category's
+   status.
+2. The packs (`packs-v1`, D-020) and the scenario in force at day 30. The owner sits the packs.
+3. The D-002 trigger, read from the census and pack A (D-022). The owner's line at the closing signature.
+4. Gold for tagged instances, from `gold-links`; the sealed test file.
+5. The SPARQL floor, measured once on the final dev set (section 5).
+6. The local embedding runtime and the dry runs of section 8.
+7. The model providers' terms on API inputs, recorded in DATA_SOURCES §2a before the first paid run.
+8. The w3id redirects merged ([perma-id/w3id.org#7558](https://github.com/perma-id/w3id.org/pull/7558)).
