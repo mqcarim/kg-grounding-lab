@@ -1,7 +1,8 @@
 # data/: what each folder holds, its licence and the attribution it needs
 
-The repository's code is Apache-2.0 ([LICENSE](../LICENSE)). That licence covers the code only. The data in this
-folder is under the licences below, folder by folder. The full licence table, with the evidence for each
+The repository's code is Apache-2.0 ([LICENSE](../LICENSE)). That licence covers the code only. The ontology,
+shapes and vocabularies in [`ontology/`](../ontology/) are CC BY 4.0, as each file's `dcterms:license` states
+(D-017). The data in this folder is under the licences below, folder by folder. The full licence table, with the evidence for each
 licence, is [DATA_SOURCES.md](../DATA_SOURCES.md) section 1; the notices to display are its section 5.
 
 Two kinds of content are mixed here:

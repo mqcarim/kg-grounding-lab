@@ -1,4 +1,4 @@
-# Ontology (KGL) v0.4.0
+# Ontology (KGL) v0.5.0
 
 The kg-grounding-lab ontology models open development-finance project records so that an LLM can be grounded
 in them and evaluated against them. Every fact in the graph can be traced to the source file it came from,

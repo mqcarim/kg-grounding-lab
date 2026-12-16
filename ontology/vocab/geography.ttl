@@ -15,8 +15,8 @@
 <https://w3id.org/kg-grounding-lab/vocab/geography>
     a owl:Ontology ;
     dcterms:title "kg-grounding-lab study geography"@en ;
-    owl:versionInfo "0.4.0" ;
-    dcterms:license <https://www.apache.org/licenses/LICENSE-2.0> .
+    owl:versionInfo "0.5.0" ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> .
 
 kgv:study-region a skos:ConceptScheme ;
     skos:prefLabel "Study regions"@en ;

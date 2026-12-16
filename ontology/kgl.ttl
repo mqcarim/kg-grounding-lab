@@ -33,10 +33,10 @@
     a owl:Ontology ;
     dcterms:title "kg-grounding-lab ontology"@en ;
     dcterms:description "An ontology for open development-finance project data: projects, organisations and their roles, financing, geography, sector and theme classifications, safeguard categories, documents, chunks and provenance. Built to ground and evaluate LLM question answering."@en ;
-    owl:versionIRI <https://w3id.org/kg-grounding-lab/ont/0.4.0> ;
-    owl:priorVersion <https://w3id.org/kg-grounding-lab/ont/0.3.0> ;
-    owl:versionInfo "0.4.0" ;
-    dcterms:license <https://www.apache.org/licenses/LICENSE-2.0> ;
+    owl:versionIRI <https://w3id.org/kg-grounding-lab/ont/0.5.0> ;
+    owl:priorVersion <https://w3id.org/kg-grounding-lab/ont/0.4.0> ;
+    owl:versionInfo "0.5.0" ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
     dcterms:created "2026-12-14"^^xsd:date ;
     dcterms:modified "2026-12-16"^^xsd:date ;
     vann:preferredNamespacePrefix "kgl" ;

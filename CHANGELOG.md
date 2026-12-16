@@ -14,12 +14,16 @@ equal by a test, which also requires a CHANGELOG entry.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-16
+
 Closing Phase 2 after two independent audits (data and method; engineering and longevity), both "not yet".
+Every IRI the lab mints moves to w3id.org, and resolver version 2 is applied in `graph:er`.
 
 ### Breaking
 - **Every IRI moves to `https://w3id.org/kg-grounding-lab/` (D-017).** Terms (`…/ont#`), concepts
-  (`…/vocab/`), shapes (`…/shapes#`) and instances (`…/id/…`) leave `https://mqcarim.github.io/kg-grounding-lab/`;
-  a query, a stored IRI or a SPARQL prefix written for 0.4.0 matches nothing. The website stays on GitHub Pages:
+  (`…/vocab/`), shapes (`…/shapes#`) and instances (`…/id/…`) leave
+  `https://mqcarim.github.io/kg-grounding-lab/`; a query, a stored IRI or a SPARQL prefix written for 0.4.0
+  matches nothing. The website stays on GitHub Pages:
   w3id redirects `…/ont` to the Turtle file or the ontology page, `…/ont/<version>` to that release's
   `ontology/kgl.ttl`, and `…/id/…` and `…/vocab/…` to the explorer, whose `#describe=` now also takes a path
   relative to the base (`#describe=id/organisation/world-bank`). The base is one constant,
@@ -43,44 +47,6 @@ Closing Phase 2 after two independent audits (data and method; engineering and l
   sub-strata: same country or not, by three bands of core-name similarity; seed 20261216), takes all 1,113
   cannot-link pairs, and writes `data/er/gold-v2-addendum/` (design, counts, 47 rater sheets of at most 100
   pairs). `--check` reproduces it in CI; the first answer file freezes it. Tagged `er-addendum-v1`.
-
-### Fixed
-- **The fetcher never caches an error page.** Any final HTTP status other than 200 is a `FetchError`
-  (a 400, 204 or unfollowed 3xx was returned as data before). Every response is parsed or checked before it is
-  cached: a Projects API page, the IATI bulk index, an IATI activity file (well-formed, root
-  `iati-activities`), each code list, the country list, and a document's text (never an HTML page).
-- **A source that changed upstream is refused, for every source.** The cache compares a re-fetched file with
-  its recorded SHA-256 and keeps the record (`UpstreamChangedError`); before, only documents were checked.
-  `kglab fetch` and `kglab documents` take `--accept-changed "<reason>"` to accept new bytes, and log each
-  change with the reason in `data/manifests/changes.jsonl`. A documents run now reports every changed file, not
-  the first.
-- **No traceback for a user's mistake.** A file that cannot be read or parsed ends with one `error:` line and
-  exit 2; a source or cache failure with one line and exit 1. `kglab fetch` reports a failed request, a corrupt
-  cache file or a refused licence per item and goes on. `--port` takes a TCP port only; `enrich --pack` takes
-  `dev` or `test` only. `kglab query` reads its query before it looks for the store.
-- README: 115 merge groups (not 107), 522 named graphs (not 523), 39 documents serve more than one project (not
-  "48 serve two"), the weighted estimates cover 71,411 pairs (not 71,771); the false statement that the gold
-  labels would be the author's own is replaced with what D-012 and D-014 say. D-015's count of shared documents
-  is corrected in place, marked.
-
-- `kglab all --normalise` before any fetch ends with one `error:` line and exit 2, not a traceback.
-- README and CITATION.cff: the build's figures and the package version are tied to `build-report.json` and
-  `pyproject.toml` by a test (CITATION.cff said 0.2.0).
-
-### Changed
-- **Lending windows and groups (D-017).** IBRD and IDA are organisations `org:subOrganizationOf` the World Bank,
-  and the African Development Bank and the African Development Fund of the new African Development Bank Group.
-  A World Bank financing line or an IATI reference that names a window resolves to the window; a query for
-  "the World Bank" follows `kgl:financedBy/org:subOrganizationOf*`. The windows and the group add no records
-  for entity resolution, so version 2's records, pairs and clusters are byte-identical.
-- **ADB projects (D-017).** Each ADB activity is `kgl:partOfSourceProject` of a `kgl:SourceProject` that carries
-  ADB's project number (557 activities, 388 projects), with SHACL shapes for both.
-- Entity resolution reads a mention as settled only when an exact crosswalk resolved it, so links written by
-  applying clusters can never feed back into the clusters.
-- `er.py` is now the package `kglab.er` (names, records, rules, model, cluster, sample); every output is
-  byte-identical and all 53 of its mutants are still killed.
-
-### Added
 - **The cross-source project census, drawn and frozen (D-018).** `kglab census --draw` pairs the 1,235 units
   (World Bank projects, ADB projects, AfDB, EBRD and GCF activities) of different publishers by exact
   reference, co-financing evidence or a shared title word inside a country and three-year block: 2,494
@@ -113,9 +79,49 @@ Closing Phase 2 after two independent audits (data and method; engineering and l
   of a tool outside the repository, not reproducible from it) is removed (D-016).
 - Decisions D-016 (closing Phase 2: audits, council, approved resolution) and D-017 (graph conventions for
   0.5.0), with the audit and council papers in `docs/reviews/2026-12-16-phase2-close/`.
-- New logic mutants, 453 in all, for the fetch guards, the CLI, the registry's windows and groups, the
-  builder's ADB projects, the resolver's guards, the census, the staged leak check, `kglab doctor`, the
-  model pin and the distribution check (all killed).
+- New logic mutants, 488 in all, for the fetch guards, the CLI, the registry's windows and groups, the
+  builder's ADB projects and applied clusters, the resolver's guards, the census, the staged leak check,
+  `kglab doctor`, the model pin, the explorer's `#describe=` paths and the distribution check (all killed).
+
+### Changed
+- **Lending windows and groups (D-017).** IBRD and IDA are organisations `org:subOrganizationOf` the World Bank,
+  and the African Development Bank and the African Development Fund of the new African Development Bank Group.
+  A World Bank financing line or an IATI reference that names a window resolves to the window; a query for
+  "the World Bank" follows `kgl:financedBy/org:subOrganizationOf*`. The windows and the group add no records
+  for entity resolution, so version 2's records, pairs and clusters are byte-identical.
+- **ADB projects (D-017).** Each ADB activity is `kgl:partOfSourceProject` of a `kgl:SourceProject` that carries
+  ADB's project number (557 activities, 388 projects), with SHACL shapes for both.
+- Entity resolution reads a mention as settled only when an exact crosswalk resolved it, so links written by
+  applying clusters can never feed back into the clusters.
+- `er.py` is now the package `kglab.er` (names, records, rules, model, cluster, sample); every output is
+  byte-identical and all 53 of its mutants are still killed.
+- **Licences (D-016, D-017).** The ontology, shapes and vocabularies (`dcterms:license` in each file's
+  header), the lab's labels and its data products are CC BY 4.0; the code stays Apache-2.0. CITATION.cff
+  lists both.
+- Version 0.5.0: package, ontology (`owl:versionIRI <https://w3id.org/kg-grounding-lab/ont/0.5.0>`,
+  `owl:priorVersion` 0.4.0), shapes, vocabularies and CITATION.cff.
+
+### Fixed
+- **The fetcher never caches an error page.** Any final HTTP status other than 200 is a `FetchError`
+  (a 400, 204 or unfollowed 3xx was returned as data before). Every response is parsed or checked before it is
+  cached: a Projects API page, the IATI bulk index, an IATI activity file (well-formed, root
+  `iati-activities`), each code list, the country list, and a document's text (never an HTML page).
+- **A source that changed upstream is refused, for every source.** The cache compares a re-fetched file with
+  its recorded SHA-256 and keeps the record (`UpstreamChangedError`); before, only documents were checked.
+  `kglab fetch` and `kglab documents` take `--accept-changed "<reason>"` to accept new bytes, and log each
+  change with the reason in `data/manifests/changes.jsonl`. A documents run now reports every changed file, not
+  the first.
+- **No traceback for a user's mistake.** A file that cannot be read or parsed ends with one `error:` line and
+  exit 2; a source or cache failure with one line and exit 1. `kglab fetch` reports a failed request, a corrupt
+  cache file or a refused licence per item and goes on. `--port` takes a TCP port only; `enrich --pack` takes
+  `dev` or `test` only. `kglab query` reads its query before it looks for the store.
+- README: 115 merge groups (not 107), 522 named graphs (not 523), 39 documents serve more than one project (not
+  "48 serve two"), the weighted estimates cover 71,411 pairs (not 71,771); the false statement that the gold
+  labels would be the author's own is replaced with what D-012 and D-014 say. D-015's count of shared documents
+  is corrected in place, marked.
+- `kglab all --normalise` before any fetch ends with one `error:` line and exit 2, not a traceback.
+- README and CITATION.cff: the build's figures and the package version are tied to `build-report.json` and
+  `pyproject.toml` by a test (CITATION.cff said 0.2.0).
 
 ## [0.4.0] - 2026-12-16
 

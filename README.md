@@ -24,7 +24,7 @@ test questions; until then it is a proposal ([docs/EVAL_DESIGN.md](docs/EVAL_DES
 | Phase | What | State |
 |---|---|---|
 | 0 | Sources, licences, data policy | Done: [DATA_SOURCES.md](DATA_SOURCES.md), [decisions D-001 to D-005](docs/DECISIONS.md) |
-| 1 | Ontology, SHACL shapes, rules, regression suite | Done: ontology 0.4.0, [docs/ONTOLOGY.md](docs/ONTOLOGY.md) |
+| 1 | Ontology, SHACL shapes, rules, regression suite | Done: ontology 0.5.0, [docs/ONTOLOGY.md](docs/ONTOLOGY.md) |
 | 2 | Ingestion, entity resolution, SKOS enrichment, document chunks, store | In progress: fetch, normalise, graph build, validation, store and SPARQL endpoint done ([D-009](docs/DECISIONS.md)); entity resolution: version 2 on a fresh holdout, precision 1.000, recall 0.855 among scored and similar-name pairs and 0.73 over the frame (version 1: 0.23), the recall target met on the point estimate but not established at 95%, an addendum designed ([D-010, D-012, D-013, D-019](docs/DECISIONS.md)); enrichment done: 167 World Bank sectors and themes linked to DAC codes, both AI labellers agreeing, owner spot-check pending ([D-014](docs/DECISIONS.md)); documents done: 1,512 World Bank project documents indexed and chunked locally, and the open text of 1,983 records in the graph ([D-015](docs/DECISIONS.md)) |
 | 3 | Pre-registered question set and acceptance criteria | Not started; draft design in [docs/EVAL_DESIGN.md](docs/EVAL_DESIGN.md) |
 | 4 | The three arms, across local and API models | Not started |
@@ -383,8 +383,11 @@ author, and the record says which is which.
 
 ## Licence
 
-Code: [Apache-2.0](LICENSE). The licence covers the code only and grants no rights in any source data or document.
-Data stays under its original licences; see [DATA_SOURCES.md](DATA_SOURCES.md).
+Code: [Apache-2.0](LICENSE). The ontology, shapes and vocabularies ([`ontology/`](ontology/)), the lab's own
+labels and its data products are [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (D-016, D-017;
+attribution: "kg-grounding-lab (Qasim Carim), https://github.com/mqcarim/kg-grounding-lab, CC BY 4.0").
+Neither licence grants rights in any source data or document: source data stays under its original licences;
+see [DATA_SOURCES.md](DATA_SOURCES.md) and [data/README.md](data/README.md).
 
 This is a non-commercial research project. World Bank project documents are used under the World Bank's
 non-commercial terms. They are fetched by script, indexed locally and **never redistributed**.
