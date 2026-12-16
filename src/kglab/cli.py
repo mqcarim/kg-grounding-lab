@@ -22,6 +22,7 @@ from kglab import (
     __version__,
     build,
     census,
+    doctor,
     documents,
     enrich,
     er,
@@ -252,17 +253,30 @@ def _overlap(args: argparse.Namespace) -> int:
     if not texts:
         print(f"no local corpus in {args.corpus}: nothing to check (CI has none; the check is local-only)")
         return 0
-    tracked = overlap.tracked_files()
+    tracked = overlap.staged_files(paths.REPO) if args.staged else overlap.tracked_files()
     found = overlap.check(tracked.texts, texts, overlap.open_strings(args.tables))
     for o in found:  # the place and the document, never the document's words: the output is not a leak
         print(
             f"{o.path}:{o.line}: {o.count} sequence(s) of {overlap.N} words shared with document {o.document}"
         )
+    kind = "staged files" if args.staged else "files"
     print(
-        f"{len(tracked.texts)} files checked against {len(texts)} local documents "
+        f"{len(tracked.texts)} {kind} checked against {len(texts)} local documents "
         f"({len(tracked.binary)} binary files skipped); {len(found)} file-document overlap(s)"
     )
     return 1 if found else 0
+
+
+def _doctor(args: argparse.Namespace) -> int:
+    """The local setup: the leak-check hooks where the documents are, gitleaks, the lock file."""
+    found = doctor.problems(paths.REPO, args.corpus)
+    for problem in found:
+        print(f"FAIL {problem}")
+    if found:
+        return 1
+    held = "held" if doctor.corpus_present(args.corpus) else "not held here"
+    print(f"ok: hooks, gitleaks and uv.lock (local documents {held})")
+    return 0
 
 
 def _normalise(args: argparse.Namespace) -> int:
@@ -428,6 +442,9 @@ def _enrich_predict(folder: Path) -> int:
     except ImportError:
         print("error: enrichment needs fastembed: run `uv sync --group enrich`", file=sys.stderr)
         return 2
+    except enrich.ModelMismatchError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
     method = enrich.Method.from_json(json.loads((folder / enrich.METHOD).read_text(encoding="utf-8")))
     items = enrich.read_concepts(folder / enrich.CONCEPTS)
     tgts = list(enrich.read_targets(folder / enrich.TARGETS).values())
@@ -696,7 +713,15 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915 - one block per 
     o = sub.add_parser("overlap", help="local leak check: no tracked file shares 12 words with a document")
     o.add_argument("--corpus", type=Path, default=RAW_DIR / "worldbank" / "documents" / "text")
     o.add_argument("--tables", type=Path, default=tables.TABLES_DIR)
+    o.add_argument(
+        "--staged",
+        action="store_true",
+        help="read the staged blobs (what the next commit holds), not the working tree: the pre-commit hook",
+    )
     o.set_defaults(func=_overlap)
+    dr = sub.add_parser("doctor", help="check the local setup: leak-check hooks, gitleaks, uv.lock")
+    dr.add_argument("--corpus", type=Path, default=RAW_DIR / "worldbank" / "documents" / "text")
+    dr.set_defaults(func=_doctor)
     a = sub.add_parser("all", help="tables -> graph -> SHACL -> store -> inferences, in one run")
     a.add_argument(
         "--offline", action="store_true", help="accepted for clarity: `all` never uses the network"

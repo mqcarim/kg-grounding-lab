@@ -1,8 +1,10 @@
 """The local leak check: no file git would track shares a 12-word sequence with the local-use corpus.
 
 DATA_SOURCES.md section 2a: World Bank project documents are never committed or redistributed. CI has no
-corpus, so this check runs only where the documents are cached; ``kglab overlap`` runs it, and the pre-commit
-and pre-push hooks run ``kglab overlap`` (``.pre-commit-config.yaml``).
+corpus, so this check runs only where the documents are cached; ``kglab overlap`` runs it, and the git hooks
+run it (``.pre-commit-config.yaml``). The pre-commit hook runs ``kglab overlap --staged``, which reads the
+staged blobs (:func:`staged_files`), so it checks exactly what the commit will hold; the pre-push hook and a
+plain ``kglab overlap`` read the working tree, every file git tracks or would track (:func:`tracked_files`).
 
 Words are runs of letters and digits after NFKC normalisation and case folding, on both sides, so a copy in
 another normal form or case is still a copy. A tracked file is read as text whatever its encoding (UTF-8, or
@@ -171,6 +173,14 @@ class Tracked:
     texts: dict[str, str] = field(default_factory=dict)
     binary: list[str] = field(default_factory=list)  # not read: images, fonts, archives
 
+    def add(self, name: str, data: bytes) -> None:
+        """One file's bytes: kept as text, or listed as binary."""
+        text = as_text(data)
+        if text is None:
+            self.binary.append(name)
+        else:
+            self.texts[name] = text
+
 
 def tracked_files(root: Path = paths.REPO) -> Tracked:
     """The text of every file git tracks or would track (cached, and untracked but not ignored), from the
@@ -189,11 +199,41 @@ def tracked_files(root: Path = paths.REPO) -> Tracked:
         if path.stat().st_size > MAX_BYTES:
             msg = f"{name} is over {MAX_BYTES / 1e6:.0f} MB: not a file to commit"
             raise ValueError(msg)
-        text = as_text(path.read_bytes())
-        if text is None:
-            out.binary.append(name)
-        else:
-            out.texts[name] = text
+        out.add(name, path.read_bytes())
+    return out
+
+
+def _git(root: Path, *args: str, stdin: bytes | None = None) -> bytes:
+    return subprocess.run(["git", *args], cwd=root, input=stdin, capture_output=True, check=True).stdout
+
+
+def staged_files(root: Path = paths.REPO) -> Tracked:
+    """The text of every file in git's index, read from the staged blobs: what the next commit holds, even
+    where the working tree differs (after ``git add -p``, or an edit since ``git add``). Untracked files are
+    not in a commit and are not read. Binary blobs are listed, not read; a blob over MAX_BYTES raises."""
+    blobs: dict[str, str] = {}  # path -> blob id
+    for entry in filter(None, _git(root, "ls-files", "-z", "--stage").split(b"\0")):
+        meta, _, path = entry.partition(b"\t")
+        mode, blob, stage = meta.decode("ascii").split()
+        # stage 0 only: an unmerged path cannot be committed; a gitlink (160000) is a submodule's commit
+        if stage == "0" and mode != "160000":
+            blobs[path.decode("utf-8")] = blob
+    names = sorted(blobs)
+    ids = b"".join(f"{blobs[n]}\n".encode("ascii") for n in names)
+    sizes = _git(root, "cat-file", "--batch-check=%(objectsize)", stdin=ids).split()
+    for name, listed in zip(names, sizes, strict=True):
+        if int(listed) > MAX_BYTES:
+            msg = f"{name} is over {MAX_BYTES / 1e6:.0f} MB: not a file to commit"
+            raise ValueError(msg)
+    raw = _git(root, "cat-file", "--batch", stdin=ids)
+    out = Tracked()
+    at = 0
+    for name in names:  # each blob is "<id> blob <size>\n<bytes>\n", in the order asked
+        header_end = raw.index(b"\n", at)
+        size = int(raw[at:header_end].split()[2])
+        data = raw[header_end + 1 : header_end + 1 + size]
+        at = header_end + 1 + size + 1
+        out.add(name, data)
     return out
 
 

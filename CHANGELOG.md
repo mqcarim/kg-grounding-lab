@@ -60,6 +60,20 @@ Closing Phase 2 after two independent audits (data and method; engineering and l
   see is open-tier text only, shuffled and side-swapped by the seed, in 19 batches, with the rating guide
   (`docs/PROJECT_MATCH_GUIDE.md`) and the prompt (`data/census/PROMPT.md`). `--check` (in CI) proves the draw
   reproduces; `--key` builds the AI key from two blind rounds. The draw is refused once any answer exists.
+- **`kglab doctor`**: fails where the local documents exist and the pre-commit or pre-push hook is not
+  installed (the only guard against committing licence-restricted text), and checks gitleaks and `uv.lock`.
+- **The leak check reads what will be committed.** The pre-commit hook runs `kglab overlap --staged` over the
+  staged blobs, not the working tree; the pre-push hook still sweeps everything git would track.
+- **The embedding model is pinned** by repository revision and the SHA-256 of each file fastembed reads;
+  a different file is refused (`ModelMismatchError`), and `enrich --predict` reproduces the baseline byte for
+  byte.
+- **The sdist's tests pass from the sdist**: it carries the committed data and documents the tests read
+  (census included), every include is anchored, and `check_dist.py` forbids raw caches, document text,
+  `labels/` and `.100x/`.
+- `docs/MAINTAINING.md` (setup, environment variables, release checklist, mutants, source changes, upkeep),
+  `data/README.md` (licence and attribution per folder), and a monthly workflow: dependency audit of both
+  lock files, link check, and a source canary that makes one polite request per source; a failure opens an
+  issue. Python 3.13 is allowed after a trial gave identical hashes; 3.12 stays the reference.
 - The IATI tables keep each activity's `other-identifier` (reference, type, owner reference; tables version 4).
 - Decisions D-018 (census), D-019 (recall addendum) and D-020 (owner packs), pushed before any label.
 - CI: the graph job re-runs entity resolution and both evaluations on Linux and Windows and fails if
@@ -68,8 +82,9 @@ Closing Phase 2 after two independent audits (data and method; engineering and l
   of a tool outside the repository, not reproducible from it) is removed (D-016).
 - Decisions D-016 (closing Phase 2: audits, council, approved resolution) and D-017 (graph conventions for
   0.5.0), with the audit and council papers in `docs/reviews/2026-12-16-phase2-close/`.
-- 48 new logic mutants for the fetch guards, the CLI, the registry's windows and groups, the builder's ADB
-  projects, the resolver's guards and the census (all killed).
+- New logic mutants, 453 in all, for the fetch guards, the CLI, the registry's windows and groups, the
+  builder's ADB projects, the resolver's guards, the census, the staged leak check, `kglab doctor`, the
+  model pin and the distribution check (all killed).
 
 ## [0.4.0] - 2026-12-16
 

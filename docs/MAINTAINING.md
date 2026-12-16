@@ -28,9 +28,12 @@ organised. The why of each design choice is in [DECISIONS.md](DECISIONS.md); the
    uv tool install pre-commit && pre-commit install
    ```
    This installs both the pre-commit and the pre-push hooks (`.pre-commit-config.yaml`): ruff, ruff format,
-   mypy, gitleaks over the staged changes, and `kglab overlap`.
+   mypy, gitleaks over the staged changes, and `kglab overlap` (over the staged blobs before a commit, over
+   the working tree before a push).
 5. **gitleaks v8.30.1** on `PATH` ([github.com/gitleaks/gitleaks](https://github.com/gitleaks/gitleaks)); the
    gitleaks hook calls it directly. CI checks the same version by SHA-256.
+6. **Check the setup:** run `uv run kglab doctor` after setup; it fails where the documents are and the hooks
+   are not.
 
 **Why the hooks matter.** `kglab overlap` is the leak check of DATA_SOURCES.md section 2a: it fails if any file
 git tracks or would track shares 12 words in a row with a cached World Bank project document. It needs the
@@ -49,7 +52,7 @@ Every variable the code, tests, scripts and the explorer's checks read:
 | Variable | Read by | Effect |
 |---|---|---|
 | `KGLAB_ROOT` | `src/kglab/paths.py` | The project root that holds `config/` and `data/`. Unset: the source checkout `kglab` was imported from, else the current directory. Set it when running an installed wheel against a checkout elsewhere. `scripts/logic_mutation.py` removes it from each mutant's environment. |
-| `KGLAB_MODELS` | `src/kglab/paths.py` (`model_cache`) | Where local models (the fastembed embedding model of `kglab enrich --predict`) are stored. Unset: `%LOCALAPPDATA%\kglab\models`, else `$XDG_CACHE_HOME/kglab/models`, else `~/.cache/kglab/models`. Never inside the repository. |
+| `KGLAB_MODELS` | `src/kglab/paths.py` (`model_cache`) | Where local models (the fastembed embedding model of `kglab enrich --predict`) are stored. Unset: `%LOCALAPPDATA%\kglab\models`, else `$XDG_CACHE_HOME/kglab/models`, else `~/.cache/kglab/models`. Never inside the repository. The model is loaded only at its pinned revision, every file at its pinned SHA-256 (`MODEL_REVISION`, `MODEL_FILES` in `src/kglab/enrich.py`); other files are refused. |
 | `LOCALAPPDATA`, `XDG_CACHE_HOME` | `src/kglab/paths.py` | Only the fallbacks for `KGLAB_MODELS`, in that order. |
 | `KGLAB_REQUIRE_RAW` | `tests/test_trace_truth.py` | Any non-empty value turns the skip into a failure when `data/raw`, its manifest or the store is missing. Use it on the machine with the raw cache: `KGLAB_REQUIRE_RAW=1 uv run pytest -q tests/test_trace_truth.py` proves each explorer trace shows the true source file. |
 | `KGLAB_REQUIRE_ENGINE` | `tests/test_site_parity.py` | Any non-empty value turns the skip into a failure when the explorer's engine (`site/node_modules/oxigraph`) is not installed. CI's explorer job sets it. |

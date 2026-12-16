@@ -29,10 +29,21 @@ repos:
         entry: gitleaks git --pre-commit --staged --redact --config .gitleaks.toml --no-banner
         language: system
         pass_filenames: false
+      # The corpus-overlap check reads, before a commit, the staged blobs: exactly what the commit will hold,
+      # even after a partial `git add -p`. Before a push it reads the working tree: every file git tracks or
+      # would track, untracked ones included. The commits being pushed were checked when they were made; the
+      # push stage does not read history, so a commit made with --no-verify is not re-checked there.
       - id: corpus-overlap
-        name: no 12 words in a row from a local-use document (DATA_SOURCES.md section 2a)
+        name: no 12 words in a row from a local-use document (DATA_SOURCES.md section 2a), staged blobs
+        entry: uv run kglab overlap --staged
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+      - id: corpus-overlap-tree
+        name: no 12 words in a row from a local-use document (DATA_SOURCES.md section 2a), working tree
         entry: uv run kglab overlap
         language: system
         pass_filenames: false
         always_run: true
-        stages: [pre-commit, pre-push]
+        stages: [pre-push]

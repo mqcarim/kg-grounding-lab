@@ -120,6 +120,8 @@ DOCS = "src/kglab/documents.py"
 T_DOCS = ("tests/test_documents.py", "tests/test_pipeline.py")
 OVERLAP = "src/kglab/overlap.py"
 T_OVERLAP = ("tests/test_overlap.py",)
+DOCTOR = "src/kglab/doctor.py"
+T_DOCTOR = ("tests/test_doctor.py",)
 
 MUTANTS = [
     # ---------------------------------------------------------------- the explorer: kglab site
@@ -648,8 +650,35 @@ MUTANTS = [
     Mutant(ER_PAGE, '{bound["recall"]:.0%}', '{head["recall"]:.0%}', T_ER_PAGE),
     Mutant(DIST, ' or fnmatch("/" + name, p)', "", ("tests/test_check_dist.py",)),
     Mutant(DIST, "if not any(fnmatch(n, g) for n in names)", "if False", ("tests/test_check_dist.py",)),
+    Mutant(DIST, '    "*/data/interim/*",  # the local chunk lists\n', "", ("tests/test_check_dist.py",)),
+    Mutant(
+        DIST,
+        '"*/documents/text/*",  # local-use document text (DATA_SOURCES.md section 2a)',
+        "",
+        ("tests/test_check_dist.py",),
+    ),
+    Mutant(DIST, '    "*/labels/*",  # labelling workspaces\n', "", ("tests/test_check_dist.py",)),
+    Mutant(DIST, '    "*/.100x/*",\n', "", ("tests/test_check_dist.py",)),
+    Mutant(DIST, '[i.removeprefix("/") for i in', "[i for i in", ("tests/test_check_dist.py",)),
+    Mutant(DIST, '    "data/enrich/baseline.jsonl",\n', "", ("tests/test_check_dist.py",)),
     Mutant(JS_TERMS, " || c === 0xfffe || c === 0xffff)", ")", T_PARITY),
     # semantic enrichment (D-014): frame, matcher, key, published links, spot-check, graph, CLI
+    Mutant(ENRICH, "        if digest != pinned:", "        if False:", T_ENRICH),
+    Mutant(ENRICH, "        if not path.is_file():", "        if False:", T_ENRICH),
+    Mutant(
+        ENRICH,
+        '    if wrong:\n        msg = f"{folder} is not',
+        '    if False:\n        msg = f"{folder} is not',
+        T_ENRICH,
+    ),
+    Mutant(
+        ENRICH,
+        'f"{name}: expected sha256 {pinned}, found {digest}"',
+        'f"{name}: expected sha256 {pinned}"',
+        T_ENRICH,
+    ),
+    Mutant(ENRICH, "MODEL_SOURCE.replace('/', '--')", "MODEL_SOURCE", T_ENRICH),
+    Mutant(CLI, "except enrich.ModelMismatchError as exc:", "except LookupError as exc:", T_ENRICH),
     Mutant(ENRICH, 'and len(str(r["code"])) == 5', "", T_ENRICH),
     Mutant(
         ENRICH,
@@ -915,7 +944,7 @@ MUTANTS = [
     Mutant(OVERLAP, '    if b"\\x00" in data:', "    if False:", T_OVERLAP),
     Mutant(OVERLAP, 'if data.startswith((b"\\xff\\xfe", b"\\xfe\\xff")):', "if False:", T_OVERLAP),
     Mutant(OVERLAP, "        at += [n] * len(found)", "        at += [first] * len(found)", T_OVERLAP),
-    Mutant(OVERLAP, "            out.binary.append(name)", "            pass", T_OVERLAP),
+    Mutant(OVERLAP, "            self.binary.append(name)", "            pass", T_OVERLAP),
     Mutant(OVERLAP, "    for i in range(len(ws) - n + 1):", "    for i in range(len(ws) - n):", T_OVERLAP),
     Mutant(OVERLAP, "            if k not in skipped:", "            if True:", T_OVERLAP),
     Mutant(OVERLAP, "(INDEX_FIELDS if path == INDEX else frozenset())", "INDEX_FIELDS", T_OVERLAP),
@@ -967,6 +996,41 @@ MUTANTS = [
         T_CENSUS,
     ),
     Mutant("src/kglab/cli.py", "if census.rated():", "if False:", T_CENSUS),
+    Mutant(CLI, "overlap.staged_files(paths.REPO) if args.staged else", "", T_OVERLAP),
+    Mutant(OVERLAP, 'if stage == "0" and mode != "160000":', 'if mode != "160000":', T_OVERLAP),
+    Mutant(OVERLAP, 'if stage == "0" and mode != "160000":', 'if stage == "0":', T_OVERLAP),
+    Mutant(OVERLAP, "        if int(listed) > MAX_BYTES:", "        if False:", T_OVERLAP),
+    Mutant(
+        OVERLAP, "        at = header_end + 1 + size + 1", "        at = header_end + 1 + size", T_OVERLAP
+    ),
+    # ---------------------------------------------------------------- kglab doctor: the leak-check guard
+    Mutant(
+        DOCTOR, "folder.is_dir() and any(p.is_file() for p in folder.iterdir())", "folder.is_dir()", T_DOCTOR
+    ),
+    Mutant(DOCTOR, "    if not corpus_present(corpus):", "    if False:", T_DOCTOR),
+    Mutant(DOCTOR, "    return root / out", '    return root / ".git" / "hooks"', T_DOCTOR),
+    Mutant(DOCTOR, "    if not path.is_file():", "    if False:", T_DOCTOR),
+    Mutant(DOCTOR, "if PRE_COMMIT_MARK not in text or args is None:", "if args is None:", T_DOCTOR),
+    Mutant(
+        DOCTOR,
+        '{f"--config={CONFIG}", f"--hook-type={hook_type}"} <=',
+        '{f"--hook-type={hook_type}"} <=',
+        T_DOCTOR,
+    ),
+    Mutant(
+        DOCTOR, '{f"--config={CONFIG}", f"--hook-type={hook_type}"} <=', '{f"--config={CONFIG}"} <=', T_DOCTOR
+    ),
+    Mutant(DOCTOR, "if not (interpreter and Path(interpreter).is_file()) and which", "if which", T_DOCTOR),
+    Mutant(DOCTOR, 'and which("pre-commit") is None:', "and False:", T_DOCTOR),
+    Mutant(DOCTOR, '    if which("gitleaks") is None:', "    if False:", T_DOCTOR),
+    Mutant(DOCTOR, '    if which("uv") is None:', "    if False:", T_DOCTOR),
+    Mutant(DOCTOR, "    if code != 0:", "    if False:", T_DOCTOR),
+    Mutant(DOCTOR, '["uv", "lock", "--check", "--offline"]', '["uv", "lock", "--check"]', T_DOCTOR),
+    Mutant(DOCTOR, "(gitleaks_problem(which), lock_problem(root, which, run))", "()", T_DOCTOR),
+    Mutant(
+        DOCTOR, "    return [p for t in HOOK_TYPES if", "    return [p for t in HOOK_TYPES[:1] if", T_DOCTOR
+    ),
+    Mutant(CLI, "    if found:\n        return 1\n", "", T_DOCTOR),
 ]
 
 
