@@ -148,6 +148,12 @@ FZA = "src/kglab/feasibility/tags.py"
 T_FZL = ("tests/test_feasibility_links.py",)
 FZY = "src/kglab/feasibility/layered.py"
 T_FZY = ("tests/test_feasibility_layered.py",)
+FZN = "src/kglab/feasibility/instances.py"
+FZU = "src/kglab/feasibility/surfaces.py"
+FZW = "src/kglab/feasibility/answers.py"
+T_FZN = ("tests/test_feasibility_instances.py",)
+T_FZU = ("tests/test_feasibility_surfaces.py",)
+T_FZW = ("tests/test_feasibility_answers.py",)
 T_GOLD = ("tests/test_gold_dataset.py",)
 DOCTOR = "src/kglab/doctor.py"
 T_DOCTOR = ("tests/test_doctor.py",)
@@ -1427,6 +1433,64 @@ MUTANTS = [
     ),
     Mutant(FZT, '    if gold_dataset.uses(t.gold, "GRAPH"):', "    if False:", T_FZT),
     Mutant(FZT, "        gold_dataset.refuse(t.gold)\n", "        pass\n", T_FZT),
+    # ------------------------------------------------------------------- instances and their checks (s. 4)
+    Mutant(FZN, "return bool(gold) and len(gold) <= template.cap", "return bool(gold)", T_FZN),
+    Mutant(
+        FZN,
+        "if gold or python.answer or ctx.sparql(template.gold, frozenset(), bound):",
+        "if gold or python.answer:",
+        T_FZN,
+    ),
+    Mutant(FZN, "    return not twin(ctx.links.only(()), slots).answer", "    return True", T_FZN),
+    Mutant(FZN, "if (template.superlative and python.tie) or (", "if (python.tie) or (", T_FZN),
+    Mutant(FZN, "len(python.currencies) != 1", "len(python.currencies) > 1", T_FZN),
+    Mutant(FZN, " or len(python.measures) > 1)", ")", T_FZN),
+    Mutant(
+        FZN,
+        "members = python.answer if python.members is None else python.members",
+        "members = python.answer",
+        T_FZN,
+    ),
+    Mutant(FZN, "    if gold != python.answer:", "    if False:", T_FZN),
+    Mutant(FZN, "        if gold:  # an absence", "        if True:  # an absence", T_FZN),
+    Mutant(FZN, "    if ctx.sparql(template.gold, need.items, bound) != gold:", "    if False:", T_FZN),
+    Mutant(FZN, '            if s.type == "organisation" and aggregate:', "            if False:", T_FZN),
+    Mutant(FZN, "    if spanning and TEST not in countries:", "    if False:", T_FZN),
+    Mutant(FZN, "return bool(seen) and set(seen) == {family_side}", "return bool(seen)", T_FZN),
+    Mutant(FZN, "            if not countries:\n", "            if False:\n", T_FZN),
+    Mutant(
+        FZN,
+        '    if template.answer == "absent" and (ctx.full_graph is None',
+        "    if False and (ctx.full_graph is None",
+        T_FZN,
+    ),
+    Mutant(FZN, "    if not all(ctx.surfaces.unique(", "    if False and all(ctx.surfaces.unique(", T_FZN),
+    Mutant(
+        FZN,
+        "return BOTH if entity in self.mixed else self.records[entity]",
+        "return self.records[entity]",
+        T_FZN,
+    ),
+    Mutant(FZU, " + ([_ALSO[surface]] if surface in _ALSO else [])", "", T_FZU),
+    Mutant(FZU, ".strip().casefold()", ".strip()", T_FZU),
+    Mutant(
+        FZU, "return values[0] if len(values) == 1 else None", "return values[0] if values else None", T_FZU
+    ),
+    Mutant(FZU, ".get(fold(text), set()) == {entity}", ".get(fold(text), set()) >= {entity}", T_FZU),
+    Mutant(FZW, 'return frozenset() if out == {"0"} else frozenset(out)', "return frozenset(out)", T_FZW),
+    Mutant(FZW, 'format(d.normalize(), "f")', 'format(d, "f")', T_FZW),
+    Mutant(FZW, 'return "0" if text in ("-0", "") else text', "return text", T_FZW),
+    Mutant(FZW, "        if t.datatype.value in _NUMBERS:", "        if False:", T_FZW),
+    Mutant(FZW, "    if value.startswith(str(KGV)):", "    if False:", T_FZW),
+    Mutant(FZL, "if k.exact or k.organisation in orgs}", "if k.exact}", T_FZL),
+    Mutant(FZL, "{c: label if c in concepts else NONE_LABEL for", "{c: label for", T_FZL),
+    Mutant(FZL, "tuple(m for m in self._matches if m.pair in pairs)", "self._matches", T_FZL),
+    Mutant(
+        FZL,
+        'orgs = {i.id for i in items if i.layer in ("er", "anchor")}',
+        'orgs = {i.id for i in items if i.layer == "er"}',
+        T_FZL,
+    ),
     # ------------------------------------------------------------------------- (e)'s frame kinds (D-025)
     Mutant(
         FZK,

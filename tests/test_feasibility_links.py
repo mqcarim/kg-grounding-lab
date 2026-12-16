@@ -217,3 +217,20 @@ def test_a_requirement_prints_sorted() -> None:
     )
     assert r.sorted_tags == ["census-verified", "er-verified"]
     assert r.sorted_items == ["anchor:a", "er:b"]
+
+
+def test_a_scenario_view_keeps_the_exact_links_and_only_its_items_stand_ins() -> None:
+    full = links()
+    bare = full.only(())
+    p1, p2 = bare.mentions("p1"), bare.mentions("p2")
+    assert bare.organisation(p1[0]) == "afdb"  # exact
+    assert bare.organisation(p1[1]) is None  # a resolver link, not stood in
+    assert bare.decision("wb-sector-AB") is None  # unverified: absent, as a non-link is
+    assert bare.matches("p1") == ()
+    assert bare.mentions_of("er/r-group") == ()  # known to the full accessor: no error
+    some = full.only([Item("er", "er/r-group"), Item("enrich", "wb-sector-AB"), Item("census", "c-1")])
+    assert some.organisation(p2[0]) == "er/r-group"
+    assert some.organisation(p2[1]) is None
+    assert some.decision("wb-sector-AB") == ("closeMatch", "dac5-31110")
+    assert some.matches("p1") == ("p2", "p9")
+    assert full.only([Item("anchor", "er/r-single")]).organisation(p2[1]) == "er/r-single"

@@ -32,6 +32,7 @@ from typing import Literal
 
 from kglab import build
 from kglab.feasibility import standins
+from kglab.feasibility.standins import Item
 from kglab.organisations import Registry
 from kglab.tables import Tables
 
@@ -84,6 +85,7 @@ class Links:
     _decisions: Mapping[str, str]  # D-014: concept id to its label (dac5:..., dac3:... or none)
     _matches: tuple[Match, ...]  # the accepted census pairs
     merge_groups: frozenset[str]  # organisations whose resolver cluster holds several records (pack A)
+    known: frozenset[str] = frozenset()  # every organisation a link of the full accessor reaches
     registry_ids: frozenset[str] = field(init=False, default=frozenset())
     _log: list[Lookup] = field(default_factory=list)
     _by_project: dict[str, tuple[Mention, ...]] = field(default_factory=dict, repr=False)
@@ -94,6 +96,24 @@ class Links:
             grouped.setdefault(m.project, []).append(m)
         self._by_project = {p: tuple(ms) for p, ms in grouped.items()}
         self.registry_ids = frozenset(o.id for o in self.registry.organisations)
+
+    def only(self, items: Iterable[Item]) -> Links:
+        """The accessor as a scenario sees it: the exact links, and the stood-in links of these items only. An
+        unverified D-014 decision reads as a non-link, as it is absent from that scenario's graph."""
+        items = frozenset(items)
+        orgs = {i.id for i in items if i.layer in ("er", "anchor")}
+        concepts = {i.id for i in items if i.layer == "enrich"}
+        pairs = {i.id for i in items if i.layer == "census"}
+        return Links(
+            self.tables,
+            self.registry,
+            self._mentions,
+            {m: k for m, k in self._links.items() if k.exact or k.organisation in orgs},
+            {c: label if c in concepts else NONE_LABEL for c, label in self._decisions.items()},
+            tuple(m for m in self._matches if m.pair in pairs),
+            self.merge_groups,
+            self.known,
+        )
 
     # ------------------------------------------------------------------ the log
 
@@ -133,9 +153,7 @@ class Links:
         Logs the mention set, and the link of each mention found: a registry organisation's resolver links
         are the non-registry records of its cluster that the lookup touches (D-024, Q4).
         """
-        if organisation not in self.registry_ids and not any(
-            link.organisation == organisation for link in self._links.values()
-        ):
+        if organisation not in self.registry_ids and organisation not in self.known:
             msg = f"no link resolves to organisation {organisation!r}"
             raise LinksError(msg)
         self._log.append(Lookup("mentions-of", organisation))
@@ -211,7 +229,8 @@ def from_rows(  # noqa: PLR0913 - one argument per link file
         elif r.record in resolver:
             links[r.mention] = Link(resolver[r.record], exact=False)
     matches = tuple(Match(p, tuple(sorted(a)), tuple(sorted(b))) for p, (a, b) in sorted(pairs.items()))
-    return Links(tables, registry, tuple(mentions), links, dict(decisions), matches, merge_groups)
+    known = frozenset(link.organisation for link in links.values())
+    return Links(tables, registry, tuple(mentions), links, dict(decisions), matches, merge_groups, known)
 
 
 def load(

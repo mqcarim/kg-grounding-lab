@@ -1,0 +1,236 @@
+"""Instances: every slot binding a template's candidates query gives, checked (FEASIBILITY.md section 4).
+
+A binding is evaluated on the gold dataset with every item stood in (S4: every cluster, D-014 decision and
+accepted pair treated as verified), so the census counts what the packs could unlock. It is an instance only
+if every check passes, in this order; the first that fails is recorded, never the answer:
+
+1. ``surface``: each slot's printed surface names exactly one entity of its type;
+2. ``answer``: the answer is not empty and is within the cap. (f) inverts it: both implementations give
+   nothing on the bare gold dataset and on the S4 stand-ins;
+3. ``tie-currency``: a superlative's top is not shared; a sum adds one currency and one measure;
+4. ``population``: the answer is not the whole population it is drawn from;
+5. ``agree``: the SPARQL and Python answers are equal;
+6. ``guard``: the twin looked up every link layer its query reads (static; for a non-empty answer, as an
+   absence depends on no lookup), and the query gives the same answer with only the instance's required
+   items stood in (per instance);
+7. ``split``: its anchors are on one side, the family's (section 5);
+8. ``full-graph``, (f) only: the query gives nothing on the full build graph either, read through a separate
+   path that returns a flag (D-024, Q6).
+
+The twin's log gives the instance's tags and required items (section 6).
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass
+from typing import Literal
+
+import pyoxigraph as ox
+
+from kglab.feasibility import answers, tags
+from kglab.feasibility.answers import TwinAnswer
+from kglab.feasibility.layered import Layered
+from kglab.feasibility.links import Links
+from kglab.feasibility.split import BOTH, DEV, TEST, Side, concept_side
+from kglab.feasibility.standins import Item
+from kglab.feasibility.surfaces import Surfaces
+from kglab.feasibility.templates import GLOSSARY_TYPES, Template
+
+Check = Literal["surface", "answer", "tie-currency", "population", "agree", "guard", "split", "full-graph"]
+CHECKS: tuple[Check, ...] = (
+    "surface",
+    "answer",
+    "tie-currency",
+    "population",
+    "agree",
+    "guard",
+    "split",
+    "full-graph",
+)
+AGGREGATE_ANSWERS = frozenset({"set", "count", "sum"})
+CONCEPT_SCHEMES = ("wb-sector", "wb-theme", "dac5", "dac3", "iati-policy-marker")
+
+Twin = Callable[[Links, Mapping[str, str]], TwinAnswer]
+FullGraph = Callable[[str, Mapping[ox.Variable, ox.NamedNode | ox.Literal]], bool]  # True: gives nothing
+
+
+class InstanceError(ValueError):
+    """A template the census cannot evaluate (a candidates row that misses a slot, a twin that is missing)."""
+
+
+@dataclass(frozen=True)
+class Sides:
+    """Which side of the split each anchor is on (:mod:`kglab.feasibility.split`)."""
+
+    dev_countries: frozenset[str]  # alpha-3 codes
+    records: Mapping[str, Side]  # by local id
+    mixed: frozenset[str]  # records that name a dev and a test country (test only, scoped to a test country)
+    adb_projects: Mapping[str, Side]  # by the source project's local id (adb-...)
+    documents: Mapping[str, Side]
+    organisations: Mapping[str, Side]
+
+    def of(self, slot_type: str, entity: str) -> Side:
+        if slot_type in ("project", "adb-activity"):
+            return BOTH if entity in self.mixed else self.records[entity]
+        if slot_type == "adb-project":
+            return self.adb_projects[entity]
+        if slot_type == "document":
+            return self.documents[entity]
+        if slot_type == "organisation":
+            return self.organisations[entity]
+        if slot_type == "country":
+            return DEV if entity.removeprefix("country-") in self.dev_countries else TEST
+        msg = f"no side for a {slot_type} slot"
+        raise InstanceError(msg)
+
+
+def concept_scheme(entity: str) -> tuple[str, str]:
+    """A concept's scheme and code from its local id (``wb-sector-AB`` is ``wb-sector`` and ``AB``)."""
+    for scheme in CONCEPT_SCHEMES:
+        if entity.startswith(f"{scheme}-"):
+            return scheme, entity[len(scheme) + 1 :]
+    msg = f"{entity!r} is in no concept scheme the split knows"
+    raise InstanceError(msg)
+
+
+def side(template: Template, slots: Mapping[str, str], sides: Sides, family_side: Side) -> bool:
+    """Check 6: every anchor on the family's side; one that spans both sides anchors test questions only,
+    beside a test country, and never fills an organisation slot of an aggregate (F2)."""
+    aggregate = template.answer in AGGREGATE_ANSWERS or bool(template.superlative)
+    countries = [sides.of("country", slots[s.name]) for s in template.slots if s.type == "country"]
+    seen: list[Side] = list(countries)
+    spanning = False
+    for s in template.slots:
+        if s.type in GLOSSARY_TYPES or s.type == "country":
+            continue
+        if s.type.startswith("concept:"):
+            if not countries:
+                seen.append(concept_side(*concept_scheme(slots[s.name])))
+            continue
+        found = sides.of(s.type, slots[s.name])
+        if found == BOTH:
+            if s.type == "organisation" and aggregate:
+                return False
+            spanning = True
+            found = TEST
+        seen.append(found)
+    if spanning and TEST not in countries:
+        return False
+    return bool(seen) and set(seen) == {family_side}
+
+
+@dataclass(frozen=True)
+class Outcome:
+    template: str
+    slots: tuple[tuple[str, str], ...]  # (slot, normalised value), in slot order
+    failed: Check | None  # the first check that failed; None for an instance
+    tags: tuple[str, ...] = ()
+    items: tuple[str, ...] = ()  # layer:id
+
+    @property
+    def ok(self) -> bool:
+        return self.failed is None
+
+
+@dataclass
+class Context:
+    layered: Layered
+    links: Links
+    surfaces: Surfaces
+    sides: Sides
+    twins: Mapping[str, Twin]
+    every: frozenset[Item]  # S4: every item
+    full_graph: FullGraph | None = None  # (f)'s separate path to the full build graph
+
+    def sparql(
+        self, query: str, items: frozenset[Item], bound: Mapping[ox.Variable, ox.NamedNode | ox.Literal]
+    ) -> frozenset[str]:
+        return answers.of_rows(self.layered.query(query, items, bound))
+
+
+def candidates(template: Template, ctx: Context) -> list[dict[str, ox.NamedNode | ox.Literal]]:
+    """Every binding of the template's slots that its candidates query gives over S4, without repeats."""
+    seen: dict[tuple[str, ...], dict[str, ox.NamedNode | ox.Literal]] = {}
+    for row in ctx.layered.query(template.candidates, ctx.every):
+        binding: dict[str, ox.NamedNode | ox.Literal] = {}
+        for s in template.slots:
+            value = row[s.name]
+            if not isinstance(value, ox.NamedNode | ox.Literal):
+                msg = f"{template.id}: a candidates row does not bind slot {s.name}"
+                raise InstanceError(msg)
+            binding[s.name] = value
+        seen.setdefault(tuple(str(binding[s.name]) for s in template.slots), binding)
+    return [seen[k] for k in sorted(seen)]
+
+
+def _answer_holds(  # noqa: PLR0913 - what check 2 reads
+    template: Template,
+    gold: frozenset[str],
+    python: TwinAnswer,
+    *,
+    twin: Twin,
+    slots: Mapping[str, str],
+    bound: Mapping[ox.Variable, ox.NamedNode | ox.Literal],
+    ctx: Context,
+) -> bool:
+    """Check 2: an answer within the cap; for (f), nothing from either side on the bare gold dataset and on
+    S4. The twin reads the bare gold dataset through the accessor with no item stood in."""
+    if template.answer != "absent":
+        return bool(gold) and len(gold) <= template.cap
+    if gold or python.answer or ctx.sparql(template.gold, frozenset(), bound):
+        return False
+    return not twin(ctx.links.only(()), slots).answer
+
+
+def evaluate(  # noqa: PLR0911 - one return per failed check, in order
+    template: Template, binding: Mapping[str, ox.NamedNode | ox.Literal], family_side: Side, ctx: Context
+) -> Outcome:
+    """One binding through every check."""
+    twin = ctx.twins.get(template.python)
+    if twin is None:
+        msg = f"{template.id}: no Python twin named {template.python!r}"
+        raise InstanceError(msg)
+    slots = {s.name: answers.term(binding[s.name]) for s in template.slots}
+    key = tuple((s.name, slots[s.name]) for s in template.slots)
+    bound = {ox.Variable(name): value for name, value in binding.items()}
+
+    def out(failed: Check | None, need: tags.Requirement | None = None) -> Outcome:
+        if need is None:
+            return Outcome(template.id, key, failed)
+        return Outcome(template.id, key, failed, tuple(need.sorted_tags), tuple(need.sorted_items))
+
+    if not all(ctx.surfaces.unique(s.type, s.surface, slots[s.name]) for s in template.slots):
+        return out("surface")
+    gold = ctx.sparql(template.gold, ctx.every, bound)
+    ctx.links.begin()
+    python = twin(ctx.links, slots)
+    need = tags.derive(
+        ctx.links.log,
+        answer=template.answer,
+        merge_groups=ctx.links.merge_groups,
+        registry_ids=ctx.links.registry_ids,
+    )
+    if not _answer_holds(template, gold, python, twin=twin, slots=slots, bound=bound, ctx=ctx):
+        return out("answer", need)
+    if (template.superlative and python.tie) or (
+        template.answer == "sum" and (len(python.currencies) != 1 or len(python.measures) > 1)
+    ):
+        return out("tie-currency", need)
+    members = python.answer if python.members is None else python.members
+    if python.population is not None and members == python.population:
+        return out("population", need)
+    if gold != python.answer:
+        return out("agree", need)
+    try:
+        if gold:  # an absence depends on no lookup: the inverted check 2 and the rerun below cover it
+            tags.static_guard(template.gold, need)
+    except tags.TagError:
+        return out("guard", need)
+    if ctx.sparql(template.gold, need.items, bound) != gold:
+        return out("guard", need)
+    if not side(template, slots, ctx.sides, family_side):
+        return out("split", need)
+    if template.answer == "absent" and (ctx.full_graph is None or not ctx.full_graph(template.gold, bound)):
+        return out("full-graph", need)
+    return out(None, need)

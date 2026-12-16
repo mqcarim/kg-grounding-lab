@@ -115,6 +115,13 @@ equal by a test, which also requires a CHANGELOG entry.
   and answers a bound query in under 0.1 ms with no items stood in. So a gold query may not use `GRAPH`, and
   the template loader now refuses one that does, or that names an excluded graph. 11 more logic mutants (651),
   all killed.
+- **The instance checks (FEASIBILITY.md section 4).** `kglab.feasibility.instances` takes every binding a
+  template's candidates query gives over S4 and records the first check it fails, never the answer: the
+  printed surface (`kglab.feasibility.surfaces`), the answer and its cap ((f) inverted, on the bare gold
+  dataset and on S4, for both implementations, through `Links.only`), a tie or a mixed sum, the whole
+  population, agreement, the two guards, the split, and (f)'s full-graph flag. Both sides' answers go through
+  one normalisation (`kglab.feasibility.answers`). A fixture world of three projects tests each check by a
+  binding or a twin built to fail it. 30 more logic mutants (681), all killed.
 - **(e)'s frame kinds (D-025).** `kglab.feasibility.frame_kinds` holds the chair's list: 25 pairs over 14
   kinds, by stratum, with strata read only from a document's type and date and its project's
   `instrument_code`. Components and policy actions are not kinds, because the open text slice holds them.

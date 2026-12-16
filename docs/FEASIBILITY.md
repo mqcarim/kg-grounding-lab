@@ -118,7 +118,20 @@ For each template the candidates query gives slot bindings. A binding is an inst
    both sides never fills an organisation slot of an aggregate (F2: it appears only where the answer needs pack A
    alone).
 
-The failing check is recorded for every rejected binding; the counts go in the table.
+The failing check is recorded for every rejected binding; the counts go in the table. `kglab.feasibility.instances`
+runs them in this order, on S4 (every item stood in), with the guards of section 6 between checks 5 and 6 and
+(f)'s full-graph flag last: `surface`, `answer`, `tie-currency`, `population`, `agree`, `guard`, `split`,
+`full-graph`. Three readings of the tool's:
+- **Check 1's universe.** A printed surface is compared, with case and spacing folded, against every entity of
+  the slot type's universe, a name against every `prefLabel` and `altLabel`; an entity that prints no value or
+  several fails. Projects and ADB activities share one universe (`kgl:Project`), because a printed title cannot
+  say which kind of record it means. On the current data 548 of 1,512 titled documents and 329 of 1,404 titled
+  records fail by title, none by id, and 25 of 691 organisations by name.
+- **A spanning record.** A record that names a dev and a test country is treated as an organisation that spans
+  both: test only, beside a test country.
+- **The static guard and an absence.** The static guard applies to a non-empty answer only: an empty answer
+  depends on no lookup (a project with no co-financier has no mention to read), and the inverted check 2 and the
+  per-instance rerun still hold it.
 
 ## 5. The split of an entity (F2)
 
