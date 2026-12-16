@@ -100,6 +100,8 @@ CENSUS = "src/kglab/census.py"
 T_CENSUS = ("tests/test_census.py",)
 ADDENDUM = "src/kglab/er/addendum.py"
 T_ADDENDUM = ("tests/test_addendum.py",)
+ERADD = "src/kglab/er_addendum.py"
+T_ERADD = ("tests/test_er_addendum.py",)
 T_EVAL = ("tests/test_er_eval.py",)
 SITE = "src/kglab/site.py"
 ONT_PAGE = "src/kglab/ontology_page.py"
@@ -1036,6 +1038,64 @@ MUTANTS = [
     Mutant(ADDENDUM, 'return sorted(folder.glob("rounds/*/sheet-*.jsonl"))', "return []", T_ADDENDUM),
     Mutant(ADDENDUM, "    return out + sorted(extra)", "    return out", T_ADDENDUM),
     Mutant(CLI, "    if addendum.rated(folder):", "    if False:", T_ADDENDUM),
+    # -------------------------------------------------------- the addendum's key and estimates (D-019)
+    Mutant(ERADD, "    if not files:", "    if False:", T_ERADD),
+    Mutant(ERADD, '            if row["pair_id"] in got:', "            if False:", T_ERADD),
+    Mutant(ERADD, "    if missing or extra:", "    if missing:", T_ERADD),
+    Mutant(ERADD, "    if set(row) != FIELDS:", "    if not set(row) >= FIELDS:", T_ERADD),
+    Mutant(ERADD, '(row["labeller"] == labeller,', "(True,", T_ERADD),
+    Mutant(ERADD, '(bool(str(row["note"]).strip()),', '(bool(str(row["note"])),', T_ERADD),
+    Mutant(
+        ERADD,
+        'one[pid]["label"] if one[pid]["label"] == two[pid]["label"] else "unsure"',
+        'one[pid]["label"]',
+        T_ERADD,
+    ),
+    Mutant(ERADD, "            continue  # census in the addendum", "            pass", T_ERADD),
+    Mutant(ERADD, "and cell != DRAWN_BY_D013", "", T_ERADD),
+    Mutant(
+        ERADD,
+        "            if all_said:\n                share = 1.0",
+        "            if False:\n                share = 1.0",
+        T_ERADD,
+    ),
+    Mutant(ERADD, "elif not any_said or s == 0:", "elif s == 0:", T_ERADD),
+    Mutant(
+        ERADD,
+        "return float(size * (1 - (1 - level) ** (1 / n)))",
+        "return float(size * (1 - level ** (1 / n)))",
+        T_ERADD,
+    ),
+    Mutant(ERADD, "    if not drawn or missed:", "    if not drawn or seen:", T_ERADD),
+    Mutant(
+        ERADD,
+        'missed = sum(label == "same" and not it.predicted_same',
+        'missed = sum(label == "same"',
+        T_ERADD,
+    ),
+    Mutant(ERADD, "for name in rng.choices(names, k=len(names))", "for name in names", T_ERADD),
+    Mutant(CLI, "    if args.key:\n        return _addendum_key()", "", T_ERADD),
+    # ---------------------------------------------------------------- the census summary (D-018)
+    Mutant(
+        CENSUS,
+        'names = "-".join(sorted((_publisher(r["left"]), _publisher(r["right"]))))',
+        'names = "-".join((_publisher(r["left"]), _publisher(r["right"])))',
+        T_CENSUS,
+    ),
+    Mutant(
+        CENSUS,
+        '        parent[find(r["left"])] = find(r["right"])',
+        '        find(r["left"]), find(r["right"])',
+        T_CENSUS,
+    ),
+    Mutant(CENSUS, "at_most(mid) > 0.05", "at_most(mid) > 0.025", T_CENSUS),
+    Mutant(CENSUS, "for k in range(found + 1))", "for k in range(found))", T_CENSUS),
+    Mutant(
+        CENSUS,
+        '"matches_missed_at_most": round(pool * rate, 1)',
+        '"matches_missed_at_most": round(rate, 1)',
+        T_CENSUS,
+    ),
     Mutant(CLI, "overlap.staged_files(paths.REPO) if args.staged else", "", T_OVERLAP),
     Mutant(OVERLAP, 'if stage == "0" and mode != "160000":', 'if mode != "160000":', T_OVERLAP),
     Mutant(OVERLAP, 'if stage == "0" and mode != "160000":', 'if stage == "0":', T_OVERLAP),

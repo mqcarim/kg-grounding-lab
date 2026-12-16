@@ -1,0 +1,113 @@
+{
+  "audit": {
+    "rejected": 300
+  },
+  "audit_miss_bound95": {
+    "accepted": 0,
+    "drawn": 300,
+    "matches_missed_at_most": 71.5,
+    "pool": 7198,
+    "review": 0
+  },
+  "candidates": {
+    "accepted": 34,
+    "rejected": 2436,
+    "review": 24
+  },
+  "candidates_by_publishers": {
+    "adb-ebrd": {
+      "accepted": 19,
+      "rejected": 286,
+      "review": 2
+    },
+    "adb-gcf": {
+      "accepted": 1,
+      "rejected": 108,
+      "review": 1
+    },
+    "adb-worldbank": {
+      "accepted": 4,
+      "rejected": 629,
+      "review": 11
+    },
+    "afdb-gcf": {
+      "rejected": 73
+    },
+    "afdb-worldbank": {
+      "accepted": 3,
+      "rejected": 894,
+      "review": 6
+    },
+    "ebrd-gcf": {
+      "rejected": 147,
+      "review": 1
+    },
+    "ebrd-worldbank": {
+      "accepted": 6,
+      "rejected": 136
+    },
+    "gcf-worldbank": {
+      "accepted": 1,
+      "rejected": 163,
+      "review": 3
+    }
+  },
+  "candidates_by_tier": {
+    "blocked-similarity": {
+      "accepted": 33,
+      "rejected": 2047,
+      "review": 20
+    },
+    "co-financing-evidence": {
+      "accepted": 4,
+      "rejected": 438,
+      "review": 6
+    },
+    "exact-reference": {}
+  },
+  "kappa": 0.7723,
+  "near_misses": [
+    "c-757fc614358460dd",
+    "c-ec44b2ee5115bdad",
+    "c-dfd237c64dc13cc4",
+    "c-e833212039875f65",
+    "c-83edc5f9b87208a2",
+    "c-e9032aaf4b61dccc",
+    "c-1a82a061f532b1b6",
+    "c-c0d3bd8c468aebb1",
+    "c-3058fe99b457f199",
+    "c-90d1645db007ddbf",
+    "c-4adc07f8c9cea863",
+    "c-e1c962abf62e74d2",
+    "c-046c21e47b3a4db9",
+    "c-21e4801e4e4d4827",
+    "c-078126a0d9d03648",
+    "c-435b1f5b760ad5c2",
+    "c-b27b9f5acbe8a647",
+    "c-f3647ab36c6cc51e",
+    "c-e43b745134f26a47",
+    "c-7a59bfec878ce130",
+    "c-4d8b381bc826ac3f",
+    "c-08cfcd553658a2d9",
+    "c-6cb0e690a94c3bea",
+    "c-86e795a3a0306c73",
+    "c-fd4f3d0a6e817faf",
+    "c-d1f385c3044997ca",
+    "c-13a871c6815c953f",
+    "c-52a708e04d14985f",
+    "c-ff398e0eea53f157",
+    "c-8dd82ba497b1693c"
+  ],
+  "operations_accepted": {
+    "by_size": {
+      "2": 12,
+      "3": 2,
+      "4": 2,
+      "7": 1
+    },
+    "operations": 17,
+    "pairs": 34,
+    "units": 45
+  },
+  "version": "census-1"
+}

@@ -7,6 +7,7 @@ import json
 from datetime import date
 from itertools import combinations
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -294,8 +295,17 @@ def test_the_key(first: str, second: str, decided: str) -> None:
 
 
 def test_the_near_misses_are_the_rejected_candidates_with_most_shared_words() -> None:
-    cands = [{"pair": f"c-{i:02d}", "tiers": [census.SIMILAR], "shared_words": i % 7} for i in range(60)]
-    audit = [{"pair": "c-audit", "tiers": [], "shared_words": 0}]
+    cands = [
+        {
+            "pair": f"c-{i:02d}",
+            "left": "adb:1",
+            "right": f"worldbank:P{i}",
+            "tiers": [census.SIMILAR],
+            "shared_words": i % 7,
+        }
+        for i in range(60)
+    ]
+    audit = [{"pair": "c-audit", "left": "gcf:1", "right": "worldbank:P0", "tiers": [], "shared_words": 0}]
     decisions = [
         {"pair": r["pair"], "round_1": "different", "round_2": "different", "decision": "rejected"}
         for r in [*cands, *audit]
@@ -309,6 +319,45 @@ def test_the_near_misses_are_the_rejected_candidates_with_most_shared_words() ->
     words = {str(r["pair"]): int(str(r["shared_words"])) for r in cands}
     assert sorted((words[p] for p in near), reverse=True) == [words[p] for p in near]
     assert min(words[p] for p in near) >= max(words[p] for p in set(words) - set(near) - {"c-00"})
+
+
+def test_summary_reports_publishers_operations_and_the_miss_bound() -> None:
+    def row(pair: str, left: str, right: str) -> dict[str, Any]:
+        return {"pair": pair, "left": left, "right": right, "tiers": [census.SIMILAR], "shared_words": 1}
+
+    cands = [
+        row("c-1", "adb:1-001", "worldbank:P1"),
+        row("c-2", "ebrd:E1", "adb:1-001"),  # joins c-1: one operation of three units
+        row("c-3", "afdb:A1", "worldbank:P2"),
+        row("c-4", "adb:2-001", "worldbank:P3"),
+    ]
+    audit = [row(f"c-a{i}", "gcf:G1", f"worldbank:P{9 + i}") for i in range(300)]
+    said = {"c-1": "accepted", "c-2": "accepted", "c-3": "accepted", "c-4": "review"}
+    decisions = [
+        {"pair": r["pair"], "round_1": "x", "round_2": "x", "decision": said.get(r["pair"], "rejected")}
+        for r in [*cands, *audit]
+    ]
+    out = census.summarise(cands, audit, decisions, audit_pool=7198)
+    assert out["candidates_by_publishers"] == {
+        "adb-ebrd": {"accepted": 1},
+        "adb-worldbank": {"accepted": 1, "review": 1},
+        "afdb-worldbank": {"accepted": 1},
+    }
+    assert out["operations_accepted"] == {
+        "pairs": 3,
+        "units": 5,
+        "operations": 2,
+        "by_size": {"2": 1, "3": 1},
+    }
+    bound = out["audit_miss_bound95"]
+    assert bound["accepted"] == 0 and bound["drawn"] == 300
+    assert bound["matches_missed_at_most"] == pytest.approx(7198 * (1 - 0.05 ** (1 / 300)), abs=0.1)
+    assert "audit_miss_bound95" not in census.summarise(cands, audit, decisions)
+
+
+@pytest.mark.parametrize(("found", "drawn", "bound"), [(0, 300, 0.009937), (1, 10, 0.3942), (5, 5, 1.0)])
+def test_the_exact_upper_bound(found: int, drawn: int, bound: float) -> None:
+    assert census.upper95(found, drawn) == pytest.approx(bound, abs=5e-4)
 
 
 def test_cli_key_writes_labels_and_summary(census_dir: Path, capsys: pytest.CaptureFixture[str]) -> None:

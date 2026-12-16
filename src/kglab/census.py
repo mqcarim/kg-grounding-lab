@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import random
 import re
 from bisect import bisect_right
@@ -620,9 +621,14 @@ NEAR_MISSES = 30
 
 
 def summarise(
-    candidates: list[dict[str, Any]], audit: list[dict[str, Any]], decisions: list[dict[str, Any]]
+    candidates: list[dict[str, Any]],
+    audit: list[dict[str, Any]],
+    decisions: list[dict[str, Any]],
+    audit_pool: int | None = None,
 ) -> dict[str, Any]:
-    """Counts by decision, for candidates and audit apart; agreement; the owner's near misses (D-018)."""
+    """Counts by decision, for candidates and audit apart; agreement; the owner's near misses; by pair of
+    publishers; the operations of the accepted pairs; and the title filter's miss bound (D-018). Before the
+    owner confirms, every count here is the AI key's, not the census count."""
     by_pair = {d["pair"]: d for d in decisions}
     out: dict[str, Any] = {"version": VERSION}
     for name, rows in (("candidates", candidates), ("audit", audit)):
@@ -638,7 +644,74 @@ def summarise(
     order = {r["pair"]: rng.random() for r in sorted(rejected, key=lambda r: r["pair"])}
     rejected.sort(key=lambda r: (-r["shared_words"], order[r["pair"]]))
     out["near_misses"] = [r["pair"] for r in rejected[:NEAR_MISSES]]
+    out["candidates_by_publishers"] = _by_publishers(candidates, by_pair)
+    out["operations_accepted"] = _operations(
+        [r for r in candidates if by_pair[r["pair"]]["decision"] == ACCEPTED]
+    )
+    if audit_pool is not None:
+        out["audit_miss_bound95"] = _miss_bound(audit, by_pair, audit_pool)
     return out
+
+
+def _publisher(unit: str) -> str:
+    return unit.split(":", 1)[0]
+
+
+def _by_publishers(candidates: list[dict[str, Any]], by_pair: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """D-018: decisions by pair of publishers, the two names in alphabetical order."""
+    out: dict[str, Counter[str]] = {}
+    for r in candidates:
+        names = "-".join(sorted((_publisher(r["left"]), _publisher(r["right"]))))
+        out.setdefault(names, Counter())[by_pair[r["pair"]]["decision"]] += 1
+    return {k: dict(sorted(c.items())) for k, c in sorted(out.items())}
+
+
+def _operations(pairs: list[dict[str, Any]]) -> dict[str, Any]:
+    """D-018: the operations the pairs form, as connected components of their units."""
+    parent: dict[str, str] = {}
+
+    def find(unit: str) -> str:
+        parent.setdefault(unit, unit)
+        while parent[unit] != unit:
+            parent[unit] = parent[parent[unit]]
+            unit = parent[unit]
+        return unit
+
+    for r in pairs:
+        parent[find(r["left"])] = find(r["right"])
+    sizes = Counter(Counter(find(u) for u in parent).values())
+    return {
+        "pairs": len(pairs),
+        "units": len(parent),
+        "operations": sum(sizes.values()),
+        "by_size": {str(k): v for k, v in sorted(sizes.items())},
+    }
+
+
+def upper95(found: int, drawn: int) -> float:
+    """The exact (Clopper-Pearson) one-sided 95% upper bound on a rate seen `found` times in `drawn`."""
+
+    def at_most(p: float) -> float:
+        return sum(math.comb(drawn, k) * p**k * (1 - p) ** (drawn - k) for k in range(found + 1))
+
+    low, high = found / drawn, 1.0
+    for _ in range(100):
+        mid = (low + high) / 2
+        low, high = (mid, high) if at_most(mid) > 0.05 else (low, mid)
+    return high
+
+
+def _miss_bound(audit: list[dict[str, Any]], by_pair: dict[str, dict[str, Any]], pool: int) -> dict[str, Any]:
+    """D-018: matches the title filter missed over the whole pool, from the random audit draw."""
+    found = sum(by_pair[r["pair"]]["decision"] == ACCEPTED for r in audit)
+    rate = upper95(found, len(audit)) if audit else 1.0
+    return {
+        "pool": pool,
+        "drawn": len(audit),
+        "accepted": found,
+        "review": sum(by_pair[r["pair"]]["decision"] == REVIEW for r in audit),
+        "matches_missed_at_most": round(pool * rate, 1),
+    }
 
 
 def _kappa(pairs: list[tuple[str, str]]) -> float | None:

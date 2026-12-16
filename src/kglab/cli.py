@@ -578,9 +578,53 @@ def _census(args: argparse.Namespace) -> int:
     return 0
 
 
+def _addendum_key() -> int:
+    """D-019's key and estimates from the two rounds' answers: labels.jsonl and evaluation.json, post hoc."""
+    from kglab import er_addendum  # noqa: PLC0415 (only this command needs it)
+    from kglab.er import addendum  # noqa: PLC0415 (er's package import is heavy; only this command needs it)
+
+    folder = er.ER_DIR / addendum.FOLDER
+    v2 = er.ER_DIR / "gold-v2"
+    try:
+        design = er.read_jsonl(folder / "design.jsonl")
+        v2_design, v2_labels = er.read_jsonl(v2 / "design.jsonl"), er.read_jsonl(v2 / "labels.jsonl")
+        clusters = er.read_jsonl(er.ER_DIR / "clusters.jsonl")
+    except FileNotFoundError as exc:
+        raise InputError(f"{exc}; run `kglab addendum --draw` first") from exc
+    wanted = [str(d["pair_id"]) for d in design]
+    try:
+        one, two = (
+            er_addendum.read_round(folder / "rounds" / name, wanted, model)
+            for name, model in er_addendum.ROUNDS.items()
+        )
+    except er_addendum.AnswerError as exc:
+        print(f"FAIL: {exc}", file=sys.stderr)
+        return 1
+    entity = {str(r["record_id"]): str(r["cluster"]) for r in clusters}
+    report = er_addendum.evaluate(v2_design, v2_labels, design, (one, two), entity)
+    keyed = er_addendum.key(one, two)
+    (folder / er_addendum.LABELS_FILE).write_text(
+        er_addendum.labels_text(keyed), encoding="utf-8", newline="\n"
+    )
+    (folder / er_addendum.REPORT).write_text(er_addendum.report_text(report), encoding="utf-8", newline="\n")
+    head = report["headline_without_exact_names"]
+    ci, floor = head["clustered_ci95"]["recall"], head["exact_bound"]["recall_floor"]
+    shown = "n/a" if head["recall"] is None else f"{head['recall']:.3f}"
+    print(f"{report['pairs']} pairs {report['labels']}; kappa {report['rounds']['kappa']}")
+    print(
+        f"recall {shown}"
+        + ("" if ci is None else f" (clustered 95% CI {ci[0]:.3f}-{ci[1]:.3f})")
+        + ("" if floor is None else f"; exact floor {floor:.3f}")
+        + " (post hoc, D-019)"
+    )
+    return 0
+
+
 def _addendum(args: argparse.Namespace) -> int:
     from kglab.er import addendum  # noqa: PLC0415 (er's package import is heavy; only this command needs it)
 
+    if args.key:
+        return _addendum_key()
     try:
         records, pairs, found, development, before = addendum.load(er.ER_DIR)
     except FileNotFoundError as exc:
@@ -623,7 +667,8 @@ def _census_key() -> int:
     with (folder / "labels.jsonl").open("w", encoding="utf-8", newline="\n") as fh:
         for row in decisions:
             fh.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
-    summary = census.summarise(candidates, audit, decisions)
+    design = json.loads((folder / "design.json").read_text(encoding="utf-8"))
+    summary = census.summarise(candidates, audit, decisions, audit_pool=int(design["audit_pool"]))
     text = json.dumps(summary, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
     (folder / "summary.json").write_text(text, encoding="utf-8", newline="\n")
     print(f"candidates: {summary['candidates']}; audit: {summary['audit']}; kappa {summary['kappa']}")
@@ -799,11 +844,14 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915 - one block per 
         "--key", action="store_true", help="build the AI key from the two rounds' answers (D-018)"
     )
     c.set_defaults(func=_census)
-    ad = sub.add_parser("addendum", help="the recall addendum to D-013: draw and check (D-019)")
+    ad = sub.add_parser("addendum", help="the recall addendum to D-013: draw, check and key (D-019)")
     how4 = ad.add_mutually_exclusive_group(required=True)
     how4.add_argument("--draw", action="store_true", help="draw the pairs and the rater sheets")
     how4.add_argument(
         "--check", action="store_true", help="fail if a fresh draw differs from what is committed"
+    )
+    how4.add_argument(
+        "--key", action="store_true", help="key the two rounds' answers and write the estimates (post hoc)"
     )
     ad.set_defaults(func=_addendum)
     n2 = sub.add_parser("enrich", help="link World Bank sectors and themes to DAC purpose codes (D-014)")
