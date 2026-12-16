@@ -251,14 +251,15 @@ def _overlap(args: argparse.Namespace) -> int:
     if not texts:
         print(f"no local corpus in {args.corpus}: nothing to check (CI has none; the check is local-only)")
         return 0
-    tracked = overlap.tracked_files()
+    tracked = overlap.staged_files(paths.REPO) if args.staged else overlap.tracked_files()
     found = overlap.check(tracked.texts, texts, overlap.open_strings(args.tables))
     for o in found:  # the place and the document, never the document's words: the output is not a leak
         print(
             f"{o.path}:{o.line}: {o.count} sequence(s) of {overlap.N} words shared with document {o.document}"
         )
+    kind = "staged files" if args.staged else "files"
     print(
-        f"{len(tracked.texts)} files checked against {len(texts)} local documents "
+        f"{len(tracked.texts)} {kind} checked against {len(texts)} local documents "
         f"({len(tracked.binary)} binary files skipped); {len(found)} file-document overlap(s)"
     )
     return 1 if found else 0
@@ -642,6 +643,11 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915 - one block per 
     o = sub.add_parser("overlap", help="local leak check: no tracked file shares 12 words with a document")
     o.add_argument("--corpus", type=Path, default=RAW_DIR / "worldbank" / "documents" / "text")
     o.add_argument("--tables", type=Path, default=tables.TABLES_DIR)
+    o.add_argument(
+        "--staged",
+        action="store_true",
+        help="read the staged blobs (what the next commit holds), not the working tree: the pre-commit hook",
+    )
     o.set_defaults(func=_overlap)
     a = sub.add_parser("all", help="tables -> graph -> SHACL -> store -> inferences, in one run")
     a.add_argument(

@@ -912,7 +912,7 @@ MUTANTS = [
     Mutant(OVERLAP, '    if b"\\x00" in data:', "    if False:", T_OVERLAP),
     Mutant(OVERLAP, 'if data.startswith((b"\\xff\\xfe", b"\\xfe\\xff")):', "if False:", T_OVERLAP),
     Mutant(OVERLAP, "        at += [n] * len(found)", "        at += [first] * len(found)", T_OVERLAP),
-    Mutant(OVERLAP, "            out.binary.append(name)", "            pass", T_OVERLAP),
+    Mutant(OVERLAP, "            self.binary.append(name)", "            pass", T_OVERLAP),
     Mutant(OVERLAP, "    for i in range(len(ws) - n + 1):", "    for i in range(len(ws) - n):", T_OVERLAP),
     Mutant(OVERLAP, "            if k not in skipped:", "            if True:", T_OVERLAP),
     Mutant(OVERLAP, "(INDEX_FIELDS if path == INDEX else frozenset())", "INDEX_FIELDS", T_OVERLAP),
@@ -922,6 +922,13 @@ MUTANTS = [
     ),
     Mutant(OVERLAP, "        if path.stat().st_size > MAX_BYTES:", "        if False:", T_OVERLAP),
     Mutant(CLI, "    return 1 if found else 0", "    return 0", T_OVERLAP),
+    Mutant(CLI, "overlap.staged_files(paths.REPO) if args.staged else", "", T_OVERLAP),
+    Mutant(OVERLAP, 'if stage == "0" and mode != "160000":', 'if mode != "160000":', T_OVERLAP),
+    Mutant(OVERLAP, 'if stage == "0" and mode != "160000":', 'if stage == "0":', T_OVERLAP),
+    Mutant(OVERLAP, "        if int(listed) > MAX_BYTES:", "        if False:", T_OVERLAP),
+    Mutant(
+        OVERLAP, "        at = header_end + 1 + size + 1", "        at = header_end + 1 + size", T_OVERLAP
+    ),
 ]
 
 

@@ -12,7 +12,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from kglab import cli, overlap
+from kglab import cli, overlap, paths
 
 DOC = (
     "The appraisal team found that the rural feeder roads programme would cut travel times to district "
@@ -195,3 +195,90 @@ def test_the_cli_passes_without_a_corpus_and_fails_on_a_leak(
     assert not set(overlap.shingles(overlap.words(out))) & set(overlap.shingles(overlap.words(DOC)))
     (tables / "worldbank.jsonl").write_text(json.dumps({"abstract": PASSAGE}) + "\n", encoding="utf-8")
     assert cli.main(["overlap", "--corpus", str(corpus), "--tables", str(tables)]) == 0
+
+
+def _leak_repo(tmp_path: Path, staged: str, worktree: str) -> Path:
+    """A git repository whose index holds ``staged`` for notes.md, its working tree ``worktree``."""
+    root = tmp_path / "repo"
+    root.mkdir()
+    _git(root, "init", "-q")
+    (root / "notes.md").write_text(staged, encoding="utf-8")
+    _git(root, "add", "notes.md")
+    (root / "notes.md").write_text(worktree, encoding="utf-8")
+    return root
+
+
+def test_staged_files_are_the_staged_blobs_not_the_working_tree(tmp_path: Path) -> None:
+    root = _leak_repo(tmp_path, f"intro\n{PASSAGE}\n", "clean now\n")
+    (root / "untracked.md").write_text(PASSAGE, encoding="utf-8")  # not in the commit
+    (root / "image.png").write_bytes(b"\x89PNG\r\n\x1a\n\x00")
+    (root / "wide.txt").write_bytes("﻿wide é".encode("utf-16"))
+    (root / "gone.md").write_text("staged, then deleted", encoding="utf-8")
+    _git(root, "add", "image.png", "wide.txt", "gone.md")
+    (root / "gone.md").unlink()  # still in the index, so still in the commit
+    blob = (
+        subprocess.run(
+            ["git", "hash-object", "-w", "--stdin"],
+            cwd=root,
+            input=PASSAGE.encode(),
+            capture_output=True,
+            check=True,
+        )
+        .stdout.decode()
+        .strip()
+    )
+    unmerged = "".join(f"100644 {blob} {stage}\tconflict.md\n" for stage in (1, 2, 3))
+    subprocess.run(["git", "update-index", "--index-info"], cwd=root, input=unmerged.encode(), check=True)
+    _git(root, "update-index", "--add", "--cacheinfo", f"160000,{'1' * 40},submodule")  # a gitlink
+    got = overlap.staged_files(root)
+    assert got.texts == {
+        "gone.md": "staged, then deleted",
+        "notes.md": f"intro\n{PASSAGE}\n",
+        "wide.txt": "﻿wide é",
+    }
+    assert got.binary == ["image.png"]
+    assert overlap.check(got.texts, [("wds-1", DOC)]) == [overlap.Overlap("notes.md", 2, "wds-1", 3)]
+
+
+def test_staged_files_of_an_empty_index_are_none(tmp_path: Path) -> None:
+    _git(tmp_path, "init", "-q")
+    (tmp_path / "new.md").write_text(PASSAGE, encoding="utf-8")
+    assert overlap.staged_files(tmp_path) == overlap.Tracked()
+
+
+def test_a_huge_staged_blob_is_refused_not_read(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    root = _leak_repo(tmp_path, "x" * 100, "small")
+    monkeypatch.setattr(overlap, "MAX_BYTES", 10)
+    with pytest.raises(ValueError, match=r"notes\.md is over"):
+        overlap.staged_files(root)
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        pytest.param((f"intro\n{PASSAGE}\n", "clean now\n", 1), id="staged-leak-clean-tree-fails"),
+        pytest.param(("clean now\n", f"intro\n{PASSAGE}\n", 0), id="clean-index-leaky-tree-passes"),
+    ],
+)
+def test_the_cli_staged_check_reads_the_index(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    case: tuple[str, str, int],
+) -> None:
+    staged, worktree, code = case
+    root = _leak_repo(tmp_path, staged, worktree)
+    corpus = tmp_path / "corpus"
+    corpus.mkdir()
+    (corpus / "wds-1.txt").write_text(DOC, encoding="utf-8")
+    tables = tmp_path / "tables"
+    tables.mkdir()
+    monkeypatch.setattr(paths, "REPO", root)
+    tree = overlap.tracked_files(root)
+    monkeypatch.setattr(overlap, "tracked_files", lambda: tree)
+    args = ["overlap", "--corpus", str(corpus), "--tables", str(tables)]
+    assert cli.main([*args, "--staged"]) == code
+    out = capsys.readouterr().out
+    assert "1 staged files checked against 1 local documents" in out
+    assert cli.main(args) == 1 - code  # the working tree is the other way round
+    assert "1 files checked" in capsys.readouterr().out

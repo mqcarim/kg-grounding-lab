@@ -28,7 +28,8 @@ organised. The why of each design choice is in [DECISIONS.md](DECISIONS.md); the
    uv tool install pre-commit && pre-commit install
    ```
    This installs both the pre-commit and the pre-push hooks (`.pre-commit-config.yaml`): ruff, ruff format,
-   mypy, gitleaks over the staged changes, and `kglab overlap`.
+   mypy, gitleaks over the staged changes, and `kglab overlap` (over the staged blobs before a commit, over
+   the working tree before a push).
 5. **gitleaks v8.30.1** on `PATH` ([github.com/gitleaks/gitleaks](https://github.com/gitleaks/gitleaks)); the
    gitleaks hook calls it directly. CI checks the same version by SHA-256.
 
