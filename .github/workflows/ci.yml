@@ -83,11 +83,17 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: ${{ env.UV_VERSION }}
-      - run: uv sync --locked
+      - run: uv sync --locked --group er
       - name: build, validate and load the full-scope graph from the committed tables
         run: uv run kglab all --offline
       - name: the graph is byte-identical to the committed build report (same N-Quads hash on every OS)
         run: git diff --exit-code -- data/build/build-report.json
+      - name: entity resolution and enrichment reproduce their committed results (same clusters, same scores)
+        run: |
+          uv run kglab er
+          uv run kglab er --evaluate
+          uv run kglab enrich --evaluate
+          git diff --exit-code -- data/er data/enrich
       - name: the store answers a query
         run: |
           uv run kglab query "SELECT (COUNT(*) AS ?projects) WHERE { ?p a <https://mqcarim.github.io/kg-grounding-lab/ont#Project> }"

@@ -43,7 +43,9 @@ def fetch(client: PoliteClient | None, cache: RawCache, name: str) -> bytes:
         if client is None:
             msg = f"offline and not cached: {key}"
             raise LookupError(msg)
-        cache.put(key, client.get(f"{BASE_URL}{name}.json"), source=SOURCE, licence=LICENCE)
+        response = client.get(f"{BASE_URL}{name}.json")
+        parse(response.body, name)
+        cache.put(key, response, source=SOURCE, licence=LICENCE)
     return cache.get(key)
 
 
@@ -104,6 +106,7 @@ def fetch_worldbank_countries(client: PoliteClient | None, cache: RawCache) -> b
             msg = f"offline and not cached: {WB_COUNTRIES_KEY}"
             raise LookupError(msg)
         response = client.get(WB_COUNTRIES_URL, params={"format": "json", "per_page": "400"})
+        parse_worldbank_countries(response.body)
         cache.put(WB_COUNTRIES_KEY, response, source="worldbank-countries", licence=WB_COUNTRIES_LICENCE)
     return cache.get(WB_COUNTRIES_KEY)
 
@@ -111,7 +114,9 @@ def fetch_worldbank_countries(client: PoliteClient | None, cache: RawCache) -> b
 def parse_worldbank_countries(body: bytes) -> dict[str, Country]:
     """Countries by alpha-2 code. Aggregates (regions, income groups) are left out."""
     data: Any = json.loads(body)
-    if not (isinstance(data, list) and len(data) == 2 and isinstance(data[1], list)):
+    if not (
+        isinstance(data, list) and len(data) == 2 and isinstance(data[0], dict) and isinstance(data[1], list)
+    ):
         msg = "not a World Bank API country list"
         raise ValueError(msg)
     if data[0].get("pages") != 1:

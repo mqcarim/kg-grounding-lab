@@ -9,21 +9,21 @@ For each World Bank project in scope the metadata of its documents is fetched on
 author or staff names), and at most one document of each core type is selected by a fixed rule
 (:func:`select`): English, with a text version, the latest by document date. A file (a project's document
 list or a document's text) that was fetched before and now differs from its manifest checksum is not
-written: it is reported as stale and the run fails closed, so nothing is re-listed or re-indexed silently. A
-document list is checked before it is cached, so a page that does not parse is never written either.
+written: the cache refuses it (``StaleDocumentError``, the cache's ``UpstreamChangedError``), so nothing is
+re-listed or re-indexed silently. A document list is parsed before it is cached, and a text file served as an
+HTML page is refused, so an error page is never written either.
 """
 
 from __future__ import annotations
 
-import hashlib
 import json
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
 from kglab import paths
-from kglab.fetch.cache import ManifestEntry, MissingFromCacheError, RawCache
-from kglab.fetch.http import PoliteClient, Response
+from kglab.fetch.cache import ManifestEntry, MissingFromCacheError, RawCache, UpstreamChangedError
+from kglab.fetch.http import PoliteClient
 
 API = "https://search.worldbank.org/api/v3/wds"
 SOURCE = "worldbank-documents"
@@ -53,8 +53,7 @@ TYPES: Mapping[str, str] = {
 LANGUAGE = "English"
 
 
-class StaleDocumentError(RuntimeError):
-    """A file fetched before now has other bytes than its manifest records: it is not re-indexed."""
+StaleDocumentError = UpstreamChangedError  # a document or list fetched before now has other bytes
 
 
 @dataclass(frozen=True)
@@ -151,7 +150,6 @@ def fetch_metadata(client: PoliteClient | None, cache: RawCache, project: str) -
         raise MissingFromCacheError(msg)
     response = client.get(API, params_for(project))
     docs = parse_metadata(response.body, project)
-    _check_unchanged(cache, key, response, project)
     cache.put(key, response, source=SOURCE, licence=TERMS)
     return docs
 
@@ -167,22 +165,10 @@ def fetch_text(client: PoliteClient | None, cache: RawCache, doc: DocumentMeta) 
         msg = f"offline and not cached: {key}"
         raise MissingFromCacheError(msg)
     response = client.get(doc.text_url)
-    _check_unchanged(cache, key, response, doc.id)
+    if "html" in response.content_type.lower():
+        msg = f"{doc.id}: the text URL served an HTML page ({response.content_type}), not the document text"
+        raise ValueError(msg)
     return cache.put(key, response, source=SOURCE, licence=TERMS)
-
-
-def _check_unchanged(cache: RawCache, key: str, response: Response, what: str) -> None:
-    """StaleDocumentError if the manifest records the key with other bytes than the response's."""
-    try:
-        known: ManifestEntry | None = cache.entry(key)
-    except MissingFromCacheError:
-        known = None
-    if known is not None and hashlib.sha256(response.body).hexdigest() != known.sha256:
-        msg = (
-            f"{what} changed upstream since {known.retrieved_at} ({key}): not re-indexed (D-001); "
-            "to accept the new version, remove its manifest entry and record why"
-        )
-        raise StaleDocumentError(msg)
 
 
 def as_row(doc: DocumentMeta) -> dict[str, Any]:

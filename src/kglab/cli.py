@@ -11,6 +11,8 @@ import json
 import sys
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
+from dataclasses import asdict
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -35,24 +37,41 @@ from kglab import (
 from kglab.config import load_scope
 from kglab.fetch import codelists, iati, worldbank
 from kglab.fetch import documents as wds
-from kglab.fetch.cache import RawCache
-from kglab.fetch.http import FetchBlockedError, PoliteClient
+from kglab.fetch.cache import CacheCorruptError, RawCache, UpstreamChangedError
+from kglab.fetch.http import FetchBlockedError, FetchError, PoliteClient
 
 RAW_DIR = paths.REPO / "data" / "raw"
 RAW_MANIFEST = paths.REPO / "data" / "manifests" / "raw.jsonl"
+CHANGES = paths.REPO / "data" / "manifests" / "changes.jsonl"  # every upstream change a run accepted, and why
 FETCH_SOURCES = ("worldbank", "codelists", "adb", "afdb", "ebrd", "gcf")  # the IATI ones match scope.toml
 
 
 def run_validate(data: Path, fmt: str, max_violations: int) -> tuple[shacl.ValidationReport, bool]:
     """Validate a dataset file. An empty dataset fails: a pipeline gate must not pass on no input."""
     ds = rdflib.Dataset()
-    ds.parse(data, format=fmt)
+    try:
+        ds.parse(data, format=fmt)
+    except Exception as exc:  # rdflib raises per-parser types (BadSyntax, ParserError, SAXParseException)
+        msg = f"{data} is not valid {fmt}: {type(exc).__name__}: {exc}"
+        raise InputError(msg) from exc
     report = shacl.validate_dataset(ds)
     if not any(True for _ in ds.quads()):
         report = shacl.ValidationReport(
             results=report.results, integrity=(*report.integrity, "dataset is empty")
         )
     return report, report.passes(max_violations)
+
+
+class InputError(Exception):
+    """A user's input cannot be read: reported as one line, exit 2, never as a traceback."""
+
+
+def _port(text: str) -> int:
+    value = int(text)
+    if not 0 <= value <= 65535:
+        msg = "must be a TCP port, 0 to 65535"
+        raise argparse.ArgumentTypeError(msg)
+    return value
 
 
 def _non_negative(text: str) -> int:
@@ -83,7 +102,9 @@ def _validate(args: argparse.Namespace) -> int:
 
 
 def _attempt(label: str, action: Callable[[], str]) -> bool:
-    """Run one fetch step. A block or a cold cache is reported and skipped, never worked around."""
+    """Run one fetch step. A block or a cold cache is reported and skipped, never worked around; a change
+    upstream, a failed request, a corrupt cache file or a response that is not what the source should serve
+    is reported and counted, and the run goes on to the next step."""
     try:
         print(f"{label}: {action()}")
     except FetchBlockedError as exc:
@@ -92,12 +113,39 @@ def _attempt(label: str, action: Callable[[], str]) -> bool:
     except LookupError as exc:
         print(f"{label}: MISSING ({exc}); run without --offline to fetch it")
         return False
+    except UpstreamChangedError as exc:
+        print(f"{label}: CHANGED ({exc})", file=sys.stderr)
+        return False
+    except (FetchError, CacheCorruptError, iati.LicenceNotAllowedError, ValueError) as exc:
+        print(f"{label}: FAILED ({type(exc).__name__}: {exc})", file=sys.stderr)
+        return False
     return True
+
+
+def _cache(manifest: Path, accept_changed: str | None) -> RawCache:
+    if accept_changed is not None and not accept_changed.strip():
+        msg = "--accept-changed needs a reason, recorded in the change log"
+        raise InputError(msg)
+    return RawCache(RAW_DIR, manifest, accept_changed=accept_changed is not None)
+
+
+def log_changes(cache: RawCache, reason: str | None, path: Path | None = None) -> None:
+    """Append each upstream change the run accepted to the committed change log, with the reason given."""
+    if not cache.changed:
+        return
+    path = path or CHANGES
+    path.parent.mkdir(parents=True, exist_ok=True)
+    when = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    with path.open("a", encoding="utf-8", newline="\n") as fh:
+        for change in cache.changed:
+            row = {**asdict(change), "accepted_at": when, "reason": reason}
+            fh.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
+            print(f"accepted change: {change.key} ({change.old_sha256[:12]} -> {change.new_sha256[:12]})")
 
 
 def _fetch(args: argparse.Namespace) -> int:
     scope = load_scope()
-    cache = RawCache(RAW_DIR, RAW_MANIFEST)
+    cache = _cache(RAW_MANIFEST, args.accept_changed)
     client = None if args.offline else PoliteClient()
     wanted = set(args.sources or FETCH_SOURCES)
     failures = 0
@@ -142,6 +190,7 @@ def _fetch(args: argparse.Namespace) -> int:
     finally:
         if client is not None:
             client.close()
+        log_changes(cache, args.accept_changed)
     print(
         f"scope {scope.sha256[:12]}; manifest {RAW_MANIFEST.relative_to(paths.REPO)}; {failures} not fetched"
     )
@@ -151,17 +200,15 @@ def _fetch(args: argparse.Namespace) -> int:
 def _documents(args: argparse.Namespace) -> int:
     """The World Bank project documents (D-015): list, select, fetch, index and chunk. The committed index is
     rewritten only by a complete run, so a cold cache never empties it."""
-    cache = RawCache(RAW_DIR, args.manifest)
+    cache = _cache(args.manifest, args.accept_changed)
     projects = [r.project.id for r in tables.read_tables(args.tables).worldbank]
     client = None if args.offline else PoliteClient()
     try:
         corpus = documents.gather(client, cache, projects, documents.read_unavailable(args.unavailable))
-    except wds.StaleDocumentError as exc:
-        print(f"FAIL: {exc}", file=sys.stderr)
-        return 1
     finally:
         if client is not None:
             client.close()
+        log_changes(cache, args.accept_changed)
     kinds = Counter(r.doc_type for r in corpus.rows)
     size = sum({r.id: r.bytes for r in corpus.rows}.values())
     print(
@@ -181,6 +228,14 @@ def _documents(args: argparse.Namespace) -> int:
         )
     if corpus.failed:
         print(f"FAIL: {len(corpus.failed)} file(s) failed. The index is not rewritten.", file=sys.stderr)
+    for why in corpus.changed.values():
+        print(f"changed: {why}", file=sys.stderr)
+    if corpus.changed:
+        print(
+            f"FAIL: {len(corpus.changed)} file(s) changed upstream; the recorded bytes are kept and the index"
+            ' is not rewritten. To take the new versions: --accept-changed "<reason>".',
+            file=sys.stderr,
+        )
     if not corpus.complete:
         return 1
     documents.write_index(corpus.rows, args.index)
@@ -237,12 +292,12 @@ def _all(args: argparse.Namespace) -> int:
 
 
 def _query(args: argparse.Namespace) -> int:
-    if not pipeline.STORE_DIR.is_dir():
-        print("error: no store; run `kglab all --offline` first", file=sys.stderr)
-        return 2
-    text = args.file.read_text(encoding="utf-8") if args.file else args.query_text
+    text = args.file.read_text(encoding="utf-8") if args.file else args.query_text  # the input first
     if not text:
         print("error: give a query, or --file", file=sys.stderr)
+        return 2
+    if not pipeline.STORE_DIR.is_dir():
+        print("error: no store; run `kglab all --offline` first", file=sys.stderr)
         return 2
     store = serve.open_read_only(pipeline.STORE_DIR)
     try:
@@ -342,6 +397,9 @@ def _enrich_frame(folder: Path) -> int:
 
 def _enrich_pack(folder: Path, split: str, out: Path) -> int:
     """A labelling pack for one split: the guide, the items and the DAC list; no score, no prediction."""
+    if split not in enrich.SPLITS:
+        msg = f"--pack: the split is one of {', '.join(enrich.SPLITS)}, not {split!r}"
+        raise InputError(msg)
     items = [c for c in enrich.read_concepts(folder / enrich.CONCEPTS) if c.split == split]
     tgts = enrich.read_targets(folder / enrich.TARGETS)
     out.mkdir(parents=True, exist_ok=True)
@@ -533,6 +591,12 @@ def _preview(args: argparse.Namespace) -> int:
     return 0
 
 
+ACCEPT_HELP = (
+    "take a source's new bytes where they differ from the manifest (refused by default), and log each change"
+    " with this reason in data/manifests/changes.jsonl"
+)
+
+
 def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915 - one block per subcommand
     parser = argparse.ArgumentParser(prog="kglab", description=__doc__)
     parser.add_argument("--version", action="version", version=f"kglab {__version__}")
@@ -556,6 +620,7 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915 - one block per 
     f.add_argument(
         "--offline", action="store_true", help="read only from the cache; fail on anything missing"
     )
+    f.add_argument("--accept-changed", metavar="REASON", help=ACCEPT_HELP)
     f.set_defaults(func=_fetch)
     n = sub.add_parser(
         "normalise", help="normalise the raw cache into the committed tables (data/normalised)"
@@ -572,6 +637,7 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915 - one block per 
     d.add_argument("--index", type=Path, default=documents.INDEX)
     d.add_argument("--unavailable", type=Path, default=documents.UNAVAILABLE)
     d.add_argument("--chunks", type=Path, default=documents.CHUNKS_DIR)
+    d.add_argument("--accept-changed", metavar="REASON", help=ACCEPT_HELP)
     d.set_defaults(func=_documents)
     o = sub.add_parser("overlap", help="local leak check: no tracked file shares 12 words with a document")
     o.add_argument("--corpus", type=Path, default=RAW_DIR / "worldbank" / "documents" / "text")
@@ -590,7 +656,7 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915 - one block per 
     q.set_defaults(func=_query)
     s = sub.add_parser("serve", help="a read-only SPARQL endpoint over the store, on localhost")
     s.add_argument("--host", default="127.0.0.1")
-    s.add_argument("--port", type=int, default=7878)
+    s.add_argument("--port", type=_port, default=7878)
     s.set_defaults(func=_serve)
     w = sub.add_parser("site", help="build the static graph explorer (runs in the browser; for GitHub Pages)")
     w.add_argument("--out", type=Path, default=site.OUT_DIR)
@@ -598,7 +664,7 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915 - one block per 
     pv = sub.add_parser("preview", help="serve the built explorer on localhost as GitHub Pages would")
     pv.add_argument("--dir", type=Path, default=site.OUT_DIR)
     pv.add_argument("--host", default="127.0.0.1")
-    pv.add_argument("--port", type=int, default=8000)
+    pv.add_argument("--port", type=_port, default=8000)
     pv.set_defaults(func=_preview)
     e = sub.add_parser("er", help="organisation entity resolution: Splink model, clusters, gold candidates")
     how = e.add_mutually_exclusive_group()
@@ -623,8 +689,17 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915 - one block per 
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    """Run one command. A file that cannot be read or input that cannot be parsed ends with one ``error:``
+    line and exit 2; a source or cache failure with one line and exit 1; a bug still shows its traceback."""
     args = build_parser().parse_args(argv)
-    result: int = args.func(args)
+    try:
+        result: int = args.func(args)
+    except (InputError, OSError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    except (FetchError, CacheCorruptError, UpstreamChangedError) as exc:
+        print(f"error: {type(exc).__name__}: {exc}", file=sys.stderr)
+        return 1
     return result
 
 

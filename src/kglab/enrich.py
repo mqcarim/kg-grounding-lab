@@ -34,6 +34,7 @@ CODELISTS_DIR = paths.REPO / "data" / "raw" / "iati" / "codelists"  # the cached
 SEED = 20261216
 DEV_SHARE = 1 / 3
 DEV, TEST = "dev", "test"
+SPLITS = (DEV, TEST)
 NONE = "none"
 UNSURE = "unsure"
 GUIDE_VERSION = 2

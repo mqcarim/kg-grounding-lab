@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
+from typing import Any
 
 from kglab.fetch.cache import RawCache
 from kglab.fetch.http import PoliteClient
@@ -62,8 +63,27 @@ def params_for(iso2: str, offset: int) -> dict[str, str]:
     }
 
 
+def parse_page(body: bytes) -> dict[str, Any]:
+    """One page of the Projects API. ValueError for anything else (an error page, a changed API)."""
+    try:
+        data: Any = json.loads(body)
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        msg = f"not a Projects API page: {exc}"
+        raise ValueError(msg) from exc
+    if not isinstance(data, dict) or not isinstance(data.get("projects", {}), dict):
+        msg = "not a Projects API page: no projects object"
+        raise ValueError(msg)
+    try:
+        int(data["total"])
+    except (KeyError, TypeError, ValueError) as exc:
+        msg = "not a Projects API page: no numeric total"
+        raise ValueError(msg) from exc
+    return data
+
+
 def fetch_country(client: PoliteClient | None, cache: RawCache, iso2: str, licence: str) -> CountryPull:
-    """Fetch (or, with ``client=None``, read from cache) every page of projects for one country."""
+    """Fetch (or, with ``client=None``, read from cache) every page of projects for one country. A fetched
+    page is parsed before it is cached (ValueError if it is not a Projects API page)."""
     pages: list[str] = []
     total: int | None = None
     offset = 0
@@ -74,8 +94,9 @@ def fetch_country(client: PoliteClient | None, cache: RawCache, iso2: str, licen
                 msg = f"offline and not cached: {key}"
                 raise LookupError(msg)
             response = client.get(API, params_for(iso2, offset))
+            parse_page(response.body)
             cache.put(key, response, source=SOURCE, licence=licence)
-        body = json.loads(cache.get(key))
+        body = parse_page(cache.get(key))
         total = int(body["total"])
         pages.append(key)
         offset += PAGE_SIZE

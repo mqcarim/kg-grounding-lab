@@ -65,6 +65,9 @@ CLI = "src/kglab/cli.py"
 PATHS = "src/kglab/paths.py"
 HTTP = "src/kglab/fetch/http.py"
 CACHE = "src/kglab/fetch/cache.py"
+FWB = "src/kglab/fetch/worldbank.py"
+FIATI = "src/kglab/fetch/iati.py"
+FCODES = "src/kglab/fetch/codelists.py"
 DIST = "scripts/check_dist.py"
 WB = "src/kglab/normalise/worldbank.py"
 IATI = "src/kglab/normalise/iati.py"
@@ -285,6 +288,55 @@ MUTANTS = [
     Mutant(HTTP, "            if wait > 0:\n                self.sleep(wait)\n", "", ("tests/fetch",)),
     Mutant(HTTP, "state.interval = max(state.interval, float(delay))", "pass", ("tests/fetch",)),
     Mutant(CACHE, "if hashlib.sha256(body).hexdigest() != entry.sha256:", "if False:", ("tests/fetch",)),
+    # a source's error page is never data (engineering audit, finding 3)
+    Mutant(HTTP, "            if response.status_code != 200:", "            if False:", ("tests/fetch",)),
+    Mutant(CACHE, "        if known is None or known.sha256 == new:", "        if True:", ("tests/fetch",)),
+    Mutant(CACHE, "        if not self.accept_changed:", "        if False:", ("tests/fetch",)),
+    Mutant(
+        CACHE,
+        "        if change is not None:\n            self.changed.append(change)\n",
+        "",
+        ("tests/fetch",),
+    ),
+    Mutant(FWB, "            parse_page(response.body)\n", "", ("tests/fetch",)),
+    Mutant(FWB, '        int(data["total"])', "        pass", ("tests/fetch",)),
+    Mutant(FIATI, "        parse_index(response.body)\n", "", ("tests/fetch",)),
+    Mutant(FIATI, "        check_activities(response.body)\n", "", ("tests/fetch",)),
+    Mutant(
+        FIATI,
+        '                if element.tag != "iati-activities":',
+        "                if False:",
+        ("tests/fetch",),
+    ),
+    Mutant(FCODES, "        parse(response.body, name)\n", "", ("tests/fetch",)),
+    Mutant(FCODES, "        parse_worldbank_countries(response.body)\n", "", ("tests/fetch",)),
+    Mutant(
+        CLI,
+        "    except (FetchError, CacheCorruptError, iati.LicenceNotAllowedError, ValueError) as exc:\n"
+        '        print(f"{label}: FAILED',
+        '    except iati.LicenceNotAllowedError as exc:\n        print(f"{label}: FAILED',
+        ("tests/test_cli.py",),
+    ),
+    Mutant(
+        CLI,
+        '    except UpstreamChangedError as exc:\n        print(f"{label}: CHANGED',
+        '    except ValueError as exc:\n        print(f"{label}: CHANGED',
+        ("tests/test_cli.py",),
+    ),
+    Mutant(
+        CLI,
+        '        log_changes(cache, args.accept_changed)\n    print(\n        f"scope',
+        '    print(\n        f"scope',
+        ("tests/test_cli.py",),
+    ),
+    Mutant(CLI, "    if accept_changed is not None and not accept_changed.strip():", "    if False:", T_DOCS),
+    Mutant(CLI, "    if not 0 <= value <= 65535:", "    if False:", ("tests/test_cli.py",)),
+    Mutant(
+        CLI,
+        "    except (InputError, OSError) as exc:",
+        "    except InputError as exc:",
+        ("tests/test_cli.py",),
+    ),
     # ---------------------------------------------------------------- World Bank normaliser
     Mutant(WB, "if previous is None or previous.percent == 0:", "if previous is None:", (T_WB,)),
     Mutant(WB, "if coded and sum(s.percent for s in coded.values()) == _COMPLETE:", "if coded:", (T_WB,)),
@@ -709,23 +761,31 @@ MUTANTS = [
         T_DOCS,
     ),
     Mutant(WDS, "if key not in best or rank > (", "if key not in best or rank < (", T_DOCS),
-    Mutant(WDS, "    if known is not None and hashlib.sha256(response.body)", "    if False and (", T_DOCS),
     Mutant(
         WDS,
         "    if key in cache:\n        return parse_metadata",
         "    if False:\n        return parse_metadata",
         T_DOCS,
     ),
-    Mutant(WDS, "    _check_unchanged(cache, key, response, project)\n", "", T_DOCS),
-    Mutant(WDS, "    _check_unchanged(cache, key, response, doc.id)\n", "", T_DOCS),
     Mutant(
         WDS,
         "    docs = parse_metadata(response.body, project)\n"
-        "    _check_unchanged(cache, key, response, project)\n"
         "    cache.put(key, response, source=SOURCE, licence=TERMS)\n",
-        "    _check_unchanged(cache, key, response, project)\n"
         "    cache.put(key, response, source=SOURCE, licence=TERMS)\n"
         "    docs = parse_metadata(response.body, project)\n",
+        T_DOCS,
+    ),
+    Mutant(WDS, '    if "html" in response.content_type.lower():', "    if False:", T_DOCS),
+    Mutant(
+        DOCS,
+        "        except UpstreamChangedError as exc:\n            out.changed[key] = str(exc)\n",
+        "",
+        T_DOCS,
+    ),
+    Mutant(
+        DOCS,
+        "not self.missing and not self.failed and not self.changed",
+        "not self.missing and not self.failed",
         T_DOCS,
     ),
     Mutant(WDS, '        if not str(d.get("id") or "").isdigit():', "        if False:", T_DOCS),

@@ -6,6 +6,10 @@
 # Private working inputs (not redistributed; see docs/RESEARCH_NOTES.md)
 docs/_input/
 
+# Labelling workspaces (their prompts and run notes are committed separately) and the build agent's run state
+labels/
+.100x/
+
 # Data: only the small committed sample + checksums go in git
 data/raw/
 data/cache/

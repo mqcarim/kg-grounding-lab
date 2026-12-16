@@ -25,7 +25,7 @@ from urllib.parse import quote
 
 from kglab import chunks, paths
 from kglab.fetch import documents as wds
-from kglab.fetch.cache import CacheCorruptError, MissingFromCacheError, RawCache
+from kglab.fetch.cache import CacheCorruptError, MissingFromCacheError, RawCache, UpstreamChangedError
 from kglab.fetch.http import FetchBlockedError, FetchError, NotFoundError, PoliteClient
 from kglab.tables import IatiRow, WbRow
 
@@ -73,10 +73,11 @@ class Corpus:
     missing: list[str] = field(default_factory=list)  # cache keys not cached, offline: the run is incomplete
     unavailable: dict[str, str] = field(default_factory=dict)  # key -> why the source did not give it
     failed: dict[str, str] = field(default_factory=dict)  # key -> an error to fix: the run is incomplete
+    changed: dict[str, str] = field(default_factory=dict)  # key -> how it changed upstream: incomplete too
 
     @property
     def complete(self) -> bool:
-        return not self.missing and not self.failed
+        return not self.missing and not self.failed and not self.changed
 
 
 def gather(
@@ -89,8 +90,9 @@ def gather(
     of the projects. A file the source refuses (blocked: recorded, never worked around) or does not have is
     unavailable, with the reason; offline, a file ``known`` to be unavailable stays so, with its recorded
     reason, and any other uncached file is missing. Any other fetch error, a corrupt cache file or a
-    malformed document list is a failure, recorded with its key; a run with a missing or failed file is not
-    complete. A file whose bytes changed upstream stops the run (StaleDocumentError)."""
+    malformed document list is a failure, recorded with its key. A file whose bytes changed upstream is
+    recorded as changed (unless the cache accepts changes), and every other file is still tried, so one run
+    reports them all. A run with a missing, failed or changed file is not complete."""
     out, known = Corpus(), known or {}
 
     def attempt(key: str, action: Callable[[], T]) -> T | None:
@@ -105,6 +107,8 @@ def gather(
             out.unavailable[key] = f"not found: {exc}"
         except MissingFromCacheError:
             out.missing.append(key)
+        except UpstreamChangedError as exc:
+            out.changed[key] = str(exc)
         except (FetchError, CacheCorruptError, ValueError) as exc:
             out.failed[key] = f"{type(exc).__name__}: {exc}"
         return None

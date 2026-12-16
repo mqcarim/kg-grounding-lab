@@ -140,3 +140,31 @@ def test_worldbank_countries_fetch_then_offline(tmp_path: Path) -> None:
     assert codelists.parse_worldbank_countries(body)["KE"].alpha3 == "KEN"
     with pytest.raises(LookupError, match="offline"):
         codelists.fetch_worldbank_countries(None, RawCache(tmp_path / "other", tmp_path / "o.jsonl"))
+
+
+@pytest.mark.parametrize(
+    "body", [b"<html>maintenance</html>", _doc("Country", [{"code": "KE", "name": "Kenya"}])]
+)
+def test_a_code_list_that_is_not_the_named_list_is_never_cached(tmp_path: Path, body: bytes) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/robots.txt":
+            return httpx.Response(404)
+        return httpx.Response(200, content=body)
+
+    cache = RawCache(tmp_path / "raw", tmp_path / "m.jsonl")
+    with pytest.raises(ValueError):
+        codelists.fetch(_client(httpx.MockTransport(handler)), cache, "Sector")
+    assert cache.entries() == []
+
+
+@pytest.mark.parametrize("body", [b"<html>maintenance</html>", b'[{"message": "bad"}]', b'["x", []]'])
+def test_a_country_list_that_is_not_one_is_never_cached(tmp_path: Path, body: bytes) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/robots.txt":
+            return httpx.Response(404)
+        return httpx.Response(200, content=body)
+
+    cache = RawCache(tmp_path / "raw", tmp_path / "m.jsonl")
+    with pytest.raises(ValueError):
+        codelists.fetch_worldbank_countries(_client(httpx.MockTransport(handler)), cache)
+    assert cache.entries() == []

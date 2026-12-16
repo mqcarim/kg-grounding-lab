@@ -100,6 +100,28 @@ def test_worldbank_pagination_explicit_fields_and_offline_replay(tmp_path: Path)
     assert replay == pull
 
 
+ERROR_PAGES = [
+    b"<html>Service unavailable for maintenance</html>",
+    b'{"error": "bad request"}',
+    b'{"total": "many", "projects": {}}',
+    b'{"total": 3, "projects": []}',
+    b"\xff\xfe not text",
+]
+
+
+@pytest.mark.parametrize("body", ERROR_PAGES)
+def test_worldbank_page_that_is_not_a_projects_page_is_never_cached(tmp_path: Path, body: bytes) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/robots.txt":
+            return httpx.Response(404)
+        return httpx.Response(200, content=body)
+
+    cache = RawCache(tmp_path / "raw", tmp_path / "m.jsonl")
+    with pytest.raises(ValueError, match="not a Projects API page"):
+        worldbank.fetch_country(_client(httpx.MockTransport(handler)), cache, "KE", "L")
+    assert cache.entries() == [] and not (tmp_path / "m.jsonl").exists()
+
+
 def test_worldbank_offline_without_cache_fails_loudly(tmp_path: Path) -> None:
     with pytest.raises(LookupError, match="offline"):
         worldbank.fetch_country(None, RawCache(tmp_path / "raw", tmp_path / "m.jsonl"), "KE", "L")
@@ -156,6 +178,31 @@ def test_iati_fetch_then_offline_read(tmp_path: Path) -> None:
     assert json.loads((tmp_path / "m.jsonl").read_text(encoding="utf-8"))["licence"].endswith("/zero/1.0/")
 
 
+@pytest.mark.parametrize(
+    ("body", "match"),
+    [
+        (b"<html><body>Bad gateway</body></html>", "root element is <html>"),
+        (b"<iati-organisations/>", "root element is <iati-organisations>"),
+        (b"<iati-activities><iati-activity>", "not an IATI activity file"),
+        (b"", "not an IATI activity file"),
+    ],
+)
+def test_iati_file_that_is_not_an_activity_file_is_never_cached(
+    tmp_path: Path, body: bytes, match: str
+) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/robots.txt":
+            return httpx.Response(404)
+        return httpx.Response(200, content=body)
+
+    cache = RawCache(tmp_path / "raw", tmp_path / "m.jsonl")
+    src = IatiSource(id="gcf", publisher="gcf", licence_ids=("cc-zero",), files=("gcf-activities",))
+    (f,) = iati.select_files(_index(**{"gcf-activities": ("gcf", "cc-zero")}), src)
+    with pytest.raises(ValueError, match=match):
+        iati.fetch_file(_client(httpx.MockTransport(handler)), cache, f)
+    assert cache.entries() == []
+
+
 # --------------------------------------------------------------------------------------------- IATI index
 
 
@@ -195,6 +242,21 @@ def test_iati_index_is_fetched_once_and_cached(tmp_path: Path) -> None:
     assert list(index) == ["afdb-kenya"]
     assert iati.load_index(None, cache) == index
     assert calls.count("/datasets-minimal") == 1
+
+
+@pytest.mark.parametrize(
+    "body", [b"<html>maintenance</html>", b'{"datasets": {}}', b'{"datasets": [{"name": "x"}]}', b"[]"]
+)
+def test_iati_index_that_is_not_the_index_is_never_cached(tmp_path: Path, body: bytes) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/robots.txt":
+            return httpx.Response(404)
+        return httpx.Response(200, content=body)
+
+    cache = RawCache(tmp_path / "raw", tmp_path / "raw.jsonl")
+    with pytest.raises(ValueError, match="not the IATI bulk index"):
+        iati.load_index(_client(httpx.MockTransport(handler)), cache)
+    assert cache.entries() == []
 
 
 def test_iati_selection_fails_on_a_file_missing_from_the_index() -> None:

@@ -291,3 +291,22 @@ def test_close_closes_the_connection_pool() -> None:
     client = make_client(lambda _r: httpx.Response(404), FakeClock())
     client.close()
     assert client._client.is_closed
+
+
+@pytest.mark.parametrize(
+    ("status", "headers"),
+    [(400, {}), (405, {}), (408, {}), (409, {}), (422, {}), (204, {}), (206, {}), (302, {}), (304, {})],
+)
+def test_any_other_final_status_than_200_is_an_error_never_a_body(
+    status: int, headers: dict[str, str]
+) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/robots.txt":
+            return httpx.Response(404)
+        return httpx.Response(status, content=b"<html>Bad Request: maintenance</html>", headers=headers)
+
+    client = make_client(handler, FakeClock())
+    with pytest.raises(FetchError, match=f"unexpected HTTP {status}") as caught:
+        client.get("https://example.org/x")
+    assert not isinstance(caught.value, (FetchBlockedError, NotFoundError))
+    assert client.blocks == []

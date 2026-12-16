@@ -702,7 +702,8 @@ documents, how they are cut, and what of them the repository and the graph hold.
   Project Paper, Project Information Document, Implementation Completion (and Results) Report, and its review.
 - **Selection rule:** per project and type, the English document with a text version, the latest by date, then
   by WDS id. One rule, written before any text was read: 2,370 core documents listed, 1,560 selected
-  (1,512 distinct: 48 serve two projects, as an additional-financing paper does), for 484 projects;
+  (1,512 distinct: 39 serve more than one project, as an additional-financing paper does, so 48 rows repeat a
+  document; corrected 2026-12-16, first written as "48 serve two"), for 484 projects;
   31 projects list no core document. By type: Project Information Document 345, Project Paper 318, Project
   Appraisal Document 303, Implementation Completion Report 267, its review 261, Program Document 66.
 - Texts are the `.txt` files the World Bank serves (about 212 MB in all), fetched at the host's crawl delay

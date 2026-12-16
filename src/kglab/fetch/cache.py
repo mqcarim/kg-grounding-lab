@@ -5,6 +5,13 @@ committed:
 for every cached file it records the key, source, URL, SHA-256, byte length, retrieval time and licence. Reads
 verify the checksum, so a corrupted or edited cache never feeds the pipeline silently. Offline runs read only
 from the cache.
+
+A key the manifest already records is only ever re-fetched when its file is not on disk (another machine, a
+cleared cache). If the source now serves other bytes, the cache refuses them (``UpstreamChangedError``): the
+committed tables, graph and chunks were built from the recorded bytes, and a silent swap would make every
+reported number unverifiable. A run made with ``accept_changed`` takes the new bytes and lists each change in
+``changed``, which the CLI appends, with the owner's reason, to the committed change log
+(``data/manifests/changes.jsonl``).
 """
 
 from __future__ import annotations
@@ -29,6 +36,30 @@ class CacheCorruptError(RuntimeError):
 
 
 @dataclass(frozen=True)
+class Change:
+    """A key whose source served other bytes than the manifest records."""
+
+    key: str
+    old_sha256: str
+    new_sha256: str
+    old_retrieved_at: str
+    new_retrieved_at: str
+
+
+class UpstreamChangedError(RuntimeError):
+    """The source served other bytes for a key the manifest records, and the run did not accept changes."""
+
+    def __init__(self, change: Change) -> None:
+        self.change = change
+        super().__init__(
+            f"{change.key} changed upstream since {change.old_retrieved_at} "
+            f"(sha256 {change.old_sha256[:12]} -> {change.new_sha256[:12]}); the recorded bytes are kept. "
+            'To take the new version, re-run with --accept-changed "<reason>" (logged in '
+            "data/manifests/changes.jsonl)"
+        )
+
+
+@dataclass(frozen=True)
 class ManifestEntry:
     key: str
     source: str
@@ -41,9 +72,11 @@ class ManifestEntry:
 
 
 class RawCache:
-    def __init__(self, root: Path, manifest: Path) -> None:
+    def __init__(self, root: Path, manifest: Path, *, accept_changed: bool = False) -> None:
         self.root = root
         self.manifest_path = manifest
+        self.accept_changed = accept_changed
+        self.changed: list[Change] = []
         self._entries: dict[str, ManifestEntry] = {}
         if manifest.exists():
             for line in manifest.read_text(encoding="utf-8").splitlines():
@@ -68,8 +101,22 @@ class RawCache:
     def entries(self) -> list[ManifestEntry]:
         return [self._entries[k] for k in sorted(self._entries)]
 
+    def check_unchanged(self, key: str, response: Response) -> Change | None:
+        """The change, if the manifest records ``key`` with other bytes than the response's; raises
+        UpstreamChangedError for it unless this cache accepts changes."""
+        known = self._entries.get(key)
+        new = hashlib.sha256(response.body).hexdigest()
+        if known is None or known.sha256 == new:
+            return None
+        change = Change(key, known.sha256, new, known.retrieved_at, response.retrieved_at)
+        if not self.accept_changed:
+            raise UpstreamChangedError(change)
+        return change
+
     def put(self, key: str, response: Response, *, source: str, licence: str) -> ManifestEntry:
+        """Cache a response the caller has already checked. Refuses changed bytes (see the module doc)."""
         path = self._path(key)
+        change = self.check_unchanged(key, response)
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_name(path.name + ".part")
         tmp.write_bytes(response.body)
@@ -85,6 +132,8 @@ class RawCache:
             licence=licence,
         )
         self._entries[key] = entry
+        if change is not None:
+            self.changed.append(change)
         self._write_manifest()
         return entry
 

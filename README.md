@@ -59,7 +59,7 @@ Python pipeline uses, answers SPARQL there, so no server answers your questions.
   the 500 on screen, as the same bytes `kglab query` writes. The build refuses a stored value a spreadsheet would
   run as a formula; the CSV of your own query holds what the engine returns.
 - **The merges the resolver proposes, shown as proposals.** [A page](https://mqcarim.github.io/kg-grounding-lab/er/)
-  lists the 107 groups of organisation names the resolver would merge. Each group shows the names as written and
+  lists the 115 groups of organisation names the resolver would merge. Each group shows the names as written and
   the evidence that joined them: registry labels, exact names or the model's score. None is applied until the
   labelled sample says how often the resolver is right.
 - **Answers without the engine.** With no WebAssembly, or with `?precomputed` in the address (useful on a phone
@@ -82,7 +82,7 @@ full store, counted with `uv run kglab query --file tests/cq/<file>` on 2026-12-
 | 02 | co-financiers in Eastern Africa that also lend there | 0; likely until name merges are accepted (inferred) | question I lists the co-financiers as written |
 | 03 | commitments by currency in one country | 2 (Kenya) | question VII, split as question II is |
 | 04 | projects under a climate theme | 219 | question VIII, read from the source classifications |
-| 05 | text chunks with their source | 0: no chunks yet (they come with the pre-registration) | not yet |
+| 05 | text chunks with their source | 0: names a fixture project (the graph holds 2,305 open-text chunks) | not yet |
 | 06 | the file and licence behind one fact | 0: names a fixture project | the trace on every row |
 | 07 | the names the World Bank goes by, with match scores | 535 mentions | question IX, counted per name (14 names) |
 | 08 | records from other sources that match one record | 0: names a fixture record | not until the labels |
@@ -163,7 +163,7 @@ flowchart LR
 ```
 
 From the committed tables, `kglab all --offline` builds **1,404 projects** (World Bank 515, ADB 557 activities,
-AfDB 158, EBRD 134, GCF 40) into 159,159 quads in 523 named graphs, with 0 SHACL violations and 0 warnings. Every
+AfDB 158, EBRD 134, GCF 40) into 159,159 quads in 522 named graphs, with 0 SHACL violations and 0 warnings. Every
 graph is described in `graph:prov` with its source URL, licence and SHA-256, so any answer can be traced to the
 file it came from. The [build report](data/build/build-report.json) records the N-Quads hash and every value the
 builder did not store; CI rebuilds the graph on Ubuntu and Windows and fails if anything differs.
@@ -211,7 +211,8 @@ flowchart LR
   ([D-013](docs/DECISIONS.md)). Two AI models (Claude Sonnet 5.5 and Opus 5.5) labelled it, not a person, each
   blind to the other and to every score, following the [labelling guide](docs/LABELLING_GUIDE.md); where they
   differ the pair counts as unsure. They agree on 404 of 413 pairs (kappa 0.95). Each label is weighted by its
-  stratum, so the estimates cover all 71,771 pairs, with the exact-name pairs left out of the headline.
+  stratum, so the estimates cover the 71,411 pairs of the frame outside the development sample, with the
+  exact-name pairs left out of the headline.
 - **Result: both targets met.** On the holdout no merge the resolver proposes was labelled wrong (precision
   1.000; at least 0.905 by the rule of three), and it finds 73% of the true matches (95% interval 63% to 84%),
   up from 23%. Counted against it, the 9 pairs the models disagreed on would bring recall to 58%. Most of the
@@ -267,7 +268,7 @@ redistributing text it may not share ([D-015](docs/DECISIONS.md), [D-001](docs/D
 
 | | Documents | Chunks | Where the text is |
 |---|---|---|---|
-| World Bank project documents (appraisal, information, completion reports and reviews, project papers, program documents) | 1,512 for 484 projects (48 serve two) | 214,752, median 1,015 characters | This machine only: the World Bank's terms allow no redistribution |
+| World Bank project documents (appraisal, information, completion reports and reviews, project papers, program documents) | 1,512 for 484 projects (39 serve more than one) | 214,752, median 1,015 characters | This machine only: the World Bank's terms allow no redistribution |
 | Open text: World Bank abstracts and development objectives, IATI descriptions | 1,983 | 2,305 | In the graph, under CC BY 4.0 or the publisher's IATI licence |
 
 - **One rule, fixed before any text was read.** Per project and core document type: the English document with a
@@ -342,7 +343,7 @@ Every pull request and every push to `main` runs these in CI ([`.github/workflow
 | Graph | `kglab all --offline` on Ubuntu and Windows: the full graph passes SHACL, and its N-Quads hash and counts match the committed build report |
 | Ontology | OWL 2 DL profile and the ROBOT quality report |
 | Shape mutation | Every SHACL constraint, deleted, weakened or inverted, is caught by a test case |
-| Logic mutation | 371 hand-written mutants of the validator, materialiser, store, command line, fetcher, raw cache, normalisers, privacy filter, organisation registry, graph builder, pipeline, SPARQL endpoint, entity resolution, its evaluator, the enrichment (published links, baseline scores, spot-check draw and page), the document fetcher, corpus run, chunker and leak check, the explorer's build, its SPARQL guard, term writer and digest, and the distribution check are all caught |
+| Logic mutation | 388 hand-written mutants of the validator, materialiser, store, command line, fetcher, raw cache, normalisers, privacy filter, organisation registry, graph builder, pipeline, SPARQL endpoint, entity resolution, its evaluator, the enrichment (published links, baseline scores, spot-check draw and page), the document fetcher, corpus run, chunker and leak check, the explorer's build, its SPARQL guard, term writer and digest, and the distribution check are all caught |
 | Package | The wheel carries the ontology and validates without a checkout; the source distribution holds nothing private |
 | Explorer | `kglab site`, then headless Chrome on a desktop and a phone profile, then Firefox and WebKit (iPhone): every answer matches the build's digest, a trace shows source, licence and SHA-256, updates and `SERVICE` are refused, IRIs resolve, the console stays clean |
 | Secrets | gitleaks over the full history |
@@ -366,8 +367,10 @@ Every pull request and every push to `main` runs these in CI ([`.github/workflow
 The code, ontology and documents were written with an AI coding assistant (Claude), directed and reviewed by the
 author. Design decisions were also reviewed adversarially by separate AI model instances, each given one lens
 ([DECISIONS.md](docs/DECISIONS.md)). Claims from the input research were checked against their primary sources
-before use ([RESEARCH_NOTES.md](docs/RESEARCH_NOTES.md)). Human labels (the entity-resolution gold set and the
-judge-validation sample) will be the author's own, never model-generated.
+before use ([RESEARCH_NOTES.md](docs/RESEARCH_NOTES.md)). The entity-resolution and enrichment gold sets were
+labelled by two AI models, each blind to the other, at the author's choice ([D-012](docs/DECISIONS.md),
+[D-014](docs/DECISIONS.md)); where a later answer key depends on them, the links it uses are verified by the
+author, and the record says which is which.
 
 ## Licence
 

@@ -159,7 +159,8 @@ GCF_XML = b"""<?xml version="1.0"?><iati-activities version="2.03">
 
 @pytest.fixture
 def cache(tmp_path: Path) -> RawCache:
-    c = RawCache(tmp_path / "raw", tmp_path / "raw.jsonl")
+    # accept_changed: several tests replace a seeded file with a broken one on purpose
+    c = RawCache(tmp_path / "raw", tmp_path / "raw.jsonl", accept_changed=True)
     c.put(
         "worldbank/projects/KE/page-0000.json",
         _response(json.dumps(WB_PAGE).encode(), "u"),

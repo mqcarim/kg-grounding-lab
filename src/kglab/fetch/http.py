@@ -12,6 +12,8 @@ Rules (DATA_SOURCES.md §3, decision D-005), all enforced here and tested:
 - 429 and 503 honour ``Retry-After`` up to a cap. Beyond the cap the source counts as blocked for this run.
 - Other 5xx responses get a bounded number of retries with backoff.
 - Redirects are followed by hand, so that each hop is checked against its own host's robots.txt and interval.
+- Any other final status than 200 is a ``FetchError``: an error page (a 400, a 204, a 3xx without a
+  location) is never returned, so it can never be cached as data.
 """
 
 from __future__ import annotations
@@ -117,7 +119,8 @@ class PoliteClient:
     # ------------------------------------------------------------------ public API
 
     def get(self, url: str, params: dict[str, str] | None = None) -> Response:
-        """GET ``url``, following redirects politely. Raises on blocks, 404s and exhausted retries."""
+        """GET ``url``, following redirects politely. Raises on blocks, 404s, exhausted retries and any other
+        final status than 200."""
         current, current_params = url, params
         for _ in range(MAX_REDIRECTS + 1):
             self._check_robots(current)
@@ -126,6 +129,9 @@ class PoliteClient:
                 current = urljoin(str(response.url), response.headers["location"])
                 current_params = None
                 continue
+            if response.status_code != 200:
+                msg = f"unexpected HTTP {response.status_code}: {current}"
+                raise FetchError(msg)
             body = response.content
             return Response(
                 url=str(response.url),

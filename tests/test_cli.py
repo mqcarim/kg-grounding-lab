@@ -259,3 +259,87 @@ def test_fetch_sources_are_the_scope_sources(capsys: pytest.CaptureFixture[str])
     with pytest.raises(SystemExit):
         cli.main(["fetch", "--offline", "--sources", "codelists,gcf"])
     assert "invalid choice" in capsys.readouterr().err
+
+
+# ------------------------------------------------------------------------------- errors a user can make
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        (400, b"<html>Bad Request</html>", "FetchError: unexpected HTTP 400"),
+        (500, b"<html>down</html>", "FetchError: HTTP 500 after"),
+        (200, b"<html>maintenance</html>", "ValueError: not a Projects API page"),
+    ],
+)
+def test_a_failed_or_malformed_response_is_reported_counted_and_never_cached(
+    empty_cache: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    case: tuple[int, bytes, str],
+) -> None:
+    status, body, why = case
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/robots.txt":
+            return httpx.Response(404)
+        return httpx.Response(status, content=body)
+
+    monkeypatch.setattr(cli, "PoliteClient", _mock_client(handler))
+    assert cli.main(["fetch", "--sources", "worldbank"]) == 1
+    captured = capsys.readouterr()
+    assert captured.err.count("FAILED") == 13 and why in captured.err
+    assert captured.out.splitlines()[-1].endswith("; 13 not fetched")
+    assert not (empty_cache / "manifests" / "raw.jsonl").exists()
+
+
+def test_a_fetch_that_meets_changed_bytes_keeps_the_record_until_a_reason_is_given(
+    empty_cache: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    total = {"n": "0"}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/robots.txt":
+            return httpx.Response(404)
+        return httpx.Response(200, json={"total": total["n"], "projects": {}})
+
+    monkeypatch.setattr(cli, "PoliteClient", _mock_client(handler))
+    monkeypatch.setattr(cli, "CHANGES", empty_cache / "manifests" / "changes.jsonl")
+    assert cli.main(["fetch", "--sources", "worldbank"]) == 0
+    manifest = (empty_cache / "manifests" / "raw.jsonl").read_bytes()
+    for page in (empty_cache / "raw").rglob("*.json"):
+        page.unlink()  # a fresh machine, and the source has changed since
+    total["n"] = "00"
+    assert cli.main(["fetch", "--sources", "worldbank"]) == 1
+    assert capsys.readouterr().err.count("CHANGED") == 13
+    assert (empty_cache / "manifests" / "raw.jsonl").read_bytes() == manifest
+    assert not (empty_cache / "manifests" / "changes.jsonl").exists()
+    assert cli.main(["fetch", "--sources", "worldbank", "--accept-changed", "API now pads totals"]) == 0
+    rows = (empty_cache / "manifests" / "changes.jsonl").read_text(encoding="utf-8").splitlines()
+    assert len(rows) == 13 and all(json.loads(r)["reason"] == "API now pads totals" for r in rows)
+
+
+@pytest.mark.parametrize(
+    ("argv", "says"),
+    [
+        (["query", "--file", "{tmp}/no-such-query.rq"], "no-such-query.rq"),
+        (["validate", "{tmp}/notes.md"], "is not valid trig"),
+        (["enrich", "--pack", "bogus", "{tmp}/out"], "the split is one of dev, test"),
+    ],
+)
+def test_a_user_mistake_ends_with_one_error_line_not_a_traceback(
+    argv: list[str], says: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    (tmp_path / "notes.md").write_text("# Not RDF\n\nA heading and a sentence.\n", encoding="utf-8")
+    assert cli.main([a.replace("{tmp}", str(tmp_path)) for a in argv]) == 2
+    err = capsys.readouterr().err
+    assert err.startswith("error: ") and says in err and "Traceback" not in err
+
+
+@pytest.mark.parametrize("port", ["99999", "-1", "http"])
+def test_a_port_outside_the_tcp_range_is_refused_by_the_parser(
+    port: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    with pytest.raises(SystemExit) as caught:
+        cli.main(["serve", "--port", port])
+    assert caught.value.code == 2 and "--port" in capsys.readouterr().err

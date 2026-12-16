@@ -226,7 +226,7 @@ def test_a_document_list_that_changed_upstream_is_not_re_listed(tmp_path: Path) 
         wds.fetch_metadata(client, cache, "P000001")
     (tmp_path / "raw" / wds.meta_key("P000001")).unlink()  # another machine, or a cleared cache
     later = {"P000001": _page(_doc(1), _doc(2))}  # a document added since
-    with _server({}, later) as client, pytest.raises(wds.StaleDocumentError, match="remove its manifest"):
+    with _server({}, later) as client, pytest.raises(wds.StaleDocumentError, match="--accept-changed"):
         wds.fetch_metadata(client, cache, "P000001")
     assert wds.meta_key("P000001") not in cache
     with _server({}, {"P000001": _page(_doc(1))}) as client:
@@ -450,14 +450,56 @@ def test_a_stale_document_fails_the_cli_run_and_writes_nothing(
     monkeypatch.setattr(tables_module, "read_tables", lambda _d: documents_tables())
     with _corpus_server() as client:
         documents.gather(client, _cache(tmp_path), ["P000001"])
-    (tmp_path / "raw" / wds.text_key("wds-1")).unlink()  # the cache cleared; the source changed since
+    for doc in ("wds-1", "wds-2"):  # the cache cleared; the source changed both since
+        (tmp_path / "raw" / wds.text_key(doc)).unlink()
     pages = {"P000001": _page(_doc(1), _doc(2, "Project Paper", projectid="P000001,P000002"))}
-    changed = {"1.txt": b"a revised text " * 100, "2.txt": (PAD_TEXT * 2).encode()}
+    changed = {"1.txt": b"a revised text " * 100, "2.txt": (PAD_TEXT * 3).encode()}
     with _server(changed, pages) as fresh:
         monkeypatch.setattr(cli, "PoliteClient", lambda: fresh)
         assert cli.main(["documents", *_cli_args(tmp_path)]) == 1
-    assert "wds-1 changed upstream" in capsys.readouterr().err
+    err = capsys.readouterr().err
+    assert "text/wds-1.txt changed upstream" in err and "text/wds-2.txt changed upstream" in err
+    assert "FAIL: 2 file(s) changed upstream" in err  # every change in one run, not the first only
     assert not (tmp_path / "index.jsonl").exists() and not (tmp_path / "chunks").exists()
+
+
+def test_accepted_changes_are_taken_and_logged_with_the_reason(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(cli, "RAW_DIR", tmp_path / "raw")
+    monkeypatch.setattr(cli, "CHANGES", tmp_path / "changes.jsonl")
+    monkeypatch.setattr(tables_module, "read_tables", lambda _d: documents_tables())
+    with _corpus_server() as client:
+        documents.gather(client, _cache(tmp_path), ["P000001"])
+    (tmp_path / "raw" / wds.text_key("wds-1")).unlink()
+    pages = {"P000001": _page(_doc(1), _doc(2, "Project Paper", projectid="P000001,P000002"))}
+    with _server({"1.txt": b"a revised text " * 100, "2.txt": PAD_TEXT.encode()}, pages) as fresh:
+        monkeypatch.setattr(cli, "PoliteClient", lambda: fresh)
+        assert cli.main(["documents", *_cli_args(tmp_path), "--accept-changed", "issue 12: re-issued"]) == 0
+    (row,) = [json.loads(x) for x in (tmp_path / "changes.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert row["key"] == wds.text_key("wds-1") and row["reason"] == "issue 12: re-issued"
+    assert row["old_sha256"] != row["new_sha256"] and "accepted change" in capsys.readouterr().out
+
+
+def test_an_empty_reason_to_accept_changes_is_refused(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert cli.main(["documents", *_cli_args(tmp_path), "--offline", "--accept-changed", " "]) == 2
+    assert "needs a reason" in capsys.readouterr().err
+
+
+def test_a_text_url_that_serves_an_html_page_is_never_cached(tmp_path: Path) -> None:
+    cache, d = _cache(tmp_path), _meta(1)
+    with _server({"1.txt": PAD_TEXT.encode()}, {}) as client:
+        client_get = client.get
+
+        def html_page(url: str, params: dict[str, str] | None = None) -> Any:
+            return dataclasses.replace(client_get(url, params), content_type="text/html; charset=utf-8")
+
+        client.get = html_page  # type: ignore[method-assign]
+        with pytest.raises(ValueError, match="HTML page"):
+            wds.fetch_text(client, cache, d)
+    assert d.text_key not in cache and cache.entries() == []
 
 
 def documents_tables() -> Any:

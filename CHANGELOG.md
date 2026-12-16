@@ -14,6 +14,32 @@ equal by a test, which also requires a CHANGELOG entry.
 
 ## [Unreleased]
 
+Closing Phase 2 after two independent audits (data and method; engineering and longevity), both "not yet".
+
+### Fixed
+- **The fetcher never caches an error page.** Any final HTTP status other than 200 is a `FetchError`
+  (a 400, 204 or unfollowed 3xx was returned as data before). Every response is parsed or checked before it is
+  cached: a Projects API page, the IATI bulk index, an IATI activity file (well-formed, root
+  `iati-activities`), each code list, the country list, and a document's text (never an HTML page).
+- **A source that changed upstream is refused, for every source.** The cache compares a re-fetched file with
+  its recorded SHA-256 and keeps the record (`UpstreamChangedError`); before, only documents were checked.
+  `kglab fetch` and `kglab documents` take `--accept-changed "<reason>"` to accept new bytes, and log each
+  change with the reason in `data/manifests/changes.jsonl`. A documents run now reports every changed file, not
+  the first.
+- **No traceback for a user's mistake.** A file that cannot be read or parsed ends with one `error:` line and
+  exit 2; a source or cache failure with one line and exit 1. `kglab fetch` reports a failed request, a corrupt
+  cache file or a refused licence per item and goes on. `--port` takes a TCP port only; `enrich --pack` takes
+  `dev` or `test` only. `kglab query` reads its query before it looks for the store.
+- README: 115 merge groups (not 107), 522 named graphs (not 523), 39 documents serve more than one project (not
+  "48 serve two"), the weighted estimates cover 71,411 pairs (not 71,771); the false statement that the gold
+  labels would be the author's own is replaced with what D-012 and D-014 say. D-015's count of shared documents
+  is corrected in place, marked.
+
+### Added
+- CI: the graph job re-runs entity resolution and both evaluations on Linux and Windows and fails if
+  `data/er` or `data/enrich` differ from what is committed.
+- 17 new logic mutants for the fetch guards and the CLI (all killed).
+
 ## [0.4.0] - 2026-12-16
 
 ### Added
@@ -127,7 +153,7 @@ equal by a test, which also requires a CHANGELOG entry.
   files; two builds are byte-identical. The engine files are pinned by SHA-256.
 - Resolvable IRIs: `404.html` forwards `/id/...` and `/vocab/...` to the explorer's description of the resource,
   and `ont/` (`kglab.ontology_page`) gives every `kgl:` class and property an anchor, with its count in the graph.
-- The proposed-merges page, `er/` (`kglab.er_page`): the resolver's 107 groups of organisation names. Each
+- The proposed-merges page, `er/` (`kglab.er_page`): the resolver's 107 groups of organisation names (115 since entity resolution version 2). Each
   group shows the names as written and the evidence (registry labels, exact names, model scores at 0.95 or
   more), under a banner that none is applied.
 - Stored answers (`answers.json`, pinned in the manifest): the explorer answers its questions and traces their

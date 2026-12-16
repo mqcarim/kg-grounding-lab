@@ -11,6 +11,9 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
+from io import BytesIO
+from typing import Any
+from xml.etree import ElementTree as ET
 
 from kglab.config import IATI_LICENCES, IatiSource
 from kglab.fetch.cache import RawCache
@@ -36,14 +39,47 @@ class IatiFile:
     cache_key: str
 
 
+def parse_index(body: bytes) -> dict[str, dict[str, object]]:
+    """The bulk index's datasets by short name. ValueError for anything else."""
+    try:
+        data: Any = json.loads(body)
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        msg = f"not the IATI bulk index: {exc}"
+        raise ValueError(msg) from exc
+    datasets = data.get("datasets") if isinstance(data, dict) else None
+    if not isinstance(datasets, list) or not all(isinstance(d, dict) and "short_name" in d for d in datasets):
+        msg = "not the IATI bulk index: no list of named datasets"
+        raise ValueError(msg)
+    return {str(d["short_name"]): d for d in datasets}
+
+
+def check_activities(body: bytes) -> None:
+    """ValueError unless ``body`` is well-formed XML whose root element is ``iati-activities`` (an error page,
+    an HTML page or a truncated download is not). The whole file is read, element by element."""
+    root = None
+    try:
+        for event, element in ET.iterparse(BytesIO(body), events=("start", "end")):
+            if root is None:
+                root = element
+                if element.tag != "iati-activities":
+                    msg = f"not an IATI activity file: the root element is <{element.tag}>"
+                    raise ValueError(msg)
+            elif event == "end":
+                element.clear()  # keep memory flat on files of tens of megabytes
+    except ET.ParseError as exc:
+        msg = f"not an IATI activity file: {exc}"
+        raise ValueError(msg) from exc
+
+
 def load_index(client: PoliteClient | None, cache: RawCache) -> dict[str, dict[str, object]]:
     if INDEX_KEY not in cache:
         if client is None:
             msg = f"offline and not cached: {INDEX_KEY}"
             raise LookupError(msg)
-        cache.put(INDEX_KEY, client.get(INDEX_URL), source="iati-index", licence=INDEX_LICENCE)
-    data = json.loads(cache.get(INDEX_KEY))
-    return {str(d["short_name"]): d for d in data["datasets"]}
+        response = client.get(INDEX_URL)
+        parse_index(response.body)
+        cache.put(INDEX_KEY, response, source="iati-index", licence=INDEX_LICENCE)
+    return parse_index(cache.get(INDEX_KEY))
 
 
 def select_files(index: dict[str, dict[str, object]], source: IatiSource) -> list[IatiFile]:
@@ -85,5 +121,7 @@ def fetch_file(client: PoliteClient | None, cache: RawCache, f: IatiFile) -> byt
         if client is None:
             msg = f"offline and not cached: {f.cache_key}"
             raise LookupError(msg)
-        cache.put(f.cache_key, client.get(f.url), source=f.source, licence=f.licence)
+        response = client.get(f.url)
+        check_activities(response.body)
+        cache.put(f.cache_key, response, source=f.source, licence=f.licence)
     return cache.get(f.cache_key)
