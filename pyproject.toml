@@ -65,7 +65,7 @@ packages = ["src/kglab"]
 # report, explorer sources, labelling guides, lock file), and they pass from the unpacked tree. Never local-use
 # document text or the local caches (DATA_SOURCES.md section 2a); scripts/check_dist.py checks both.
 include = [
-    "/src", "/ontology", "/config", "/tests", "/scripts", "/tools", "/README.md", "/DATA_SOURCES.md",
+    "/src", "/ontology", "/config", "/eval", "/tests", "/scripts", "/tools", "/README.md", "/DATA_SOURCES.md",
     "/CHANGELOG.md", "/LICENSE", "/CITATION.cff", "/uv.lock", "/.python-version",
     "/docs/DECISIONS.md", "/docs/ONTOLOGY.md", "/docs/RESEARCH_NOTES.md", "/docs/EVAL_DESIGN.md",
     "/docs/LABELLING_GUIDE.md", "/docs/ENRICHMENT_GUIDE.md", "/docs/PROJECT_MATCH_GUIDE.md", "/docs/PROPERTIES.md",

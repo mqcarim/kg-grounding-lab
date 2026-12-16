@@ -37,6 +37,7 @@ COPY = (
     "data/enrich",
     "data/census",
     "data/feasibility",
+    "eval",
     "data/documents",
     "data/manifests",
     "docs/ENRICHMENT_GUIDE.md",

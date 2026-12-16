@@ -25,7 +25,8 @@ the same facts.
 
 **Models:**
 - **Primary (confirmatory):** `qwen3:8b`, with `think=false`, temperature 0 and a fixed seed. The quantisation
-  tag and Ollama digest are pinned. The same model is used in every arm.
+  tag and Ollama digest are pinned in [`eval/models.json`](../eval/models.json) (`Q4_K_M`, digest `500a1f06…`,
+  recorded read-only from the local server, Ollama 0.40.22). The same model is used in every arm.
 - **Continuity:** `qwen2.5:3b`.
 - **API small tier:** all items.
 - **API mid tier:** canonical test items only.

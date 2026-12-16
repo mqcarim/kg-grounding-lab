@@ -34,6 +34,10 @@ equal by a test, which also requires a CHANGELOG entry.
   resolution says (Tanzania, Pakistan and Tajikistan is touched by 5 operations); reported in D-023, not
   adjusted. Committed before any template. 13 more logic mutants (551 in all), all killed.
 
+- **The local models are pinned** in `eval/models.json`: `qwen3:8b` (primary) and `qwen2.5:3b` (continuity),
+  each with its Ollama digest, size and quantisation (`Q4_K_M`), read from the local server's model list
+  without pulling or changing anything. EVAL_DESIGN section 1 links it.
+
 ### Fixed
 - The deposit workflow named the deposit by a glob that matched both the tarball and its unpacked folder once
   unpacked, so its first run on 0.5.1 stopped after checking the tarball's SHA-256 (which passed). It now uses
