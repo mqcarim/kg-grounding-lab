@@ -1,7 +1,7 @@
 {
   "title": "kg-grounding-lab: when does vector RAG, knowledge-graph querying or a hybrid best ground LLM answers?",
   "upload_type": "software",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "creators": [
     {
       "name": "Carim, Qasim"
@@ -23,7 +23,7 @@
   ],
   "related_identifiers": [
     {
-      "identifier": "https://github.com/mqcarim/kg-grounding-lab/tree/v0.5.0",
+      "identifier": "https://github.com/mqcarim/kg-grounding-lab/tree/v0.5.1",
       "relation": "isSupplementTo",
       "resource_type": "software"
     },
@@ -33,22 +33,22 @@
       "resource_type": "other"
     },
     {
-      "identifier": "https://github.com/mqcarim/kg-grounding-lab/blob/v0.5.0/README.md",
+      "identifier": "https://github.com/mqcarim/kg-grounding-lab/blob/v0.5.1/README.md",
       "relation": "isDocumentedBy",
       "resource_type": "publication-softwaredocumentation"
     },
     {
-      "identifier": "https://github.com/mqcarim/kg-grounding-lab/blob/v0.5.0/docs/DECISIONS.md",
+      "identifier": "https://github.com/mqcarim/kg-grounding-lab/blob/v0.5.1/docs/DECISIONS.md",
       "relation": "isDocumentedBy",
       "resource_type": "publication-softwaredocumentation"
     },
     {
-      "identifier": "https://github.com/mqcarim/kg-grounding-lab/blob/main/docs/DATASHEET.md",
+      "identifier": "https://github.com/mqcarim/kg-grounding-lab/blob/v0.5.1/docs/DATASHEET.md",
       "relation": "isDocumentedBy",
       "resource_type": "publication-softwaredocumentation"
     },
     {
-      "identifier": "https://github.com/mqcarim/kg-grounding-lab/blob/main/croissant.json",
+      "identifier": "https://github.com/mqcarim/kg-grounding-lab/blob/v0.5.1/croissant.json",
       "relation": "hasMetadata",
       "resource_type": "other"
     }

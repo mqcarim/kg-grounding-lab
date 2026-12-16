@@ -14,6 +14,12 @@ equal by a test, which also requires a CHANGELOG entry.
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-16
+
+The open deposit of the source data, the rated census and recall addendum, and the council's rules for the
+feasibility census (D-022). The ontology, the graph and every count are unchanged; only the version triples
+move the store hash.
+
 ### Added
 - **The cross-source project census, rated (D-018).** Both AI rounds of all 2,794 pairs (112 audited
   sessions), the key and its summary: 34 pairs accepted, forming 17 operations, 24 in review; the title filter
@@ -34,11 +40,25 @@ equal by a test, which also requires a CHANGELOG entry.
   `data/manifests/archive.jsonl`; the cache accepts a deposited copy only under its recorded SHA-256. A cache
   restored this way normalises to `data/normalised` byte for byte. 15 more logic mutants (524 in all), all
   killed.
+- **Dataset metadata.** `docs/DATASHEET.md` (Gebru et al.'s questions), `croissant.json` (Croissant 1.0, every
+  file pinned to the release tag with its SHA-256, now written by `scripts/make_croissant.py`) and `.zenodo.json`
+  for the Zenodo record. The published graph (`graph-X.Y.Z.nq.gz`) and the deposit are release assets, so their
+  URLs and hashes never change. `tests/test_release_metadata.py` checks that CITATION.cff, `.zenodo.json` and
+  `croissant.json` name the version and pin every link to the tag; release step 14 says how.
+- `data/README.md`: known data issues found by the addendum labellers (a name's country follows its projects;
+  IATI organisation references shared by distinct bodies).
 
 ### Changed
 - **The w3id redirect is proposed** ([perma-id/w3id.org#7558](https://github.com/perma-id/w3id.org/pull/7558)),
   with D-017's table and a marked clarification for the shapes (`…/shapes`, `…/shapes/<version>`), which the
   website does not carry. ONTOLOGY.md no longer calls the redirect future work.
+- **D-020 amended before any pack:** ER pack A also shows the addendum's 7 split pairs and 7 misses; packs
+  expire at day 30 (D-022).
+- **D-022, the feasibility census (council, under the owner's delegation).** The rules for `kglab
+  feasibility`, the isolated gold dataset, the country split, pack B and the whitelist, the D-002 trigger
+  table and the shortfall ladder, fixed before any template exists. EVAL_DESIGN: the Anthropic family is
+  excluded from the evaluated tiers, gold reads owner-verified AI proposals, disjointness covers concepts and
+  countries, and section 9 names the packs; each change is logged there.
 
 ## [0.5.0] - 2026-12-16
 

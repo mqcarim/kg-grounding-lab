@@ -1,6 +1,6 @@
 [project]
 name = "kg-grounding-lab"
-version = "0.5.0"
+version = "0.5.1"
 description = "When does vector RAG, KG querying or a hybrid best ground LLM answers over institutional knowledge? A reproducible lab on open development-finance data."
 readme = "README.md"
 license = "Apache-2.0"

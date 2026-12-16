@@ -97,6 +97,12 @@ build figures against item 11; the rest are checked by nothing, so go through th
     the tarball's SHA-256 to `kglab-sources-X.Y.Z.tar.gz.sha256` (`sha256sum` format) and attach both files to
     the GitHub release. Publishing the release runs `.github/workflows/deposit.yml`, which rebuilds the tables
     from the asset and must pass.
+14. The published graph and the dataset metadata: copy `_site/graph.nq.gz` (from `uv run kglab site`) to
+    `graph-X.Y.Z.nq.gz`; its unpacked N-Quads must hash to the build report's `store_nquads_sha256`. After the
+    release commit, run `uv run python scripts/make_croissant.py --tag vX.Y.Z --graph ../graph-X.Y.Z.nq.gz
+    --deposit ../kglab-sources-X.Y.Z.tar.gz` and commit `croissant.json` on its own, so the tag's blobs are the
+    ones it hashed. Attach `graph-X.Y.Z.nq.gz` to the release with the deposit. `tests/test_release_metadata.py`
+    checks that CITATION.cff, `.zenodo.json` and `croissant.json` name the version and pin every link to the tag.
 
 Component versions are separate from the release version. Bump each when its output changes, never with a
 release alone: `BUILDER_VERSION` (`src/kglab/build.py`, recorded in the build report), `TABLES_VERSION`

@@ -32,8 +32,8 @@
 
 kgs: a owl:Ontology ;
     dcterms:title "kg-grounding-lab SHACL shapes"@en ;
-    owl:versionInfo "0.5.0" ;
-    owl:versionIRI <https://w3id.org/kg-grounding-lab/shapes/0.5.0> ;
+    owl:versionInfo "0.5.1" ;
+    owl:versionIRI <https://w3id.org/kg-grounding-lab/shapes/0.5.1> ;
     owl:imports <https://w3id.org/kg-grounding-lab/ont> ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
     sh:declare [ sh:prefix "kgl" ; sh:namespace "https://w3id.org/kg-grounding-lab/ont#"^^xsd:anyURI ] ,
