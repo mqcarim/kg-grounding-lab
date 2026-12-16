@@ -1,8 +1,8 @@
 # title: CQ10 · Which East African projects ended before 2019?
 # note: The lab's competency question 10: projects whose actual end date is before 2019, with the planned date where the source gives it. A project that two sources report appears once per source.
 # reads: graph:vocab-geography graph:vocab-schemes
-PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
-PREFIX kgv: <https://mqcarim.github.io/kg-grounding-lab/vocab/>
+PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
 PREFIX dct: <http://purl.org/dc/terms/>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 # The rule behind kgl:actualEndDate and kgl:plannedEndDate (ontology/rules/shortcut-milestone.rq), read from

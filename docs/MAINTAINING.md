@@ -76,8 +76,8 @@ build figures against item 11; the rest are checked by nothing, so go through th
 1. `pyproject.toml`: `[project] version`.
 2. `src/kglab/__init__.py`: `__version__`. It is also `kglab --version` and the fetcher's User-Agent
    (`kg-grounding-lab/X.Y.Z`).
-3. `ontology/kgl.ttl`: `owl:versionInfo "X.Y.Z"` and `owl:versionIRI <https://mqcarim.github.io/kg-grounding-lab/ont/X.Y.Z>`.
-4. `ontology/shapes.ttl`: `owl:versionInfo "X.Y.Z"` and `owl:versionIRI <https://mqcarim.github.io/kg-grounding-lab/shapes/X.Y.Z>`.
+3. `ontology/kgl.ttl`: `owl:versionInfo "X.Y.Z"` and `owl:versionIRI <https://w3id.org/kg-grounding-lab/ont/X.Y.Z>`.
+4. `ontology/shapes.ttl`: `owl:versionInfo "X.Y.Z"` and `owl:versionIRI <https://w3id.org/kg-grounding-lab/shapes/X.Y.Z>`.
 5. `ontology/vocab/geography.ttl`, `mappings.ttl`, `schemes.ttl`: `owl:versionInfo "X.Y.Z"` (every vocabulary
    file under `ontology/vocab/`).
 6. `CHANGELOG.md`: rename `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD` and open a new `## [Unreleased]`.

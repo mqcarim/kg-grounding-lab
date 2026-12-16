@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from rdflib import Namespace
 
-BASE = "https://mqcarim.github.io/kg-grounding-lab/"
+BASE = "https://w3id.org/kg-grounding-lab/"
 ID = BASE + "id/"
 
 KGL = Namespace(BASE + "ont#")  # ontology terms

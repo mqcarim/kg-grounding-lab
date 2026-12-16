@@ -66,10 +66,7 @@ def test_an_undescribed_graph_fails(tmp_path: Path, capsys: pytest.CaptureFixtur
         ),
     )
     assert cli.main(["validate", str(data)]) == 1
-    assert (
-        "graph https://mqcarim.github.io/kg-grounding-lab/id/graph/er is not described"
-        in capsys.readouterr().out
-    )
+    assert "graph https://w3id.org/kg-grounding-lab/id/graph/er is not described" in capsys.readouterr().out
 
 
 def test_an_empty_dataset_fails(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:

@@ -19,9 +19,9 @@ from pathlib import Path
 from urllib.parse import quote
 
 from kglab import er
+from kglab.namespaces import ORGANISATION
 from kglab.ontology_page import CSP, SCRIPTS, find_box, site_nav
 
-BASE = "https://mqcarim.github.io/kg-grounding-lab/"
 PUBLISHERS = {
     "world-bank": "World Bank",
     "adb": "ADB via IATI",
@@ -194,7 +194,7 @@ def _describe(iri: str) -> str:
 
 def _org_link(org: str) -> str:
     """A link to the explorer's description of a registry organisation."""
-    return f'<a href="{html.escape(_describe(f"{BASE}id/organisation/{org}"))}">{html.escape(org)}</a>'
+    return f'<a href="{html.escape(_describe(str(ORGANISATION[org])))}">{html.escape(org)}</a>'
 
 
 def _member_row(m: dict[str, object]) -> str:

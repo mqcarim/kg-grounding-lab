@@ -1,7 +1,7 @@
 # CQ01 (category a, single fact): What is the current status of project P000001?
 #@expect [["Implementation"]]
-PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
-PREFIX kgv: <https://mqcarim.github.io/kg-grounding-lab/vocab/>
+PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
 PREFIX dcterms: <http://purl.org/dc/terms/>
 SELECT ?status WHERE {

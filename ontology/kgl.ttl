@@ -1,4 +1,4 @@
-@prefix kgl:     <https://mqcarim.github.io/kg-grounding-lab/ont#> .
+@prefix kgl:     <https://w3id.org/kg-grounding-lab/ont#> .
 @prefix owl:     <http://www.w3.org/2002/07/owl#> .
 @prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
@@ -29,18 +29,18 @@
 # enforced by SHACL instead (ontology/shapes.ttl).
 # =====================================================================================================
 
-<https://mqcarim.github.io/kg-grounding-lab/ont>
+<https://w3id.org/kg-grounding-lab/ont>
     a owl:Ontology ;
     dcterms:title "kg-grounding-lab ontology"@en ;
     dcterms:description "An ontology for open development-finance project data: projects, organisations and their roles, financing, geography, sector and theme classifications, safeguard categories, documents, chunks and provenance. Built to ground and evaluate LLM question answering."@en ;
-    owl:versionIRI <https://mqcarim.github.io/kg-grounding-lab/ont/0.4.0> ;
-    owl:priorVersion <https://mqcarim.github.io/kg-grounding-lab/ont/0.3.0> ;
+    owl:versionIRI <https://w3id.org/kg-grounding-lab/ont/0.4.0> ;
+    owl:priorVersion <https://w3id.org/kg-grounding-lab/ont/0.3.0> ;
     owl:versionInfo "0.4.0" ;
     dcterms:license <https://www.apache.org/licenses/LICENSE-2.0> ;
     dcterms:created "2026-12-14"^^xsd:date ;
     dcterms:modified "2026-12-16"^^xsd:date ;
     vann:preferredNamespacePrefix "kgl" ;
-    vann:preferredNamespaceUri "https://mqcarim.github.io/kg-grounding-lab/ont#" .
+    vann:preferredNamespaceUri "https://w3id.org/kg-grounding-lab/ont#" .
 
 # -----------------------------------------------------------------------------------------------------
 # Declarations of reused terms (required for OWL 2 DL; no import of the full vocabularies)
@@ -74,39 +74,39 @@ kgl:Project a owl:Class ;
     rdfs:subClassOf prov:Entity ;
     rdfs:label "Project"@en ;
     rdfs:comment "A development-finance operation as reported by one source (a World Bank project or an IATI activity). The same operation reported by two sources is two Project records, linked by kgl:correspondsTo when entity resolution accepts the match."@en ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:Participation a owl:Class ;
     rdfs:label "Participation"@en ;
     rdfs:comment "A qualified relation: one organisation, as named in the source, taking one role in one project. The role shortcuts (kgl:financedBy and others) are materialised from participations whose mention has been resolved."@en ;
     rdfs:seeAlso org:Membership ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:Financing a owl:Class ;
     rdfs:label "Financing"@en ;
     rdfs:comment "A net financial flow to a project: one non-negative amount in one currency, with a flow type (commitment or disbursement), an optional instrument and an optional provider. IATI transactions are aggregated per project, flow type, currency and provider into net amounts; a negative net amount is reported as a data-quality finding, not stored."@en ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:Classification a owl:Class ;
     rdfs:label "Classification"@en ;
     rdfs:comment "A qualified assignment of a project to a sector or theme concept, with an optional percentage share and, for policy markers, a significance."@en ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:Milestone a owl:Class ;
     rdfs:label "Milestone"@en ;
     rdfs:comment "A dated lifecycle event of a project (board approval, planned or actual start, planned or actual end, closing)."@en ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:SourceProject a owl:Class ;
     rdfs:label "Source project"@en ;
     rdfs:comment "A project as its source numbers it, when the source reports it as several kgl:Project records: ADB publishes one IATI activity per loan, grant or technical-assistance operation of a project. Its dcterms:identifier is the source's project number. Counting source projects, not records, is the lab's convention for such a source (D-017)."@en ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:ProjectMatch a owl:Class ;
     rdfs:subClassOf prov:Entity ;
     rdfs:label "Project match"@en ;
     rdfs:comment "An entity-resolution decision that two project records from different sources describe the same operation (or the same financed component of it), with its probability, method and decision. kgl:correspondsTo is materialised from accepted matches."@en ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 # -----------------------------------------------------------------------------------------------------
 # Organisations
@@ -116,13 +116,13 @@ kgl:Organisation a owl:Class ;
     rdfs:subClassOf org:Organization ;
     rdfs:label "Organisation"@en ;
     rdfs:comment "A canonical, entity-resolved organisation: a development bank, a government, a ministry, an agency or a company. The role it plays in a project is a property of its participation, not of the organisation."@en ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:OrgMention a owl:Class ;
     rdfs:subClassOf prov:Entity ;
     rdfs:label "Organisation mention"@en ;
     rdfs:comment "An organisation exactly as it appears in one source record (a name, a reference code, or both). Resolved to a canonical kgl:Organisation by entity resolution."@en ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 # -----------------------------------------------------------------------------------------------------
 # Concept classes (controlled vocabularies; instances in ontology/vocab/ and generated code lists)
@@ -131,82 +131,82 @@ kgl:OrgMention a owl:Class ;
 kgl:Country a owl:Class ; rdfs:subClassOf skos:Concept , dcterms:Location ;
     rdfs:label "Country"@en ;
     rdfs:comment "A country or economy, minted in the lab's namespace and linked with skos:exactMatch to the EU Publications Office country authority. ISO 3166-1 codes are kept as literals."@en ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:Region a owl:Class ; rdfs:subClassOf skos:Concept , dcterms:Location ;
     rdfs:label "Region"@en ;
     rdfs:comment "A geographic grouping in a named scheme (the World Bank's operational regions, IATI regions or this lab's study regions). Schemes group countries differently."@en ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:Sector a owl:Class ; rdfs:subClassOf skos:Concept ;
     rdfs:label "Sector"@en ;
     rdfs:comment "An economic sector in a classification scheme (OECD DAC purpose codes via the IATI Sector code list, or World Bank sector codes), with its hierarchy expressed by skos:broader."@en ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:Theme a owl:Class ; rdfs:subClassOf skos:Concept ;
     rdfs:label "Theme"@en ;
     rdfs:comment "A cross-cutting objective, such as a World Bank theme (three-level hierarchy) or an IATI policy marker (for example, the Rio climate markers)."@en ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:Status a owl:Class ; rdfs:subClassOf skos:Concept ;
     rdfs:label "Status"@en ;
     rdfs:comment "A project lifecycle status. The harmonised scheme is the IATI ActivityStatus code list; source-specific statuses are mapped to it with SKOS mapping properties."@en ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:SafeguardOrRiskCategory a owl:Class ; rdfs:subClassOf skos:Concept ;
     rdfs:label "Safeguard or risk category"@en ;
     rdfs:comment "An environmental and social classification of a project: a World Bank environmental assessment category (A, B, C, FI) or an Environmental and Social Framework risk rating (High, Substantial, Moderate, Low)."@en ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:PolicySignificance a owl:Class ; rdfs:subClassOf skos:Concept ;
     rdfs:label "Policy significance"@en ;
     rdfs:comment "How strongly a project targets a policy marker (IATI PolicySignificance: not targeted, significant objective, principal objective, ...)."@en ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:OrganisationRole a owl:Class ; rdfs:subClassOf skos:Concept , org:Role ;
     rdfs:label "Organisation role"@en ;
     rdfs:comment "The role an organisation takes in a project: lead financier, co-financier, borrower or recipient, implementing agency, or accountable organisation. Each role names, with kgl:shortcutProperty, the flat project property materialised from participations in it."@en ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:Currency a owl:Class ; rdfs:subClassOf skos:Concept ;
     rdfs:label "Currency"@en ;
     rdfs:comment "A currency or unit of account identified by its ISO 4217 alphabetic code (skos:notation), for example USD or XDR."@en ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:FinancingInstrument a owl:Class ; rdfs:subClassOf skos:Concept ;
     rdfs:label "Financing instrument"@en ;
     rdfs:comment "The instrument of a financial flow (for example, investment project financing, a grant, a guarantee or a policy-based loan)."@en ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:FlowType a owl:Class ; rdfs:subClassOf skos:Concept ;
     rdfs:label "Flow type"@en ;
     rdfs:comment "Whether a financial flow is a commitment or a disbursement (aligned with the IATI TransactionType code list)."@en ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:MilestoneType a owl:Class ; rdfs:subClassOf skos:Concept ;
     rdfs:label "Milestone type"@en ;
     rdfs:comment "The kind of lifecycle event a milestone records. Each type names, with kgl:shortcutProperty, the flat date property materialised from it."@en ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:DocumentType a owl:Class ; rdfs:subClassOf skos:Concept ;
     rdfs:label "Document type"@en ;
     rdfs:comment "The type of a project document (for example, Project Appraisal Document or Implementation Completion and Results Report)."@en ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:AccessTier a owl:Class ; rdfs:subClassOf skos:Concept ;
     rdfs:label "Access tier"@en ;
     rdfs:comment "The licence-derived tier of a document (open, local-use or link-only). It decides what may be stored and redistributed (DATA_SOURCES.md section 2)."@en ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:Visibility a owl:Class ; rdfs:subClassOf skos:Concept ;
     rdfs:label "Visibility"@en ;
     rdfs:comment "A simulated access-control label used only by the leakage experiment. Independent of kgl:AccessTier."@en ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:MatchDecision a owl:Class ; rdfs:subClassOf skos:Concept ;
     rdfs:label "Match decision"@en ;
     rdfs:comment "The outcome of an entity-resolution decision: accepted, rejected or needs review."@en ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 # -----------------------------------------------------------------------------------------------------
 # Documents and chunks
@@ -216,13 +216,13 @@ kgl:Document a owl:Class ;
     rdfs:subClassOf foaf:Document , prov:Entity ;
     rdfs:label "Document"@en ;
     rdfs:comment "A project document (for example, an appraisal document or a completion report), or an open text field treated as one, with its source URL, licence, access tier and checksum."@en ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:Chunk a owl:Class ;
     rdfs:subClassOf prov:Entity ;
     rdfs:label "Chunk"@en ;
     rdfs:comment "A contiguous span of a document's canonical text, identified by the document checksum, normaliser version, chunker version and character offsets. Text is stored only for open-tier documents."@en ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 # -----------------------------------------------------------------------------------------------------
 # Provenance: files, activities and named graphs
@@ -232,55 +232,55 @@ kgl:SourceFile a owl:Class ;
     rdfs:subClassOf dcat:Distribution , prov:Entity ;
     rdfs:label "Source file"@en ;
     rdfs:comment "One retrieved upstream file (an API response page, an IATI XML file or a code list), or a file of this repository (the ontology and vocabularies), with its URL, licence, checksum and the time our copy was made."@en ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:NamedGraph a owl:Class ;
     rdfs:subClassOf prov:Entity ;
     rdfs:label "Named graph"@en ;
     rdfs:comment "A named graph of the store, described in the provenance graph. Every named graph except the provenance graph itself must be described there as an assertion, derived or schema graph (checked by kglab validate)."@en ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:AssertionGraph a owl:Class ;
     rdfs:subClassOf kgl:NamedGraph ;
     rdfs:label "Assertion graph"@en ;
     rdfs:comment "A named graph of triples derived from one source file by one ingest activity (the nanopublication pattern: the graph IRI is the subject of its provenance)."@en ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:DerivedGraph a owl:Class ;
     rdfs:subClassOf kgl:NamedGraph ;
     rdfs:label "Derived graph"@en ;
     rdfs:comment "A named graph computed from other graphs: materialised inferences, entity-resolution decisions or enrichment links."@en ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:SchemaGraph a owl:Class ;
     rdfs:subClassOf kgl:NamedGraph ;
     rdfs:label "Schema graph"@en ;
     rdfs:comment "A named graph holding the ontology or one of the lab's controlled vocabularies, loaded from a file of this repository and identified by the file's SHA-256."@en ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:IngestActivity a owl:Class ;
     rdfs:subClassOf prov:Activity ;
     rdfs:label "Ingest activity"@en ;
     rdfs:comment "One run of the ingestion pipeline that turned source files into RDF."@en ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:RuleActivity a owl:Class ;
     rdfs:subClassOf prov:Activity ;
     rdfs:label "Rule activity"@en ;
     rdfs:comment "One run of the materialisation rules, identified by the hash of the rule set."@en ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:EntityResolutionActivity a owl:Class ;
     rdfs:subClassOf prov:Activity ;
     rdfs:label "Entity-resolution activity"@en ;
     rdfs:comment "One run of entity resolution (deterministic crosswalk and probabilistic linkage)."@en ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:EnrichmentActivity a owl:Class ;
     rdfs:subClassOf prov:Activity ;
     rdfs:label "Enrichment activity"@en ;
     rdfs:comment "One frozen run of the semantic enrichment that links World Bank sectors and themes to OECD DAC purpose codes (decision D-014), identified by the hash of its links."@en ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 # -----------------------------------------------------------------------------------------------------
 # Shortcut layer (what LLM-written SPARQL queries)
@@ -290,127 +290,127 @@ kgl:locatedIn a owl:ObjectProperty ;
     rdfs:label "located in"@en ;
     rdfs:comment "A country or region in which the project takes place. Every in-scope project has at least one country."@en ;
     rdfs:domain kgl:Project ; rdfs:range dcterms:Location ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:inRegion a owl:ObjectProperty ;
     rdfs:label "in region"@en ;
     rdfs:comment "A region, in some regional scheme, that contains the country."@en ;
     rdfs:domain kgl:Country ; rdfs:range kgl:Region ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:hasStatus a owl:ObjectProperty ;
     rdfs:label "has status"@en ;
     rdfs:comment "The project's current status, in the harmonised status scheme (exactly one; enforced by SHACL)."@en ;
     rdfs:domain kgl:Project ; rdfs:range kgl:Status ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:sourceStatus a owl:ObjectProperty ;
     rdfs:label "source status"@en ;
     rdfs:comment "The status exactly as the source reported it, in the source's own scheme."@en ;
     rdfs:domain kgl:Project ; rdfs:range kgl:Status ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:hasSafeguardCategory a owl:ObjectProperty ;
     rdfs:label "has safeguard category"@en ;
     rdfs:comment "The project's environmental and social category or risk rating."@en ;
     rdfs:domain kgl:Project ; rdfs:range kgl:SafeguardOrRiskCategory ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:hasDocument a owl:ObjectProperty ;
     rdfs:label "has document"@en ;
     rdfs:comment "A document about the project."@en ;
     rdfs:domain kgl:Project ; rdfs:range kgl:Document ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:reportedBy a owl:ObjectProperty ;
     rdfs:label "reported by"@en ;
     rdfs:comment "The organisation that published the source record (the World Bank, or the IATI reporting organisation)."@en ;
     rdfs:domain kgl:Project ; rdfs:range kgl:Organisation ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:hasSector a owl:ObjectProperty ;
     rdfs:label "has sector"@en ;
     rdfs:comment "Shortcut: a sector the project is classified under. Materialised from kgl:Classification."@en ;
     rdfs:domain kgl:Project ; rdfs:range kgl:Sector ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:hasTheme a owl:ObjectProperty ;
     rdfs:label "has theme"@en ;
     rdfs:comment "Shortcut: a theme the project is classified under, or a policy marker it targets (significance other than 'not targeted'). Materialised from kgl:Classification."@en ;
     rdfs:domain kgl:Project ; rdfs:range kgl:Theme ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:financedBy a owl:ObjectProperty ;
     rdfs:label "financed by"@en ;
     rdfs:comment "Shortcut: an organisation in the lead-financier role on the project. Materialised from kgl:Participation through the resolved mention."@en ;
     rdfs:domain kgl:Project ; rdfs:range kgl:Organisation ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:coFinancedBy a owl:ObjectProperty ;
     rdfs:label "co-financed by"@en ;
     rdfs:comment "Shortcut: an organisation in the co-financier role on the project. Materialised from kgl:Participation through the resolved mention."@en ;
     rdfs:domain kgl:Project ; rdfs:range kgl:Organisation ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:implementedBy a owl:ObjectProperty ;
     rdfs:label "implemented by"@en ;
     rdfs:comment "Shortcut: an organisation in the implementing-agency role on the project. Materialised from kgl:Participation through the resolved mention."@en ;
     rdfs:domain kgl:Project ; rdfs:range kgl:Organisation ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:hasBorrower a owl:ObjectProperty ;
     rdfs:label "has borrower"@en ;
     rdfs:comment "Shortcut: an organisation in the borrower-or-recipient role on the project. Materialised from kgl:Participation through the resolved mention."@en ;
     rdfs:domain kgl:Project ; rdfs:range kgl:Organisation ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:accountableOrganisation a owl:ObjectProperty ;
     rdfs:label "accountable organisation"@en ;
     rdfs:comment "Shortcut: an organisation in the accountable role on the project (for example, a GCF accredited entity). Materialised from kgl:Participation through the resolved mention."@en ;
     rdfs:domain kgl:Project ; rdfs:range kgl:Organisation ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:correspondsTo a owl:ObjectProperty , owl:SymmetricProperty , owl:IrreflexiveProperty ;
     rdfs:label "corresponds to"@en ;
     rdfs:comment "Shortcut: the two project records describe the same operation, per an accepted kgl:ProjectMatch. Deliberately weaker than owl:sameAs: each record keeps its own, possibly conflicting, facts."@en ;
     rdfs:domain kgl:Project ; rdfs:range kgl:Project ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:approvalDate a owl:DatatypeProperty ;
     rdfs:label "approval date"@en ;
     rdfs:comment "Shortcut: board approval date (xsd:date), only when the source reports one. IATI records report start dates, not approval; there is no fallback."@en ;
     rdfs:domain kgl:Project ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:plannedStartDate a owl:DatatypeProperty ;
     rdfs:label "planned start date"@en ;
     rdfs:comment "Shortcut: planned start date (xsd:date)."@en ;
     rdfs:domain kgl:Project ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:actualStartDate a owl:DatatypeProperty ;
     rdfs:label "actual start date"@en ;
     rdfs:comment "Shortcut: actual start date (xsd:date)."@en ;
     rdfs:domain kgl:Project ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:plannedEndDate a owl:DatatypeProperty ;
     rdfs:label "planned end date"@en ;
     rdfs:comment "Shortcut: planned end date (xsd:date)."@en ;
     rdfs:domain kgl:Project ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:actualEndDate a owl:DatatypeProperty ;
     rdfs:label "actual end date"@en ;
     rdfs:comment "Shortcut: actual end date (xsd:date)."@en ;
     rdfs:domain kgl:Project ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:closingDate a owl:DatatypeProperty ;
     rdfs:label "closing date"@en ;
     rdfs:comment "Shortcut: the World Bank's financial closing date (xsd:date). It is planned while a project is active and actual once it has closed; kgl:hasStatus tells which."@en ;
     rdfs:domain kgl:Project ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 # -----------------------------------------------------------------------------------------------------
 # Qualified layer
@@ -420,150 +420,150 @@ kgl:hasParticipation a owl:ObjectProperty ;
     rdfs:label "has participation"@en ;
     rdfs:comment "Links a project to one organisation-in-a-role."@en ;
     rdfs:domain kgl:Project ; rdfs:range kgl:Participation ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:participationRole a owl:ObjectProperty ;
     rdfs:label "participation role"@en ;
     rdfs:comment "The role taken in a participation."@en ;
     rdfs:domain kgl:Participation ; rdfs:range kgl:OrganisationRole ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:orgMention a owl:ObjectProperty ;
     rdfs:label "organisation mention"@en ;
     rdfs:comment "The organisation as named in the source record."@en ;
     rdfs:domain kgl:Participation ; rdfs:range kgl:OrgMention ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:resolvedTo a owl:ObjectProperty ;
     rdfs:label "resolved to"@en ;
     rdfs:comment "The canonical organisation an accepted entity-resolution decision links the mention to."@en ;
     rdfs:domain kgl:OrgMention ; rdfs:range kgl:Organisation ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:mentionName a owl:DatatypeProperty ;
     rdfs:label "mention name"@en ;
     rdfs:comment "The organisation name exactly as written in the source."@en ;
     rdfs:domain kgl:OrgMention ; rdfs:range xsd:string ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:mentionRef a owl:DatatypeProperty ;
     rdfs:label "mention reference"@en ;
     rdfs:comment "The organisation identifier exactly as written in the source (for example, an IATI organisation ref). Not trusted as a key: sources reuse and mistype refs."@en ;
     rdfs:domain kgl:OrgMention ; rdfs:range xsd:string ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:matchProbability a owl:DatatypeProperty ;
     rdfs:label "match probability"@en ;
     rdfs:comment "The entity-resolution model's probability for a mention's resolution or a project match, in [0, 1]. 1.0 for deterministic crosswalk matches."@en ;
     rdfs:range xsd:decimal ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:matchMethod a owl:DatatypeProperty ;
     rdfs:label "match method"@en ;
     rdfs:comment "How a match was made, as a short identifier with version (for example 'iati-ref-crosswalk-1' or 'splink-1')."@en ;
     rdfs:range xsd:string ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:matchDecision a owl:ObjectProperty ;
     rdfs:label "match decision"@en ;
     rdfs:comment "The decision taken on a match."@en ;
     rdfs:domain kgl:ProjectMatch ; rdfs:range kgl:MatchDecision ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:matchedProject a owl:ObjectProperty ;
     rdfs:label "matched project"@en ;
     rdfs:comment "One of the two project records a project match is about."@en ;
     rdfs:domain kgl:ProjectMatch ; rdfs:range kgl:Project ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:hasClassification a owl:ObjectProperty ;
     rdfs:label "has classification"@en ;
     rdfs:comment "Links a project to a qualified sector or theme assignment."@en ;
     rdfs:domain kgl:Project ; rdfs:range kgl:Classification ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:classifiedAs a owl:ObjectProperty ;
     rdfs:label "classified as"@en ;
     rdfs:comment "The sector or theme concept of a classification."@en ;
     rdfs:domain kgl:Classification ; rdfs:range skos:Concept ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:sharePercent a owl:DatatypeProperty ;
     rdfs:label "share percent"@en ;
     rdfs:comment "The percentage (0 to 100) of the project attributed to the concept, as reported by the source."@en ;
     rdfs:domain kgl:Classification ; rdfs:range xsd:decimal ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:significance a owl:ObjectProperty ;
     rdfs:label "significance"@en ;
     rdfs:comment "For policy markers: how strongly the project targets the marker."@en ;
     rdfs:domain kgl:Classification ; rdfs:range kgl:PolicySignificance ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:hasFinancing a owl:ObjectProperty ;
     rdfs:label "has financing"@en ;
     rdfs:comment "Links a project to a net financial flow."@en ;
     rdfs:domain kgl:Project ; rdfs:range kgl:Financing ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:amount a owl:DatatypeProperty ;
     rdfs:label "amount"@en ;
     rdfs:comment "The non-negative net amount of the flow, in its kgl:currency, as reported (never converted)."@en ;
     rdfs:domain kgl:Financing ; rdfs:range xsd:decimal ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:currency a owl:ObjectProperty ;
     rdfs:label "currency"@en ;
     rdfs:comment "The currency of the amount."@en ;
     rdfs:domain kgl:Financing ; rdfs:range kgl:Currency ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:instrument a owl:ObjectProperty ;
     rdfs:label "instrument"@en ;
     rdfs:comment "The financing instrument, where reported."@en ;
     rdfs:domain kgl:Financing ; rdfs:range kgl:FinancingInstrument ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:flowType a owl:ObjectProperty ;
     rdfs:label "flow type"@en ;
     rdfs:comment "Commitment or disbursement."@en ;
     rdfs:domain kgl:Financing ; rdfs:range kgl:FlowType ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:provider a owl:ObjectProperty ;
     rdfs:label "provider"@en ;
     rdfs:comment "The organisation providing the funds, where reported."@en ;
     rdfs:domain kgl:Financing ; rdfs:range kgl:Organisation ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:valueDate a owl:DatatypeProperty ;
     rdfs:label "value date"@en ;
     rdfs:comment "The date (xsd:date) the amount refers to: the transaction date, or the approval date for a total commitment."@en ;
     rdfs:domain kgl:Financing ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:hasMilestone a owl:ObjectProperty ;
     rdfs:label "has milestone"@en ;
     rdfs:comment "Links a project to a dated lifecycle event."@en ;
     rdfs:domain kgl:Project ; rdfs:range kgl:Milestone ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:milestoneType a owl:ObjectProperty ;
     rdfs:label "milestone type"@en ;
     rdfs:comment "The kind of lifecycle event."@en ;
     rdfs:domain kgl:Milestone ; rdfs:range kgl:MilestoneType ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:milestoneDate a owl:DatatypeProperty ;
     rdfs:label "milestone date"@en ;
     rdfs:comment "The date (xsd:date) of the milestone."@en ;
     rdfs:domain kgl:Milestone ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:shortcutProperty a owl:AnnotationProperty ;
     rdfs:label "shortcut property"@en ;
     rdfs:comment "On a milestone type or an organisation role: the flat project property that the materialisation rules fill from milestones of that type or participations in that role. Keeps the qualified-to-shortcut mapping in data, so one rule serves every type."@en ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 # -----------------------------------------------------------------------------------------------------
 # Geography
@@ -573,13 +573,13 @@ kgl:iso3166Alpha2 a owl:DatatypeProperty ;
     rdfs:label "ISO 3166-1 alpha-2 code"@en ;
     rdfs:comment "Two-letter ISO 3166-1 code, upper case."@en ;
     rdfs:domain kgl:Country ; rdfs:range xsd:string ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:iso3166Alpha3 a owl:DatatypeProperty ;
     rdfs:label "ISO 3166-1 alpha-3 code"@en ;
     rdfs:comment "Three-letter ISO 3166-1 code, upper case."@en ;
     rdfs:domain kgl:Country ; rdfs:range xsd:string ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 # -----------------------------------------------------------------------------------------------------
 # Documents, chunks, licensing and files
@@ -590,90 +590,90 @@ kgl:documentType a owl:ObjectProperty ;
     rdfs:label "document type"@en ;
     rdfs:comment "The type of the document."@en ;
     rdfs:domain kgl:Document ; rdfs:range kgl:DocumentType ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:accessTier a owl:ObjectProperty ;
     rdfs:label "access tier"@en ;
     rdfs:comment "What the licence allows this lab to store and redistribute for the document."@en ;
     rdfs:domain kgl:Document ; rdfs:range kgl:AccessTier ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:visibility a owl:ObjectProperty ;
     rdfs:label "visibility"@en ;
     rdfs:comment "Simulated access-control label for the leakage experiment. Applies to projects, documents and chunks, so it declares no domain."@en ;
     rdfs:range kgl:Visibility ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:sha256 a owl:DatatypeProperty ;
     rdfs:label "SHA-256"@en ;
     rdfs:comment "Lower-case hex SHA-256 of the raw bytes as retrieved (or, for a schema graph, of the file it was loaded from). Used on documents, source files and schema graphs, so it declares no domain."@en ;
     rdfs:range xsd:string ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:partOfSourceProject a owl:ObjectProperty , owl:FunctionalProperty ;
     rdfs:subPropertyOf dcterms:isPartOf ;
     rdfs:label "part of source project"@en ;
     rdfs:comment "The project, as the source numbers it, that this record is one operation of (D-017)."@en ;
     rdfs:domain kgl:Project ; rdfs:range kgl:SourceProject ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:chunkOf a owl:ObjectProperty ;
     rdfs:subPropertyOf dcterms:isPartOf ;
     rdfs:label "chunk of"@en ;
     rdfs:comment "The document the chunk is a span of."@en ;
     rdfs:domain kgl:Chunk ; rdfs:range kgl:Document ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:charStart a owl:DatatypeProperty ;
     rdfs:label "character start"@en ;
     rdfs:comment "Inclusive, non-negative start offset, in Unicode code points, into the document's canonical text (NFC, LF line endings; normaliser version recorded). Comparable to oa:start of a Web Annotation TextPositionSelector."@en ;
     rdfs:domain kgl:Chunk ; rdfs:range xsd:integer ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:charEnd a owl:DatatypeProperty ;
     rdfs:label "character end"@en ;
     rdfs:comment "Exclusive end offset, in Unicode code points, into the canonical text."@en ;
     rdfs:domain kgl:Chunk ; rdfs:range xsd:integer ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:normaliserVersion a owl:DatatypeProperty ;
     rdfs:label "normaliser version"@en ;
     rdfs:comment "Version of the text normaliser that produced the canonical text the offsets refer to."@en ;
     rdfs:domain kgl:Chunk ; rdfs:range xsd:string ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:chunkerVersion a owl:DatatypeProperty ;
     rdfs:label "chunker version"@en ;
     rdfs:comment "Version of the chunker that produced the span."@en ;
     rdfs:domain kgl:Chunk ; rdfs:range xsd:string ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:textSha256 a owl:DatatypeProperty ;
     rdfs:label "text SHA-256"@en ;
     rdfs:comment "Lower-case hex SHA-256 of the chunk's canonical text (UTF-8). Lets anyone who rebuilds the corpus verify the chunk without the text being published."@en ;
     rdfs:domain kgl:Chunk ; rdfs:range xsd:string ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:section a owl:DatatypeProperty ;
     rdfs:label "section"@en ;
     rdfs:comment "The heading path of the section the chunk falls in."@en ;
     rdfs:domain kgl:Chunk ; rdfs:range xsd:string ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:page a owl:DatatypeProperty ;
     rdfs:label "page"@en ;
     rdfs:comment "The 1-based page number the chunk starts on, where the source has pages."@en ;
     rdfs:domain kgl:Chunk ; rdfs:range xsd:integer ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:chunkText a owl:DatatypeProperty ;
     rdfs:label "chunk text"@en ;
     rdfs:comment "The chunk's canonical text. Allowed only for chunks of open-tier documents (enforced by SHACL)."@en ;
     rdfs:domain kgl:Chunk ; rdfs:range xsd:string ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .
 
 kgl:rulesSha256 a owl:DatatypeProperty ;
     rdfs:label "rules SHA-256"@en ;
     rdfs:comment "SHA-256 over the materialisation rule set (file names and contents) used by a rule activity."@en ;
     rdfs:domain kgl:RuleActivity ; rdfs:range xsd:string ;
-    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+    rdfs:isDefinedBy <https://w3id.org/kg-grounding-lab/ont> .

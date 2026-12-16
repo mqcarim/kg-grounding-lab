@@ -233,7 +233,7 @@ def test_registry_records_cover_every_label() -> None:
     assert len({r.record_id for r in recs}) == len(recs)
 
 
-K = "https://mqcarim.github.io/kg-grounding-lab/"
+K = "https://w3id.org/kg-grounding-lab/"
 
 
 def _quads(

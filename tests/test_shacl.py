@@ -170,7 +170,7 @@ def test_result_fields_are_read_from_the_report(fixture_dataset: rdflib.Dataset)
     assert result.severity == "Violation"
     assert result.key == "Financing-project"
     assert result.focus == str(
-        rdflib.URIRef("https://mqcarim.github.io/kg-grounding-lab/id/node/wb-P000001-financing-1")
+        rdflib.URIRef("https://w3id.org/kg-grounding-lab/id/node/wb-P000001-financing-1")
     )
     assert result.path == f"^{KGL.hasFinancing}"
     assert result.component == "MinCountConstraintComponent"

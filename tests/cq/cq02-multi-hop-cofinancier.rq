@@ -1,8 +1,8 @@
 # CQ02 (category b, multi-hop): Which organisations co-finance a project in Eastern Africa while also being
 # the lender on another project in the same region?
 #@expect [["World Bank"]]
-PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
-PREFIX kgv: <https://mqcarim.github.io/kg-grounding-lab/vocab/>
+PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
 PREFIX dcterms: <http://purl.org/dc/terms/>
 SELECT DISTINCT ?name WHERE {

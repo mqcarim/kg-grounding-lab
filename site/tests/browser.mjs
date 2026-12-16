@@ -506,7 +506,7 @@ try {
   );
   check(report.construct.rows === 3 && report.construct.head.join() === "subject,predicate,object", `CONSTRUCT gave ${JSON.stringify(report.construct)}`);
   const amounts = await own(
-    "PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#> CONSTRUCT { ?f kgl:amount ?a } WHERE { ?f kgl:amount ?a } LIMIT 2",
+    "PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#> CONSTRUCT { ?f kgl:amount ?a } WHERE { ?f kgl:amount ?a } LIMIT 2",
     "(() => { const n = document.querySelectorAll('#table-wrap tbody tr').length; return n === 2 ? document.querySelectorAll('#table-wrap tbody td.num').length : null })()",
   );
   check(amounts === 2, `CONSTRUCT amounts set as numbers: ${amounts} of 2`);
@@ -518,7 +518,7 @@ try {
   );
   check(unbound === "—", `an unbound cell reads ${unbound}`);
   await own(
-    "PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#> SELECT ?project ?g WHERE { GRAPH ?g { ?project kgl:financedBy ?o } } LIMIT 2",
+    "PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#> SELECT ?project ?g WHERE { GRAPH ?g { ?project kgl:financedBy ?o } } LIMIT 2",
     "document.querySelector('#table-wrap tbody tr') && document.querySelector('.badge')",
   );
   await js("document.querySelector('#table-wrap tbody tr').click()");
@@ -648,6 +648,13 @@ try {
          return location.hash !== ${JSON.stringify(here)} && n && document.querySelector('.badge') ? decodeURIComponent(location.hash).slice(10) : null })()`,
       20000,
     );
+    // as w3id redirects an IRI (D-017): #describe= with the path relative to the base
+    await send("Page.navigate", { url: new URL("#describe=id/organisation/er/r-015a53c89378946c", url).href });
+    report.w3id = await until(
+      "(() => { const n = document.querySelectorAll('#table-wrap tbody tr').length; const t = document.getElementById('answer-title').textContent; return n && document.querySelector('.badge') && /Uzbekistan/.test(t) ? { title: t, rows: n } : null })()",
+      60000,
+    );
+    check(/National Electric Grid of Uzbekistan/.test(report.w3id.title) && report.w3id.rows > 1, `a w3id path described as ${JSON.stringify(report.w3id)}`);
     await send("Page.navigate", { url: new URL("id/no-such-thing/x", url).href.replace("/id/", "/nowhere/") });
     report.not_found = await until("document.body && /nothing at this address/i.test(document.body.innerText) && { links: document.querySelectorAll('nav a').length, theme: document.documentElement.dataset.theme }", 10000);
     check(report.not_found.links === 4, `the missing-page page has ${report.not_found.links} page links`);

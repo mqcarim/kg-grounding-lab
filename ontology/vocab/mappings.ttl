@@ -1,4 +1,4 @@
-@prefix kgv:     <https://mqcarim.github.io/kg-grounding-lab/vocab/> .
+@prefix kgv:     <https://w3id.org/kg-grounding-lab/vocab/> .
 @prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix owl:     <http://www.w3.org/2002/07/owl#> .
@@ -11,7 +11,7 @@
 # statistical reporting versus World Bank corporate theme coding), so they are interchangeable for retrieval
 # but not for statistics.
 
-<https://mqcarim.github.io/kg-grounding-lab/vocab/mappings>
+<https://w3id.org/kg-grounding-lab/vocab/mappings>
     a owl:Ontology ;
     dcterms:title "kg-grounding-lab cross-scheme concept mappings"@en ;
     owl:versionInfo "0.4.0" ;

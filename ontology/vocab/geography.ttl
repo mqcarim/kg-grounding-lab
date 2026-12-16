@@ -1,5 +1,5 @@
-@prefix kgl:     <https://mqcarim.github.io/kg-grounding-lab/ont#> .
-@prefix kgv:     <https://mqcarim.github.io/kg-grounding-lab/vocab/> .
+@prefix kgl:     <https://w3id.org/kg-grounding-lab/ont#> .
+@prefix kgv:     <https://w3id.org/kg-grounding-lab/vocab/> .
 @prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix owl:     <http://www.w3.org/2002/07/owl#> .
@@ -12,7 +12,7 @@
 # generated from the IATI Country code list by the ingestion pipeline.
 # Names: ISO 3166-1 English short names, with the World Bank's name as an alternative label where it differs.
 
-<https://mqcarim.github.io/kg-grounding-lab/vocab/geography>
+<https://w3id.org/kg-grounding-lab/vocab/geography>
     a owl:Ontology ;
     dcterms:title "kg-grounding-lab study geography"@en ;
     owl:versionInfo "0.4.0" ;

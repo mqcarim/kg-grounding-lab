@@ -224,6 +224,17 @@ MUTANTS = [
     Mutant(JS_TERMS, "c <= 0x1f || c === 0x7f", "c <= 0x1f", T_PARITY),
     Mutant(JS_TERMS, ".toString(16).toUpperCase()", ".toString(16)", T_PARITY),
     Mutant(JS_TERMS, "d === XSD_STRING ? quoted(b.value)", "false ? quoted(b.value)", T_PARITY),
+    Mutant(JS_TERMS, "return RELATIVE.test(path) ? BASE + path : null;", "return null;", T_PARITY),
+    Mutant(JS_TERMS, 'const path = value.replace(/^\\//, "");', "const path = value;", T_PARITY),
+    Mutant(
+        JS_TERMS, "const RELATIVE = /^(?:id|vocab)\\/", "const RELATIVE = /^(?:id|vocab|ont)?\\/?", T_PARITY
+    ),
+    Mutant(
+        SITE,
+        """encodeURIComponent("' + BASE + '" + m[2]""",
+        """encodeURIComponent("https://example.org/" + m[2]""",
+        T_SITE,
+    ),
     Mutant(JS_CANON, 'if (vars[i] === "graphs" && cell.k', 'if (vars[i] === "graph" && cell.k', T_PARITY),
     Mutant(JS_CANON, 'if (t && vars[i] === "graphs"', 'if (t && vars[i] === "graph"', T_PARITY),
     Mutant(JS_CANON, "return lines.sort(byCodePoint);", "return lines.sort();", T_PARITY),

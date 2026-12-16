@@ -1,8 +1,8 @@
 # Shortcut: kgl:hasTheme from classifications whose concept is a kgl:Theme, except policy markers reported
 # as "not targeted" (significance 0): reporting a marker as not targeted is a statement that the project
 # does not have the theme.
-PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
-PREFIX kgv: <https://mqcarim.github.io/kg-grounding-lab/vocab/>
+PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX dcterms: <http://purl.org/dc/terms/>

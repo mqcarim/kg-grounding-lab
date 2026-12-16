@@ -41,6 +41,8 @@ const calls = {
   queryForm: (text) => sparql.queryForm(text),
   refusal: (text) => sparql.refusal(text),
   quoted: (text) => terms.quoted(text),
+  describeTarget: (value) => terms.describeTarget(value),
+  base: () => terms.BASE,
   fromJson: (binding) => terms.fromJson(binding),
   // a stand-in for an engine term: the same fields, and toString giving the N-Triples form it was sent with
   fromTerm: (t) => terms.fromTerm(t && { ...t, datatype: t.datatype && { value: t.datatype }, toString: () => t.s }),

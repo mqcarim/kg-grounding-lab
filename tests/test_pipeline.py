@@ -77,7 +77,7 @@ def test_the_pipeline_builds_the_published_enrichment_links(tmp_path: Path) -> N
     assert result.report["enrichment_links"] == {"sector to dac5": 1}
     assert "1 enrichment links" in result.log[0]
     found = ox.Store(str(where.store_dir)).query(
-        "ASK { GRAPH ?g { <https://mqcarim.github.io/kg-grounding-lab/vocab/wb-sector-LT> "
+        "ASK { GRAPH ?g { <https://w3id.org/kg-grounding-lab/vocab/wb-sector-LT> "
         "<http://www.w3.org/2004/02/skos/core#closeMatch> ?dac } }"
     )
     assert bool(found)
@@ -96,8 +96,8 @@ def test_the_pipeline_builds_the_document_index_and_the_open_text(tmp_path: Path
     assert result.report["chunks"] == 2
     assert "; 3 documents, 2 chunks" in result.log[0]
     found = ox.Store(str(where.store_dir)).query(
-        "ASK { GRAPH ?g { ?p <https://mqcarim.github.io/kg-grounding-lab/ont#hasDocument> "
-        "<https://mqcarim.github.io/kg-grounding-lab/id/document/wds-1> } }"
+        "ASK { GRAPH ?g { ?p <https://w3id.org/kg-grounding-lab/ont#hasDocument> "
+        "<https://w3id.org/kg-grounding-lab/id/document/wds-1> } }"
     )
     assert bool(found)
 
@@ -116,8 +116,8 @@ def test_the_store_answers_through_inferred_shortcuts(
     store = serve.open_read_only(run[1].store_dir)
     body, media = serve.run_query(
         store,
-        "PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#> "
-        "PREFIX org: <https://mqcarim.github.io/kg-grounding-lab/id/organisation/> "
+        "PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#> "
+        "PREFIX org: <https://w3id.org/kg-grounding-lab/id/organisation/> "
         "PREFIX w3org: <http://www.w3.org/ns/org#> "
         # the line names IDA; "the World Bank" is IBRD and IDA together (D-017)
         "SELECT ?p WHERE { ?p kgl:financedBy/w3org:subOrganizationOf* org:world-bank }",
@@ -126,7 +126,7 @@ def test_the_store_answers_through_inferred_shortcuts(
     assert media == "text/csv"
     assert body.decode().splitlines() == [
         "p",
-        "https://mqcarim.github.io/kg-grounding-lab/id/project/wb-P000001",
+        "https://w3id.org/kg-grounding-lab/id/project/wb-P000001",
     ]
 
 
@@ -197,7 +197,7 @@ def test_get_query_returns_sparql_json(endpoint: str) -> None:
 
 
 def test_post_query_and_form_with_csv(endpoint: str) -> None:
-    query = "SELECT (COUNT(*) AS ?n) WHERE { ?p a <https://mqcarim.github.io/kg-grounding-lab/ont#Project> }"
+    query = "SELECT (COUNT(*) AS ?n) WHERE { ?p a <https://w3id.org/kg-grounding-lab/ont#Project> }"
     status, media, body = _get(
         f"{endpoint}/sparql",
         {"Content-Type": "application/sparql-query", "Accept": "text/csv"},

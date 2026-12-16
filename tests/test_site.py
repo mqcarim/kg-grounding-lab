@@ -24,7 +24,7 @@ from hypothesis import strategies as st
 
 from kglab import cli, ontology_page, paths, pipeline, serve, site
 
-BASE = "https://mqcarim.github.io/kg-grounding-lab/"
+BASE = "https://w3id.org/kg-grounding-lab/"
 RDF_TYPE = ox.NamedNode("http://www.w3.org/1999/02/22-rdf-syntax-ns#type")
 TITLE = ox.NamedNode("http://purl.org/dc/terms/title")
 PROV = ox.NamedNode(site.PROV_GRAPH)
@@ -70,7 +70,7 @@ def make_store() -> ox.Store:
 
 QUESTION = """# title: Which projects are there?
 # note: Every project, with the graph that states it.
-PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
+PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
 PREFIX dct: <http://purl.org/dc/terms/>
 SELECT ?project ?title ?g WHERE { GRAPH ?g { ?project a kgl:Project ; dct:title ?title } }
 """
@@ -665,7 +665,7 @@ def _describe(prefix: str, iri: str) -> str:
     return f"{prefix}#describe={quote(iri, safe=kept)}"
 
 
-IRI = "https://mqcarim.github.io/kg-grounding-lab/"
+IRI = "https://w3id.org/kg-grounding-lab/"
 
 
 @pytest.mark.parametrize(

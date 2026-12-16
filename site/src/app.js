@@ -2,11 +2,10 @@
 // lives in worker.js; this file only asks it questions and draws what comes back.
 import { digest, toCsv } from "./canon.js";
 import { FROM_NOTE, refusal, starOrder, undeclaredPrefixes, usesFrom, withKnownPrefixes } from "./sparql.js";
+import { BASE, IRI, describeTarget } from "./terms.js";
 
-const BASE = "https://mqcarim.github.io/kg-grounding-lab/";
 const PROV_GRAPH = `${BASE}id/graph/prov`;
 const MAX_ROWS = 500;
-const IRI = /^https?:\/\/[^\s<>"{}|\\^`]+$/; // what may be put between < and > in a query
 
 const PREFIXES = [
   ["kgl:", `${BASE}ont#`],
@@ -557,7 +556,7 @@ SELECT ?name WHERE { <${iri}> skos:prefLabel|dct:title|rdfs:label ?name } ORDER 
 }
 
 // The address says what to show: a question (#cofinanciers-east-africa), the box (#own) or a resource
-// (#describe=<IRI>). Links inside answers only change the address.
+// (#describe=<IRI>, or #describe=id/... as w3id redirects an IRI). Links inside answers only change the address.
 export function parseHash(raw) {
   let hash = "";
   try {
@@ -573,8 +572,8 @@ function route({ push = true } = {}) {
   const { id: hash, row, bad } = parseHash(location.hash);
 
   if (hash.startsWith("describe=")) {
-    const iri = hash.slice("describe=".length);
-    if (IRI.test(iri)) return describe(iri);
+    const iri = describeTarget(hash.slice("describe=".length));
+    if (iri !== null) return describe(iri);
   }
   // A query of the reader's own, carried in the address so it can be sent, bookmarked or reloaded.
   if (hash.startsWith("own=") && !bad) return choose("own", { push, text: hash.slice("own=".length) });

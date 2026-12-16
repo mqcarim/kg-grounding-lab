@@ -36,7 +36,7 @@ not the comparison.
 ## The explorer
 
 **[mqcarim.github.io/kg-grounding-lab](https://mqcarim.github.io/kg-grounding-lab/)**: the whole store, 206,740
-quads (the built graph, the 37,222 quads the rules infer, and the ontology) in a 2.3 MB download, loaded into your
+quads (the built graph, the 37,222 quads the rules infer, and the ontology) in a 2.2 MB download, loaded into your
 browser tab. A WebAssembly build of Oxigraph, the same engine the
 Python pipeline uses, answers SPARQL there, so no server answers your questions.
 
@@ -69,8 +69,9 @@ Python pipeline uses, answers SPARQL there, so no server answers your questions.
 - **Rows first, on any screen.** The stored answer shows while the engine loads. On a phone each row is a card
   with its column names, and the trace is a sheet that Back closes. The table is one tab stop with arrow keys
   inside it. The ontology and merges pages have a find box, and the chosen theme follows to every page.
-- **Every IRI of the graph resolves.** `/id/...` and `/vocab/...` open the explorer's description of that resource,
-  and `ont#Term` opens [the ontology page](https://mqcarim.github.io/kg-grounding-lab/ont/), with one anchor per
+- **Every IRI of the graph resolves.** The IRIs live under `https://w3id.org/kg-grounding-lab/`, which redirects
+  to this site ([D-017](docs/DECISIONS.md)): `/id/...` and `/vocab/...` open the explorer's description of that
+  resource, and `ont#Term` opens [the ontology page](https://mqcarim.github.io/kg-grounding-lab/ont/), with one anchor per
   class and property and its count in the graph.
 
 **The twelve competency questions on the full graph.** The twelve in [`tests/cq/`](tests/cq/) are written against
@@ -307,7 +308,7 @@ Requires [uv](https://docs.astral.sh/uv/); uv installs Python 3.12 and the locke
 uv sync --locked
 uv run pytest -n auto                           # ontology, SHACL cases, rules, builder, endpoint, normalisers
 uv run kglab all --offline                      # tables -> graph -> SHACL -> store (about 2 minutes)
-uv run kglab query "SELECT (COUNT(*) AS ?n) WHERE { ?p a <https://mqcarim.github.io/kg-grounding-lab/ont#Project> }"
+uv run kglab query "SELECT (COUNT(*) AS ?n) WHERE { ?p a <https://w3id.org/kg-grounding-lab/ont#Project> }"
 uv run kglab serve                              # read-only SPARQL endpoint at http://127.0.0.1:7878/sparql
 uv sync --locked --group er && uv run kglab er  # entity resolution: model, pairs and clusters (data/er/)
 ```
@@ -351,7 +352,7 @@ Every pull request and every push to `main` runs these in CI ([`.github/workflow
 | Graph | `kglab all --offline` on Ubuntu and Windows: the full graph passes SHACL, and its N-Quads hash and counts match the committed build report |
 | Ontology | OWL 2 DL profile and the ROBOT quality report |
 | Shape mutation | Every SHACL constraint, deleted, weakened or inverted, is caught by a test case |
-| Logic mutation | 484 hand-written mutants of the validator, materialiser, store, command line, fetcher, raw cache, normalisers, privacy filter, organisation registry, graph builder, pipeline, SPARQL endpoint, entity resolution, its evaluator, recall addendum draw and applied clusters, the enrichment (published links, baseline scores, spot-check draw and page), the document fetcher, corpus run, chunker and leak check, the explorer's build, its SPARQL guard, term writer and digest, and the distribution check are all caught |
+| Logic mutation | 488 hand-written mutants of the validator, materialiser, store, command line, fetcher, raw cache, normalisers, privacy filter, organisation registry, graph builder, pipeline, SPARQL endpoint, entity resolution, its evaluator, recall addendum draw and applied clusters, the enrichment (published links, baseline scores, spot-check draw and page), the document fetcher, corpus run, chunker and leak check, the explorer's build, its SPARQL guard, term writer and digest, and the distribution check are all caught |
 | Package | The wheel carries the ontology and validates without a checkout; the source distribution holds nothing private |
 | Explorer | `kglab site`, then headless Chrome on a desktop and a phone profile, then Firefox and WebKit (iPhone): every answer matches the build's digest, a trace shows source, licence and SHA-256, updates and `SERVICE` are refused, IRIs resolve, the console stays clean |
 | Secrets | gitleaks over the full history |

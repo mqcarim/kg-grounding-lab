@@ -64,7 +64,7 @@ from kglab.tables import CodeRow, Tables
 
 BUILD_DIR = paths.REPO / "data" / "build"
 RAW_MANIFEST = paths.REPO / "data" / "manifests" / "raw.jsonl"
-BUILDER_VERSION = "build-1"
+BUILDER_VERSION = "build-2"  # 0.5.0: IRIs under w3id.org, graph:er applies resolver version 2 (D-017)
 
 EN = "en"
 UNDETERMINED = "und"  # BCP 47: the language of a name as a source writes it is not recorded

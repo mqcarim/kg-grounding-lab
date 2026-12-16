@@ -1,8 +1,8 @@
 # CQ12 (category d, definitional): What does "corresponds to" mean in this graph, and which property is
 # materialised from a board-approval milestone? Answered from the ontology and vocabulary graphs alone.
 #@expect [["corresponds to", "approval date"]]
-PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
-PREFIX kgv: <https://mqcarim.github.io/kg-grounding-lab/vocab/>
+PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 SELECT ?term ?shortcut WHERE {
     kgl:correspondsTo rdfs:label ?term .

@@ -1,8 +1,8 @@
 # title: Who co-finances projects in East Africa?
 # note: Co-financier names exactly as each source writes them, so one organisation can appear under several names. The resolver's links to one organisation are in graph:er (D-017) and listed under Proposed merges; this question reads the names, not the links.
 # reads: graph:vocab-geography
-PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
-PREFIX kgv: <https://mqcarim.github.io/kg-grounding-lab/vocab/>
+PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
 PREFIX dct: <http://purl.org/dc/terms/>
 SELECT ?cofinancier ?country ?project ?title ?g WHERE {

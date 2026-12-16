@@ -1,14 +1,14 @@
 # title: Which World Bank projects in Uganda have a closing date in 2022 or later?
 # note: The closing date as the World Bank API reports it: the actual date for a closed project, the planned one for a project still active, so a date after today is a plan.
-PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
-PREFIX kgv: <https://mqcarim.github.io/kg-grounding-lab/vocab/>
+PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
 PREFIX dct: <http://purl.org/dc/terms/>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 SELECT ?project ?title ?closing ?g WHERE {
   GRAPH ?g {
     ?project kgl:locatedIn kgv:country-UGA ;
-             kgl:reportedBy <https://mqcarim.github.io/kg-grounding-lab/id/organisation/world-bank> ;
+             kgl:reportedBy <https://w3id.org/kg-grounding-lab/id/organisation/world-bank> ;
              kgl:hasMilestone ?ms .
     ?ms kgl:milestoneType kgv:milestone-closing ;
         kgl:milestoneDate ?closing .

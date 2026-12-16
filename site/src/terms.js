@@ -7,6 +7,20 @@
 // compares it with Oxigraph's toString() on generated strings and on every code point Oxigraph escapes.
 
 const XSD_STRING = "http://www.w3.org/2001/XMLSchema#string";
+
+// The base of every IRI the lab mints (kglab.namespaces.BASE, D-017). The website is on GitHub Pages; w3id
+// redirects an IRI's /id/... and /vocab/... to the explorer's #describe=<path>, the path relative to BASE.
+export const BASE = "https://w3id.org/kg-grounding-lab/";
+export const IRI = /^https?:\/\/[^\s<>"{}|\\^`]+$/; // what may be put between < and > in a query
+const RELATIVE = /^(?:id|vocab)\/[^\s<>"{}|\\^`]+$/; // a path under BASE, as w3id's redirect writes it
+
+// The IRI that #describe=<value> names: an absolute IRI as it is, or id/... or vocab/... resolved against BASE.
+// Anything else names nothing (null).
+export function describeTarget(value) {
+  if (IRI.test(value)) return value;
+  const path = value.replace(/^\//, "");
+  return RELATIVE.test(path) ? BASE + path : null;
+}
 const SHORT = new Map([
   [8, "\\b"],
   [9, "\\t"],

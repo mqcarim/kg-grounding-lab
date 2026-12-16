@@ -1,7 +1,7 @@
 @prefix org:     <http://www.w3.org/ns/org#> .
-@prefix kgl:     <https://mqcarim.github.io/kg-grounding-lab/ont#> .
-@prefix kgv:     <https://mqcarim.github.io/kg-grounding-lab/vocab/> .
-@prefix kgs:     <https://mqcarim.github.io/kg-grounding-lab/shapes#> .
+@prefix kgl:     <https://w3id.org/kg-grounding-lab/ont#> .
+@prefix kgv:     <https://w3id.org/kg-grounding-lab/vocab/> .
+@prefix kgs:     <https://w3id.org/kg-grounding-lab/shapes#> .
 @prefix sh:      <http://www.w3.org/ns/shacl#> .
 @prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
@@ -33,11 +33,11 @@
 kgs: a owl:Ontology ;
     dcterms:title "kg-grounding-lab SHACL shapes"@en ;
     owl:versionInfo "0.4.0" ;
-    owl:versionIRI <https://mqcarim.github.io/kg-grounding-lab/shapes/0.4.0> ;
-    owl:imports <https://mqcarim.github.io/kg-grounding-lab/ont> ;
+    owl:versionIRI <https://w3id.org/kg-grounding-lab/shapes/0.4.0> ;
+    owl:imports <https://w3id.org/kg-grounding-lab/ont> ;
     dcterms:license <https://www.apache.org/licenses/LICENSE-2.0> ;
-    sh:declare [ sh:prefix "kgl" ; sh:namespace "https://mqcarim.github.io/kg-grounding-lab/ont#"^^xsd:anyURI ] ,
-               [ sh:prefix "kgv" ; sh:namespace "https://mqcarim.github.io/kg-grounding-lab/vocab/"^^xsd:anyURI ] ,
+    sh:declare [ sh:prefix "kgl" ; sh:namespace "https://w3id.org/kg-grounding-lab/ont#"^^xsd:anyURI ] ,
+               [ sh:prefix "kgv" ; sh:namespace "https://w3id.org/kg-grounding-lab/vocab/"^^xsd:anyURI ] ,
                [ sh:prefix "skos" ; sh:namespace "http://www.w3.org/2004/02/skos/core#"^^xsd:anyURI ] .
 
 # ===================================================================================== 1. Domain shapes

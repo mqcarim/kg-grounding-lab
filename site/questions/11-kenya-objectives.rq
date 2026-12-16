@@ -1,7 +1,7 @@
 # title: What do Kenya's World Bank projects set out to do?
 # note: Each project's development objective in the World Bank's own words: the pdo field of the Projects API (CC BY 4.0), kept as an open document whose chunk carries the text (decision D-015). "documents" counts the project's appraisal, information, completion and review documents. Those are in the graph as metadata and a checksum only: their text is for local, non-commercial use and is never published.
-PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
-PREFIX kgv: <https://mqcarim.github.io/kg-grounding-lab/vocab/>
+PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
 PREFIX dct: <http://purl.org/dc/terms/>
 SELECT ?project ?title ?objective (COUNT(DISTINCT ?doc) AS ?documents)
        (IF(COUNT(?h) > 0, CONCAT(STR(?g), " ", GROUP_CONCAT(DISTINCT STR(?h); separator=" ")), STR(?g))

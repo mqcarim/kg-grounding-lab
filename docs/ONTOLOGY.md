@@ -18,7 +18,11 @@ The vocabulary files hold 64 concepts in 14 concept schemes. Concepts from sourc
 and themes, DAC purpose codes, IATI policy markers, currencies) are not written by hand: ingestion (Phase 2)
 will load them from the published code lists into their own graph. The fixture carries a small sample of them.
 
-**Namespaces.** Terms, concepts and shapes live under `https://mqcarim.github.io/kg-grounding-lab/`:
+**Namespaces.** Terms, concepts, shapes and instances live under `https://w3id.org/kg-grounding-lab/` (since
+0.5.0; before, under `https://mqcarim.github.io/kg-grounding-lab/`; D-017). w3id redirects `…/ont` to the
+Turtle file or [the ontology page](https://mqcarim.github.io/kg-grounding-lab/ont/), `…/ont/<version>` to that
+release's `ontology/kgl.ttl`, and `…/id/…` and `…/vocab/…` to the explorer's description of the resource. The
+base is one constant, `kglab.namespaces.BASE`:
 
 | Prefix | Namespace | Holds |
 |---|---|---|

@@ -1,8 +1,8 @@
 # CQ09 (category f, unanswerable): What is the disbursed amount of P000001? Not reported: the answer is empty,
 # and an empty result must be distinguishable from an error (the SPARQL arm's admissibility check).
 #@expect []
-PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
-PREFIX kgv: <https://mqcarim.github.io/kg-grounding-lab/vocab/>
+PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
 PREFIX dcterms: <http://purl.org/dc/terms/>
 SELECT ?amt WHERE {

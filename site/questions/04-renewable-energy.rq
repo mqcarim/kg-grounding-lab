@@ -1,8 +1,8 @@
 # title: Where are the renewable-energy projects?
 # note: Projects under any DAC renewable-energy code (category 232), in each of the 13 countries in scope; a project in several counts once in each. World Bank projects count through their sectors, which the enrichment links to DAC codes (decision D-014): Hydro to 23220, Wind to 23240, Solar and "Renewable energy" to category 232 as a whole.
 # reads: graph:codelist-iati--codelists--Sector.json graph:enrich graph:vocab-geography
-PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
-PREFIX kgv: <https://mqcarim.github.io/kg-grounding-lab/vocab/>
+PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
 PREFIX dct: <http://purl.org/dc/terms/>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>

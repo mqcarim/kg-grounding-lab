@@ -1,8 +1,8 @@
 # title: CQ03 · How much is committed in Kenya, by currency?
 # note: The lab's competency question 3: commitments in Kenya per currency, every institution added together, never summed across currencies; the trace lists the files behind each sum, and question II shows the split by institution. A project that also covers other countries counts at its whole amount on its own row, and one that two sources report counts once per source.
 # reads: graph:codelist-iati--codelists--Currency.json
-PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
-PREFIX kgv: <https://mqcarim.github.io/kg-grounding-lab/vocab/>
+PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
 SELECT ?where ?currency (SUM(?amount) AS ?committed) (COUNT(DISTINCT ?project) AS ?projects)
        (GROUP_CONCAT(DISTINCT STR(?g); separator=" ") AS ?graphs) WHERE {
@@ -16,7 +16,7 @@ SELECT ?where ?currency (SUM(?amount) AS ?committed) (COUNT(DISTINCT ?project) A
   {
     SELECT ?project (COUNT(DISTINCT ?country) AS ?countries) WHERE {
       ?project kgl:locatedIn ?country .
-      FILTER(STRSTARTS(STR(?country), "https://mqcarim.github.io/kg-grounding-lab/vocab/country-"))
+      FILTER(STRSTARTS(STR(?country), "https://w3id.org/kg-grounding-lab/vocab/country-"))
     }
     GROUP BY ?project
   }

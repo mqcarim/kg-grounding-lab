@@ -16,6 +16,18 @@ equal by a test, which also requires a CHANGELOG entry.
 
 Closing Phase 2 after two independent audits (data and method; engineering and longevity), both "not yet".
 
+### Breaking
+- **Every IRI moves to `https://w3id.org/kg-grounding-lab/` (D-017).** Terms (`…/ont#`), concepts
+  (`…/vocab/`), shapes (`…/shapes#`) and instances (`…/id/…`) leave `https://mqcarim.github.io/kg-grounding-lab/`;
+  a query, a stored IRI or a SPARQL prefix written for 0.4.0 matches nothing. The website stays on GitHub Pages:
+  w3id redirects `…/ont` to the Turtle file or the ontology page, `…/ont/<version>` to that release's
+  `ontology/kgl.ttl`, and `…/id/…` and `…/vocab/…` to the explorer, whose `#describe=` now also takes a path
+  relative to the base (`#describe=id/organisation/world-bank`). The base is one constant,
+  `kglab.namespaces.BASE`; a test fails if the ontology, rules, queries, fixture, explorer or code still mint
+  under the old base.
+- **`BUILDER_VERSION` is `build-2`** (was `build-1`): every IRI changed, and `graph:er` applies resolver
+  version 2.
+
 ### Added
 - **Resolved organisations in `graph:er` (D-017).** Resolver version 2's committed clusters are applied, read
   only: each of the 2,080 mentions no exact crosswalk resolves gets `kgl:resolvedTo` its cluster's organisation,

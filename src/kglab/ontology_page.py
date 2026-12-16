@@ -1,9 +1,10 @@
-"""The ontology as a page: what ``https://mqcarim.github.io/kg-grounding-lab/ont#Project`` opens.
+"""The ontology as a page: what ``https://w3id.org/kg-grounding-lab/ont#Project`` opens.
 
-The ontology's IRIs live under the explorer's address, so they resolve to this page, written by ``kglab site``
-into ``ont/index.html``: one section per class and property, its anchor the term's local name, with the
-label, the definition, the super-classes, domain and range as the ontology states them, and how many
-resources of each class the published graph holds. The Turtle file itself is published beside it.
+The ontology's IRIs live under w3id.org, which redirects them to this page on the explorer's website
+(D-017), written by ``kglab site`` into ``ont/index.html``: one section per class and property, its anchor the
+term's local name, with the label, the definition, the super-classes, domain and range as the ontology states
+them, and how many resources of each class the published graph holds. The Turtle file itself is published
+beside it.
 """
 
 from __future__ import annotations
@@ -13,7 +14,10 @@ from dataclasses import dataclass, field
 
 import pyoxigraph as ox
 
-ONT = "https://mqcarim.github.io/kg-grounding-lab/ont#"
+from kglab.namespaces import BASE, KGL
+from kglab.namespaces import ONTOLOGY_GRAPH as _ONTOLOGY_GRAPH
+
+ONT = str(KGL)
 # Scripts only from the site's own files (the theme, and the find box), never inline or from elsewhere.
 CSP = (
     "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none';"
@@ -59,8 +63,8 @@ def find_box(what: str, none: str) -> str:
     )
 
 
-ONTOLOGY_IRI = "https://mqcarim.github.io/kg-grounding-lab/ont"
-ONTOLOGY_GRAPH = "https://mqcarim.github.io/kg-grounding-lab/id/graph/ontology"
+ONTOLOGY_IRI = BASE + "ont"
+ONTOLOGY_GRAPH = str(_ONTOLOGY_GRAPH)
 OWL = "http://www.w3.org/2002/07/owl#"
 RDFS = "http://www.w3.org/2000/01/rdf-schema#"
 KINDS = (

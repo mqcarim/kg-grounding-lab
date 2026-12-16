@@ -38,7 +38,7 @@ from kglab import paths, pipeline, serve, site
 RAW = paths.REPO / "data" / "raw"
 MANIFEST = paths.REPO / "data" / "manifests" / "raw.jsonl"
 MANIFESTS = (MANIFEST, paths.REPO / "data" / "manifests" / "documents.jsonl")  # what every source graph cites
-BASE = "https://mqcarim.github.io/kg-grounding-lab/"
+BASE = "https://w3id.org/kg-grounding-lab/"
 PROJECT = BASE + "id/project/"
 DOCUMENT = BASE + "id/document/"
 IDENTIFIER = "http://purl.org/dc/terms/identifier"

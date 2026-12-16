@@ -22,7 +22,7 @@ import pytest
 from hypothesis import example, given
 from hypothesis import strategies as st
 
-from kglab import materialise, serve, site
+from kglab import materialise, namespaces, serve, site
 from kglab import store as store_mod
 from tests import test_serve
 from tests._paths import CQ_DIR, FIXTURE, REPO
@@ -72,6 +72,36 @@ def js() -> Iterator[Bridge]:
     bridge = Bridge()
     yield bridge
     bridge.close()
+
+
+# ------------------------------------------------------------------ where #describe= leads
+
+
+def test_the_page_mints_under_the_same_base_as_the_build(js: Bridge) -> None:
+    assert js("base") == namespaces.BASE == "https://w3id.org/kg-grounding-lab/"
+
+
+@pytest.mark.parametrize(
+    ("value", "iri"),
+    [
+        ("id/organisation/world-bank", f"{namespaces.BASE}id/organisation/world-bank"),  # as w3id redirects
+        ("/id/project/wb-P000001", f"{namespaces.BASE}id/project/wb-P000001"),
+        ("vocab/country-KEN", f"{namespaces.BASE}vocab/country-KEN"),
+        ("id/organisation/er/r-00ebfe3de7cbd69f", f"{namespaces.BASE}id/organisation/er/r-00ebfe3de7cbd69f"),
+        (f"{namespaces.BASE}id/project/wb-P1", f"{namespaces.BASE}id/project/wb-P1"),  # an IRI, as it is
+        ("http://example.org/x", "http://example.org/x"),
+        ("ont#Project", None),  # the ontology page, not the explorer, describes a term
+        ("id/", None),
+        ("nowhere/x", None),
+        ("id/a b", None),  # not an IRI once resolved
+        ("id/<x>", None),
+        ("", None),
+    ],
+)
+def test_a_describe_address_names_an_iri_or_a_path_under_the_base(
+    js: Bridge, value: str, iri: str | None
+) -> None:
+    assert js("describeTarget", value) == iri
 
 
 # ------------------------------------------------------------------ refusing SERVICE

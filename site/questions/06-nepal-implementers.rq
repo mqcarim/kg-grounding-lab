@@ -1,7 +1,7 @@
 # title: Who implements ADB projects in Nepal?
 # note: Implementing organisations as ADB names them, with how many projects each implements. Only projects in the lab's scope: see "Not complete" at the foot of the page.
-PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
-PREFIX kgv: <https://mqcarim.github.io/kg-grounding-lab/vocab/>
+PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
 PREFIX dct: <http://purl.org/dc/terms/>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
@@ -9,7 +9,7 @@ SELECT ?implementer (COUNT(DISTINCT ?project) AS ?projects)
        (GROUP_CONCAT(DISTINCT STR(?g); separator=" ") AS ?graphs) WHERE {
   GRAPH ?g {
     ?project kgl:locatedIn kgv:country-NPL ;
-             kgl:reportedBy <https://mqcarim.github.io/kg-grounding-lab/id/organisation/adb> ;
+             kgl:reportedBy <https://w3id.org/kg-grounding-lab/id/organisation/adb> ;
              kgl:hasParticipation ?part .
     ?part kgl:participationRole kgv:role-implementing ;
           kgl:orgMention ?m .

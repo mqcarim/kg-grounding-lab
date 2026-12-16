@@ -194,7 +194,7 @@ def test_the_page_shows_names_as_written_and_the_evidence(tmp_path: Path) -> Non
     assert "the same name once normalised" in page
     assert "The registry lists these labels as one organisation." in page
     world_bank = "../#describe=" + "%2F".join(
-        ["https%3A", "", "mqcarim.github.io", "kg-grounding-lab", "id", "organisation", "world-bank"]
+        ["https%3A", "", "w3id.org", "kg-grounding-lab", "id", "organisation", "world-bank"]
     )
     assert f'reaches <a href="{world_bank}">world-bank</a>' in page
     assert "Alone Agency" not in page

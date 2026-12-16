@@ -37,6 +37,8 @@ import pyoxigraph as ox
 
 from kglab import er_page, ontology_page, paths, serve
 from kglab.config import SCOPE_FILE, load_scope
+from kglab.namespaces import BASE, GRAPH, KGL
+from kglab.namespaces import PROV_GRAPH as _PROV_GRAPH
 from kglab.store import canonical_nquads
 
 SITE_DIR = paths.REPO / "site"
@@ -48,24 +50,23 @@ OUT_DIR = paths.REPO / "_site"
 GENERATOR = "kglab site"
 GRAPH_FILE = "graph.nq.gz"
 ANSWERS_FILE = "answers.json"
-PROV_GRAPH = "https://mqcarim.github.io/kg-grounding-lab/id/graph/prov"
-SOURCE_FILE = "https://mqcarim.github.io/kg-grounding-lab/ont#SourceFile"
+PROV_GRAPH = str(_PROV_GRAPH)
+SOURCE_FILE = str(KGL.SourceFile)
 GRAPHS_COLUMN = "graphs"
 
 _HEADER = re.compile(r"#\s*(title|note|reads):\s*(.*\S)\s*$")
-GRAPH_NS = "https://mqcarim.github.io/kg-grounding-lab/id/graph/"
+GRAPH_NS = str(GRAPH)
 _ID = re.compile(r"^(?:\d+-)?([a-z0-9]+(?:-[a-z0-9]+)*)$")
 
 
-# GitHub Pages answers every missing path with 404.html. For an IRI of this graph (/id/..., /vocab/...) the
-# page sends the reader to the explorer's description of that resource, so every IRI the graph mints resolves.
+# GitHub Pages answers every missing path with 404.html. For a path of the website that mirrors an IRI of the
+# graph (/id/..., /vocab/...), the page sends the reader to the explorer's description of the IRI under BASE.
+# The IRIs themselves live under w3id.org, which redirects /id/... and /vocab/... to #describe=<path> (D-017).
 # The script is the only inline script on the site, allowed by its hash and nothing else.
 ROUTER = (
     "(function () {"
     " var m = location.pathname.match(/^(.*?\\/)(id|vocab)\\/(.+)$/);"
-    ' if (m) location.replace(m[1] + "#describe=" + encodeURIComponent("'
-    + "https://mqcarim.github.io/kg-grounding-lab/"
-    + '" + m[2] + "/" + m[3]));'
+    ' if (m) location.replace(m[1] + "#describe=" + encodeURIComponent("' + BASE + '" + m[2] + "/" + m[3]));'
     " })();"
 )
 
@@ -344,7 +345,7 @@ def check_graph(kg: Path, report: dict[str, object], store: ox.Store) -> Checked
 PROV_QUERY = """PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX dcat: <http://www.w3.org/ns/dcat#>
 PREFIX dct: <http://purl.org/dc/terms/>
-PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
+PREFIX kgl: <KGL>
 SELECT ?g ?kind ?file ?url ?licence ?sha ?bytes ?when ?activity WHERE {
   VALUES ?g { %s }
   GRAPH <%s> {
@@ -356,7 +357,7 @@ SELECT ?g ?kind ?file ?url ?licence ?sha ?bytes ?when ?activity WHERE {
             dcat:byteSize ?bytes ; prov:generatedAtTime ?when .
     }
   }
-}"""
+}""".replace("<KGL>", f"<{KGL}>")
 
 
 def cell(term: Cell) -> dict[str, str] | None:
