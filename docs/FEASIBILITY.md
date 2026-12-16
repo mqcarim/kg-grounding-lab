@@ -88,7 +88,13 @@ for the six date shortcuts and the milestone body. A body that is not complete (
 mappings.
 
 **(e)** has no gold SPARQL yet. Its signature is the category, the document type, the frame kind and the slot
-types, and the frame kinds are a fixed list in `design.json`, committed before any (e) anchor is counted.
+types, and the frame kinds are a fixed list in `design.json`, committed before any (e) anchor is counted
+(D-025). The list has 25 pairs over 14 kinds, by stratum: `kglab.feasibility.frame_kinds` reads the stratum
+from the document's type and date and its project's `instrument_code`, and an (e) template's candidates query
+carries the stratum, so no signature pools strata the list treats differently. A (document, kind) anchor is a
+candidate only if the committed heading rule finds the kind's section in the local text. Two replacement rules
+apply in draw order and are counted in `TABLE.md`: "section not found" (the gold-writer finds no body that bears
+on the question) and "slice-answerable" (every gold fact is stated in the project's open text slice).
 
 Templates with one signature form one family; a pool that gives two templates one signature under two family
 names is refused. The normalisation is unit-tested before any template exists, because the family digest, and so
@@ -185,7 +191,8 @@ table is "reached with margin" at 12 or more test families, "reached, no margin"
 A category with more than 60% of its test instances from one source is flagged "source-dominated"; (e) is
 flagged "source-dominated (by construction)", never exempted. (e)'s status is "anchors eligible, gold pending":
 never "reached", never margin, and "not evidenced" for C4 and C5; the ladder runs again when its gold exists
-(D-024, Q6).
+(D-024, Q6). (e)'s eligibility rates are reported by stratum, and every (e) claim is over "documents with a
+detectable section of the kind" (D-025).
 
 The table also reports what F2 and F5 ask for besides: (d)'s test families on the DAC side and on the World Bank
 side (C3 is assessed only with 3 or more on each); (d1) through the ladder alone; (b) with and without the

@@ -88,6 +88,15 @@ equal by a test, which also requires a CHANGELOG entry.
 - **The build report counts named graphs** (`named_graphs`, 522), and a test holds it equal to the graph names in
   `kg.nq`. `tests/test_doc_numbers.py` now also checks the README's document, chunk and named-graph figures
   against the documents index and the build report (D-016 audit, Eng 4). One more logic mutant (601), killed.
+- **(e)'s frame kinds (D-025).** `kglab.feasibility.frame_kinds` holds the chair's list: 25 pairs over 14
+  kinds, by stratum, with strata read only from a document's type and date and its project's
+  `instrument_code`. Components and policy actions are not kinds, because the open text slice holds them.
+  `kglab feasibility` writes and checks `data/feasibility/v1/design.json`, whose hashes cover the patterns, the
+  heading rule, the stratum function and both inputs; CI fails if it changes. `scripts/frame_kind_census.py`
+  (local only) gives the section census on the final strata as a check, and the precision audit's draw and
+  verdict counts: 125 of 125 matched items were the kind's section; the bare "rationale" pattern failed 3 of 5
+  and was removed. The evidence, votes and ruling are in `docs/reviews/2026-12-16-feasibility-tool/`. 12 more
+  logic mutants (613), all killed.
 - **Five competency questions for D-017's conventions** (D-016 audit, data findings 6 and 9). CQ13 to CQ17 ask
   about resolved organisations, ADB source projects, lending windows, sums in one currency and multi-country
   records, and each states its convention in the question. The fixture now holds the data that tells each

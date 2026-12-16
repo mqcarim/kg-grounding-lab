@@ -26,6 +26,8 @@ from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Any
 
+from kglab.feasibility import draw
+
 INVESTMENT = frozenset({"IPF", "SIL", "TAL", "APL", "LIL", "FIL", "ERL"})
 DEVELOPMENT_POLICY = frozenset({"DPL", "PRC", "SAL"})
 ESF = "2018-10-01"  # the Environmental and Social Framework: a PID from this date has its E&S section
@@ -81,6 +83,14 @@ REPLACEMENT = {
     "slice-answerable": (
         "Every gold fact is stated in the project's open text slice (abstract, development objective, IATI"
         " descriptions). The instance is logged and replaced by the next one in draw order."
+    ),
+}
+
+# Patterns the precision audit removed (the ruling's step 3: more than 1 in 5 of its sampled hits failed).
+REMOVED_PATTERNS = {
+    "change-rationale": (
+        r"rationale\b",
+        "3 of 5 sampled hits were not a change's rationale (a new project's rationale, a table header)",
     ),
 }
 
@@ -190,7 +200,6 @@ PATTERNS: dict[str, tuple[tuple[str, tuple[str, ...] | None], ...]] = {
         (r"rationale for (?:the )?(?:restructuring|additional financing)", None),
         (r"project status and rationale", None),
         (r"background and rationale", None),
-        (r"rationale\b", None),
     ),
     "achievement": (
         (r"achievement of (?:the )?(?:project(?:/program)? |program )?(?:development )?objectives", None),
@@ -221,7 +230,6 @@ PATTERNS: dict[str, tuple[tuple[str, tuple[str, ...] | None], ...]] = {
 BARE = {
     "pid|implementation-arrangements": r"implementation$",
     "icr|sustainability-risk": r"sustainability\b",
-    "project-paper|change-rationale": r"rationale\b",
 }
 
 
@@ -334,6 +342,7 @@ def design(inputs: Mapping[str, Path]) -> dict[str, Any]:
         "decision": "D-025 (amends D-024 Q6); docs/reviews/2026-12-16-feasibility-tool/frame-kinds-ruling.md",
         "kinds": KINDS,
         "removed": REMOVED,
+        "removed_patterns": {k: {"pattern": p, "reason": r} for k, (p, r) in REMOVED_PATTERNS.items()},
         "no_value_rule": NO_VALUE_RULE,
         "replacement": REPLACEMENT,
         "instrument_groups": {
@@ -352,3 +361,12 @@ def design(inputs: Mapping[str, Path]) -> dict[str, Any]:
             **{name: hashlib.sha256(path.read_bytes()).hexdigest() for name, path in sorted(inputs.items())},
         },
     }
+
+
+DESIGN = "design.json"
+
+
+def design_text(inputs: Mapping[str, Path]) -> str:
+    """``design.json`` as committed: the seed and (e)'s frame kinds, so far (FEASIBILITY.md section 1)."""
+    payload = {"seed": draw.SEED, "e_frame_kinds": design(inputs)}
+    return json.dumps(payload, indent=2, ensure_ascii=False) + "\n"

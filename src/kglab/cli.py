@@ -639,9 +639,9 @@ def _gold_dataset(args: argparse.Namespace) -> int:
 
 
 def _feasibility(args: argparse.Namespace) -> int:
-    """D-022's feasibility census. So far: the dev-country draw, committed before any template exists."""
+    """D-022's feasibility census. So far: the dev-country draw and design.json, before any template."""
     from kglab import feasibility  # noqa: PLC0415 (only this command needs it)
-    from kglab.feasibility import countries  # noqa: PLC0415
+    from kglab.feasibility import countries, frame_kinds  # noqa: PLC0415
 
     try:
         tabs = tables.read_tables()
@@ -653,6 +653,13 @@ def _feasibility(args: argparse.Namespace) -> int:
         raise InputError(f"{exc}; the census key and the resolver's clusters must be committed") from exc
     target = feasibility.FEASIBILITY_DIR / countries.OUTPUT
     text = countries.text(result)
+    design_target = feasibility.FEASIBILITY_DIR / frame_kinds.DESIGN
+    design = frame_kinds.design_text(
+        {
+            "documents_index": paths.REPO / "data" / "documents" / "worldbank.jsonl",
+            "normalised_worldbank": paths.REPO / "data" / "normalised" / "worldbank.jsonl",
+        }
+    )
     for c in result["combinations"]:
         if not c["fails"]:
             print(f"qualifies  {c['countries']}  {c['wholly_inside']:4d} records  {c['sha256'][:16]}")
@@ -665,9 +672,17 @@ def _feasibility(args: argparse.Namespace) -> int:
     if args.check:
         same = target.is_file() and target.read_text(encoding="utf-8") == text
         print(summary if same else f"FAIL: the country draw differs from {target.name}")
-        return 0 if same else 1
+        frozen = design_target.is_file() and design_target.read_text(encoding="utf-8") == design
+        print(
+            f"(e) frame kinds: {design_target.name} unchanged"
+            if frozen
+            else f"FAIL: {design_target.name} differs: a change to (e)'s list, rules or inputs is a logged"
+            " deviation (D-025)"
+        )
+        return 0 if same and frozen else 1
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(text, encoding="utf-8", newline="\n")
+    design_target.write_text(design, encoding="utf-8", newline="\n")
     print(summary)
     return 0
 
@@ -970,7 +985,9 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915 - one block per 
     how5.add_argument("--write", action="store_true", help="build it and write its summary")
     how5.add_argument("--check", action="store_true", help="fail if it differs from the committed summary")
     gd.set_defaults(func=_gold_dataset)
-    fz = sub.add_parser("feasibility", help="the feasibility census: the dev-country draw so far (D-022)")
+    fz = sub.add_parser(
+        "feasibility", help="the feasibility census: the dev-country draw and design.json so far (D-022)"
+    )
     how6 = fz.add_mutually_exclusive_group(required=True)
     how6.add_argument("--write", action="store_true", help="draw and write data/feasibility/v1")
     how6.add_argument(

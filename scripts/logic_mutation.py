@@ -139,6 +139,8 @@ FZG = "src/kglab/feasibility/signature.py"
 FZT = "src/kglab/feasibility/templates.py"
 T_FZG = ("tests/test_feasibility_signature.py",)
 T_FZT = ("tests/test_feasibility_templates.py",)
+FZK = "src/kglab/feasibility/frame_kinds.py"
+T_FZK = ("tests/test_feasibility_frame_kinds.py",)
 T_GOLD = ("tests/test_gold_dataset.py",)
 DOCTOR = "src/kglab/doctor.py"
 T_DOCTOR = ("tests/test_doctor.py",)
@@ -1338,6 +1340,36 @@ MUTANTS = [
         "hit = sum(1 for c in mine if c.id in linked)",
         T_ENRICH,
     ),
+    # ------------------------------------------------------------------------- (e)'s frame kinds (D-025)
+    Mutant(
+        FZK,
+        'if instrument_code in DEVELOPMENT_POLICY:\n        return "development-policy"',
+        "if False:\n        pass",
+        T_FZK,
+    ),
+    Mutant(FZK, '(first is None or (date or "") >= first)', '(first is None or (date or "") > first)', T_FZK),
+    Mutant(FZK, '(first is None or (date or "") >= first)', "True", T_FZK),
+    Mutant(
+        FZK,
+        'if doc_type == "pid" and (date or "") >= ESF else name',
+        'if (date or "") >= ESF else name',
+        T_FZK,
+    ),
+    Mutant(
+        FZK,
+        "return [p for p, scope in PATTERNS[kind] if scope is None or doc_type in scope]",
+        "return [p for p, scope in PATTERNS[kind]]",
+        T_FZK,
+    ),
+    Mutant(FZK, r'pattern.replace(" ", r"\s*")', r'pattern.replace(" ", r"\s+")', T_FZK),
+    Mutant(FZK, r'if re.search(r":\s*\S", body):', "if False:", T_FZK),
+    Mutant(FZK, ' or body.endswith((".", ",", ";")):', ":", T_FZK),
+    Mutant(
+        FZK, "if len(words) <= 3 or (numbered and len(body) <= 70):", "if len(words) <= 3 or numbered:", T_FZK
+    ),
+    Mutant(FZK, "capitalised / len(content) >= 0.6", "capitalised / len(content) >= 0.3", T_FZK),
+    Mutant(FZK, "if not 0 < len(words) <= 12 or", "if not 0 < len(words) <= 20 or", T_FZK),
+    Mutant(CLI, "return 0 if same and frozen else 1", "return 0 if same else 1", T_FZK),
     # ---------------------------------------------------------------- a template's signature (F1, D-024 Q1)
     Mutant(FZG, 'return [CLASSES.get(str(p), f"<{p}>")]', 'return [f"<{p}>"]', T_FZG),
     Mutant(

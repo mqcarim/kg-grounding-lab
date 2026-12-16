@@ -1,0 +1,452 @@
+{
+  "seed": 20261216,
+  "e_frame_kinds": {
+    "decision": "D-025 (amends D-024 Q6); docs/reviews/2026-12-16-feasibility-tool/frame-kinds-ruling.md",
+    "kinds": {
+      "context-problem": "PID and PAD: the country and sector context and the problem the operation addresses. Program document: the country and macroeconomic context and the policy problem. Asked as what problem or why, never as a statistic.",
+      "implementation-arrangements": "How implementation is organised: the institutional set-up, coordination, flow of funds and monitoring arrangements. Never who implements.",
+      "appraisal-risks": "The named risks to the operation and their mitigations. Never a risk rating.",
+      "safeguards-design": "The environmental and social issues the operation raises and the measures it plans. Never the category or risk rating.",
+      "design-lessons": "The lessons of earlier operations that the design states it reflects.",
+      "change-description": "What a restructuring or an additional financing changes in the operation.",
+      "change-rationale": "Why the restructuring or additional financing is made.",
+      "achievement": "What the operation achieved against its objectives, and the evidence given. Never a rating.",
+      "implementation-factors": "The factors the completion report says affected implementation and outcome.",
+      "bank-performance": "What is said of the Bank's performance in preparing and supervising the operation. Never a rating.",
+      "me-quality": "How monitoring and evaluation was designed, implemented and used. Never a rating.",
+      "compliance": "Environmental, social and fiduciary compliance during implementation.",
+      "sustainability-risk": "The stated risks to the development outcome and their reasoning, in any vintage; a pre-2006 'Sustainability' section is the same kind. Never a rating.",
+      "completion-lessons": "The lessons the completion report or its review draws."
+    },
+    "removed": {
+      "components": "The open text slice holds it: 291 of the 362 World Bank abstracts describe components.",
+      "policy-actions": "The open text slice holds it: 28 to 53 of 58 development-policy abstracts give it."
+    },
+    "removed_patterns": {
+      "change-rationale": {
+        "pattern": "rationale\\b",
+        "reason": "3 of 5 sampled hits were not a change's rationale (a new project's rationale, a table header)"
+      }
+    },
+    "no_value_rule": "No (e) question and no gold fact may be a rating, grade or category; the environmental and social classification (EA category or ESF risk rating); or a value the graph holds for the project: an organisation in a role (implementing agency, borrower, financier), a date, an amount, a sector or theme, or the development objective. The question names the document type and the frame; correct facts from outside the section are not errors.",
+    "replacement": {
+      "section not found": "The gold-writer cannot find the section's body, or it does not bear on the question (a contents-list hit alone never yields gold). The anchor is logged and replaced by the next one in draw order.",
+      "slice-answerable": "Every gold fact is stated in the project's open text slice (abstract, development objective, IATI descriptions). The instance is logged and replaced by the next one in draw order."
+    },
+    "instrument_groups": {
+      "investment": [
+        "APL",
+        "ERL",
+        "FIL",
+        "IPF",
+        "LIL",
+        "SIL",
+        "TAL"
+      ],
+      "development-policy": [
+        "DPL",
+        "PRC",
+        "SAL"
+      ],
+      "none": "P4R, or no instrument_code"
+    },
+    "pairs": [
+      {
+        "doc_type": "pid",
+        "instrument_group": "investment",
+        "from_date": null,
+        "kind": "context-problem"
+      },
+      {
+        "doc_type": "pid",
+        "instrument_group": "investment",
+        "from_date": null,
+        "kind": "implementation-arrangements"
+      },
+      {
+        "doc_type": "pid",
+        "instrument_group": "investment",
+        "from_date": "2018-10-01",
+        "kind": "safeguards-design"
+      },
+      {
+        "doc_type": "pad",
+        "instrument_group": "investment",
+        "from_date": null,
+        "kind": "context-problem"
+      },
+      {
+        "doc_type": "pad",
+        "instrument_group": "investment",
+        "from_date": null,
+        "kind": "implementation-arrangements"
+      },
+      {
+        "doc_type": "pad",
+        "instrument_group": "investment",
+        "from_date": null,
+        "kind": "appraisal-risks"
+      },
+      {
+        "doc_type": "pad",
+        "instrument_group": "investment",
+        "from_date": null,
+        "kind": "safeguards-design"
+      },
+      {
+        "doc_type": "pad",
+        "instrument_group": "investment",
+        "from_date": null,
+        "kind": "design-lessons"
+      },
+      {
+        "doc_type": "program-document",
+        "instrument_group": "development-policy",
+        "from_date": null,
+        "kind": "context-problem"
+      },
+      {
+        "doc_type": "program-document",
+        "instrument_group": "development-policy",
+        "from_date": null,
+        "kind": "appraisal-risks"
+      },
+      {
+        "doc_type": "project-paper",
+        "instrument_group": "investment",
+        "from_date": null,
+        "kind": "change-description"
+      },
+      {
+        "doc_type": "project-paper",
+        "instrument_group": "investment",
+        "from_date": null,
+        "kind": "change-rationale"
+      },
+      {
+        "doc_type": "icr",
+        "instrument_group": "investment",
+        "from_date": null,
+        "kind": "achievement"
+      },
+      {
+        "doc_type": "icr",
+        "instrument_group": "investment",
+        "from_date": null,
+        "kind": "implementation-factors"
+      },
+      {
+        "doc_type": "icr",
+        "instrument_group": "investment",
+        "from_date": null,
+        "kind": "bank-performance"
+      },
+      {
+        "doc_type": "icr",
+        "instrument_group": "investment",
+        "from_date": null,
+        "kind": "me-quality"
+      },
+      {
+        "doc_type": "icr",
+        "instrument_group": "investment",
+        "from_date": null,
+        "kind": "compliance"
+      },
+      {
+        "doc_type": "icr",
+        "instrument_group": "investment",
+        "from_date": null,
+        "kind": "sustainability-risk"
+      },
+      {
+        "doc_type": "icr",
+        "instrument_group": "investment",
+        "from_date": null,
+        "kind": "completion-lessons"
+      },
+      {
+        "doc_type": "icr-review",
+        "instrument_group": "investment",
+        "from_date": null,
+        "kind": "achievement"
+      },
+      {
+        "doc_type": "icr-review",
+        "instrument_group": "investment",
+        "from_date": null,
+        "kind": "bank-performance"
+      },
+      {
+        "doc_type": "icr-review",
+        "instrument_group": "investment",
+        "from_date": null,
+        "kind": "me-quality"
+      },
+      {
+        "doc_type": "icr-review",
+        "instrument_group": "investment",
+        "from_date": null,
+        "kind": "compliance"
+      },
+      {
+        "doc_type": "icr-review",
+        "instrument_group": "investment",
+        "from_date": null,
+        "kind": "sustainability-risk"
+      },
+      {
+        "doc_type": "icr-review",
+        "instrument_group": "investment",
+        "from_date": null,
+        "kind": "completion-lessons"
+      }
+    ],
+    "patterns": {
+      "context-problem": [
+        {
+          "pattern": "sectoral and institutional context",
+          "scope": null
+        },
+        {
+          "pattern": "country and sector (?:issues|background)",
+          "scope": null
+        },
+        {
+          "pattern": "sector(?:al)? (?:issues|context|background)",
+          "scope": null
+        },
+        {
+          "pattern": "country context",
+          "scope": null
+        },
+        {
+          "pattern": "strategic context",
+          "scope": null
+        },
+        {
+          "pattern": "(?:country|program|project) context",
+          "scope": null
+        },
+        {
+          "pattern": "macroeconomic policy framework",
+          "scope": null
+        }
+      ],
+      "implementation-arrangements": [
+        {
+          "pattern": "(?:institutional and )?implementation(?: and institutional)? arrangements",
+          "scope": null
+        },
+        {
+          "pattern": "implementation$",
+          "scope": [
+            "pid"
+          ]
+        }
+      ],
+      "appraisal-risks": [
+        {
+          "pattern": "key risks",
+          "scope": null
+        },
+        {
+          "pattern": "critical risks",
+          "scope": null
+        },
+        {
+          "pattern": "(?:summary of )?risks? and (?:risk )?mitigation",
+          "scope": null
+        },
+        {
+          "pattern": "benefits and risks",
+          "scope": null
+        },
+        {
+          "pattern": "(?:major |main )?risks?$",
+          "scope": null
+        }
+      ],
+      "safeguards-design": [
+        {
+          "pattern": "safeguard policies",
+          "scope": null
+        },
+        {
+          "pattern": "safeguards?$",
+          "scope": null
+        },
+        {
+          "pattern": "environmental and social(?: \\(including safeguards\\))?$",
+          "scope": null
+        },
+        {
+          "pattern": "environmental, social and legal operational policies",
+          "scope": null
+        },
+        {
+          "pattern": "summary of screening of environmental",
+          "scope": null
+        },
+        {
+          "pattern": "summary of assessment of environmental and social",
+          "scope": null
+        },
+        {
+          "pattern": "initial environmental and social screening",
+          "scope": null
+        },
+        {
+          "pattern": "environmental and social standards",
+          "scope": null
+        },
+        {
+          "pattern": "environment(?:al)? aspects",
+          "scope": null
+        }
+      ],
+      "design-lessons": [
+        {
+          "pattern": "lessons learned",
+          "scope": null
+        },
+        {
+          "pattern": "lessons\\b",
+          "scope": null
+        }
+      ],
+      "change-description": [
+        {
+          "pattern": "description of (?:the )?proposed changes",
+          "scope": null
+        },
+        {
+          "pattern": "summary of project status and proposed changes",
+          "scope": null
+        },
+        {
+          "pattern": "proposed project restructuring",
+          "scope": null
+        },
+        {
+          "pattern": "detailed changes",
+          "scope": null
+        },
+        {
+          "pattern": "proposed changes",
+          "scope": null
+        },
+        {
+          "pattern": "description of (?:the )?additional financing",
+          "scope": null
+        },
+        {
+          "pattern": "summary of changes",
+          "scope": null
+        }
+      ],
+      "change-rationale": [
+        {
+          "pattern": "rationale for (?:the )?(?:restructuring|additional financing)",
+          "scope": null
+        },
+        {
+          "pattern": "project status and rationale",
+          "scope": null
+        },
+        {
+          "pattern": "background and rationale",
+          "scope": null
+        }
+      ],
+      "achievement": [
+        {
+          "pattern": "achievement of (?:the )?(?:project(?:/program)? |program )?(?:development )?objectives",
+          "scope": null
+        },
+        {
+          "pattern": "achievement of (?:the )?pdos?",
+          "scope": null
+        },
+        {
+          "pattern": "assessment of (?:the )?outcomes?\\b",
+          "scope": null
+        },
+        {
+          "pattern": "efficacy",
+          "scope": null
+        }
+      ],
+      "implementation-factors": [
+        {
+          "pattern": "key factors (?:that )?affect(?:ing|ed)? implementation",
+          "scope": null
+        }
+      ],
+      "bank-performance": [
+        {
+          "pattern": "(?:assessment of )?bank (?:and borrower )?performance",
+          "scope": null
+        },
+        {
+          "pattern": "bank performance",
+          "scope": null
+        }
+      ],
+      "me-quality": [
+        {
+          "pattern": "(?:quality of )?monitoring (?:and|&) evaluation",
+          "scope": null
+        },
+        {
+          "pattern": "m\\s?&\\s?e\\b",
+          "scope": null
+        }
+      ],
+      "compliance": [
+        {
+          "pattern": "safeguards?(?:,)? (?:and )?fiduciary compliance",
+          "scope": null
+        },
+        {
+          "pattern": "environmental(?:,)? social(?:,)? (?:and )?fiduciary compliance",
+          "scope": null
+        },
+        {
+          "pattern": "other issues",
+          "scope": null
+        },
+        {
+          "pattern": "fiduciary compliance",
+          "scope": null
+        }
+      ],
+      "sustainability-risk": [
+        {
+          "pattern": "(?:rationale for )?(?:assessment of )?risk to development outcomes?",
+          "scope": null
+        },
+        {
+          "pattern": "sustainability\\b",
+          "scope": [
+            "icr",
+            "icr-review"
+          ]
+        }
+      ],
+      "completion-lessons": [
+        {
+          "pattern": "lessons\\b",
+          "scope": null
+        }
+      ]
+    },
+    "sha256": {
+      "patterns": "70b4746a99d1e76b25f6d8b15553cee07b2c36ad49175a409981fc33efb8f9f0",
+      "heading_rule": "b701cd57b552addf1f924355322db378547e63b66d60bd3f3e6e85a60f5b0e1e",
+      "stratum_function": "49987e2b8ae2cd533520b7a84d46a6c8a4d67acb6d1dd20232b6cc278ae79fe2",
+      "documents_index": "0ed65805b5968db4faafbba0cf2e90daf741d526250e245471874a9ade61223e",
+      "normalised_worldbank": "194704699f8f9a04e43d5859ba4d08860ba586f7a8b2c92d85da29e43b00e213"
+    }
+  }
+}

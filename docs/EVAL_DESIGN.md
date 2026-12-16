@@ -70,6 +70,12 @@ provider's own pricing page, among models that:
     dataset that excludes `graph:er`, `graph:enrich` and `graph:inferred`; never over the pipeline's own
     output.
   - (e): spans drafted by a model that is not evaluated. The owner reviews 20, stratified.
+- **(e)'s scope (D-025).** (e) asks about 14 frame kinds of World Bank investment operations' PIDs, PADs,
+  project papers, ICRs and ICR Reviews, and of development policy program documents: 25 pairs of document type
+  and kind, by stratum, in `data/feasibility/v1/design.json`. Its claims are over "documents with a detectable
+  section of the kind": the section must be found by the committed heading rule and its body confirmed by the
+  gold-writer. No (e) question or gold fact may be a rating, a category or a value the graph holds for the
+  project.
   - (f): the answer is checked to be absent from every source (structured data and documents); the owner
     checks 30, stratified.
 
@@ -139,8 +145,10 @@ the tests uninformative.
   results are reported as "not assessed".
 - **PC2:** vector beats KG on (e). This is structural: (e) is answered from World Bank project documents, which
   the KG never holds. Its only narrative text is the open text slice (abstracts, development objectives and
-  IATI descriptions, D-015), and (e)'s frame kinds leave out what that slice holds, such as the development
-  objective (D-024).
+  IATI descriptions, D-015), and (e)'s frame kinds leave out what that slice holds (D-024, D-025): the
+  development objective, components and policy actions are not kinds; no question asks for a value the graph
+  holds; and an instance whose gold facts are all stated in the project's slice text is replaced. The KG arm's
+  (e) score is also reported for projects with and without an abstract.
 
 **Secondary** (directional, unadjusted, CIs only):
 - H-S1: on (e), hybrid minus vector has a CI lower bound above −0.15.
@@ -274,13 +282,14 @@ Separately, the verification packs of D-020 (entity resolution, enrichment, the 
 | 2026-12-16 | The dev countries drawn: Rwanda, Pakistan, Kazakhstan (an outcome of the rule, not a change to it) | D-023 |
 | 2026-12-16 | Section 9: the owner's burden is the D-020 packs, with an expiry | It said 250 ER pairs, which D-012 replaced |
 | 2026-12-16 | Section 1 gives the corpus as built; PC2's reason corrected; section 8 notes what the larger corpus changes | The D-016 data audit (finding 6): PC2 said the KG holds no narrative text, but it holds the open text slice (D-015); the corpus is 1,512 documents, not about 200 |
+| 2026-12-17 | Section 2 states (e)'s scope; PC2 names the removed kinds, the no-value rule and the slice check | D-025 |
 
 ### Open before `prereg-v1`
 
 Listed after the Phase 2 audit (finding 6); each closes with a commit, or with the owner's word where named:
-1. The feasibility census (D-022, D-024, [FEASIBILITY.md](FEASIBILITY.md)): (e)'s frame kinds, the template
-   pool and both gold implementations, the freeze (`feasibility-v1`), and the table with each category's
-   status.
+1. The feasibility census (D-022, D-024, [FEASIBILITY.md](FEASIBILITY.md)): the template pool and both gold
+   implementations, the freeze (`feasibility-v1`), and the table with each category's status. (e)'s frame
+   kinds are fixed (D-025).
 2. The packs (`packs-v1`, D-020) and the scenario in force at day 30. The owner sits the packs.
 3. The D-002 trigger, read from the census and pack A (D-022). The owner's line at the closing signature.
 4. Gold for tagged instances, from `gold-links`; the sealed test file.

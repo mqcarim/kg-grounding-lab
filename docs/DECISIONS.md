@@ -1345,6 +1345,9 @@ resolution's text governs. The tool's design is [docs/FEASIBILITY.md](FEASIBILIT
    - **(e):**
      - The signature of an (e) template is its category, document type, frame kind and slot types.
      - The frame kinds are a fixed list, committed in `design.json` before any (e) anchor is counted.
+       *Amended by D-025 (2026-12-17): the list is 25 pairs over 14 kinds, by stratum, with a per-document
+       section check, a no-value rule and a slice check; the census consulted on the way is a disclosed
+       deviation from this ruling's spirit.*
      - Its status is "anchors eligible, gold pending". It is never "reached", never counts as margin, and shows
        as "not evidenced" for C4 and C5.
      - It is flagged "source-dominated (by construction)", not exempted. The reviewer dissented: they would
@@ -1360,6 +1363,62 @@ resolution's text governs. The tool's design is [docs/FEASIBILITY.md](FEASIBILIT
 **What this changes in D-022.** F1's "sorted predicates", its pack B requirement for registry organisations,
 and its signature for (e). F2's strata counts (an erratum). F5's exemption for (e), which is now a flag. F7.13's
 inverted check, which gains the full-graph run.
+
+## D-025 (e)'s frame kinds. *Adopted 2026-12-17 by a council under the owner's delegation. It amends D-024 Q6 (marked there). `data/feasibility/v1/design.json` was committed before the tool counted any (e) anchor; a census of section headings over the whole corpus was consulted first and is disclosed below.*
+
+**Papers.** The evidence, both votes, the maintainer's checks after the votes and the chair's ruling are
+unedited in [docs/reviews/2026-12-16-feasibility-tool/](reviews/2026-12-16-feasibility-tool/) (the files whose
+names start with `frame-kinds` or `vote-frame-kinds`). Members: methodology (Opus 5.5) and sceptical reviewer
+(Sonnet 5.5); chair: Fable 5.2. All are Claude-family models, so their agreement is not independent evidence.
+The ruling's text governs.
+
+**What was decided.**
+1. *The list.* 25 pairs over 14 kinds, by document type and stratum, in `kglab.feasibility.frame_kinds` and
+   `design.json`. Strata come from committed fields only: `doc_type` and `date` from the documents index, and
+   the project's `instrument_code` (investment: IPF, SIL, TAL, APL, LIL, FIL, ERL; development policy: DPL,
+   PRC, SAL; P4R and no code are in no stratum). A pair is in when the World Bank's guidelines or its
+   published documents name the section for that type and instrument; no share and no minimum count decides
+   one. Development-policy ICRs and reviews are out, because both guideline texts cover investment operations
+   only; so is P4R, and PID safeguards before the ESF (1 October 2018).
+2. *Two kinds removed.* Components (PID, PAD) and policy actions (program documents), because the open text
+   slice holds them: 291 of the 362 World Bank abstracts describe components. PC2 stays true.
+3. *Per-document eligibility.* A (document, kind) anchor is a candidate only if the heading rule finds the
+   kind's section. The gold-writer must then find the section's body and confirm it bears on the question; if
+   not, the anchor is logged "section not found" and replaced by the next in draw order. An instance whose
+   gold facts are all stated in the project's slice text is logged "slice-answerable" and replaced the same
+   way.
+4. *The no-value rule.* No (e) question or gold fact may be a rating, grade or category, the environmental and
+   social classification, or a value the graph holds for the project (an organisation in a role, a date, an
+   amount, a sector or theme, the development objective).
+5. *The census.* `scripts/frame_kind_census.py` counted, over all 1,512 local documents and both splits, the
+   documents with each kind's section. It decided no pair. The patterns were tuned while the shares were on
+   screen, and the chair saw the shares. Its first version's output is `frame-kinds-census.json`, as
+   consulted; the census on the final strata is `frame-kinds-check.json`, a check only. No per-split or
+   per-country count was computed.
+
+**The precision audit** (the ruling's step 3), drawn by hash and committed before any item was read
+(`frame-kinds-audit-draw.json`; counts in `frame-kinds-audit.json`, verdicts only). Two Opus 5.5 readers
+judged each item against the kind's definition; the maintainer checked four.
+- All 125 matched items (5 per pair) were the kind's section somewhere among their hits. Many single hits are
+  a contents-list entry, a ratings-table row or an annex, so the gold-writer picks the hit that opens the
+  body.
+- Bare patterns: "Implementation" in PIDs 8 of 10 (one heading with no body, one naming only the implementing
+  ministry); "Sustainability" in ICRs 5 of 6 (one ratings row); "rationale" in project papers 2 of 5. The rule
+  removes a pattern that fails more than 1 in 5, once: `rationale\b` is removed; "Implementation", at exactly
+  1 in 5, stays.
+- Recall: of 30 misses, 20 have the section under a heading the rule does not read (no space after a number,
+  split or garbled lines, reworded headings) and 10 do not have it (four are truncated data sheets). Misses
+  only shrink the frame; they are not tuned away, and every (e) claim is worded as over "documents with a
+  detectable section of the kind".
+- One document typed as a PID is an interim financial report. It stays as indexed.
+
+**Counts.** By the committed fields there are 48 investment PIDs dated from 1 October 2018; the ruling's table
+says 46, which was not reproduced. Nothing sits near the date. The other counts match the ruling's.
+
+**What this changes.** D-024 Q6's list (marked there). EVAL_DESIGN section 2 states (e)'s scope and PC2 names
+the removed kinds, the no-value rule and the slice check; FEASIBILITY sections 3 and 8 follow. `kglab
+feasibility --check`, which CI runs, fails if `design.json` changes: its hashes cover the patterns, the
+heading rule, the stratum function and both input files, so any later edit is a logged deviation.
 
 ## Proposed for the owner's decision (Phase 3 pre-registration)
 
