@@ -132,6 +132,8 @@ ARCHIVE = "src/kglab/archive.py"
 T_ARCHIVE = ("tests/test_archive.py",)
 GOLD = "src/kglab/gold_dataset.py"
 FZC = "src/kglab/feasibility/countries.py"
+FZS = "src/kglab/feasibility/split.py"
+T_FZS = ("tests/test_feasibility_split.py",)
 T_FZC = ("tests/test_feasibility_countries.py",)
 T_GOLD = ("tests/test_gold_dataset.py",)
 DOCTOR = "src/kglab/doctor.py"
@@ -1259,6 +1261,48 @@ MUTANTS = [
     Mutant(FZC, "frozenset(r.project.countries) & study", "frozenset(r.project.countries)", T_FZC),
     Mutant(
         "src/kglab/feasibility/draw.py", 'f"{SEED}|{purpose}|{stable_id}"', 'f"{SEED}|{stable_id}"', T_FZC
+    ),
+    # ---------------------------------------------------------------- the split of an entity (D-022 F2)
+    Mutant(
+        FZS,
+        "    return DEV if named and named <= dev else TEST",
+        "    return DEV if named <= dev else TEST",
+        T_FZS,
+    ),
+    Mutant(
+        FZS,
+        "    return DEV if named and named <= dev else TEST",
+        "    return DEV if named & dev else TEST",
+        T_FZS,
+    ),
+    Mutant(
+        FZS, "    if seen == {DEV}:\n        return DEV", "    if DEV in seen:\n        return DEV", T_FZS
+    ),
+    Mutant(
+        FZS, "    if seen == {TEST}:\n        return TEST", "    if TEST in seen:\n        return TEST", T_FZS
+    ),
+    Mutant(FZS, "    if not seen:\n        return TEST", "    if not seen:\n        return DEV", T_FZS),
+    Mutant(
+        FZS, "int(head, 16) % CONCEPT_DEV_MODULUS == 0", "int(head, 16) % CONCEPT_DEV_MODULUS != 0", T_FZS
+    ),
+    Mutant(
+        FZS,
+        '    head = digest(CONCEPT_PURPOSE, f"{scheme}:{code}")[:8]',
+        "    head = digest(CONCEPT_PURPOSE, code)[:8]",
+        T_FZS,
+    ),
+    Mutant(FZS, "adb[adb_activities[r]] if r in adb_activities else", "", T_FZS),
+    Mutant(
+        FZS,
+        "        by_project.setdefault(project, set()).update(records[record])",
+        "        by_project[project] = set(records[record])",
+        T_FZS,
+    ),
+    Mutant(
+        FZS,
+        'if r.activity.source == "adb" and r.activity.parent_project',
+        "if r.activity.parent_project",
+        T_FZS,
     ),
     # ---------------------------------------------------------------- the open deposit (D-016 item 7)
     Mutant(ARCHIVE, 'rb"(?:\\r?\\n[ \\t]*)?<contact-info', 'rb"<contact-info', T_ARCHIVE),

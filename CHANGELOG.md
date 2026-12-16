@@ -38,6 +38,13 @@ equal by a test, which also requires a CHANGELOG entry.
   each with its Ollama digest, size and quantisation (`Q4_K_M`), read from the local server's model list
   without pulling or changing anything. EVAL_DESIGN section 1 links it.
 
+- **The split of each entity (D-022 F2).** `src/kglab/feasibility/split.py`: records, ADB source projects (an
+  activity follows its project), documents (unusable if their projects lie on both sides), organisations (dev,
+  test or both, by the records that mention them) and lone concepts (one in five dev, by digest). On the real
+  data: 299 dev and 1,105 test records, 94 and 294 ADB projects, 287 and 1,225 documents with none on both sides
+  (K's claim, asserted), 182 dev, 487 test and 21 spanning organisations. 10 more logic mutants (561), all
+  killed.
+
 ### Fixed
 - The deposit workflow named the deposit by a glob that matched both the tarball and its unpacked folder once
   unpacked, so its first run on 0.5.1 stopped after checking the tarball's SHA-256 (which passed). It now uses
