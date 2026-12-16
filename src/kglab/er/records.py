@@ -106,13 +106,20 @@ def record_id(source: str, name: str | None, ref: str | None, country: str) -> s
     return "r-" + hashlib.sha256(key.encode("utf-8")).hexdigest()[:16]
 
 
+# The builder's exact crosswalk methods (kglab.build). Only these settle a mention before resolution. A
+# mention resolved by applying clusters (graph:er, D-017) stays a record, or clusters would feed back.
+CROSSWALK_METHODS = ("iati-ref-crosswalk-1", "source-crosswalk-1")
+
 _MENTIONS = f"""
 PREFIX kgl: <{KGL}>
 PREFIX dcterms: <http://purl.org/dc/terms/>
 SELECT ?m ?p ?pub ?role ?name ?ref ?title (GROUP_CONCAT(DISTINCT ?a3; separator=" ") AS ?countries) WHERE {{
   ?p kgl:reportedBy ?pub ; kgl:hasParticipation ?x .
   ?x kgl:participationRole ?role ; kgl:orgMention ?m .
-  FILTER NOT EXISTS {{ ?m kgl:resolvedTo ?o }}
+  FILTER NOT EXISTS {{
+    ?m kgl:resolvedTo ?o ; kgl:matchMethod ?method .
+    FILTER(?method IN ({", ".join(f'"{m}"' for m in CROSSWALK_METHODS)}))
+  }}
   OPTIONAL {{ ?m kgl:mentionName ?name }}
   OPTIONAL {{ ?m kgl:mentionRef ?ref }}
   OPTIONAL {{ ?p dcterms:title ?title }}
@@ -162,9 +169,10 @@ def records_from_store(store: ox.Store) -> list[NameRecord]:
 
 
 def registry_records(registry: Registry) -> list[NameRecord]:
-    """One record per label of each registry organisation."""
+    """One record per label of each registry organisation the resolver knows (D-017: a lending window or a
+    group named only by exact rules adds none, so the frozen version 2 records do not change)."""
     out = []
-    for org in registry.organisations:
+    for org in (o for o in registry.organisations if o.entity_resolution):
         for label in dict.fromkeys((org.label, *org.alt_labels)):
             out.append(
                 NameRecord(

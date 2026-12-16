@@ -64,6 +64,7 @@ dcterms:Location a owl:Class .
 dcterms:type a owl:ObjectProperty .
 dcterms:isPartOf a owl:ObjectProperty .
 prov:wasDerivedFrom a owl:ObjectProperty .
+org:subOrganizationOf a owl:ObjectProperty .
 
 # -----------------------------------------------------------------------------------------------------
 # Projects and their qualified parts
@@ -94,6 +95,11 @@ kgl:Classification a owl:Class ;
 kgl:Milestone a owl:Class ;
     rdfs:label "Milestone"@en ;
     rdfs:comment "A dated lifecycle event of a project (board approval, planned or actual start, planned or actual end, closing)."@en ;
+    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+
+kgl:SourceProject a owl:Class ;
+    rdfs:label "Source project"@en ;
+    rdfs:comment "A project as its source numbers it, when the source reports it as several kgl:Project records: ADB publishes one IATI activity per loan, grant or technical-assistance operation of a project. Its dcterms:identifier is the source's project number. Counting source projects, not records, is the lab's convention for such a source (D-017)."@en ;
     rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
 
 kgl:ProjectMatch a owl:Class ;
@@ -602,6 +608,13 @@ kgl:sha256 a owl:DatatypeProperty ;
     rdfs:label "SHA-256"@en ;
     rdfs:comment "Lower-case hex SHA-256 of the raw bytes as retrieved (or, for a schema graph, of the file it was loaded from). Used on documents, source files and schema graphs, so it declares no domain."@en ;
     rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
+
+kgl:partOfSourceProject a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:subPropertyOf dcterms:isPartOf ;
+    rdfs:label "part of source project"@en ;
+    rdfs:comment "The project, as the source numbers it, that this record is one operation of (D-017)."@en ;
+    rdfs:domain kgl:Project ; rdfs:range kgl:SourceProject ;
     rdfs:isDefinedBy <https://mqcarim.github.io/kg-grounding-lab/ont> .
 
 kgl:chunkOf a owl:ObjectProperty ;

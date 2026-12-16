@@ -35,10 +35,32 @@ Closing Phase 2 after two independent audits (data and method; engineering and l
   labels would be the author's own is replaced with what D-012 and D-014 say. D-015's count of shared documents
   is corrected in place, marked.
 
+- `kglab all --normalise` before any fetch ends with one `error:` line and exit 2, not a traceback.
+- README and CITATION.cff: the build's figures and the package version are tied to `build-report.json` and
+  `pyproject.toml` by a test (CITATION.cff said 0.2.0).
+
+### Changed
+- **Lending windows and groups (D-017).** IBRD and IDA are organisations `org:subOrganizationOf` the World Bank,
+  and the African Development Bank and the African Development Fund of the new African Development Bank Group.
+  A World Bank financing line or an IATI reference that names a window resolves to the window; a query for
+  "the World Bank" follows `kgl:financedBy/org:subOrganizationOf*`. The windows and the group add no records
+  for entity resolution, so version 2's records, pairs and clusters are byte-identical.
+- **ADB projects (D-017).** Each ADB activity is `kgl:partOfSourceProject` of a `kgl:SourceProject` that carries
+  ADB's project number (557 activities, 388 projects), with SHACL shapes for both.
+- Entity resolution reads a mention as settled only when an exact crosswalk resolved it, so links written by
+  applying clusters can never feed back into the clusters.
+- `er.py` is now the package `kglab.er` (names, records, rules, model, cluster, sample); every output is
+  byte-identical and all 53 of its mutants are still killed.
+
 ### Added
 - CI: the graph job re-runs entity resolution and both evaluations on Linux and Windows and fails if
   `data/er` or `data/enrich` differ from what is committed.
-- 17 new logic mutants for the fetch guards and the CLI (all killed).
+- `docs/PROPERTIES.md`: each stated property of the lab tied to the tests that check it. `verify/` (a ledger
+  of a tool outside the repository, not reproducible from it) is removed (D-016).
+- Decisions D-016 (closing Phase 2: audits, council, approved resolution) and D-017 (graph conventions for
+  0.5.0), with the audit and council papers in `docs/reviews/2026-12-16-phase2-close/`.
+- 30 new logic mutants for the fetch guards, the CLI, the registry's windows and groups, the builder's ADB
+  projects and the resolver's guards (all killed).
 
 ## [0.4.0] - 2026-12-16
 

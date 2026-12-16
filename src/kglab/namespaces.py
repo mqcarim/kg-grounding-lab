@@ -17,6 +17,7 @@ KGV = Namespace(BASE + "vocab/")  # controlled-vocabulary concepts and schemes
 KGS = Namespace(BASE + "shapes#")  # SHACL shapes
 
 PROJECT = Namespace(ID + "project/")
+SOURCE_PROJECT = Namespace(ID + "source-project/")  # a source's own project number (ADB, D-017)
 ORGANISATION = Namespace(ID + "organisation/")
 MENTION = Namespace(ID + "mention/")
 NODE = Namespace(ID + "node/")  # qualified nodes: participations, financings, classifications, milestones
@@ -37,6 +38,7 @@ PREFIXES: dict[str, str] = {
     "kgl": str(KGL),
     "kgv": str(KGV),
     "project": str(PROJECT),
+    "sourceproject": str(SOURCE_PROJECT),
     "organisation": str(ORGANISATION),
     "mention": str(MENTION),
     "node": str(NODE),

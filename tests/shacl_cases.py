@@ -43,6 +43,7 @@ CHUNK_OPEN = "chunk:1a1b2c3d4e5f6a7b"
 WB_FILE = "srcfile:wb-fixture"
 WB_ASSERTION = "graph:src-wb-fixture"
 WORLD_BANK = "organisation:world-bank"
+SUB_ORGANIZATION_OF = "http://www.w3.org/ns/org#subOrganizationOf"
 MATCH_OK = "match:iati-46002-XX-0001--iati-XM-DAC-47000-FP000"
 MATCH_REJECTED = "match:wb-P000001--iati-46002-XX-0001"
 SOM = "kgv:country-SOM"
@@ -519,6 +520,41 @@ CASES: list[Case] = [
     ),
     # ---------------------------------------------------------------- Organisations, mentions, participations
     case("org-no-label", drop(WORLD_BANK, "skos:prefLabel"), "Organisation-prefLabel"),
+    case(
+        "org-part-of-a-non-organisation",
+        add(WORLD_BANK, f"<{SUB_ORGANIZATION_OF}>", "kgv:ea-A", ER_GRAPH),
+        "Organisation-subOrganizationOf",
+    ),
+    case(
+        "org-part-of-two-organisations",
+        seq(
+            add("organisation:ida", "rdf:type", "kgl:Organisation", ER_GRAPH),
+            add("organisation:ida", "skos:prefLabel", '"International Development Association"@en', ER_GRAPH),
+            add("organisation:ibrd", "rdf:type", "kgl:Organisation", ER_GRAPH),
+            add("organisation:ibrd", "skos:prefLabel", '"IBRD"@en', ER_GRAPH),
+            add("organisation:ida", f"<{SUB_ORGANIZATION_OF}>", WORLD_BANK, ER_GRAPH),
+            add("organisation:ida", f"<{SUB_ORGANIZATION_OF}>", "organisation:ibrd", ER_GRAPH),
+        ),
+        "Organisation-subOrganizationOf",
+    ),
+    case(
+        "project-part-of-a-non-source-project",
+        add(P1, "kgl:partOfSourceProject", "kgv:ea-A"),
+        "Project-partOfSourceProject",
+    ),
+    case(
+        "source-project-without-a-number",
+        add("sourceproject:adb-1", "rdf:type", "kgl:SourceProject"),
+        "SourceProject-identifier",
+    ),
+    case(
+        "source-project-with-a-number",
+        seq(
+            add("sourceproject:adb-1", "rdf:type", "kgl:SourceProject"),
+            add("sourceproject:adb-1", "dcterms:identifier", '"26522-023"'),
+            add(P1, "kgl:partOfSourceProject", "sourceproject:adb-1"),
+        ),
+    ),
     case(
         "org-two-english-labels",
         add(WORLD_BANK, "skos:prefLabel", '"The World Bank"@en', ER_GRAPH),

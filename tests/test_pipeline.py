@@ -117,7 +117,9 @@ def test_the_store_answers_through_inferred_shortcuts(
         store,
         "PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#> "
         "PREFIX org: <https://mqcarim.github.io/kg-grounding-lab/id/organisation/> "
-        "SELECT ?p WHERE { ?p kgl:financedBy org:world-bank }",
+        "PREFIX w3org: <http://www.w3.org/ns/org#> "
+        # the line names IDA; "the World Bank" is IBRD and IDA together (D-017)
+        "SELECT ?p WHERE { ?p kgl:financedBy/w3org:subOrganizationOf* org:world-bank }",
         "text/csv",
     )
     assert media == "text/csv"

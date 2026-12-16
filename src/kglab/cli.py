@@ -37,7 +37,7 @@ from kglab import (
 from kglab.config import load_scope
 from kglab.fetch import codelists, iati, worldbank
 from kglab.fetch import documents as wds
-from kglab.fetch.cache import CacheCorruptError, RawCache, UpstreamChangedError
+from kglab.fetch.cache import CacheCorruptError, MissingFromCacheError, RawCache, UpstreamChangedError
 from kglab.fetch.http import FetchBlockedError, FetchError, PoliteClient
 
 RAW_DIR = paths.REPO / "data" / "raw"
@@ -696,6 +696,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         result: int = args.func(args)
     except (InputError, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)
+        return 2
+    except MissingFromCacheError as exc:  # e.g. `kglab all --normalise` before any fetch
+        print(f"error: {exc}; run `kglab fetch` first", file=sys.stderr)
         return 2
     except (FetchError, CacheCorruptError, UpstreamChangedError) as exc:
         print(f"error: {type(exc).__name__}: {exc}", file=sys.stderr)

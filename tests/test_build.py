@@ -15,10 +15,21 @@ from xml.etree import ElementTree as ET
 import pytest
 import rdflib
 from rdflib import RDF, SKOS, Literal, URIRef
-from rdflib.namespace import DCAT, DCTERMS, OWL, PROV
+from rdflib.namespace import DCAT, DCTERMS, ORG, OWL, PROV
 
 from kglab import build, organisations, shacl
-from kglab.namespaces import ER_GRAPH, GRAPH, KGL, KGV, MENTION, NODE, ORGANISATION, PROJECT, PROV_GRAPH
+from kglab.namespaces import (
+    ER_GRAPH,
+    GRAPH,
+    KGL,
+    KGV,
+    MENTION,
+    NODE,
+    ORGANISATION,
+    PROJECT,
+    PROV_GRAPH,
+    SOURCE_PROJECT,
+)
 from kglab.normalise import iati
 from kglab.normalise import worldbank as wb
 from kglab.tables import CodeRow, IatiRow, Tables, WbRow
@@ -219,7 +230,8 @@ def test_world_bank_participations(built: tuple[rdflib.Dataset, build.BuildStats
     }  # "Borrower/Recipient" is a category of funding, not an organisation
     er = ds.graph(URIRef(str(ER_GRAPH)))
     resolved = {m: er.value(m, KGL.resolvedTo) for m in er.subjects(KGL.resolvedTo, None)}
-    assert resolved[MENTION["wb-P000001-1"]] == ORGANISATION["world-bank"]
+    assert resolved[MENTION["wb-P000001-1"]] == ORGANISATION["ida"]  # the window the line names (D-017)
+    assert er.value(ORGANISATION["ida"], ORG.subOrganizationOf) == ORGANISATION["world-bank"]
     assert er.value(MENTION["wb-P000001-1"], KGL.matchMethod) == Literal(build.SOURCE_METHOD)
     assert MENTION["wb-P000001-2"] not in resolved  # the co-financier waits for entity resolution
     assert stats.skipped["World Bank financing lines of a generic category"] == 1
@@ -371,6 +383,20 @@ def test_commitment_providers_stand_in_only_where_no_funder_is_named() -> None:
     ds, stats = build.build(tables(iati_rows=(IatiRow(AFDB, named),)), REG, MANIFEST)
     assert (KGV["role-cofinancier"], "XI-EIB") not in _roles(ds)  # the named funders win
     assert not stats.rules
+
+
+def test_an_activity_of_a_numbered_project_is_part_of_its_source_project(
+    built: tuple[rdflib.Dataset, build.BuildStats],
+) -> None:
+    """D-017: ADB publishes one activity per loan or grant; each is part of the project ADB numbers."""
+    assert graph(built[0], AFDB).value(A, KGL.partOfSourceProject) is None  # no project number, no group
+    one = dataclasses.replace(tables().iati[0].activity, parent_project="35242-013")
+    ds, _ = build.build(tables(iati_rows=(IatiRow(AFDB, one),)), REG, MANIFEST)
+    g = graph(ds, AFDB)
+    group = SOURCE_PROJECT["afdb-35242-013"]
+    assert g.value(A, KGL.partOfSourceProject) == group
+    assert set(g.objects(group, RDF.type)) == {KGL.SourceProject}
+    assert g.value(group, DCTERMS.identifier) == Literal("35242-013")
 
 
 def test_iati_flows_are_netted_and_a_negative_net_is_not_stored(

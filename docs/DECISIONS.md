@@ -776,6 +776,111 @@ of a document was caught (9 sequences). Over the whole corpus: 261 files against
 - "Latest" is by document date: for a project with additional financing, the latest Project Paper is the
   additional-financing paper, by design, since the original appraisal is a different type.
 
+## D-016 Closing Phase 2: audits, council, resolution. *Approved 2026-12-16 by the owner, in full.*
+
+The owner ruled that Phase 3 starts only when Phase 2 is shown excellent, and that open decisions go to a
+council, decided for "the most professional and most world-class outcome", with longevity weighed.
+
+- **Audits.** Two independent audits of commit `9ff623c` (data and method; engineering and longevity), both by
+  Fable 5.2, both "not yet, fixable". The data audit's blockers: the D-002 cross-source census was never run;
+  entity resolution is measured but not applied (6 organisations in the graph) and no link is hand-verified;
+  the headline recall interval is not a valid 95% interval. The engineering audit's: the raw inputs exist on
+  one machine; the leak-check hook was not installed; the fetcher cached error pages; documents contradicted
+  the code.
+- **Council.** Four members voted independently on twelve decisions (methodology, longevity, KG engineering,
+  a sceptical reviewer; Fable 5.2, Fable 5.2, Opus 5.5, Sonnet 5.5), and a chair (Fable 5.2) ruled on the
+  splits. All are Claude-family models: their agreement is not independent evidence. The papers are in
+  [docs/reviews/2026-12-16-phase2-close/](reviews/2026-12-16-phase2-close/).
+- **Approved resolution, in short** (the resolution file is the full text and governs):
+  1. *Gold links.* Gold answers for categories (a) to (d) read only an owner-verified link set (`gold-links`),
+     outside every arm's dataset; each gold item is tagged by what it depends on (`none`, `registry-exact`,
+     `er-verified`, `enrich-verified`). The owner verifies all 115 merge groups, the 15 known misses and the
+     mention sets of the anchor organisations, and the enrichment decisions on a frozen whitelist plus a random
+     40, with seeded decoys. This narrows D-012 and D-014 for gold use only; their labels stand.
+  2. *ER in the graph.* Resolver version 2, frozen as it is, is applied in `graph:er`, every link with its
+     method, version and probability (D-017).
+  3. *Census.* The D-002 census runs as written, under a protocol pushed before it runs (D-018); the threshold
+     of 40 is not amended; the owner decides on widening in writing.
+  4. *Recall.* The headline is narrowed now; an AI-labelled addendum to D-013 (at least 3,200 pairs of the
+     never-scored stratum and the 1,113 cannot-link pairs) is designed and pushed before any label (D-019),
+     and reported as post hoc. D-013's verdict stays as written.
+  5. *Conventions* for amounts, ADB projects, multi-country records and lending windows (D-017).
+  6. *Namespace.* The IRIs move to `https://w3id.org/kg-grounding-lab/` in release 0.5.0 (D-017).
+  7. *Archive.* Zenodo (software and dataset records), a GitHub release and a Software Heritage save; IATI
+     files deposited only with `contact-info` removed; an encrypted private backup of the local-use documents;
+     the chunk list (no text, no section names) published in the deposit.
+  8. *`verify/`* is removed, its properties tied to tests in `docs/PROPERTIES.md`.
+  9. *Refactoring.* CI gates on `data/er` and `data/enrich` first; then the er.py split, byte-identical; the
+     embedding model pinned by revision; typed pipeline state deferred.
+  10. *Python.* 3.12 is the reference interpreter; 3.13 is a trial, adopted only on identical hashes.
+  11. *The gate.* Twenty checkable criteria (resolution, section 5); declared by a fresh re-audit by a
+      different model, then the owner's signature.
+  12. *Licences.* CC BY 4.0 for the lab's labels, data products and ontology; code stays Apache-2.0.
+- **What the owner does last.** The owner asked the maintainer to do everything it can and to leave to the end
+  only what it cannot: the verification packs (items 1 and 3), the Zenodo login, naming the storage for the
+  backup, and the closing signature.
+
+## D-017 Graph conventions for release 0.5.0: namespace, resolved organisations, ADB projects, lending windows, counting. *Adopted 2026-12-16, under D-016 (council resolution D2, D5, D6).*
+
+These are fixed before any Phase 3 question is written, because every gold answer depends on them. Each is
+stated in the question text, or in one glossary given identically to every arm; a convention only the gold
+query knows would be a hidden advantage for the KG arm.
+
+**Namespace (D6).** Every IRI the lab mints moves from `https://mqcarim.github.io/kg-grounding-lab/` to
+`https://w3id.org/kg-grounding-lab/`, in one breaking release (0.5.0). The website stays on GitHub Pages; w3id
+redirects to it:
+
+| IRI | Redirects to |
+|---|---|
+| `…/ont` (terms `…/ont#Term`) | Turtle clients: the published `ont/kgl.ttl` (303); everyone else: the ontology page `ont/` (303) |
+| `…/ont/<version>` | that release's `ontology/kgl.ttl`, at the tag, through jsDelivr (served as `text/turtle`; 303) |
+| `…/id/…`, `…/vocab/…` | the explorer's description of the resource (302) |
+| anything else, and the root | the same path on the website (302) |
+
+The base IRI is one constant in the code (`kglab.namespaces`), so a later move is one line and a rebuild.
+
+**Resolved organisations (D2).** Resolver version 2 (D-013), frozen as it is, is applied in `graph:er`:
+- every mention that version 2 clusters gets `kgl:resolvedTo` its cluster's organisation, with
+  `kgl:matchMethod` and `kgl:matchProbability` from `data/er/pairs.jsonl`: the strongest pair that joins the
+  record to another member of its cluster; a record its cluster shares with no other gets method
+  `er-unmerged-2` and probability 1;
+- a cluster that reaches a registry record resolves to that registry organisation; any other cluster is a new
+  `kgl:Organisation`, `id/organisation/er/<record>`, named after its representative record (the member with
+  the most mentions, then the lowest record id), so the IRI does not change while that record stays in the
+  cluster; its `skos:prefLabel` is the representative's name and every other member's name is a
+  `skos:altLabel`;
+- the 15 known misses are not patched: a version 3 would need a new holdout (D-013);
+- the resolver itself reads only mentions that no exact crosswalk resolves, so applying its clusters does not
+  change its input (CI proves `data/er` unchanged).
+
+The arms see `graph:er`; the gold never reads it (D-016 item 1). Gold answer fields hold source identifiers or
+literals, never an IRI minted for a cluster.
+
+**ADB projects (D5 ii).** ADB publishes one IATI activity per loan, grant or technical-assistance operation of
+a project. Each ADB activity is now `kgl:partOfSourceProject` a `kgl:SourceProject` that carries the ADB project
+number as `dcterms:identifier` (557 activities, 388 projects). "ADB projects" counts source projects; a
+question across sources counts "records reported by" each source.
+
+**Lending windows (D5 iv).** One rule, at group level:
+- "World Bank" means IBRD and IDA together; "AfDB Group" means the African Development Bank and the African
+  Development Fund. IFC is not part of "World Bank".
+- IBRD and IDA are organisations `org:subOrganizationOf` the World Bank; the African Development Bank and the
+  African Development Fund are `org:subOrganizationOf` the African Development Bank Group.
+- A mention resolves to a window only by an exact rule that names it (an IATI reference, `44001` or `44002`,
+  or a World Bank financing line that names the window); a name merged by the resolver resolves to the group,
+  because version 2 is frozen and its registry records do not change. Queries at group level follow
+  `org:subOrganizationOf*`. No confirmatory gold answer depends on telling windows apart.
+
+**Amounts (D5 i).** Never converted (R7). A sum is taken within one currency and one measure (the World Bank's
+total commitment, or an IATI source's commitment transactions); the question names both. Comparisons across
+sources use counts.
+
+**Multi-country records (D5 iii).** A record counts in every country it names ("projects that include Kenya");
+a sum of amounts by country uses single-country records only, and the question says so. No regional total is
+built by adding country counts. This affects 31 records (30 GCF, 1 EBRD).
+
+**Licences.** The ontology, the lab's labels and its data products are CC BY 4.0; the code stays Apache-2.0.
+
 ## Proposed for the owner's decision (Phase 3 pre-registration)
 
 The figures below are the reviewer's original proposals. [EVAL_DESIGN.md](EVAL_DESIGN.md) develops them and

@@ -41,6 +41,9 @@ COPY = (
     "tools/labelling",
     "pyproject.toml",
     "CHANGELOG.md",
+    "README.md",
+    "CITATION.cff",
+    "data/build/build-report.json",
     "site/src",
     "site/questions",
     "site/vendor.json",
@@ -431,10 +434,14 @@ MUTANTS = [
     Mutant(BUILD, "        if c.iri in self.defined:\n            return False", "", T_BUILD),
     Mutant(
         BUILD,
-        'self.resolutions[self.mention(w, "lender", name, None)] = (reporter, SOURCE_METHOD)',
+        'self.resolutions[self.mention(w, "lender", name, None)] = (window, SOURCE_METHOD)',
         'self.mention(w, "lender", name, None)',
         T_BUILD,
     ),
+    Mutant(BUILD, "window = self.registry.window(name) or reporter", "window = reporter", T_BUILD),
+    Mutant(BUILD, "if o.part_of is not None:\n", "if False:\n", T_ORGS),
+    Mutant(BUILD, "if a.parent_project is not None:  # D-017", "if False:  # D-017", T_BUILD),
+    Mutant(BUILD, "w.g.add((group, RDF.type, KGL.SourceProject))", "pass", T_BUILD),
     Mutant(BUILD, "if row is None or row.parent is None:", "if row is None:", T_BUILD),
     Mutant(BUILD, "if not first:\n            return", "if False:\n            return", T_BUILD),
     Mutant(
@@ -445,7 +452,15 @@ MUTANTS = [
     ),
     Mutant(IATI, 'kind_el.get("code") != _COMMITMENT or provider is None', "provider is None", (T_WB,)),
     Mutant(ORGS, "if name in self.generic_names:", "if False:", T_ORGS),
-    Mutant(ORGS, "or name.startswith(self.own_prefixes)", "", T_ORGS),
+    Mutant(ORGS, "if name in w.names or name.startswith(w.prefixes):", "if name in w.names:", T_ORGS),
+    Mutant(
+        ORGS, "if name in w.names or name.startswith(w.prefixes):", "if name.startswith(w.prefixes):", T_ORGS
+    ),
+    Mutant(ORGS, "if self.window(name) is not None:", "if False:", T_ORGS),
+    Mutant(ORGS, "o.part_of not in known or o.part_of == o.id", "o.part_of not in known", T_ORGS),
+    Mutant(ORGS, "o.part_of not in known or o.part_of == o.id", "o.part_of == o.id", T_ORGS),
+    Mutant(ORGS, "        if w.organisation not in known:", "        if False:", T_ORGS),
+    Mutant(ORGS, 'entity_resolution=o.get("entity_resolution", True)', "entity_resolution=True", T_ORGS),
     Mutant(ORGS, "if source in o.reports:", "if True:", T_ORGS),
     # ---------------------------------------------------------------- the pipeline and the endpoint
     Mutant(PIPE, "if t.scope_sha256 != scope.sha256:", "if False:", T_PIPE),
@@ -581,6 +596,14 @@ MUTANTS = [
     ),
     Mutant(ER_MODEL, "if any(f <= 1 for f in subset):", "if False:", T_ER),
     Mutant(ER_RECORDS, '"abbrevs": abbrevs or None,', '"abbrevs": abbrevs,', T_ER),
+    Mutant(ER_RECORDS, "?m kgl:resolvedTo ?o ; kgl:matchMethod ?method .", "?m kgl:resolvedTo ?o .", T_ER),
+    Mutant(ER_RECORDS, "FILTER(?method IN (", "FILTER(?method NOT IN (", T_ER),
+    Mutant(
+        ER_RECORDS,
+        "for org in (o for o in registry.organisations if o.entity_resolution):",
+        "for org in registry.organisations:",
+        T_ER,
+    ),
     Mutant(
         ER_RECORDS,
         '"country_key": self.country if _specific(self.country) else None,',

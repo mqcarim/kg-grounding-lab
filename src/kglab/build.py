@@ -32,7 +32,7 @@ from urllib.parse import quote
 
 import rdflib
 from rdflib import RDF, SKOS, XSD, Literal, URIRef
-from rdflib.namespace import DCAT, DCTERMS, OWL, PROV
+from rdflib.namespace import DCAT, DCTERMS, ORG, OWL, PROV
 
 from kglab import chunks, enrich, paths
 from kglab.config import load_scope
@@ -52,6 +52,7 @@ from kglab.namespaces import (
     ORGANISATION,
     PROJECT,
     PROV_GRAPH,
+    SOURCE_PROJECT,
     SRCFILE,
 )
 from kglab.normalise import iati, worldbank
@@ -427,8 +428,9 @@ class _Builder:
         self.stats.skipped["World Bank financing lines of a generic category"] += sum(
             1 for f in p.financiers if kinds[f.name] == "generic"
         )
-        for name in sorted(n for n, k in kinds.items() if k == "own"):
-            self.resolutions[self.mention(w, "lender", name, None)] = (reporter, SOURCE_METHOD)
+        for name in sorted(n for n, k in kinds.items() if k == "own"):  # resolved to the window it names
+            window = self.registry.window(name) or reporter
+            self.resolutions[self.mention(w, "lender", name, None)] = (window, SOURCE_METHOD)
         for name in sorted(n for n, k in kinds.items() if k == "cofinancier"):
             self.mention(w, "cofinancier", name, None)
         if p.borrower is not None:
@@ -454,6 +456,11 @@ class _Builder:
         for m in a.policy_markers:
             w.classification(KGV[f"iati-policy-marker-{m.code}"], significance=m.significance)
         self._iati_participations(w, a, reporter.group)
+        if a.parent_project is not None:  # D-017: an ADB activity is one operation of an ADB project
+            group = SOURCE_PROJECT[f"{a.source}-{slug(a.parent_project)}"]
+            w.add(KGL.partOfSourceProject, group)
+            w.g.add((group, RDF.type, KGL.SourceProject))
+            w.g.add((group, DCTERMS.identifier, Literal(a.parent_project)))
         nets: dict[tuple[str, str], Decimal] = defaultdict(Decimal)
         for t in a.transactions:
             nets[(t.kind, t.currency)] += t.value
@@ -653,6 +660,8 @@ class _Builder:
             g.add((org, SKOS.prefLabel, Literal(o.label, lang=EN)))
             for alt in o.alt_labels:
                 g.add((org, SKOS.altLabel, Literal(alt, lang=EN)))
+            if o.part_of is not None:
+                g.add((org, ORG.subOrganizationOf, ORGANISATION[o.part_of]))
         for mention, (org_id, method) in sorted(self.resolutions.items()):
             g.add((mention, KGL.resolvedTo, ORGANISATION[org_id]))
             g.add((mention, KGL.matchProbability, Literal(ONE, datatype=XSD.decimal)))

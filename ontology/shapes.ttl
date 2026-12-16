@@ -1,3 +1,4 @@
+@prefix org:     <http://www.w3.org/ns/org#> .
 @prefix kgl:     <https://mqcarim.github.io/kg-grounding-lab/ont#> .
 @prefix kgv:     <https://mqcarim.github.io/kg-grounding-lab/vocab/> .
 @prefix kgs:     <https://mqcarim.github.io/kg-grounding-lab/shapes#> .
@@ -45,7 +46,7 @@ kgs:Domain-Project a sh:NodeShape ;
     sh:targetSubjectsOf kgl:locatedIn , kgl:hasStatus , kgl:sourceStatus , kgl:hasSafeguardCategory ,
         kgl:hasDocument , kgl:reportedBy , kgl:hasSector , kgl:hasTheme , kgl:financedBy , kgl:coFinancedBy ,
         kgl:implementedBy , kgl:hasBorrower , kgl:accountableOrganisation , kgl:correspondsTo ,
-        kgl:approvalDate , kgl:plannedStartDate , kgl:actualStartDate , kgl:plannedEndDate , kgl:actualEndDate ,
+        kgl:partOfSourceProject , kgl:approvalDate , kgl:plannedStartDate , kgl:actualStartDate , kgl:plannedEndDate , kgl:actualEndDate ,
         kgl:closingDate , kgl:hasParticipation , kgl:hasClassification , kgl:hasFinancing , kgl:hasMilestone ;
     sh:class kgl:Project ;
     sh:message "rdfs:domain: only a kgl:Project may use this property." .
@@ -129,8 +130,20 @@ kgs:ProjectShape a sh:NodeShape ;
         kgs:Project-document , kgs:Project-financing , kgs:Project-sector , kgs:Project-theme ,
         kgs:Project-participation , kgs:Project-classification , kgs:Project-milestone ,
         kgs:Project-correspondsTo , kgs:Project-financedBy , kgs:Project-coFinancedBy , kgs:Project-implementedBy ,
-        kgs:Project-hasBorrower , kgs:Project-accountableOrganisation , kgs:Project-visibility ;
+        kgs:Project-hasBorrower , kgs:Project-accountableOrganisation , kgs:Project-visibility ,
+        kgs:Project-partOfSourceProject ;
     sh:sparql kgs:Project-milestoneTypeUnique , kgs:Project-correspondsToSelf , kgs:Project-correspondsToBacked .
+
+kgs:Project-partOfSourceProject a sh:PropertyShape ; sh:path kgl:partOfSourceProject ;
+    sh:maxCount 1 ; sh:class kgl:SourceProject ;
+    sh:message "A project record is part of at most one source project, a kgl:SourceProject (D-017)." .
+
+kgs:SourceProjectShape a sh:NodeShape ;
+    sh:targetClass kgl:SourceProject ;
+    sh:property kgs:SourceProject-identifier .
+kgs:SourceProject-identifier a sh:PropertyShape ; sh:path dcterms:identifier ;
+    sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:minLength 1 ;
+    sh:message "A source project has exactly one non-empty project number (xsd:string)." .
 
 kgs:Project-identifier a sh:PropertyShape ; sh:path dcterms:identifier ;
     sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ; sh:minLength 1 ;
@@ -312,7 +325,10 @@ kgs:ProjectMatch-decision a sh:PropertyShape ; sh:path kgl:matchDecision ;
 
 kgs:OrganisationShape a sh:NodeShape ;
     sh:targetClass kgl:Organisation ;
-    sh:property kgs:Organisation-prefLabel .
+    sh:property kgs:Organisation-prefLabel , kgs:Organisation-subOrganizationOf .
+kgs:Organisation-subOrganizationOf a sh:PropertyShape ; sh:path org:subOrganizationOf ;
+    sh:maxCount 1 ; sh:class kgl:Organisation ;
+    sh:message "An organisation is part of at most one other kgl:Organisation (D-017: a window of its group)." .
 kgs:Organisation-prefLabel a sh:PropertyShape ; sh:path skos:prefLabel ;
     sh:minCount 1 ; sh:datatype rdf:langString ; sh:uniqueLang true ;
     sh:message "A canonical organisation has a language-tagged preferred label, at most one per language." .

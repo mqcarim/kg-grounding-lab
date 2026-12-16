@@ -26,14 +26,28 @@ class Organisation:
     iati_refs: tuple[str, ...]
     group: str
     reports: tuple[str, ...]  # the scope source ids this organisation publishes
+    part_of: str | None = None  # org:subOrganizationOf (D-017): a lending window within its group
+    entity_resolution: bool = True  # False: no registry records for the frozen resolver (D-017)
+
+
+@dataclass(frozen=True)
+class Window:
+    """A World Bank lending window as its financing lines name it."""
+
+    organisation: str
+    prefixes: tuple[str, ...]
+    names: frozenset[str]
 
 
 @dataclass(frozen=True)
 class Registry:
     organisations: tuple[Organisation, ...]
-    own_prefixes: tuple[str, ...]
-    own_names: frozenset[str]
+    windows: tuple[Window, ...]
     generic_names: frozenset[str]
+
+    @property
+    def own_names(self) -> frozenset[str]:
+        return frozenset(n for w in self.windows for n in w.names)
 
     def by_ref(self, ref: str | None) -> Organisation | None:
         """The organisation with this exact IATI reference, if any."""
@@ -49,9 +63,16 @@ class Registry:
         msg = f"no organisation reports source {source!r}"
         raise LookupError(msg)
 
+    def window(self, name: str) -> str | None:
+        """The organisation id of the Bank's own window a World Bank financing line names, if it names one."""
+        for w in self.windows:
+            if name in w.names or name.startswith(w.prefixes):
+                return w.organisation
+        return None
+
     def financier_kind(self, name: str) -> FinancierKind:
         """A World Bank financing line: the Bank's own window, a generic category, or a co-financier."""
-        if name in self.own_names or name.startswith(self.own_prefixes):
+        if self.window(name) is not None:
             return "own"
         if name in self.generic_names:
             return "generic"
@@ -69,6 +90,8 @@ def load_registry(path: Path = ORGANISATIONS_FILE) -> Registry:
             iati_refs=tuple(o.get("iati_refs", ())),
             group=o["group"],
             reports=tuple(o.get("reports", ())),
+            part_of=o.get("part_of"),
+            entity_resolution=o.get("entity_resolution", True),
         )
         for o in data["organisations"]
     )
@@ -80,10 +103,23 @@ def load_registry(path: Path = ORGANISATIONS_FILE) -> Registry:
         if dupes:
             msg = f"{path.name}: {kind} listed twice: {dupes}"
             raise ValueError(msg)
+    known = set(ids)
+    for o in orgs:
+        if o.part_of is not None and (o.part_of not in known or o.part_of == o.id):
+            msg = f"{path.name}: {o.id} is part of {o.part_of!r}, which is not another organisation"
+            raise ValueError(msg)
     fin = data["worldbank_financiers"]
     generic = frozenset(fin["generic_names"])
-    own = frozenset(fin["own_names"])
+    windows = tuple(
+        Window(org_id, tuple(w.get("prefixes", ())), frozenset(w.get("names", ())))
+        for org_id, w in sorted(fin["windows"].items())
+    )
+    for w in windows:
+        if w.organisation not in known:
+            msg = f"{path.name}: window {w.organisation!r} is not an organisation"
+            raise ValueError(msg)
+    own = frozenset(n for w in windows for n in w.names)
     if generic & own:
         msg = f"{path.name}: names both own and generic: {sorted(generic & own)}"
         raise ValueError(msg)
-    return Registry(orgs, tuple(fin["own_prefixes"]), own, generic)
+    return Registry(orgs, windows, generic)

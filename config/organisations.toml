@@ -6,6 +6,9 @@
 # Every other mention is left for probabilistic entity resolution, which is measured against a gold set.
 # `group` ties a reporting institution to its own funds: a funding organisation of the reporting group is the
 # lender of an activity; any other funding organisation is a co-financier.
+# `part_of` makes an organisation `org:subOrganizationOf` another (D-017: a lending window of its group).
+# `entity_resolution = false` keeps an organisation's labels out of the resolver's registry records: resolver
+# version 2 is frozen (D-013), so the windows and groups added in D-017 resolve only by the exact rules above.
 
 version = 1
 
@@ -13,9 +16,38 @@ version = 1
 id = "world-bank"
 label = "World Bank"
 alt_labels = ["International Bank for Reconstruction and Development", "International Development Association", "IBRD", "IDA"]
-iati_refs = ["44000", "XM-DAC-44000", "44001", "XM-DAC-44001", "44002", "XM-DAC-44002"]
+iati_refs = ["44000", "XM-DAC-44000"]
 group = "world-bank"
 reports = ["worldbank"]
+
+[[organisations]]
+id = "ibrd"
+label = "International Bank for Reconstruction and Development"
+alt_labels = ["IBRD"]
+iati_refs = ["44001", "XM-DAC-44001"]
+group = "world-bank"
+part_of = "world-bank"
+entity_resolution = false
+reports = []
+
+[[organisations]]
+id = "ida"
+label = "International Development Association"
+alt_labels = ["IDA"]
+iati_refs = ["44002", "XM-DAC-44002"]
+group = "world-bank"
+part_of = "world-bank"
+entity_resolution = false
+reports = []
+
+[[organisations]]
+id = "afdb-group"
+label = "African Development Bank Group"
+alt_labels = ["AfDB Group"]
+iati_refs = []
+group = "afdb"
+entity_resolution = false
+reports = []
 
 [[organisations]]
 id = "afdb"
@@ -23,6 +55,7 @@ label = "African Development Bank"
 alt_labels = ["AfDB"]
 iati_refs = ["46002", "XM-DAC-46002"]
 group = "afdb"
+part_of = "afdb-group"
 reports = ["afdb"]
 
 [[organisations]]
@@ -31,6 +64,7 @@ label = "African Development Fund"
 alt_labels = ["ADF"]
 iati_refs = ["46003", "XM-DAC-46003"]
 group = "afdb"
+part_of = "afdb-group"
 reports = []
 
 [[organisations]]
@@ -59,10 +93,6 @@ reports = ["gcf"]
 
 # World Bank financing-plan lines (`fincrname`), measured on the 515 in-scope projects (117 distinct names).
 [worldbank_financiers]
-# The Bank's own windows: the lender. A name matches if it equals one of `own_names` or starts with one of
-# `own_prefixes` (case-sensitive, as published: "Ida Credit", "Ida Grant For Debt Vulnerable", "Ibrd Guarantee").
-own_prefixes = ["Ida ", "Ibrd "]
-own_names = ["International Bank For Reconstruction And Development", "International Development Association-Gz"]
 # Categories of funding, not organisations: no mention is made for them.
 generic_names = [
     "Bilateral Agencies (Unidentified)",
@@ -89,3 +119,14 @@ generic_names = [
     "Sub-Borrower(S)",
     "Trust Funds",
 ]
+
+# The Bank's own windows: the lender, resolved to the window the line names (D-017). A name matches a window if
+# it equals one of its `names` or starts with one of its `prefixes` (case-sensitive, as published: "Ida Credit",
+# "Ida Grant For Debt Vulnerable", "Ibrd Guarantee").
+[worldbank_financiers.windows.ibrd]
+prefixes = ["Ibrd "]
+names = ["International Bank For Reconstruction And Development"]
+
+[worldbank_financiers.windows.ida]
+prefixes = ["Ida "]
+names = ["International Development Association-Gz"]

@@ -13,8 +13,9 @@ import httpx
 import pytest
 import rdflib
 
-from kglab import cli, paths, tables
+from kglab import cli, paths, pipeline, tables
 from kglab.config import load_scope
+from kglab.fetch.cache import RawCache
 from kglab.fetch.http import PoliteClient
 from tests._paths import FIXTURE
 
@@ -189,6 +190,20 @@ def test_normalise_without_a_cache_is_a_usage_error(
 ) -> None:
     assert cli.main(["normalise", "--out", str(empty_cache / "t")]) == 2
     assert "run `kglab fetch` first" in capsys.readouterr().err
+
+
+def test_rebuilding_from_a_cold_cache_is_a_usage_error_not_a_traceback(
+    empty_cache: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def run_all(*, renormalise_from: RawCache | None, **_k: object) -> None:
+        assert renormalise_from is not None
+        renormalise_from.get("worldbank/page-1.json")  # a cold cache: raises MissingFromCacheError
+
+    monkeypatch.setattr(pipeline, "run_all", run_all)
+    assert cli.main(["all", "--offline", "--normalise"]) == 2
+    err = capsys.readouterr().err.splitlines()
+    assert len(err) == 1
+    assert err[0].startswith("error: ") and err[0].endswith("run `kglab fetch` first")
 
 
 def test_normalise_reports_counts(

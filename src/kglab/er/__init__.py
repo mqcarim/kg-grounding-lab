@@ -65,6 +65,7 @@ from kglab.er.names import (
 from kglab.er.records import (
     ANY,
     CANONICAL_METHOD,
+    CROSSWALK_METHODS,
     DOMESTIC_ROLES,
     EXACT_METHOD,
     MULTI,
@@ -142,6 +143,7 @@ __all__ = [
     "CANONICAL_METHOD",
     "CLUSTER_THRESHOLD",
     "COUNTRY_NAMES",
+    "CROSSWALK_METHODS",
     "CURRENT",
     "DESIGN",
     "DOMESTIC_ROLES",

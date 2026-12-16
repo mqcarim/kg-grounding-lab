@@ -35,8 +35,8 @@ not the comparison.
 
 ## The explorer
 
-**[mqcarim.github.io/kg-grounding-lab](https://mqcarim.github.io/kg-grounding-lab/)**: the whole store, 194,206
-quads (the built graph, the 33,787 quads the rules infer, and the ontology) in a 2.1 MB download, loaded into your
+**[mqcarim.github.io/kg-grounding-lab](https://mqcarim.github.io/kg-grounding-lab/)**: the whole store, 195,592
+quads (the built graph, the 33,810 quads the rules infer, and the ontology) in a 2.1 MB download, loaded into your
 browser tab. A WebAssembly build of Oxigraph, the same engine the
 Python pipeline uses, answers SPARQL there, so no server answers your questions.
 
@@ -162,10 +162,10 @@ flowchart LR
     STORE --> Q
 ```
 
-From the committed tables, `kglab all --offline` builds **1,404 projects** (World Bank 515, ADB 557 activities,
-AfDB 158, EBRD 134, GCF 40) into 159,159 quads in 522 named graphs, with 0 SHACL violations and 0 warnings. Every
-graph is described in `graph:prov` with its source URL, licence and SHA-256, so any answer can be traced to the
-file it came from. The [build report](data/build/build-report.json) records the N-Quads hash and every value the
+From the committed tables, `kglab all --offline` builds **1,404 projects** (World Bank 515, ADB 557 activities
+of 388 projects, AfDB 158, EBRD 134, GCF 40) into 160,509 quads in 522 named graphs, with 0 SHACL violations and
+0 warnings. Every graph is described in `graph:prov` with its source URL, licence and SHA-256, so any answer
+can be traced to the file it came from. The [build report](data/build/build-report.json) records the N-Quads hash and every value the
 builder did not store; CI rebuilds the graph on Ubuntu and Windows and fails if anything differs.
 
 ## Entity resolution
@@ -343,7 +343,7 @@ Every pull request and every push to `main` runs these in CI ([`.github/workflow
 | Graph | `kglab all --offline` on Ubuntu and Windows: the full graph passes SHACL, and its N-Quads hash and counts match the committed build report |
 | Ontology | OWL 2 DL profile and the ROBOT quality report |
 | Shape mutation | Every SHACL constraint, deleted, weakened or inverted, is caught by a test case |
-| Logic mutation | 388 hand-written mutants of the validator, materialiser, store, command line, fetcher, raw cache, normalisers, privacy filter, organisation registry, graph builder, pipeline, SPARQL endpoint, entity resolution, its evaluator, the enrichment (published links, baseline scores, spot-check draw and page), the document fetcher, corpus run, chunker and leak check, the explorer's build, its SPARQL guard, term writer and digest, and the distribution check are all caught |
+| Logic mutation | 401 hand-written mutants of the validator, materialiser, store, command line, fetcher, raw cache, normalisers, privacy filter, organisation registry, graph builder, pipeline, SPARQL endpoint, entity resolution, its evaluator, the enrichment (published links, baseline scores, spot-check draw and page), the document fetcher, corpus run, chunker and leak check, the explorer's build, its SPARQL guard, term writer and digest, and the distribution check are all caught |
 | Package | The wheel carries the ontology and validates without a checkout; the source distribution holds nothing private |
 | Explorer | `kglab site`, then headless Chrome on a desktop and a phone profile, then Firefox and WebKit (iPhone): every answer matches the build's digest, a trace shows source, licence and SHA-256, updates and `SERVICE` are refused, IRIs resolve, the console stays clean |
 | Secrets | gitleaks over the full history |

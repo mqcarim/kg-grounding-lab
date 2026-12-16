@@ -14,7 +14,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from kglab import cli, er, organisations, pipeline, serve
+from kglab import build, cli, er, organisations, pipeline, serve
 
 # ------------------------------------------------------------------------------------------------ names
 
@@ -224,7 +224,9 @@ def test_registry_records_cover_every_label() -> None:
     reg = organisations.load_registry()
     recs = er.registry_records(reg)
     labels = {(r.organisation, r.name) for r in recs}
-    for org in reg.organisations:
+    assert {r.organisation for r in recs} == {o.id for o in reg.organisations if o.entity_resolution}
+    assert {"ibrd", "ida", "afdb-group"}.isdisjoint(r.organisation for r in recs)  # D-017: exact rules only
+    for org in (o for o in reg.organisations if o.entity_resolution):
         assert (org.id, org.label) in labels
         assert all((org.id, alt) in labels for alt in org.alt_labels)
     assert {r.country for r in recs} == {er.ANY}
@@ -300,7 +302,34 @@ def store() -> ox.Store:
             ox.NamedNode(K + "graph/er"),
         )
     )
+    s.add(
+        ox.Quad(
+            resolved,
+            ox.NamedNode(K + "ont#matchMethod"),
+            ox.Literal(build.IATI_REF_METHOD),
+            ox.NamedNode(K + "graph/er"),
+        )
+    )
     return s
+
+
+def test_the_crosswalk_methods_are_the_builders() -> None:
+    assert er.CROSSWALK_METHODS == (build.IATI_REF_METHOD, build.SOURCE_METHOD)
+
+
+def test_a_mention_resolved_by_applying_clusters_is_still_a_record(store: ox.Store) -> None:
+    """D-017: only an exact crosswalk settles a mention, so applied clusters never feed back."""
+    before = er.records_from_store(store)
+    m, er_graph = ox.NamedNode(K + "id/mention/a-2"), ox.NamedNode(K + "graph/er")
+    org = ox.NamedNode(K + "id/organisation/er/r-0000000000000000")
+    store.add(ox.Quad(m, ox.NamedNode(K + "ont#resolvedTo"), org, er_graph))
+    store.add(ox.Quad(m, ox.NamedNode(K + "ont#matchMethod"), ox.Literal("splink-2"), er_graph))
+    assert er.records_from_store(store) == before
+    store.add(ox.Quad(m, ox.NamedNode(K + "ont#matchMethod"), ox.Literal(build.SOURCE_METHOD), er_graph))
+    assert len(er.records_from_store(store)) == len(before)  # Kenya Power still has project b's mention
+    assert {
+        r.mentions for r in er.records_from_store(store) if r.name == "Kenya Power" and r.country == "KEN"
+    } == {1}
 
 
 def test_records_group_unresolved_mentions(store: ox.Store) -> None:
