@@ -1,0 +1,2967 @@
+{
+  "sheet": "batch-12-part-3",
+  "items": 50,
+  "answer_each_item_by_its_id": [
+    {
+      "n": 101,
+      "item": "c-2eb2f258ae47fae1",
+      "record_a": {
+        "source": "EBRD",
+        "project": "XI-IATI-EBRD-55329",
+        "operations": [
+          {
+            "identifier": "XI-IATI-EBRD-55329",
+            "title": "Dangara-Guliston Road",
+            "first commitment or start": "2025-03-11",
+            "end (actual, else planned)": "2042-10-10",
+            "status": "implementation",
+            "commitments": [
+              "38,000,000 EUR"
+            ]
+          }
+        ],
+        "countries": [
+          "Tajikistan"
+        ],
+        "sectors": [
+          "Road transport"
+        ],
+        "organisations": [
+          "European Bank for Reconstruction and Development (funding)",
+          "TAJIKISTAN SOVEREIGN (implementing)"
+        ],
+        "description": "The provision of a sovereign loan of up to € 38.0 million to the Republic of Tajikistan to co-finance the upgrade of a 49 km Dangara-Guliston road section jointly with the Asian Development Bank (ADB). Among other investment components, the upgrade will also include the construction of electric vehicles charging infrastructure (EVCI) along the road. ADB will co-finance and administer implementation of the Project. The project will improve Tajikistan's transit potential via Central Asia Regional Economic Cooperation (CAREC) and Trans Caspian Transport corridors stimulating better connectivity,…"
+      },
+      "record_b": {
+        "source": "Green Climate Fund",
+        "project": "XM-DAC-41317-FP253",
+        "operations": [
+          {
+            "identifier": "XM-DAC-41317-FP253",
+            "title": "Greening Financial Systems: Delivering Climate Finance for All",
+            "first commitment or start": "2024-10-24",
+            "end (actual, else planned)": "2038-11-12",
+            "status": "implementation",
+            "commitments": [
+              "669,000,000 USD"
+            ]
+          }
+        ],
+        "countries": [
+          "Armenia",
+          "Egypt",
+          "Georgia",
+          "Jordan",
+          "Kazakhstan",
+          "Kyrgyzstan",
+          "Moldova (the Republic of)",
+          "Mongolia",
+          "Morocco",
+          "North Macedonia",
+          "Serbia",
+          "Tajikistan",
+          "Uzbekistan"
+        ],
+        "sectors": [
+          "Biodiversity",
+          "Energy conservation and demand-side efficiency",
+          "Energy generation, renewable sources - multiple technologies",
+          "Multisector aid for basic social services",
+          "Transport policy and administrative management"
+        ],
+        "organisations": [
+          "European Bank for Reconstruction and Development (implementing)",
+          "Green Climate Fund (funding)"
+        ],
+        "description": "Greening Financial Systems: Delivering Climate Finance for All"
+      }
+    },
+    {
+      "n": 102,
+      "item": "c-9057bab7a85b72d9",
+      "record_a": {
+        "source": "African Development Bank",
+        "project": "46002-P-RW-FG0-001",
+        "operations": [
+          {
+            "identifier": "46002-P-RW-FG0-001",
+            "title": "Rwanda - (Loan to KivuWatt Limited) - Lake Kivu Integrated Methane Gas Extraction and Power Production Facility",
+            "first commitment or start": "2011-08-24",
+            "end (actual, else planned)": "2022-02-01",
+            "status": "finalisation",
+            "commitments": [
+              "18,184,860 XDR"
+            ]
+          }
+        ],
+        "countries": [
+          "Rwanda"
+        ],
+        "sectors": [
+          "Geothermal energy"
+        ],
+        "organisations": [
+          "African Development Bank (funding)",
+          "KivuWatt Ltd (implementing)"
+        ],
+        "description": "The KivuWatt Power Project is located in the Kibuye area of the District of Karongi, Western Province of Rwanda. It will use waters in Lake Kivu. The border between Rwanda and the Democratic Republic of the Congo bisects Lake Kivu. The KivuWatt project is located wholly within Rwandan territory. The project extracts methane from the waters of Lake Kivu and use the gas to generate electricity that will be sold to the Rwanda electricity utility, Rwanda Electricity Corporation (RECO). Phase 1 of the project, which will generate 25MW, is expected to start commercial operation in 2012. The methane…"
+      },
+      "record_b": {
+        "source": "World Bank",
+        "project": "P119941",
+        "title": "Rwanda - Support from Extractive Industries Technical Advisory Facility",
+        "countries": [
+          "Rwanda"
+        ],
+        "approved": "2009-11-30",
+        "closing": "2012-05-30",
+        "status": "Closed",
+        "World Bank commitment": "0 USD",
+        "sectors": [
+          "Oil and Gas"
+        ],
+        "financing plan": [
+          "Extractive Industries Technical Advisory Facility"
+        ],
+        "borrower": null,
+        "implementing agency": null,
+        "description": "The objective of the Project is to support the Recipient in the preparation, negotiation, and finalization of the SHEL with Vangold."
+      }
+    },
+    {
+      "n": 103,
+      "item": "c-1d4693c16ee12f0a",
+      "record_a": {
+        "source": "African Development Bank",
+        "project": "46002-P-ET-E00-016",
+        "operations": [
+          {
+            "identifier": "46002-P-ET-E00-016",
+            "title": "Ethiopia - Borana Resilient Water Development for Improved Livelihoods Program (PHASE 1)",
+            "first commitment or start": "2022-12-06",
+            "end (actual, else planned)": "2029-12-31",
+            "status": "implementation",
+            "commitments": [
+              "10,720,000 XDR"
+            ]
+          }
+        ],
+        "countries": [
+          "Ethiopia"
+        ],
+        "sectors": [
+          "Water sector policy and administrative management"
+        ],
+        "organisations": [
+          "African Development Fund (funding)",
+          "Ministry of Water and Energy (implementing)"
+        ],
+        "description": "The Borana Resilient Water Development for Improved Livelihoods Program (PHASE 1) focuses on the impact of droughts, and sustainable recovery and resilience in water related sectors, using an Integrated Water Resources Management (IWRM) approach. It aims to provide access to integrated, sustainable, climate-resilient and gender-sensitive water and sanitation services to pastoralist communities in the drylands of the Borana region of Oromia. The programme covers 62 rural villages (kebeles) and 12 small towns in the with an estimated 308,576 people (of which 50% are female) and 975,750 livestoc…"
+      },
+      "record_b": {
+        "source": "Green Climate Fund",
+        "project": "XM-DAC-41317-FP168",
+        "operations": [
+          {
+            "identifier": "XM-DAC-41317-FP168",
+            "title": "Leveraging Energy Access Finance (LEAF) Framework",
+            "first commitment or start": "2021-07-01",
+            "end (actual, else planned)": "2033-11-10",
+            "status": "implementation",
+            "commitments": [
+              "959,900,000 USD"
+            ]
+          }
+        ],
+        "countries": [
+          "Ethiopia",
+          "Ghana",
+          "Guinea",
+          "Kenya",
+          "Nigeria",
+          "Tunisia"
+        ],
+        "sectors": [
+          "Energy generation, renewable sources - multiple technologies"
+        ],
+        "organisations": [
+          "African Development Bank (implementing)",
+          "Green Climate Fund (funding)"
+        ],
+        "description": "Levering Energy Access Finance (LEAF) will deliver Distributed and Decentralised Renewable Energy (DRE) solutions to tackle the energy shortfall whilst dramatically reducing carbon emissions and simultaneously boosting local economies and businesses. • The Framework aims to address critical financing and investment barriers faced by the DRE sector by deploying credit enhancement instruments and supporting new innovative financial products with potential to scale up investments. • The Framework will help overcome the challenges of inadequate distribution networks, dependency on climate-afflict…"
+      }
+    },
+    {
+      "n": 104,
+      "item": "c-72a1487341b9eb6b",
+      "record_a": {
+        "source": "African Development Bank",
+        "project": "46002-P-KE-DB0-020",
+        "operations": [
+          {
+            "identifier": "46002-P-KE-DB0-020",
+            "title": "Kenya - Nairobi outer ring road improvement Project",
+            "first commitment or start": "2014-01-27",
+            "end (actual, else planned)": "2021-03-22",
+            "status": "finalisation",
+            "commitments": [
+              "86,398,502 XDR"
+            ]
+          }
+        ],
+        "countries": [
+          "Kenya"
+        ],
+        "sectors": [
+          "National road construction"
+        ],
+        "organisations": [
+          "African Development Fund (funding)",
+          "Government Of Kenya (extending)",
+          "Government of Kenya (extending)",
+          "Kenya Urban Roads Authority (KURA) (implementing)"
+        ],
+        "description": "The Nairobi Outer Ring Road Project is an improvement of an arterial road in the city of Nairobi, designed as a congestion-relief highway. The Bank is best placed and experienced to successfully finance the Outer Ring Road Project, owing to its experience in partnering with the GoK to deliver the Nairobi-Thika Highway Project in 2012. The importance of the project road as part of the broader Nairobi road network is in line with the Bank’s Urban Development Strategy of 2011."
+      },
+      "record_b": {
+        "source": "World Bank",
+        "project": "P124109",
+        "title": "Kenya Transport Sector Support Project",
+        "countries": [
+          "Kenya"
+        ],
+        "approved": "2011-04-21",
+        "closing": "2019-12-31",
+        "status": "Closed",
+        "World Bank commitment": "300,000,000 USD",
+        "sectors": [
+          "Public Administration - Transportation",
+          "Rural and Inter-Urban Roads",
+          "Aviation"
+        ],
+        "financing plan": [
+          "Borrower/Recipient",
+          "Ida Credit",
+          "France: French Agency For Development"
+        ],
+        "borrower": "The National Treasury",
+        "implementing agency": "Ministry of Transport, Infrastructure, Housing and Urban Development, Kenya Civil Aviation Authority, Kenya Airport Authority, Kenya National Highways Authority (KeNHA)",
+        "description": "The objectives of the Transport Sector Support Project for Kenya are to: (a) increase the efficiency of road transport along the Northern Corridor and the Tanzania-Kenya-Sudan road corridor; (b) enhance aviation safety and security to meet international standards; and (c) improve the institutional arrangements and capacity in the transport sector. There are four components to the project, the first component being rehabilitation and improvement of roads, roadside facilities and road safety interventions. This component will comprise: constructing the four interchanges at Nakuru-Nyahururu turn…"
+      }
+    },
+    {
+      "n": 105,
+      "item": "c-ee722626a70477d2",
+      "record_a": {
+        "source": "Asian Development Bank",
+        "project": "46378-002",
+        "operations": [
+          {
+            "identifier": "XM-DAC-46004-46378-002-LN3344",
+            "title": "Central Asia Regional Economic Cooperation Regional Improving Border Services Project",
+            "first commitment or start": "2016-10-26",
+            "end (actual, else planned)": "2022-06-30",
+            "status": "implementation",
+            "commitments": [
+              "150,000,000 USD"
+            ]
+          },
+          {
+            "identifier": "XM-DAC-46004-46378-002-LN3345",
+            "title": "Central Asia Regional Economic Cooperation Regional Improving Border Services Project",
+            "first commitment or start": "2016-10-26",
+            "end (actual, else planned)": "2022-06-30",
+            "status": "implementation",
+            "commitments": [
+              "100,000,000 USD"
+            ]
+          }
+        ],
+        "countries": [
+          "Pakistan"
+        ],
+        "sectors": [
+          "Storage"
+        ],
+        "organisations": [
+          "Asian Development Bank (accountable)",
+          "Federal Board of Revenue (implementing)"
+        ],
+        "description": "The proposed project will (i) improve border crossing point infrastructure and facility at Torkham, Chaman, and Wagha to the standard that meets users' demand for quality border crossing services; and (ii) establish a border point management regime and enhance knowledge and skills of border point operating agencies."
+      },
+      "record_b": {
+        "source": "World Bank",
+        "project": "P163474",
+        "title": "Khyber Pakhtunkhwa Irrigated-Agriculture Improvement Project",
+        "countries": [
+          "Pakistan"
+        ],
+        "approved": "2019-06-20",
+        "closing": "2025-12-31",
+        "status": "Active",
+        "World Bank commitment": "171,000,000 USD",
+        "sectors": [
+          "Agricultural Extension, Research, and Other Support Activities",
+          "Irrigation and Drainage",
+          "Public Administration - Agriculture, Fishing & Forestry",
+          "Public Administration - Water, Sanitation and Waste Management",
+          "Agricultural markets, commercialization and agri-business"
+        ],
+        "financing plan": [
+          "Local Beneficiaries",
+          "Ida Credit"
+        ],
+        "borrower": "The Islamic Republic of Pakistan",
+        "implementing agency": "Department of Agriculture, Government of Khyber Pukhthukhwa",
+        "description": "The development objective of the Khyber Pakhtunkhwa Irrigated-Agriculture Improvement Project for Pakistan is to improve the performance of irrigated agriculture for farmers in the project area. The project comprises of five components. The first component, improvement of community irrigation systems will improve the on-farm water supply in irrigated areas. The second component, introduction of modern irrigation technologies will provide support to farmers for the adoption of modern irrigation technologies to increase on-farm water application efficiency. It consists of following sub-componen…"
+      }
+    },
+    {
+      "n": 106,
+      "item": "c-2d1949dcad964478",
+      "record_a": {
+        "source": "African Development Bank",
+        "project": "46002-P-TZ-EAZ-003",
+        "operations": [
+          {
+            "identifier": "46002-P-TZ-EAZ-003",
+            "title": "Tanzania - The Kikonge Multipurpose Dam, Hydropower and Irrigation Project",
+            "first commitment or start": "2017-07-24",
+            "end (actual, else planned)": "2022-12-21",
+            "status": "finalisation",
+            "commitments": [
+              "1,594,968 XDR"
+            ]
+          }
+        ],
+        "countries": [
+          "Tanzania, the United Republic of"
+        ],
+        "sectors": [
+          "Water sector policy and administrative management"
+        ],
+        "organisations": [
+          "AfricaWater Facility Fund (funding)",
+          "Ministry of finance (implementing)"
+        ],
+        "description": "The Feasibility Study for The Kikonge Multipurpose Dam, Hydropower and Irrigation Project will provide a response to the challenge facing the electricity sector in Tanzania. With the ultimate aim to reduce poverty and increase economic growth, the project, when the infrastructure is commissioned, will improve availability of water resources for irrigation and associated activities in the area and electricity generation and supply to the national grid. This study will cover the irrigation scheme, agro-business development, the dam and its reservoir and the associated hydropower plant and the h…"
+      },
+      "record_b": {
+        "source": "World Bank",
+        "project": "P150009",
+        "title": "Tanzania Business Environment and Competitiveness for Jobs DPO",
+        "countries": [
+          "Tanzania, the United Republic of"
+        ],
+        "approved": "2015-09-03",
+        "closing": "2016-08-31",
+        "status": "Closed",
+        "World Bank commitment": "80,000,000 USD",
+        "sectors": [
+          "Other Non-bank Financial Institutions",
+          "Rural and Inter-Urban Roads",
+          "Other Industry, Trade and Services"
+        ],
+        "financing plan": [
+          "Ida Credit"
+        ],
+        "borrower": null,
+        "implementing agency": "Ministry of Finance",
+        "description": "The development objective of the First Business Environment for Jobs Development Policy Operation (DPO) Program Project for Tanzania is to increase the job creation potential of the Tanzanian private sector by reducing the overall cost of doing business and by creating an enabling environment for selected labor-intensive industries. This first operation is for an amount of United States (U.S.) 80 million dollars equivalent, and has been prepared jointly with the Japan International Cooperation Agency (JICA), which plans to provide parallel financing. The DPO series is built to support reforms…"
+      }
+    },
+    {
+      "n": 107,
+      "item": "c-dda2987bf9491763",
+      "record_a": {
+        "source": "World Bank",
+        "project": "P181434",
+        "title": "Uzbekistan Solar and Renewable Energy Storage Project",
+        "countries": [
+          "Uzbekistan"
+        ],
+        "approved": "2024-01-03",
+        "closing": "2025-12-31",
+        "status": "Active",
+        "World Bank commitment": "12,000,000 USD",
+        "sectors": [
+          "Renewable Energy Solar"
+        ],
+        "financing plan": [
+          "Ibrd Guarantee"
+        ],
+        "borrower": "Ministry of Economy and Finance",
+        "implementing agency": "National Electric Grid of Uzbekistan (NEGU) Joint Stock Company",
+        "description": "The development objective of the Solar and Renewable Energy Storage (USRES) Project for Uzbekistan is to increase private sector led renewable energy supply in Uzbekistan. The project comprises of one component, construction, and operation of a 250 MW solar power plant and 63 MW/126 MWh of battery energy storage system (BESS) by Abu Dhabi Future Energy Company PJSC - Masdar at Bukhara site and power purchase by the state-owned off-taker (NEGU) supported through International Bank for Reconstruction and Development (IBRD) project-based payment guarantee."
+      },
+      "record_b": {
+        "source": "EBRD",
+        "project": "XI-IATI-EBRD-55876",
+        "operations": [
+          {
+            "identifier": "XI-IATI-EBRD-55876",
+            "title": "Guzar Solar Guaranteed Facility",
+            "first commitment or start": "2025-12-22",
+            "end (actual, else planned)": "2028-02-27",
+            "status": "implementation",
+            "commitments": [
+              "22,993,792 EUR"
+            ]
+          }
+        ],
+        "countries": [
+          "Uzbekistan"
+        ],
+        "sectors": [
+          "Solar energy"
+        ],
+        "organisations": [
+          "European Bank for Reconstruction and Development (funding)",
+          "NUR KASHKADARYA SOLAR PV FE LLC (implementing)"
+        ],
+        "description": "The provision of a guaranteed facility of up to US$ 25.0 million to finance expected VAT payments during the construction of the Guzar Solar Photovoltaic Power Plant with an installed capacity of 300 MW and a battery energy storage system with 75 MW installed capacity in the Guzar district of Kashkadarya region of Uzbekistan (the \"Project\"). The financing will be provided to Nur Kashkadarya Solar PV FE LLC, a special purpose vehicle (the \"Borrower\") established in Uzbekistan and fully owned by Abu Dhabi Future Energy Company PJSC (the \"Sponsor\", Masdar). This Project aligns with the governmen…"
+      }
+    },
+    {
+      "n": 108,
+      "item": "c-84a6d44d5b40e145",
+      "record_a": {
+        "source": "EBRD",
+        "project": "XI-IATI-EBRD-54551",
+        "operations": [
+          {
+            "identifier": "XI-IATI-EBRD-54551",
+            "title": "Sazagan-2 Solar PV and BESS",
+            "first commitment or start": "2025-10-27",
+            "end (actual, else planned)": "2046-10-15",
+            "status": "implementation",
+            "commitments": [
+              "74,666,394 EUR"
+            ]
+          }
+        ],
+        "countries": [
+          "Uzbekistan"
+        ],
+        "sectors": [
+          "Solar energy"
+        ],
+        "organisations": [
+          "ACWA POWER SAZAGAN SOLAR 2 FE LLC (implementing)",
+          "European Bank for Reconstruction and Development (funding)"
+        ],
+        "description": "The provision of a long-term, senior loan up to USD 81.2 million, for the development, design, construction and operation of a 500MW solar photovoltaic power plant and 668 MWh battery energy storage system (BESS) located in the Samarkand and Bukhara regions, respectively, in Uzbekistan in addition to the interconnection facilities (the \"Project\"). ACWA Power Sazagan Solar 2 FE LLC, a special purpose vehicle established in Uzbekistan, will act as the borrower. ACWA Power will act as the sponsor for the Project. Sumitomo Corporation, Shikoku Electric Power Company and Chubu Electric Company wil…"
+      },
+      "record_b": {
+        "source": "World Bank",
+        "project": "P181434",
+        "title": "Uzbekistan Solar and Renewable Energy Storage Project",
+        "countries": [
+          "Uzbekistan"
+        ],
+        "approved": "2024-01-03",
+        "closing": "2025-12-31",
+        "status": "Active",
+        "World Bank commitment": "12,000,000 USD",
+        "sectors": [
+          "Renewable Energy Solar"
+        ],
+        "financing plan": [
+          "Ibrd Guarantee"
+        ],
+        "borrower": "Ministry of Economy and Finance",
+        "implementing agency": "National Electric Grid of Uzbekistan (NEGU) Joint Stock Company",
+        "description": "The development objective of the Solar and Renewable Energy Storage (USRES) Project for Uzbekistan is to increase private sector led renewable energy supply in Uzbekistan. The project comprises of one component, construction, and operation of a 250 MW solar power plant and 63 MW/126 MWh of battery energy storage system (BESS) by Abu Dhabi Future Energy Company PJSC - Masdar at Bukhara site and power purchase by the state-owned off-taker (NEGU) supported through International Bank for Reconstruction and Development (IBRD) project-based payment guarantee."
+      }
+    },
+    {
+      "n": 109,
+      "item": "c-a7ad8db627a87f95",
+      "record_a": {
+        "source": "Green Climate Fund",
+        "project": "XM-DAC-41317-FP168",
+        "operations": [
+          {
+            "identifier": "XM-DAC-41317-FP168",
+            "title": "Leveraging Energy Access Finance (LEAF) Framework",
+            "first commitment or start": "2021-07-01",
+            "end (actual, else planned)": "2033-11-10",
+            "status": "implementation",
+            "commitments": [
+              "959,900,000 USD"
+            ]
+          }
+        ],
+        "countries": [
+          "Ethiopia",
+          "Ghana",
+          "Guinea",
+          "Kenya",
+          "Nigeria",
+          "Tunisia"
+        ],
+        "sectors": [
+          "Energy generation, renewable sources - multiple technologies"
+        ],
+        "organisations": [
+          "African Development Bank (implementing)",
+          "Green Climate Fund (funding)"
+        ],
+        "description": "Levering Energy Access Finance (LEAF) will deliver Distributed and Decentralised Renewable Energy (DRE) solutions to tackle the energy shortfall whilst dramatically reducing carbon emissions and simultaneously boosting local economies and businesses. • The Framework aims to address critical financing and investment barriers faced by the DRE sector by deploying credit enhancement instruments and supporting new innovative financial products with potential to scale up investments. • The Framework will help overcome the challenges of inadequate distribution networks, dependency on climate-afflict…"
+      },
+      "record_b": {
+        "source": "African Development Bank",
+        "project": "46002-P-KE-FZ0-020",
+        "operations": [
+          {
+            "identifier": "46002-P-KE-FZ0-020",
+            "title": "Kenya - Development of a Utility-run SUPER ESCO",
+            "first commitment or start": "2021-11-12",
+            "end (actual, else planned)": "2026-12-31",
+            "status": "implementation",
+            "commitments": [
+              "733,310 XDR"
+            ]
+          }
+        ],
+        "countries": [
+          "Kenya"
+        ],
+        "sectors": [
+          "Energy sector policy, planning and administration"
+        ],
+        "organisations": [
+          "Kenya Electricity Generating Company Limited (implementing)",
+          "Sustainable Energy Fund for Africa (funding)"
+        ],
+        "description": "Energy use in the public sector represents a major cost to the Government of Kenya (GoK) and competes with other economic and social development programs for the GoK’s limited resources. According to Kenya Power and Lighting Company PLC (KPLC), there are over 20 000 public buildings - including institutional facilities, with an estimated annual energy consumption of 700 GWh (representing about 10% of the country’s total annual energy consumption). The associated energy costs are approximately USD 120 million per annum. KPLC has initiated several projects aimed at ensuring efficient use of ene…"
+      }
+    },
+    {
+      "n": 110,
+      "item": "c-533d21c2fb83691f",
+      "record_a": {
+        "source": "World Bank",
+        "project": "P166458",
+        "title": "Second Rwanda Energy Sector Development Policy Operation",
+        "countries": [
+          "Rwanda"
+        ],
+        "approved": "2018-11-15",
+        "closing": "2020-06-30",
+        "status": "Closed",
+        "World Bank commitment": "125,000,000 USD",
+        "sectors": [
+          "Energy Transmission and Distribution",
+          "Renewable Energy Solar",
+          "Other Energy and Extractives"
+        ],
+        "financing plan": [
+          "Ida Credit"
+        ],
+        "borrower": "MINECOFIN",
+        "implementing agency": "MINECOFIN, MININFRA",
+        "description": "The Energy Sector Development Policy Operation (DPO) is the second in a programmatic series of three DPOs. The Government’s reform program aims at balancing the triple objectives of achieving ambitious expansion targets for electricity generation and access while containing fiscal transfers to the sector and enhancing the affordability of electricity service for consumers. In line with the Government’s program, the PDO of the proposed operation is to enable fiscally sustainable expansion of electricity services in Rwanda. The operation is built around two pillars: (a) containing fiscal impact…"
+      },
+      "record_b": {
+        "source": "African Development Bank",
+        "project": "46002-P-RW-FA0-009",
+        "operations": [
+          {
+            "identifier": "46002-P-RW-FA0-009",
+            "title": "Rwanda - Rwanda Transmission System Reinforcement and Last Mile Connectivity",
+            "first commitment or start": "2021-06-04",
+            "end (actual, else planned)": "2028-12-31",
+            "status": "implementation",
+            "commitments": [
+              "169,987,175 XDR"
+            ]
+          }
+        ],
+        "countries": [
+          "Rwanda"
+        ],
+        "sectors": [
+          "Energy sector policy, planning and administration"
+        ],
+        "organisations": [
+          "Africa Growing Together Fund (funding)",
+          "African Development Bank (funding)",
+          "African Development Fund (funding)",
+          "Energy Development Corporation LtD (implementing)"
+        ],
+        "description": "The proposed operation is an ADF Loan for UA 26.08 million and ADF Grant for 33.65 million to the Republic of Rwanda, to finance the Transmission System Reinforcement and Last Mile Connectivity Project (TSRLMC). The TSRLMC Project is designed as part of the USD 670 million multidoor Rwanda Universal Energy Access program that is being co-financed by the World Bank Group (WBG), OPEC Fund for International Development (OFID), Saudi Fund for Development (SFD), Agence Française de Développement (AFD), and the European Investment Bank (EIB). The Bank’s contribution will represent 40% of the progra…"
+      }
+    },
+    {
+      "n": 111,
+      "item": "c-3bcba51009a2882f",
+      "record_a": {
+        "source": "Green Climate Fund",
+        "project": "XM-DAC-41317-FP073",
+        "operations": [
+          {
+            "identifier": "XM-DAC-41317-FP073",
+            "title": "Strengthening Climate Resilience of Rural Communities in Northern Rwanda",
+            "first commitment or start": "2018-03-01",
+            "end (actual, else planned)": "2025-05-15",
+            "status": "implementation",
+            "commitments": [
+              "33,154,432 USD"
+            ]
+          }
+        ],
+        "countries": [
+          "Rwanda"
+        ],
+        "sectors": [
+          "Biodiversity",
+          "Disaster Risk Reduction",
+          "Energy conservation and demand-side efficiency",
+          "Energy generation, renewable sources - multiple technologies",
+          "Forestry policy and administrative management",
+          "Multisector aid for basic social services",
+          "Social Protection"
+        ],
+        "organisations": [
+          "Green Climate Fund (funding)",
+          "Ministry of Environment (formerly Ministry of Natural Resources of Rwanda) (implementing)"
+        ],
+        "description": "Strengthening Climate Resilience of Rural Communities in Northern Rwanda"
+      },
+      "record_b": {
+        "source": "African Development Bank",
+        "project": "46002-P-RW-EA0-015",
+        "operations": [
+          {
+            "identifier": "46002-P-RW-EA0-015",
+            "title": "Rwanda - Muvumba Multipurpose Water Resources Development Program",
+            "first commitment or start": "2021-01-29",
+            "end (actual, else planned)": "2031-06-30",
+            "status": "implementation",
+            "commitments": [
+              "100,575,298 XDR"
+            ]
+          }
+        ],
+        "countries": [
+          "Rwanda"
+        ],
+        "sectors": [
+          "Water sector policy and administrative management"
+        ],
+        "organisations": [
+          "African Development Bank (funding)",
+          "Rwanda Water Resources Board (implementing)"
+        ],
+        "description": "The proposed operation supports a standalone Multipurpose Water Resources Development program and is aligned to the Government of the Republic of Rwanda (GoR)’s development agenda and envisaged economic transformation as outlined in Vision 2050 and the NST-1. The first set of activities under the program are the construction of the dam including installation of the hydropower plant and preparatory studies for downstream investments for irrigation and livestock use. The proposed dam is located on the river Muvumba in Rwanda near the Nyagatare Town. The River arises in Uganda joins the Kagitumb…"
+      }
+    },
+    {
+      "n": 112,
+      "item": "c-67887ad9cc3ffe0e",
+      "record_a": {
+        "source": "World Bank",
+        "project": "P176698",
+        "title": "Kenya Green and Resilient Expansion of Energy Program",
+        "countries": [
+          "Kenya"
+        ],
+        "approved": "2023-06-15",
+        "closing": "2028-06-30",
+        "status": "Active",
+        "World Bank commitment": "400,000,000 USD",
+        "sectors": [
+          "Public Administration - Energy and Extractives",
+          "Energy Transmission and Distribution",
+          "Other Energy and Extractives"
+        ],
+        "financing plan": [
+          "Ida Shorter Maturity Loan (Sml)",
+          "Ida Credit"
+        ],
+        "borrower": "Republic of Kenya",
+        "implementing agency": "Kenya Power and Lighting Company (KPLC)",
+        "description": "The development objective of a Green and Resilient Expansion of Energy Program for Kenya is to increase access to electricity in Kenya in a financially and environmentally sustainable manner. The program for results (PforR) Program is aimed at helping Kenya Power and Lighting Company Limited (KPLC) achieve financial sustainability so that it can embark on an increasing access trajectory towards the goal of universal access by 2030. The PforR Program has four Results Areas: (i) improved sector planning, governance, and generation expansion; (ii) financial sustainability of the power sector; (i…"
+      },
+      "record_b": {
+        "source": "Green Climate Fund",
+        "project": "XM-DAC-41317-FP168",
+        "operations": [
+          {
+            "identifier": "XM-DAC-41317-FP168",
+            "title": "Leveraging Energy Access Finance (LEAF) Framework",
+            "first commitment or start": "2021-07-01",
+            "end (actual, else planned)": "2033-11-10",
+            "status": "implementation",
+            "commitments": [
+              "959,900,000 USD"
+            ]
+          }
+        ],
+        "countries": [
+          "Ethiopia",
+          "Ghana",
+          "Guinea",
+          "Kenya",
+          "Nigeria",
+          "Tunisia"
+        ],
+        "sectors": [
+          "Energy generation, renewable sources - multiple technologies"
+        ],
+        "organisations": [
+          "African Development Bank (implementing)",
+          "Green Climate Fund (funding)"
+        ],
+        "description": "Levering Energy Access Finance (LEAF) will deliver Distributed and Decentralised Renewable Energy (DRE) solutions to tackle the energy shortfall whilst dramatically reducing carbon emissions and simultaneously boosting local economies and businesses. • The Framework aims to address critical financing and investment barriers faced by the DRE sector by deploying credit enhancement instruments and supporting new innovative financial products with potential to scale up investments. • The Framework will help overcome the challenges of inadequate distribution networks, dependency on climate-afflict…"
+      }
+    },
+    {
+      "n": 113,
+      "item": "c-5aef688d1f4d7351",
+      "record_a": {
+        "source": "Asian Development Bank",
+        "project": "32234-043",
+        "operations": [
+          {
+            "identifier": "XM-DAC-46004-32234-043-LN2845",
+            "title": "Railway Sector Investment Program - Tranche 2",
+            "first commitment or start": "2012-08-27",
+            "end (actual, else planned)": "2016-12-28",
+            "status": "finalisation",
+            "commitments": [
+              "150,000,000 USD"
+            ]
+          }
+        ],
+        "countries": [
+          "Bangladesh"
+        ],
+        "sectors": [
+          "Rail transport"
+        ],
+        "organisations": [
+          "Asian Development Bank (accountable)",
+          "Bangladesh Railway (implementing)"
+        ],
+        "description": "The projects proposed for financing under the requested PFR are: 1. Financing of the funding gap due to cost overrun in the Tongi-Bhairab Bazar Double Track subproject under the first tranche; 2. Rehabilitation of yards and extension of loops at different stations in the Darsana - Ishurdi - Sirajganj Bazar section; and 3. Upgrading of Signaling at 11 Stations between Ishurdi and Darsana. 4. Supervision Consultancy Services"
+      },
+      "record_b": {
+        "source": "World Bank",
+        "project": "P126724",
+        "title": "Additional Financing II for Rural Electrification and Renewable Energy Development Project",
+        "countries": [
+          "Bangladesh"
+        ],
+        "approved": "2011-10-04",
+        "closing": null,
+        "status": "Closed",
+        "World Bank commitment": "172,000,000 USD",
+        "sectors": [
+          "Renewable Energy Biomass",
+          "Public Administration - Energy and Extractives",
+          "Renewable Energy Solar"
+        ],
+        "financing plan": [
+          "Global Partnership On Output-Based Aid",
+          "Non-Government Organization (Ngo) Of Borrowing Country",
+          "Local Beneficiaries",
+          "Germany: Kreditanstalt Fur Wiederaufbau (Kfw)",
+          "Ida Credit",
+          "Asian Development Bank"
+        ],
+        "borrower": null,
+        "implementing agency": null,
+        "description": "Increase access to electricity in rural areas of Bangladesh and help promote more efficient energy consumption."
+      }
+    },
+    {
+      "n": 114,
+      "item": "c-6417bd971bcad345",
+      "record_a": {
+        "source": "African Development Bank",
+        "project": "46002-P-ET-E00-006",
+        "operations": [
+          {
+            "identifier": "46002-P-ET-E00-006",
+            "title": "Ethiopia - Rural water supply and sanitation program",
+            "first commitment or start": "2006-02-25",
+            "end (actual, else planned)": "2014-04-30",
+            "status": "finalisation",
+            "commitments": [
+              "89,832,000 XDR"
+            ]
+          }
+        ],
+        "countries": [
+          "Ethiopia"
+        ],
+        "sectors": [
+          "Water sector policy and administrative management"
+        ],
+        "organisations": [
+          "African Development Fund (funding)",
+          "Government of Ethiopia (extending)",
+          "Ministry of Agriculture (implementing)"
+        ],
+        "description": "To improve access to rural water supply and sanitation services in Ethiopia to reduce poverty and enhance productivity."
+      },
+      "record_b": {
+        "source": "World Bank",
+        "project": "P097271",
+        "title": "Accelerated Electricity Access (Rural) Expansion",
+        "countries": [
+          "Ethiopia"
+        ],
+        "approved": "2006-06-22",
+        "closing": "2012-12-31",
+        "status": "Closed",
+        "World Bank commitment": "133,400,000 USD",
+        "sectors": [
+          "Energy Transmission and Distribution",
+          "Social Protection",
+          "Other Transportation"
+        ],
+        "financing plan": [
+          "Borrower/Recipient",
+          "Ida Credit"
+        ],
+        "borrower": null,
+        "implementing agency": null,
+        "description": "The Ethiopia Electricity Access (Rural) Expansion Project aims to establish a sustainable program for expanding access to electricity in rural communities, thus supporting broad-based economic development and helping to alleviate poverty. The project has two project components. It (1) expands access to electricity in rural towns and (2) builds capacity for more effective delivery of these electricity expansion services."
+      }
+    },
+    {
+      "n": 115,
+      "item": "c-7a8fd54e137c53fb",
+      "record_a": {
+        "source": "Asian Development Bank",
+        "project": "41657-013",
+        "operations": [
+          {
+            "identifier": "XM-DAC-46004-41657-013-GRNT0146",
+            "title": "Emergency Disaster Damage Rehabilitation (Sector) Project.",
+            "first commitment or start": "2009-02-03",
+            "end (actual, else planned)": "2011-06-06",
+            "status": "finalisation",
+            "commitments": [
+              "24,000,000 USD"
+            ]
+          }
+        ],
+        "countries": [
+          "Bangladesh"
+        ],
+        "sectors": [
+          "Agricultural water resources",
+          "Disaster Risk Reduction",
+          "National road construction",
+          "Public finance management (PFM)",
+          "Social protection and welfare services policy, planning and administration",
+          "Transport policy, planning and administration"
+        ],
+        "organisations": [
+          "Asian Development Bank (accountable)",
+          "Bangladesh Water Development Board (implementing)",
+          "Finance Division, MOF (EA) (implementing)",
+          "Implementation Monitoring and Evaluation Division (implementing)",
+          "Local Government Engineering Department (implementing)",
+          "Ministry of Finance (implementing)",
+          "Roads and Highways Department (implementing)"
+        ],
+        "description": "The objective of the Project is to contribute to sustainable economic growth by minimizing the devastating impact of the severe floods and cyclone, and reducing future risk from similar hazard events. The Project will focus on priority areas identified through consultation with the Government, private sector, nongovernment organizations, and other civil society organizations; and involve community participation. The Project includes capacity building and training to strengthen the Government's disaster preparedness by adopting cost-effective flood and cyclone-resistant infrastructure design s…"
+      },
+      "record_b": {
+        "source": "World Bank",
+        "project": "P126724",
+        "title": "Additional Financing II for Rural Electrification and Renewable Energy Development Project",
+        "countries": [
+          "Bangladesh"
+        ],
+        "approved": "2011-10-04",
+        "closing": null,
+        "status": "Closed",
+        "World Bank commitment": "172,000,000 USD",
+        "sectors": [
+          "Renewable Energy Biomass",
+          "Public Administration - Energy and Extractives",
+          "Renewable Energy Solar"
+        ],
+        "financing plan": [
+          "Global Partnership On Output-Based Aid",
+          "Non-Government Organization (Ngo) Of Borrowing Country",
+          "Local Beneficiaries",
+          "Germany: Kreditanstalt Fur Wiederaufbau (Kfw)",
+          "Ida Credit",
+          "Asian Development Bank"
+        ],
+        "borrower": null,
+        "implementing agency": null,
+        "description": "Increase access to electricity in rural areas of Bangladesh and help promote more efficient energy consumption."
+      }
+    },
+    {
+      "n": 116,
+      "item": "c-d909be80878b04f8",
+      "record_a": {
+        "source": "Asian Development Bank",
+        "project": "46452-004",
+        "operations": [
+          {
+            "identifier": "XM-DAC-46004-46452-004-LN3780",
+            "title": "South Asia Subregional Economic Cooperation Chittagong-Cox's Bazar Railway Project, Phase 1 - Tranche 2",
+            "first commitment or start": "2019-05-23",
+            "end (actual, else planned)": "2025-01-06",
+            "status": "finalisation",
+            "commitments": [
+              "400,000,000 USD"
+            ]
+          }
+        ],
+        "countries": [
+          "Bangladesh"
+        ],
+        "sectors": [
+          "Rail transport"
+        ],
+        "organisations": [
+          "Asian Development Bank (accountable)",
+          "Bangladesh Railway (implementing)"
+        ],
+        "description": "The SASEC Chittagong-Cox's Bazar Railway Project, Phase 1 (the Project) will support the government of Bangladesh in constructing the new, 102 kilometers (km) Dohazari-Cox's Bazar section of the Chittagong-Cox's Bazar railway corridor in southeastern Bangladesh. The government is upgrading the 47 km section Chittagong-Dohazari with its own funds. The project will also strengthen the capacity of the railway sector in project management and implementation. By connecting the Cox's Bazar district to Bangladesh's railway network, the project will not only boost the national economy through further…"
+      },
+      "record_b": {
+        "source": "World Bank",
+        "project": "P161566",
+        "title": "Additional Financing to Chittagong Water Supply Improvement and Sanitation Project",
+        "countries": [
+          "Bangladesh"
+        ],
+        "approved": "2017-06-23",
+        "closing": null,
+        "status": "Closed",
+        "World Bank commitment": "47,490,000 USD",
+        "sectors": [
+          "Sanitation",
+          "Water Supply"
+        ],
+        "financing plan": [
+          "Borrower/Recipient",
+          "Ida Credit"
+        ],
+        "borrower": null,
+        "implementing agency": null,
+        "description": "The revised PDO is to increase access to safe water and improve CWASA’s institutional capacity and investment planning for sanitation and drainage in Chittagong City."
+      }
+    },
+    {
+      "n": 117,
+      "item": "c-88c93948a1c618f8",
+      "record_a": {
+        "source": "Green Climate Fund",
+        "project": "XM-DAC-41317-FP027",
+        "operations": [
+          {
+            "identifier": "XM-DAC-41317-FP027",
+            "title": "Universal Green Energy Access Programme (UGEAP)",
+            "first commitment or start": "2016-10-14",
+            "end (actual, else planned)": "2042-07-06",
+            "status": "implementation",
+            "commitments": [
+              "301,600,000 USD"
+            ]
+          }
+        ],
+        "countries": [
+          "Benin",
+          "Ethiopia",
+          "Kenya",
+          "Namibia",
+          "Nigeria",
+          "Tanzania, the United Republic of",
+          "Uganda"
+        ],
+        "sectors": [
+          "Energy generation, renewable sources - multiple technologies"
+        ],
+        "organisations": [
+          "Deutsche Bank AktienGesellschaft AG (implementing)",
+          "Green Climate Fund (funding)"
+        ],
+        "description": "The programme is an investment fund designed to mobilize private sector funding through on-lending to local financial institutions and syndicated loans for sustainable energy access in sub-Saharan Africa. • It targets sustainable energy for all in low-income countries in sub-Saharan Africa. The business model of the target investees for customer ownership of solar home systems is expected to empower people, especially women, thereby accelerating local democratization processes and contribute to low-income rural populations. • It enhances local financial institutions’ knowledge of and appetite…"
+      },
+      "record_b": {
+        "source": "African Development Bank",
+        "project": "46002-P-TZ-EAZ-003",
+        "operations": [
+          {
+            "identifier": "46002-P-TZ-EAZ-003",
+            "title": "Tanzania - The Kikonge Multipurpose Dam, Hydropower and Irrigation Project",
+            "first commitment or start": "2017-07-24",
+            "end (actual, else planned)": "2022-12-21",
+            "status": "finalisation",
+            "commitments": [
+              "1,594,968 XDR"
+            ]
+          }
+        ],
+        "countries": [
+          "Tanzania, the United Republic of"
+        ],
+        "sectors": [
+          "Water sector policy and administrative management"
+        ],
+        "organisations": [
+          "AfricaWater Facility Fund (funding)",
+          "Ministry of finance (implementing)"
+        ],
+        "description": "The Feasibility Study for The Kikonge Multipurpose Dam, Hydropower and Irrigation Project will provide a response to the challenge facing the electricity sector in Tanzania. With the ultimate aim to reduce poverty and increase economic growth, the project, when the infrastructure is commissioned, will improve availability of water resources for irrigation and associated activities in the area and electricity generation and supply to the national grid. This study will cover the irrigation scheme, agro-business development, the dam and its reservoir and the associated hydropower plant and the h…"
+      }
+    },
+    {
+      "n": 118,
+      "item": "c-215bab8f5b744599",
+      "record_a": {
+        "source": "World Bank",
+        "project": "P166865",
+        "title": "Sri Lanka Integrated Watershed and Water Resources Management Project",
+        "countries": [
+          "Sri Lanka"
+        ],
+        "approved": "2020-05-18",
+        "closing": "2026-10-31",
+        "status": "Active",
+        "World Bank commitment": "69,530,000 USD",
+        "sectors": [
+          "Irrigation and Drainage",
+          "Public Administration - Water, Sanitation and Waste Management",
+          "Other Water Supply, Sanitation and Waste Management"
+        ],
+        "financing plan": [
+          "Borrower/Recipient",
+          "Ida Credit"
+        ],
+        "borrower": "Democratic Socialist Republic of Sri Lanka",
+        "implementing agency": "Ministry of Irrigation",
+        "description": "The objective of the Integrated Watershed and Water Resources Management Project for Sri Lanka is to improve watershed and water resources planning and enhance functionality of water resources infrastructure. The Project has four components. 1. Watershed and Water Resources Planning component has three subcomponents. 1.1. Watershed Management Planning subcomponent will support development of watershed management plan for the upper Mahaweli watershed, with activities to be implemented at mini-watershed levels. 1.2. Watershed Restoration subcomponent will implement on- and off-farm watershed ma…"
+      },
+      "record_b": {
+        "source": "Asian Development Bank",
+        "project": "50301-004",
+        "operations": [
+          {
+            "identifier": "XM-DAC-46004-50301-004-LN4067",
+            "title": "Second Integrated Road Investment Program-Tranche 3",
+            "first commitment or start": "2021-05-28",
+            "end (actual, else planned)": "2025-11-07",
+            "status": "finalisation",
+            "commitments": [
+              "200,000,000 USD"
+            ]
+          }
+        ],
+        "countries": [
+          "Sri Lanka"
+        ],
+        "sectors": [
+          "National road construction"
+        ],
+        "organisations": [
+          "Asian Development Bank (accountable)",
+          "Ministry of Highways & Road Development and Petroleum Resources Development (implementing)"
+        ],
+        "description": "The investment program of $900 million multitranche financing facility (MFF) approved on 29 September 2017 will improve access to the road network in Sri Lanka's rural areas, supporting rural economic and social development. It will upgrade and maintain about 3,400 kilometers (km) of rural access roads to an all-weather standard; rehabilitate and maintain about 340 km of national roads in Eastern, Northern, Uva, and Western provinces; and improve the capacity of road agencies with respect to safeguards, road safety, maintenance, research capacity, and road design and construction. Tranche 3 w…"
+      }
+    },
+    {
+      "n": 119,
+      "item": "c-608536cfb29cdf97",
+      "record_a": {
+        "source": "African Development Bank",
+        "project": "46002-P-ET-D00-005",
+        "operations": [
+          {
+            "identifier": "46002-P-ET-D00-005",
+            "title": "Ethiopia – Corporate Loan to Ethiopian Airlines",
+            "first commitment or start": "2017-01-24",
+            "end (actual, else planned)": "2019-06-30",
+            "status": "finalisation",
+            "commitments": [
+              "95,532,095 XDR"
+            ]
+          }
+        ],
+        "countries": [
+          "Ethiopia"
+        ],
+        "sectors": [
+          "Public transport services"
+        ],
+        "organisations": [
+          "African Development Bank (funding)",
+          "Ethiopia Airlines (implementing)"
+        ],
+        "description": "This project is a support operation for Ethiopian Airlines, which is currently implementing a major expansion plan aimed at strengthening its fleet through the purchase of new aircraft. This plan involves the purchase of 51 new aircraft (37 Boeing, 12 Airbus and 2 Bombardier). It is part of Ethiopia's Plan for Growth and Transformation II (\"GTP II\"). The project seeks the participation of the African Development Bank in a business loan to Ethiopian Airlines in order to support its expansion plan through the partial financing of the purchase of new aircraft. Ethiopian Airlines now operates a n…"
+      },
+      "record_b": {
+        "source": "World Bank",
+        "project": "P148850",
+        "title": "Ethiopia- Expressway Development Support Project",
+        "countries": [
+          "Ethiopia"
+        ],
+        "approved": "2015-05-19",
+        "closing": "2025-06-30",
+        "status": "Active",
+        "World Bank commitment": "370,000,000 USD",
+        "sectors": [
+          "Public Administration - Transportation",
+          "Rural and Inter-Urban Roads"
+        ],
+        "financing plan": [
+          "Ida Credit"
+        ],
+        "borrower": "Federal Ministry of Finance",
+        "implementing agency": "Ethiopian Roads Authority, Ministry of Transport and Logistics",
+        "description": "The project development objective of the Expressway Development Support Project for Ethiopia is to enhance efficiency and safety in the movement of goods and people along the Batu (Zeway)-Arsi Negele section of the Modjo-Hawassa development corridor, whilst strengthening the Recipient’s institutional capacity to develop and manage high capacity highways and expressways. The project is comprised of three main components. Component 1, construction of high capacity highway, included constructing the Batu (Zeway) - Arsi Negele section of the new Modjo - Hawassa Highway, including support for live…"
+      }
+    },
+    {
+      "n": 120,
+      "item": "c-202194221b185fbd",
+      "record_a": {
+        "source": "Asian Development Bank",
+        "project": "40559-013",
+        "operations": [
+          {
+            "identifier": "XM-DAC-46004-40559-013-LN2462",
+            "title": "Second Urban Governance and Infrastructure Improvement (Sector) Project",
+            "first commitment or start": "2008-11-04",
+            "end (actual, else planned)": "2016-10-09",
+            "status": "finalisation",
+            "commitments": [
+              "87,000,000 USD"
+            ]
+          }
+        ],
+        "countries": [
+          "Bangladesh"
+        ],
+        "sectors": [
+          "Transport policy, planning and administration"
+        ],
+        "organisations": [
+          "Asian Development Bank (accountable)",
+          "Local Government Engineering Department (implementing)"
+        ],
+        "description": "The Second Urban Governance and Infrastructure Improvement (Sector) Project (the Project) supports the improvement of urban governance and of infrastructure and service delivery in pourashavas (secondary towns). The Project adopts the performance-based allocation of investment funds as an incentive mechanism for governance reform. Performance criteria are defined in six key areas of urban governance: (i) citizen awareness and participation, (ii) urban planning, (iii) womens participation, (iv) integration of the urban poor, (v) financial accountability and sustainability, and (vi) administrat…"
+      },
+      "record_b": {
+        "source": "World Bank",
+        "project": "P111017",
+        "title": "Bangladesh Padma Multipurpose Bridge Project",
+        "countries": [
+          "Bangladesh"
+        ],
+        "approved": "2011-02-24",
+        "closing": "2012-06-29",
+        "status": "Closed",
+        "World Bank commitment": "1,200,000,000 USD",
+        "sectors": [
+          "Other Public Administration",
+          "Health",
+          "Social Protection",
+          "Public Administration - Transportation",
+          "Rural and Inter-Urban Roads",
+          "Other Transportation",
+          "Other Water Supply, Sanitation and Waste Management"
+        ],
+        "financing plan": [
+          "Borrower/Recipient",
+          "Japan: Japan International Cooperation Agency (Jica)",
+          "Islamic Development Bank",
+          "Ida Credit",
+          "Asian Development Bank"
+        ],
+        "borrower": null,
+        "implementing agency": null,
+        "description": "The objective of the Padma Multipurpose Bridge Project for Bangladesh is to connect the south- western region to the rest of the country in order to stimulate economic growth by facilitating inter-regional, cross-river transport of passengers and freight, and transmission of natural gas, telecommunication and electricity in a cost effective manner. There are five components to the project, the first component being main bridge and approach roads. This component will include construction of foundation, substructure and superstructure of the main bridge and services on the bridge, road viaducts…"
+      }
+    },
+    {
+      "n": 121,
+      "item": "c-dcf224d3eafaf5bc",
+      "record_a": {
+        "source": "Green Climate Fund",
+        "project": "XM-DAC-41317-FP204",
+        "operations": [
+          {
+            "identifier": "XM-DAC-41317-FP204",
+            "title": "Sustainable Renewables Risk Mitigation Initiative (SRMI) Facility (Phase 2 Resilience focus) [SRMI-Resilience]",
+            "first commitment or start": "2023-03-16",
+            "end (actual, else planned)": "2035-04-11",
+            "status": "implementation",
+            "commitments": [
+              "1,119,000,000 USD"
+            ]
+          }
+        ],
+        "countries": [
+          "Ethiopia",
+          "Guinea-Bissau",
+          "Indonesia",
+          "Kyrgyzstan",
+          "Mongolia",
+          "Seychelles",
+          "Somalia",
+          "Tajikistan",
+          "Tunisia"
+        ],
+        "sectors": [
+          "Disaster Risk Reduction",
+          "Energy generation, renewable sources - multiple technologies",
+          "Social Protection"
+        ],
+        "organisations": [
+          "Green Climate Fund (funding)",
+          "International Bank for Reconstruction and Development and International Development Association (implementing)"
+        ],
+        "description": "Sustainable Renewables Risk Mitigation Initiative (SRMI) Facility (Phase 2 Resilience focus) [SRMI-Resilience]"
+      },
+      "record_b": {
+        "source": "World Bank",
+        "project": "P169079",
+        "title": "Second Ethiopia Growth and Competitiveness Programmatic Development Policy Financing",
+        "countries": [
+          "Ethiopia"
+        ],
+        "approved": "2020-03-19",
+        "closing": "2021-02-26",
+        "status": "Closed",
+        "World Bank commitment": "500,000,000 USD",
+        "sectors": [
+          "Central Government (Central Agencies)",
+          "Other Public Administration",
+          "ICT Infrastructure",
+          "Capital Markets",
+          "Other Energy and Extractives",
+          "Trade",
+          "Other Industry, Trade and Services"
+        ],
+        "financing plan": [
+          "Ida Credit",
+          "Ida Grant"
+        ],
+        "borrower": "Federal Democratic Republic of Ethiopia",
+        "implementing agency": "Ministry of Finance",
+        "description": "The development objective of Second Growth and Competitiveness Programmatic Development Policy Financing (DPF) for Ethiopia aims at boosting economic transformation in Ethiopia by increasing private sector participation and promoting good governance practices. This second operation is expected to contribute to the deepening of key structural reforms, while it also introduces measures aimed at removing constraints to access to credit by the private sector and improving macroeconomic management. The operation is structured around three strategic pillars: (i) maximizing finance for development;…"
+      }
+    },
+    {
+      "n": 122,
+      "item": "c-49b0597b4b3d98cd",
+      "record_a": {
+        "source": "World Bank",
+        "project": "P099480",
+        "title": "ROAD SECTOR DEVELOPMENT PHASE II PROJECT IN SUPPORT OF RSDPII SUPPLIMENT",
+        "countries": [
+          "Ethiopia"
+        ],
+        "approved": "2006-06-22",
+        "closing": null,
+        "status": "Closed",
+        "World Bank commitment": "87,300,000 USD",
+        "sectors": [
+          "Central Government (Central Agencies)",
+          "Sub-National Government",
+          "Rural and Inter-Urban Roads"
+        ],
+        "financing plan": [
+          "Borrower/Recipient",
+          "Ida Credit"
+        ],
+        "borrower": null,
+        "implementing agency": null,
+        "description": "The objectives of the RSDP 2 Stage 2 (the Project) is to support the increase in road transport infrastructure and improve its reliability, strengthen the capacity for road construction, management and maintenance, and create conditions conducive to private sector participation in the road transport sector."
+      },
+      "record_b": {
+        "source": "African Development Bank",
+        "project": "46002-P-ET-DB0-011",
+        "operations": [
+          {
+            "identifier": "46002-P-ET-DB0-011",
+            "title": "Ethiopia - Jima-Mizan Road Upgrading Project",
+            "first commitment or start": "2007-01-12",
+            "end (actual, else planned)": "2015-12-30",
+            "status": "finalisation",
+            "commitments": [
+              "92,284,268 XDR"
+            ]
+          }
+        ],
+        "countries": [
+          "Ethiopia"
+        ],
+        "sectors": [
+          "National road construction"
+        ],
+        "organisations": [
+          "African Development Fund (funding)",
+          "Ethiopian Roads Authority (implementing)",
+          "Government Of Ethiopia (extending)",
+          "Government of Ethiopia (extending)"
+        ],
+        "description": "The upgrading of 227.18-km Jima-Mizan road from gravel to bitumen standard has been conceived under the Road Sector Development Program (RSDP II). The project road links the towns of Jima and Mizan and forms part of the south western corridor route from Addis Ababa. It serves the highly fertile coffee-growing areas and thus plays a strategic role in linking this large area with its high agricultural potential to the rest of the country. The road also plays an important role in linking small towns, villages, and scattered communities along the route and fulfils a vital role in transporting goo…"
+      }
+    },
+    {
+      "n": 123,
+      "item": "c-516e106057e0d2d9",
+      "record_a": {
+        "source": "World Bank",
+        "project": "P113542",
+        "title": "Kenya Informal Settlements Improvement Project (KISIP)",
+        "countries": [
+          "Kenya"
+        ],
+        "approved": "2011-03-24",
+        "closing": "2019-11-30",
+        "status": "Closed",
+        "World Bank commitment": "100,000,000 USD",
+        "sectors": [
+          "Sub-National Government",
+          "Other Transportation",
+          "Other Water Supply, Sanitation and Waste Management"
+        ],
+        "financing plan": [
+          "Borrower/Recipient",
+          "France: French Agency For Development",
+          "Sweden: Swedish Intl. Dev. Cooperation Agency (Sida)",
+          "Ida Credit"
+        ],
+        "borrower": "Republic of Kenya",
+        "implementing agency": "State Department of Housing and Urban Development",
+        "description": "The objective of the Informal Settlements Improvement Project is to improve living conditions in informal settlements in selected municipalities in Kenya. This will be achieved by enhancing security of tenure and improving infrastructure based on plans developed in consultation with the community. This project has 4 components. Component 1 focuses on strengthening institutions and program management by supporting institutional strengthening and capacity building of the Ministry of Housing, the Ministry of Lands, and the selected municipalities. Component 2 enhances tenure security by supporti…"
+      },
+      "record_b": {
+        "source": "African Development Bank",
+        "project": "46002-P-KE-FAA-001",
+        "operations": [
+          {
+            "identifier": "46002-P-KE-FAA-001",
+            "title": "Kenya - Thika Thermal Power Project",
+            "first commitment or start": "2012-05-31",
+            "end (actual, else planned)": "2014-01-15",
+            "status": "finalisation",
+            "commitments": [
+              "22,963,145 XDR"
+            ]
+          }
+        ],
+        "countries": [
+          "Kenya"
+        ],
+        "sectors": [
+          "Energy generation, non-renewable sources, unspecified"
+        ],
+        "organisations": [
+          "African Development Bank (funding)",
+          "International Finance Corporation (IFC) / World Bank Group (funding)",
+          "Thika Power Limited (implementing)"
+        ],
+        "description": "Diversifying power generation sources in Kenya is necessary; and fossil-fuel powered plants are considered viable options, whilst the further development of hydro power resources is assessed. The proposed power plant at Thika is included in Kenya’s Least Cost Power Development Plan, one among three plants which are to contribute to increasing the availability of electricity on the national grid – complementing the Kenya Power and Lighting Company’s (KPLC) transmission and substation project that is under construction (independently of this proposed project). It is fully aligned with the Count…"
+      }
+    },
+    {
+      "n": 124,
+      "item": "c-cc8c0c89c055ddbc",
+      "record_a": {
+        "source": "African Development Bank",
+        "project": "46002-P-ET-EAZ-005",
+        "operations": [
+          {
+            "identifier": "46002-P-ET-EAZ-005",
+            "title": "Ethiopia - Management Businesses to improve sanitation services in Arba Minch",
+            "first commitment or start": "2016-01-13",
+            "end (actual, else planned)": "2021-01-31",
+            "status": "finalisation",
+            "commitments": [
+              "1,009,787 XDR"
+            ]
+          }
+        ],
+        "countries": [
+          "Ethiopia"
+        ],
+        "sectors": [
+          "Water sector policy and administrative management"
+        ],
+        "organisations": [
+          "AfricaWater Facility Fund (funding)",
+          "Arba Minch Town Municipality (implementing)"
+        ],
+        "description": "The project concept of Arba Minch Town Municipality was submitted to AWF (African Wildlife Foundation) in response to a Call for Concept Notes on “Municipal-Supported Unsewered Sanitation Improvements for the Urban-poor in Sub-Saharan Africa\", launched by AWF in 2011. This project will help the municipality of Arba Minch to address urgent sanitation needs at a time when its basic infrastructure and service levels are still largely inadequate, leaving more than half of the population without access to proper toilet facilities. It is fully aligned with the objective of this call to strengthen t…"
+      },
+      "record_b": {
+        "source": "World Bank",
+        "project": "P156433",
+        "title": "Second Ethiopia Urban Water Supply and Sanitation Project",
+        "countries": [
+          "Ethiopia"
+        ],
+        "approved": "2017-03-31",
+        "closing": "2027-06-30",
+        "status": "Active",
+        "World Bank commitment": "445,000,000 USD",
+        "sectors": [
+          "Sanitation",
+          "Water Supply",
+          "Public Administration - Water, Sanitation and Waste Management"
+        ],
+        "financing plan": [
+          "Borrower/Recipient",
+          "Ida Credit",
+          "France: French Agency For Development"
+        ],
+        "borrower": "Federal Democratic Republic of Ethiopia",
+        "implementing agency": "Addis Ababa Water and Sewerage Authority (AAWSA) Water Supply and Sanitation Infrastructural Develop, Ministry of Water and Energy",
+        "description": "The development objective of Second Ethiopia Urban Water Supply and Sanitation Project is to increase access to enhanced water supply and sanitation services in an operationally efficient manner in Addis Ababa and selected Secondary Cities. 1) The first component, Sanitation and water supply services improvements in Addis Ababa, will finance the construction of sanitation facilities in various settlements and socio economic situations and will seek to implement appropriate cost-effective sanitation options. It has three subcomponents as follows: (i) Sanitation services improvement in Addis Ab…"
+      }
+    },
+    {
+      "n": 125,
+      "item": "c-cc034ef469008928",
+      "record_a": {
+        "source": "African Development Bank",
+        "project": "46002-P-KE-FF0-001",
+        "operations": [
+          {
+            "identifier": "46002-P-KE-FF0-001",
+            "title": "Kenya - Kopere Solar Power Project",
+            "first commitment or start": "2018-11-27",
+            "end (actual, else planned)": null,
+            "status": "pipeline",
+            "commitments": [
+              "13,295,673 XDR"
+            ]
+          }
+        ],
+        "countries": [
+          "Kenya"
+        ],
+        "sectors": [
+          "Solar energy for centralised grids"
+        ],
+        "organisations": [
+          "African Development Bank (funding)",
+          "Kopere Solar Park Ltd (implementing)"
+        ],
+        "description": "The project concerns the design, construction and operation of a 40MWac net solar photovoltaic (PV) plant at 5 km from the center of Kopere in Nandi County. It falls under the Renewable Energy Feed-in-Tariff (FiT) policy in Kenya. The Expression of Interest (EoI) to conduct the project was approved under the FiT application process governed by Government of Kenya (GoK). The project involves the construction of a 33/132 kV substation and a 1.8 km T-line to evacuate the electricity to the national grid via an existing 132 kV Lessos-Muhoroni T-line network operated by Kenya Power and Lighting Co…"
+      },
+      "record_b": {
+        "source": "Green Climate Fund",
+        "project": "XM-DAC-41317-FP168",
+        "operations": [
+          {
+            "identifier": "XM-DAC-41317-FP168",
+            "title": "Leveraging Energy Access Finance (LEAF) Framework",
+            "first commitment or start": "2021-07-01",
+            "end (actual, else planned)": "2033-11-10",
+            "status": "implementation",
+            "commitments": [
+              "959,900,000 USD"
+            ]
+          }
+        ],
+        "countries": [
+          "Ethiopia",
+          "Ghana",
+          "Guinea",
+          "Kenya",
+          "Nigeria",
+          "Tunisia"
+        ],
+        "sectors": [
+          "Energy generation, renewable sources - multiple technologies"
+        ],
+        "organisations": [
+          "African Development Bank (implementing)",
+          "Green Climate Fund (funding)"
+        ],
+        "description": "Levering Energy Access Finance (LEAF) will deliver Distributed and Decentralised Renewable Energy (DRE) solutions to tackle the energy shortfall whilst dramatically reducing carbon emissions and simultaneously boosting local economies and businesses. • The Framework aims to address critical financing and investment barriers faced by the DRE sector by deploying credit enhancement instruments and supporting new innovative financial products with potential to scale up investments. • The Framework will help overcome the challenges of inadequate distribution networks, dependency on climate-afflict…"
+      }
+    },
+    {
+      "n": 126,
+      "item": "c-eb56abf33297c7e5",
+      "record_a": {
+        "source": "African Development Bank",
+        "project": "46002-P-KE-FA0-021",
+        "operations": [
+          {
+            "identifier": "46002-P-KE-FA0-021",
+            "title": "Kenya - Last Mile Connectivity Project III",
+            "first commitment or start": "2023-11-29",
+            "end (actual, else planned)": "2029-12-31",
+            "status": "pipeline",
+            "commitments": [
+              "94,146,221 XDR"
+            ]
+          }
+        ],
+        "countries": [
+          "Kenya"
+        ],
+        "sectors": [
+          "Energy sector policy, planning and administration"
+        ],
+        "organisations": [
+          "African Development Bank (funding)",
+          "Canada-African Development Bank Climate Fund (CACF) (funding)",
+          "Kenya Power (implementing)"
+        ],
+        "description": "The Last Mile Connectivity Project III aims to increase on-grid electricity access for households, social-based infrastructure facilities, and micro, small and medium-sized enterprises. It is a follow-up to the first and second phases of the last mile connectivity operations (i.e., LMCP I and LMCP II) financed by the African Development Fund (ADF) and the African Development Bank (ADB), respectively, and is directly aligned with the United Nations Sustainable Development Goal (SDG) 7 of ensuring access to affordable, reliable, sustainable, and modern energy for all. The third phase of the Las…"
+      },
+      "record_b": {
+        "source": "World Bank",
+        "project": "P176698",
+        "title": "Kenya Green and Resilient Expansion of Energy Program",
+        "countries": [
+          "Kenya"
+        ],
+        "approved": "2023-06-15",
+        "closing": "2028-06-30",
+        "status": "Active",
+        "World Bank commitment": "400,000,000 USD",
+        "sectors": [
+          "Public Administration - Energy and Extractives",
+          "Energy Transmission and Distribution",
+          "Other Energy and Extractives"
+        ],
+        "financing plan": [
+          "Ida Shorter Maturity Loan (Sml)",
+          "Ida Credit"
+        ],
+        "borrower": "Republic of Kenya",
+        "implementing agency": "Kenya Power and Lighting Company (KPLC)",
+        "description": "The development objective of a Green and Resilient Expansion of Energy Program for Kenya is to increase access to electricity in Kenya in a financially and environmentally sustainable manner. The program for results (PforR) Program is aimed at helping Kenya Power and Lighting Company Limited (KPLC) achieve financial sustainability so that it can embark on an increasing access trajectory towards the goal of universal access by 2030. The PforR Program has four Results Areas: (i) improved sector planning, governance, and generation expansion; (ii) financial sustainability of the power sector; (i…"
+      }
+    },
+    {
+      "n": 127,
+      "item": "c-e685e466c44c4e52",
+      "record_a": {
+        "source": "African Development Bank",
+        "project": "46002-P-RW-E00-013",
+        "operations": [
+          {
+            "identifier": "46002-P-RW-E00-013",
+            "title": "Rwanda - Sustainable and Resilient Water and Sanitation Program - Sector Budget Support",
+            "first commitment or start": "2023-07-10",
+            "end (actual, else planned)": "2026-12-31",
+            "status": "implementation",
+            "commitments": [
+              "75,000,000 XDR"
+            ]
+          }
+        ],
+        "countries": [
+          "Rwanda"
+        ],
+        "sectors": [
+          "Water sector policy and administrative management"
+        ],
+        "organisations": [
+          "African Development Fund (funding)",
+          "Ministry of Finance and Planning (implementing)"
+        ],
+        "description": "The proposed operation is an ADF loan of UA 75 million to the Republic of Rwanda to finance the Rwanda Sustainable and Resilient Water and Sanitation Program (RSRWSP). RSRWSP will support the attainment of the country’s aspirations on water and sanitation as stipulated in Rwanda’s Vision 2050 and its National Strategy for Transformation 1 (NST-1, 2017-2024), and the achievement of the Sustainable Development Goal (SDG) #6 of ensuring access to water and sanitation for all by 2030. The PBO is a three-year programmatic tranching for the fiscal years 2023/24, 2024/25 and 2025/26 and is the first…"
+      },
+      "record_b": {
+        "source": "World Bank",
+        "project": "P180196",
+        "title": "Boosting Green Finance, Investment and Trade in Rwanda",
+        "countries": [
+          "Rwanda"
+        ],
+        "approved": "2023-12-08",
+        "closing": "2024-04-30",
+        "status": "Closed",
+        "World Bank commitment": "125,000,000 USD",
+        "sectors": [
+          "Forestry",
+          "Central Government (Central Agencies)",
+          "Sub-National Government",
+          "ICT Infrastructure",
+          "Banking Institutions",
+          "Capital Markets",
+          "Other Energy and Extractives"
+        ],
+        "financing plan": [
+          "Ida Credit"
+        ],
+        "borrower": null,
+        "implementing agency": null,
+        "description": "The development objective of Boosting Green Finance, Investment and Trade in Rwanda Programmatic Development Policy Financing Project for Rwanda is to support the implementation of a reform agenda to boost green, private sector-led growth in Rwanda and stimulate green investments. This operation supports a far-reaching reform program that reflects the Government’s goals to stimulate private sector-led and green growth captured in Rwanda’s Vision 2050. This project has two pillars as follows: Pillar A: Increase the private sector’s participation, trade, and contestability; and Pillar B: Facili…"
+      }
+    },
+    {
+      "n": 128,
+      "item": "c-4fb6b637bea129c9",
+      "record_a": {
+        "source": "EBRD",
+        "project": "XI-IATI-EBRD-52765",
+        "operations": [
+          {
+            "identifier": "XI-IATI-EBRD-52765",
+            "title": "Sherabad Solar Project",
+            "first commitment or start": "2023-04-03",
+            "end (actual, else planned)": "2044-03-30",
+            "status": "implementation",
+            "commitments": [
+              "47,317,541 EUR"
+            ]
+          }
+        ],
+        "countries": [
+          "Uzbekistan"
+        ],
+        "sectors": [
+          "Solar energy"
+        ],
+        "organisations": [
+          "European Bank for Reconstruction and Development (funding)",
+          "NUR SHERABAD SOLAR PV FE LLC (implementing)"
+        ],
+        "description": "The provision of long-term senior debt of up to US$ 57.6 million for the development, construction and operation of a solar photovoltaic power plant with an installed capacity of 457 MW on a site located in the Sherabad district of the Surkhandarya Region of Uzbekistan (project). The project will be developed by a newly established special purpose vehicle in Uzbekistan, which will act as the borrower for the project financings. Abu Dhabi Future Energy Company PJSC (Masdar) will act as the sponsor for the project. The Project will contribute to the strategic priority of the government of Uzbek…"
+      },
+      "record_b": {
+        "source": "Asian Development Bank",
+        "project": "54056-002",
+        "operations": [
+          {
+            "identifier": "XM-DAC-46004-54056-002-GRNT4141",
+            "title": "Solar Public-Private Partnership Investment Program - Tranche 1 (Sherabad Solar Project)",
+            "first commitment or start": "2023-04-20",
+            "end (actual, else planned)": "2024-10-31",
+            "status": "implementation",
+            "commitments": [
+              "9,105,000 USD"
+            ]
+          }
+        ],
+        "countries": [
+          "Uzbekistan"
+        ],
+        "sectors": [
+          "Solar energy for centralised grids"
+        ],
+        "organisations": [
+          "Asian Development Bank (accountable)",
+          "Ministry for Foreign Trade (implementing)",
+          "Ministry for Investment and Foreign Trade (MIFT) (implementing)",
+          "Ministry for Investment and Foreign Trade (implementing)",
+          "Ministry of Economy and Finance (implementing)",
+          "Ministry of Finance (implementing)",
+          "Ministry of Investment and Foreign Trade (MIFT) (implementing)",
+          "Ministry of Investment, Industry and Trade (implementing)",
+          "Ministry of Investments and Foreign Trade (MIFT) (implementing)"
+        ],
+        "description": "The first tranche project will be built on approximately 600 hectares of unused and flat state-owned land in Sherabad, Uzbekistan. The project site offers suitable conditions to build solar PV plant with adequate solar irradiation. The estimated project cost for constructing this 200MW solar PV plant, and associated 52 km of 220 kilovolts (kV) transmission line and substation facilities is $190 million, which will be funded by the IPP"
+      }
+    },
+    {
+      "n": 129,
+      "item": "c-9683154f000779cf",
+      "record_a": {
+        "source": "World Bank",
+        "project": "P174322",
+        "title": "Uzbekistan Scaling Solar 2 Independent Power Producer",
+        "countries": [
+          "Uzbekistan"
+        ],
+        "approved": "2023-03-07",
+        "closing": "2025-07-01",
+        "status": "Active",
+        "World Bank commitment": "12,000,000 USD",
+        "sectors": [
+          "Renewable Energy Solar"
+        ],
+        "financing plan": [
+          "Ibrd Guarantee"
+        ],
+        "borrower": "Ministry of Economy and Finance",
+        "implementing agency": "National Electric Grid of Uzbekistan (NEGU)",
+        "description": "The development objective of the Scaling Second Solar Independent Power Producer (IPP) Project for Uzbekistan is to increase renewable energy generation through private-sector participation in Uzbekistan. The project component is construction and operation of two 220-MW solar power plants at each of Jizzakh and Samarkand, and purchase by the sovereign off-taker (NEGU) of electricity from these plants, supported through IBRD project-based payment guarantees."
+      },
+      "record_b": {
+        "source": "EBRD",
+        "project": "XI-IATI-EBRD-55136",
+        "operations": [
+          {
+            "identifier": "XI-IATI-EBRD-55136",
+            "title": "Sarimay Solar Guaranteed Facility",
+            "first commitment or start": "2024-10-31",
+            "end (actual, else planned)": "2026-12-15",
+            "status": "implementation",
+            "commitments": [
+              "9,000,000 EUR"
+            ]
+          }
+        ],
+        "countries": [
+          "Uzbekistan"
+        ],
+        "sectors": [
+          "Solar energy"
+        ],
+        "organisations": [
+          "European Bank for Reconstruction and Development (funding)",
+          "SARIMAY SOLAR FE LLC (implementing)"
+        ],
+        "description": "The provision of a guaranteed facility of up to EUR 9.0 million to finance expected VAT payments during the construction of the Sarimay Solar Photovoltaic Power Plant with an installed capacity of 100MW in the Khorezm region of Uzbekistan. The financing will be provided to Sarimay Solar FE LLC a special purpose vehicle established in Uzbekistan and fully owned by Voltalia SA. This Project aligns with the government of Uzbekistan's strategic objective of expanding the proportion of renewable energy sources in its national energy mix, aiming to establish 25 GW of solar and wind power by 2030. B…"
+      }
+    },
+    {
+      "n": 130,
+      "item": "c-d6dabffd63ccb289",
+      "record_a": {
+        "source": "World Bank",
+        "project": "P170598",
+        "title": "Navoi Scaling Solar Independent Power Producer Project",
+        "countries": [
+          "Uzbekistan"
+        ],
+        "approved": "2020-09-22",
+        "closing": "2023-12-31",
+        "status": "Closed",
+        "World Bank commitment": "5,100,000 USD",
+        "sectors": [
+          "Renewable Energy Solar"
+        ],
+        "financing plan": [
+          "Ibrd Guarantee"
+        ],
+        "borrower": "Republic of Uzbekistan - Ministry of Finance",
+        "implementing agency": "National Electric Grid of Uzbekistan (NEGU)",
+        "description": "The objective of the Navoi Scaling Solar Independent Power Producer (IPP) Project for Uzbekistan is to increase and diversify electricity generation capacity through private investment in Uzbekistan. The proposed project will be the country’s first competitively selected private investment in power generation, first grid-scale renewable energy project, and first World Bank guarantee operation in Uzbekistan, with strong demonstration effects in Central Asia and beyond. The proposed Navoi Scaling Solar IPP Project supports the Government's policy objectives and reforms in the energy sector. The…"
+      },
+      "record_b": {
+        "source": "EBRD",
+        "project": "XI-IATI-EBRD-51454",
+        "operations": [
+          {
+            "identifier": "XI-IATI-EBRD-51454",
+            "title": "Nur Navoi Project",
+            "first commitment or start": "2020-12-09",
+            "end (actual, else planned)": "2026-12-09",
+            "status": "implementation",
+            "commitments": [
+              "55,166,674 EUR"
+            ]
+          }
+        ],
+        "countries": [
+          "Uzbekistan"
+        ],
+        "sectors": [
+          "Solar energy"
+        ],
+        "organisations": [
+          "European Bank for Reconstruction and Development (funding)",
+          "NUR NAVOI SOLAR HOLDING RSC LTD (implementing)"
+        ],
+        "description": "The provision of an equity bridge loan of US$60 million to finance the construction and operation of a pilot solar auction project of 100 MW installed capacity located in Navoi region of Uzbekistan. Nur Navoi is among first solar projects in Uzbekistan which will pave the way for a pipeline of renewable projects in the country. It will contribute to climate mitigation by adding 100 MW of solar generation capacity to the national energy system and will assist the country in low-carbon transition, reducing its current high reliance on thermal power generation."
+      }
+    },
+    {
+      "n": 131,
+      "item": "c-d2dc393a3102f42f",
+      "record_a": {
+        "source": "Asian Development Bank",
+        "project": "34418-025",
+        "operations": [
+          {
+            "identifier": "XM-DAC-46004-34418-025-LN4440",
+            "title": "Climate-Resilient Integrated Southwest Project for Water Resources Management (formerly Southwest Area Integrated Water Resources Planning and Management Project- Second Additional Financing)",
+            "first commitment or start": "2024-04-20",
+            "end (actual, else planned)": "2029-06-30",
+            "status": "implementation",
+            "commitments": [
+              "71,000,000 USD"
+            ]
+          }
+        ],
+        "countries": [
+          "Bangladesh"
+        ],
+        "sectors": [
+          "Food crop production",
+          "Water resources conservation (including data collection)",
+          "Water sector policy and administrative management"
+        ],
+        "organisations": [
+          "Asian Development Bank (accountable)",
+          "Bangladesh Water Development Board (implementing)"
+        ],
+        "description": "The impact of the project will be enhanced economic growth and reduced poverty in rural areas of the selected districts in the southwest area of Bangladesh. The outcome will be enhanced productivity and sustainability of the selected existing flood control, drainage/irrigation (FCDI) systems. This will also contribute to increasing incomes and livelihood as well as raise quality of living standards of the local population, particularly women and socially disadvantaged groups. The project has following three outputs: (i) water management organization's (WMO's) capacity for sustainable water re…"
+      },
+      "record_b": {
+        "source": "World Bank",
+        "project": "P179009",
+        "title": "GAS SECTOR EFFICIENCY IMPROVEMENT AND CARBON ABATEMENT PROJECT",
+        "countries": [
+          "Bangladesh"
+        ],
+        "approved": "2023-07-27",
+        "closing": "2028-12-31",
+        "status": "Active",
+        "World Bank commitment": "300,000,000 USD",
+        "sectors": [
+          "Oil and Gas",
+          "Public Administration - Energy and Extractives",
+          "Energy Transmission and Distribution"
+        ],
+        "financing plan": [
+          "Ida Shorter Maturity Loan (Sml)",
+          "Borrower/Recipient",
+          "Ida Credit"
+        ],
+        "borrower": "Peoples Republic of Bangladesh",
+        "implementing agency": "Titas Gas Transmission and Distribution Company Limited, Petrobangla, Pashchimanchal Gas Company Limited (PGCL)",
+        "description": "The development objective of the Gas Sector Efficiency Improvement and Carbon Abatement Project for Bangladesh is to improve efficiency of gas distribution and end-use, and support carbon abatement in the gas sector. The project comprises of two components. The first component, strengthening the gas sector downstream monitoring and control capabilities consists of following sub-components: (i) enhancing efficiency of the gas distribution network and end-use through metering systems for residential and industrial consumers; (ii) reducing gas leakages on Pashchimanchal Gas Company Limited (PGCL…"
+      }
+    },
+    {
+      "n": 132,
+      "item": "c-bf1e6a76f68a1d77",
+      "record_a": {
+        "source": "African Development Bank",
+        "project": "46002-P-KE-FA0-003",
+        "operations": [
+          {
+            "identifier": "46002-P-KE-FA0-003",
+            "title": "Kenya - The Mombasa-Nairobi Transmission Line Project",
+            "first commitment or start": "2009-06-04",
+            "end (actual, else planned)": "2015-06-30",
+            "status": "finalisation",
+            "commitments": [
+              "61,596,965 XDR"
+            ]
+          }
+        ],
+        "countries": [
+          "Kenya"
+        ],
+        "sectors": [
+          "Energy sector policy, planning and administration"
+        ],
+        "organisations": [
+          "African Development Bank / Agence Française de Développement (AFD) Co-financing (funding)",
+          "African Development Fund (funding)",
+          "European Investment Bank (EIB) (funding)",
+          "Government Of Kenya (extending)",
+          "Government of Kenya (extending)",
+          "Kenya Electricity Transmission Company Limited (implementing)"
+        ],
+        "description": "The objective of the project is to enhance the socio economic development of Kenya by reinforcing its transmission system and increasing the electricity access in the country. The project, when completed, will contribute towards reducing the power losses and increasing access of electricity in both rural and urban areas."
+      },
+      "record_b": {
+        "source": "World Bank",
+        "project": "P103037",
+        "title": "Electricity Expansion",
+        "countries": [
+          "Kenya"
+        ],
+        "approved": "2010-05-27",
+        "closing": "2017-12-31",
+        "status": "Closed",
+        "World Bank commitment": "1,130,000,000 USD",
+        "sectors": [
+          "Renewable Energy Biomass",
+          "Renewable Energy Geothermal",
+          "Public Administration - Energy and Extractives",
+          "Energy Transmission and Distribution",
+          "Renewable Energy Solar",
+          "Renewable Energy Wind"
+        ],
+        "financing plan": [
+          "Global Partnership On Output-Based Aid",
+          "Borrower/Recipient",
+          "Japan: Japan International Cooperation Agency (Jica)",
+          "Local Sources Of Borrowing Country",
+          "Germany: Kreditanstalt Fur Wiederaufbau (Kfw)",
+          "Ida Credit",
+          "France: French Agency For Development",
+          "Ec: European Investment Bank"
+        ],
+        "borrower": "The Republic of Kenya",
+        "implementing agency": "Ministry of Energy and Petroleum, KenGen, KENYA POWER AND LIGHTING COMPANY, Rural Electrification Authority, The National Treasury",
+        "description": "The objectives of the Electricity Expansion Project for Kenya are to: (a) increase the capacity, efficiency, and quality of electricity supply; and (b) expand access to electricity in urban, peri-urban, and rural areas. There are four components to the project, the first component being geothermal generation. This component will finance the construction of 280 MW of geothermal generation capacity, consisting of: (i) an expansion of the capacity of the existing first Olkaria power station by 140 MW; (ii) a new power station, fourth Olkaria, with a capacity of 140 MW; and (c) connection of stea…"
+      }
+    },
+    {
+      "n": 133,
+      "item": "c-7a59bfec878ce130",
+      "record_a": {
+        "source": "Asian Development Bank",
+        "project": "54048-001",
+        "operations": [
+          {
+            "identifier": "XM-DAC-46004-54048-001-LN4482",
+            "title": "Khyber Pakhtunkhwa Rural Roads Development Project",
+            "first commitment or start": "2024-09-16",
+            "end (actual, else planned)": "2029-12-31",
+            "status": "implementation",
+            "commitments": [
+              "163,296,573 USD"
+            ]
+          },
+          {
+            "identifier": "XM-DAC-46004-54048-001-LN4483",
+            "title": "Khyber Pakhtunkhwa Rural Roads Development Project",
+            "first commitment or start": "2024-09-16",
+            "end (actual, else planned)": "2029-12-31",
+            "status": "implementation",
+            "commitments": [
+              "165,000,000 USD"
+            ]
+          }
+        ],
+        "countries": [
+          "Pakistan"
+        ],
+        "sectors": [
+          "National road construction"
+        ],
+        "organisations": [
+          "Asian Development Bank (accountable)",
+          "Government of Khyber Pakhtunkhwa (KP) (implementing)"
+        ],
+        "description": "The project is designed to address the challenges associated with the (i) people's lack of access to public services in rural areas, (ii) the loss of serviceability of roads damaged by the floods in 2022, and (ii) limited sustainability in road assets through rehabilitation of prioritized rural roads and execution and/or implementation of output and performance-based contracts."
+      },
+      "record_b": {
+        "source": "World Bank",
+        "project": "P177069",
+        "title": "Khyber Pakhtunkhwa Rural Accessibility Project (KPRAP)",
+        "countries": [
+          "Pakistan"
+        ],
+        "approved": "2022-06-09",
+        "closing": "2027-06-30",
+        "status": "Active",
+        "World Bank commitment": "300,000,000 USD",
+        "sectors": [
+          "Other Education",
+          "Public Administration - Transportation",
+          "Rural and Inter-Urban Roads",
+          "Other Transportation"
+        ],
+        "financing plan": [
+          "Borrower/Recipient",
+          "Ida Credit"
+        ],
+        "borrower": "Islamic Republic of Pakistan",
+        "implementing agency": "Communication and Works Department, Government of Khyber Pakhtunkhwa",
+        "description": "The development objective of the Khyber Pakhtunkhwa (KP) Rural Accessibility Project (KPRAP) for Pakistan is to improve safe and climate-resilient rural accessibility to schools, health facilities and markets in selected districts of KP. The project comprises of four components. The first component is safe and climate resilient access. The second component, safe and affordable school journeys for girls will support the provision of subsidized school transport for girls from marginalized communities. The third component, project management and institutional strengthening covers two sub-compone…"
+      }
+    },
+    {
+      "n": 134,
+      "item": "c-c3210f86926d185b",
+      "record_a": {
+        "source": "EBRD",
+        "project": "XI-IATI-EBRD-55876",
+        "operations": [
+          {
+            "identifier": "XI-IATI-EBRD-55876",
+            "title": "Guzar Solar Guaranteed Facility",
+            "first commitment or start": "2025-12-22",
+            "end (actual, else planned)": "2028-02-27",
+            "status": "implementation",
+            "commitments": [
+              "22,993,792 EUR"
+            ]
+          }
+        ],
+        "countries": [
+          "Uzbekistan"
+        ],
+        "sectors": [
+          "Solar energy"
+        ],
+        "organisations": [
+          "European Bank for Reconstruction and Development (funding)",
+          "NUR KASHKADARYA SOLAR PV FE LLC (implementing)"
+        ],
+        "description": "The provision of a guaranteed facility of up to US$ 25.0 million to finance expected VAT payments during the construction of the Guzar Solar Photovoltaic Power Plant with an installed capacity of 300 MW and a battery energy storage system with 75 MW installed capacity in the Guzar district of Kashkadarya region of Uzbekistan (the \"Project\"). The financing will be provided to Nur Kashkadarya Solar PV FE LLC, a special purpose vehicle (the \"Borrower\") established in Uzbekistan and fully owned by Abu Dhabi Future Energy Company PJSC (the \"Sponsor\", Masdar). This Project aligns with the governmen…"
+      },
+      "record_b": {
+        "source": "Asian Development Bank",
+        "project": "54056-003",
+        "operations": [
+          {
+            "identifier": "XM-DAC-46004-54056-003-GRNT4678",
+            "title": "Solar Public-Private Partnership Investment Program - Tranche 2",
+            "first commitment or start": "2025-12-31",
+            "end (actual, else planned)": "2027-03-31",
+            "status": "pipeline",
+            "commitments": [
+              "9,000,000 USD"
+            ]
+          }
+        ],
+        "countries": [
+          "Uzbekistan"
+        ],
+        "sectors": [
+          "Solar energy for centralised grids"
+        ],
+        "organisations": [
+          "Asian Development Bank (accountable)",
+          "Ministry for Foreign Trade (implementing)",
+          "Ministry for Investment and Foreign Trade (MIFT) (implementing)",
+          "Ministry for Investment and Foreign Trade (implementing)",
+          "Ministry of Economy and Finance (implementing)",
+          "Ministry of Finance (implementing)",
+          "Ministry of Investment and Foreign Trade (MIFT) (implementing)",
+          "Ministry of Investment, Industry and Trade (implementing)",
+          "Ministry of Investments and Foreign Trade (MIFT) (implementing)"
+        ],
+        "description": "This Tranche 2 involves the issuance of a sovereign partial credit guarantee (PCG) under the Multitranche Financing Facility Number 113 Republic of Uzbekistan: Solar Public-Private Partnership Investment Program. The PCG will support the development of the Guzar Solar and BESS Project, which consists of a 300 MW solar photovoltaic (PV) power plant, a 75/megawatt/75 megawatt-hour battery energy storage system (BESS), and associated infrastructure in Guzar, Kashkadarya region. The PCG will enhance the creditworthiness of the electricity offtaker by backing a letter of credit issued in favor of…"
+      }
+    },
+    {
+      "n": 135,
+      "item": "c-20eed5a85c972cc2",
+      "record_a": {
+        "source": "African Development Bank",
+        "project": "46002-P-KE-DB0-018",
+        "operations": [
+          {
+            "identifier": "46002-P-KE-DB0-018",
+            "title": "Kenya - Nairobi-Thika Highway Improvement Project",
+            "first commitment or start": "2007-11-26",
+            "end (actual, else planned)": "2015-06-30",
+            "status": "finalisation",
+            "commitments": [
+              "173,260,940 XDR"
+            ]
+          }
+        ],
+        "countries": [
+          "Kenya"
+        ],
+        "sectors": [
+          "National road construction"
+        ],
+        "organisations": [
+          "African Development Fund (funding)",
+          "Government Of Kenya (extending)",
+          "Government of Kenya (extending)",
+          "Ministry of Public Works (implementing)"
+        ],
+        "description": "The sector goals of the project are to: i) contribute to improve the accessibility, affordability, and reliability of the transport infrastructure system to promote economic growth and socio' economic development in Kenya; and ii) contribute to regional integration in the eastern and horn of Africa regions. The objectives of the project are: (i) Improve road transport services along the Nairobi-Thika corridor and enhance urban mobility within the metropolitan area by reducing traffic congestion; (ii) Contribute to the development of a sustainable urban public transit system for the Nairobi Me…"
+      },
+      "record_b": {
+        "source": "World Bank",
+        "project": "P110173",
+        "title": "Kenya - Energy Sector Recovery Project Additional Financing",
+        "countries": [
+          "Kenya"
+        ],
+        "approved": "2009-04-02",
+        "closing": null,
+        "status": "Closed",
+        "World Bank commitment": "80,000,000 USD",
+        "sectors": [
+          "Public Administration - Energy and Extractives",
+          "Energy Transmission and Distribution"
+        ],
+        "financing plan": [
+          "Borrower/Recipient",
+          "Ida Credit"
+        ],
+        "borrower": null,
+        "implementing agency": null,
+        "description": "(a) enhance the policy, institutional and regulatory environment for sector development, including private sector participation; and (b) increase access to electricity in urban and peri-urban areas while improving the efficiency, reliability and quality of service to customers."
+      }
+    },
+    {
+      "n": 136,
+      "item": "c-7bd963f194f1354b",
+      "record_a": {
+        "source": "African Development Bank",
+        "project": "46002-P-KE-FZ0-007",
+        "operations": [
+          {
+            "identifier": "46002-P-KE-FZ0-007",
+            "title": "Kenya - Lake Turkana Wind Power Project",
+            "first commitment or start": "2014-03-24",
+            "end (actual, else planned)": "2017-09-15",
+            "status": "finalisation",
+            "commitments": [
+              "16,701,601 XDR"
+            ]
+          }
+        ],
+        "countries": [
+          "Kenya"
+        ],
+        "sectors": [
+          "Energy sector policy, planning and administration"
+        ],
+        "organisations": [
+          "African Development Bank (funding)",
+          "Lake Turkana Wind Power (implementing)"
+        ],
+        "description": "The Lake Turkana Wind Power Project is of significant strategic benefit to Kenya, and one of the largest private investments in Kenya’s history. It aims to provide 300MW of reliable, low cost wind energy to the national grid, equivalent to over 20% of the current installed electricity generating capacity. The wind farm site is located in Marsabit District in northern Kenya, approximately 50km north of South Horr Township and 8km east of Lake Turkana. The project will comprise a wind farm, associated overhead electric grid collection system and a high voltage switchyard. The project also inclu…"
+      },
+      "record_b": {
+        "source": "World Bank",
+        "project": "P117635",
+        "title": "Kenya Water Security and Climate Resilience Project",
+        "countries": [
+          "Kenya"
+        ],
+        "approved": "2013-06-18",
+        "closing": "2025-05-31",
+        "status": "Active",
+        "World Bank commitment": "174,940,000 USD",
+        "sectors": [
+          "Irrigation and Drainage",
+          "Water Supply",
+          "Public Administration - Water, Sanitation and Waste Management",
+          "Other Water Supply, Sanitation and Waste Management",
+          "Agricultural markets, commercialization and agri-business"
+        ],
+        "financing plan": [
+          "Korea Trust Fund",
+          "Borrower/Recipient",
+          "Germany: Kreditanstalt Fur Wiederaufbau (Kfw)",
+          "Ida Credit"
+        ],
+        "borrower": "Republic of Kenya",
+        "implementing agency": "The National Land Commission, Ministry of Water, Sanitation and Irrigation",
+        "description": "The development objectives of the Water Security and Climate Resilience Project for Kenya are to (i) increase availability and productivity of irrigation water for project beneficiaries; and (ii) enhance the institutional framework and strengthen capacity for water security and climate resilience for the country. The project has three components. The first component is water resources development. This component will support climate resilience and water security for economic growth by financing water investments and by progressively building a longer-term investment pipeline. This component h…"
+      }
+    },
+    {
+      "n": 137,
+      "item": "c-fbe29d59f8fce122",
+      "record_a": {
+        "source": "World Bank",
+        "project": "P159220",
+        "title": "Third Phase of the Central Asia Regional Links Program (CARs-3)",
+        "countries": [
+          "Kyrgyzstan"
+        ],
+        "approved": "2018-10-05",
+        "closing": "2026-10-31",
+        "status": "Active",
+        "World Bank commitment": "55,000,000 USD",
+        "sectors": [
+          "Rural and Inter-Urban Roads",
+          "Aviation",
+          "Tourism",
+          "Trade"
+        ],
+        "financing plan": [
+          "Ida Credit",
+          "Ida Grant"
+        ],
+        "borrower": "Ministry of Finance",
+        "implementing agency": "Ministry of Transport and Communications",
+        "description": "The development objective of Third Phase of the Central Asia Regional Links Program Project for Kyrgyz Republic is to increase regional connectivity and support sustainable tourism development in Issyk‐Kul Oblast. This project has four components. 1) The first component, Regional Connections, Associated Facilities and Equipment in Issyk‐Kul Oblast, aims to support the establishment of a reliable road connection to Kazakhstan via the Karkyra BCP and access to tourism sites. 2) The second component, Aviation Safety and Service Provision, aims to support strengthening safety and service provisio…"
+      },
+      "record_b": {
+        "source": "Asian Development Bank",
+        "project": "52256-007",
+        "operations": [
+          {
+            "identifier": "XM-DAC-46004-52256-007-GRNT0783",
+            "title": "Naryn Program Readiness",
+            "first commitment or start": "2020-12-31",
+            "end (actual, else planned)": "2027-06-30",
+            "status": "implementation",
+            "commitments": [
+              "2,500,000 USD"
+            ]
+          }
+        ],
+        "countries": [
+          "Kyrgyzstan"
+        ],
+        "sectors": [
+          "Basic drinking water supply"
+        ],
+        "organisations": [
+          "Asian Development Bank (accountable)",
+          "Department of Drinking Water Supply and Sewerage Development under the State Agency of Architecture, Construction, Housing and Communal Services under the Cabinet of Ministers of the Kyrgyz Republic (implementing)",
+          "Ministry of Finance (implementing)"
+        ],
+        "description": "Activity 2 will support ADBs ongoing Naryn Rural Water Supply and Sanitation Development Program (the Naryn Program), which uses the results-based lending (RBL) modality, in the following areas: (i) component 1: recruitment of the independent verification agent (IVA) for the Naryn Program to validate the disbursement linked indicators (DLIs), and (ii) component 2: capacity development of the Naryn Programs executing and implementing agencies to support the overall program implementation and to achieve the program results framework. A consulting firm will be recruited for the IVA, while indivi…"
+      }
+    },
+    {
+      "n": 138,
+      "item": "c-20bb626b59d801d3",
+      "record_a": {
+        "source": "EBRD",
+        "project": "XI-IATI-EBRD-51963",
+        "operations": [
+          {
+            "identifier": "XI-IATI-EBRD-51963",
+            "title": "Syrdarya Power Project",
+            "first commitment or start": "2021-03-02",
+            "end (actual, else planned)": "2039-06-30",
+            "status": "implementation",
+            "commitments": [
+              "183,950,333 EUR"
+            ]
+          }
+        ],
+        "countries": [
+          "Uzbekistan"
+        ],
+        "sectors": [
+          "Natural gas-fired electric power plants"
+        ],
+        "organisations": [
+          "ACWA POWER SIRDARYA LLC (implementing)",
+          "European Bank for Reconstruction and Development (funding)"
+        ],
+        "description": "The provision of a senior loan of up to US$ 200 million in favour of FE \"ACWA Power Sirdarya LLC\" (the \"Company\" or the \"Borrower\"), a limited liability company to be incorporated in Uzbekistan for the purpose of the construction and operation of 1,500 MW combined cycle gas-fired power plant in the Syrdarya region of Uzbekistan (the \"Project\"). The Project is part of an ongoing modernisation of the power generation sector in Uzbekistan aimed at increasing efficiency and reducing the environmental impact. It will lead to the closure of 1,170 MW of old and inefficient capacity at the existing S…"
+      },
+      "record_b": {
+        "source": "Asian Development Bank",
+        "project": "53120-001",
+        "operations": [
+          {
+            "identifier": "XM-DAC-46004-53120-001-GRNT0842",
+            "title": "Climate Adaptive Water Resources Management in the Aral Sea Basin Sector Project",
+            "first commitment or start": "2022-11-03",
+            "end (actual, else planned)": "2030-06-30",
+            "status": "implementation",
+            "commitments": [
+              "3,000,000 USD"
+            ]
+          },
+          {
+            "identifier": "XM-DAC-46004-53120-001-LN4207",
+            "title": "Climate Adaptive Water Resources Management in the Aral Sea Basin Sector Project",
+            "first commitment or start": "2022-11-03",
+            "end (actual, else planned)": "2030-06-30",
+            "status": "implementation",
+            "commitments": [
+              "150,000,000 USD"
+            ]
+          }
+        ],
+        "countries": [
+          "Uzbekistan"
+        ],
+        "sectors": [
+          "Agricultural water resources",
+          "Water resources conservation (including data collection)",
+          "Water sector policy and administrative management"
+        ],
+        "organisations": [
+          "Asian Development Bank (accountable)",
+          "Ministry of Water Resources (implementing)"
+        ],
+        "description": "The proposed project will build on lessons learned from past and ongoing projects of ADB in water resources in Uzbekistan. It will undertake a long-term, strategic and knowledge-based approach. The project will deliver climate adaptive solutions to water resources management by modernizing irrigation and drainage in selected subprojects within the Amu Darya and (selective reaches of the) Zarafshan River Basins in Uzbekistan."
+      }
+    },
+    {
+      "n": 139,
+      "item": "c-726e8c8215deea54",
+      "record_a": {
+        "source": "African Development Bank",
+        "project": "46002-P-ET-D00-009",
+        "operations": [
+          {
+            "identifier": "46002-P-ET-D00-009",
+            "title": "Ethiopia - Corporate Loan to Ethiopian Airlines",
+            "first commitment or start": "2017-01-24",
+            "end (actual, else planned)": "2017-01-31",
+            "status": "finalisation",
+            "commitments": [
+              "23,470,766 XDR"
+            ]
+          }
+        ],
+        "countries": [
+          "Ethiopia"
+        ],
+        "sectors": [
+          "Public transport services"
+        ],
+        "organisations": [
+          "African Development Bank (funding)",
+          "Ethiopia Airlines (implementing)"
+        ],
+        "description": "This project consists of an assistance mission to Ethiopian Airlines, which is currently implementing a vast expansion plan aimed at strengthening its fleet through the purchase of new aircrafts. This plan consists of the purchase of 51 new aircrafts (37 Boeing, 12 Airbus and 2 Bombardier). It is part of the Growth and Transformation Plan II (\"GTP II\") of Ethiopia. The project seeks the participation of the African Development Bank for a business loan to Ethiopian Airlines to support its plan for expansion through the partial financing of new aircraft purchases. Ethiopian Airlines today opera…"
+      },
+      "record_b": {
+        "source": "World Bank",
+        "project": "P160395",
+        "title": "Ethiopia Electrification Program (ELEAP)",
+        "countries": [
+          "Ethiopia"
+        ],
+        "approved": "2018-03-01",
+        "closing": "2026-07-07",
+        "status": "Active",
+        "World Bank commitment": "375,000,000 USD",
+        "sectors": [
+          "Public Administration - Energy and Extractives",
+          "Energy Transmission and Distribution",
+          "Renewable Energy Solar"
+        ],
+        "financing plan": [
+          "Borrower/Recipient",
+          "Local Beneficiaries",
+          "Ida Credit"
+        ],
+        "borrower": "Ministry of Finance and Economic Cooperation",
+        "implementing agency": "Ethiopian Electric Utility",
+        "description": "The development objective of Electrification Program Project is to increase access to electricity in Ethiopia and to enhance institutional capacity for planning and implementation of the government’s electrification program. The National Electrification Program (NEP) aims to achieve universal electrification by 2025. The NEP will be carried out in phases, with the immediate focus being on the early years of the Program (2018–2023). The NEP is organized into three pillars addressing the dominant challenges of the sector: (a) Pillar 1: Ongrid electrification; (b) Pillar 2: Off-grid service prov…"
+      }
+    },
+    {
+      "n": 140,
+      "item": "c-3c0d5f2bc0178c79",
+      "record_a": {
+        "source": "EBRD",
+        "project": "XI-IATI-EBRD-55651",
+        "operations": [
+          {
+            "identifier": "XI-IATI-EBRD-55651",
+            "title": "UTY Digitalisation",
+            "first commitment or start": "2026-06-17",
+            "end (actual, else planned)": "2044-05-20",
+            "status": "implementation",
+            "commitments": [
+              "38,400,000 EUR"
+            ]
+          }
+        ],
+        "countries": [
+          "Uzbekistan"
+        ],
+        "sectors": [
+          "Rail transport"
+        ],
+        "organisations": [
+          "European Bank for Reconstruction and Development (funding)",
+          "UZBEKISTAN SOVEREIGN (implementing)"
+        ],
+        "description": "The provision of a sovereign loan of up to € 40 million to the Republic of Uzbekistan for the benefit of the JSC \"Uzbekistan Temir Yollari\" (\"UTY\" or \"Company\"), to part-finance the UTY's digital transformation programme, which includes the introduction of software for traffic management, transport management, and selected cybersecurity systems (\"Project\"). The Project will support the UTY's digital transformation, enhancing operational efficiency, safety, reliability and service quality as well as promoting cost efficiency through a digitalisation and automation in transportation and train t…"
+      },
+      "record_b": {
+        "source": "World Bank",
+        "project": "P181434",
+        "title": "Uzbekistan Solar and Renewable Energy Storage Project",
+        "countries": [
+          "Uzbekistan"
+        ],
+        "approved": "2024-01-03",
+        "closing": "2025-12-31",
+        "status": "Active",
+        "World Bank commitment": "12,000,000 USD",
+        "sectors": [
+          "Renewable Energy Solar"
+        ],
+        "financing plan": [
+          "Ibrd Guarantee"
+        ],
+        "borrower": "Ministry of Economy and Finance",
+        "implementing agency": "National Electric Grid of Uzbekistan (NEGU) Joint Stock Company",
+        "description": "The development objective of the Solar and Renewable Energy Storage (USRES) Project for Uzbekistan is to increase private sector led renewable energy supply in Uzbekistan. The project comprises of one component, construction, and operation of a 250 MW solar power plant and 63 MW/126 MWh of battery energy storage system (BESS) by Abu Dhabi Future Energy Company PJSC - Masdar at Bukhara site and power purchase by the state-owned off-taker (NEGU) supported through International Bank for Reconstruction and Development (IBRD) project-based payment guarantee."
+      }
+    },
+    {
+      "n": 141,
+      "item": "c-476cc101e3f32958",
+      "record_a": {
+        "source": "African Development Bank",
+        "project": "46002-P-ET-E00-005",
+        "operations": [
+          {
+            "identifier": "46002-P-ET-E00-005",
+            "title": "Ethiopia - Harar Water Supply and Sanitation Project",
+            "first commitment or start": "2002-11-08",
+            "end (actual, else planned)": "2011-12-31",
+            "status": "finalisation",
+            "commitments": [
+              "19,224,987 XDR"
+            ]
+          }
+        ],
+        "countries": [
+          "Ethiopia"
+        ],
+        "sectors": [
+          "Water sector policy and administrative management"
+        ],
+        "organisations": [
+          "African Development Fund (funding)",
+          "Ministry of Agriculture (implementing)"
+        ],
+        "description": "To improve access to water supply and sanitation services in Harar, Alemaya, Awudai, Adele and Dengego through improved water production, distribution and sanitation for improved health, poverty alleviation and economic growth."
+      },
+      "record_b": {
+        "source": "World Bank",
+        "project": "P077457",
+        "title": "Ethiopia: Social Rehabilitation and Development Fund I Project - Supplemental",
+        "countries": [
+          "Ethiopia"
+        ],
+        "approved": "2002-12-17",
+        "closing": null,
+        "status": "Closed",
+        "World Bank commitment": "28,300,000 USD",
+        "sectors": [
+          "Irrigation and Drainage",
+          "Primary Education",
+          "Health",
+          "Water Supply"
+        ],
+        "financing plan": [
+          "Borrower/Recipient",
+          "Local Communities",
+          "Netherlands: Min. Of Foreign Affairs / Min. Of Dev. Coop.",
+          "Ida Credit"
+        ],
+        "borrower": null,
+        "implementing agency": null,
+        "description": "The ESRDF (i) supports community initiatives to construct or rehabilitate, and maintain basic economic and social infrastructure and services necessary for improved incomes, health and productivity; (ii) increases community capacity to identify development priorities, manage project implementation, and maintain ESRDF-financed assets; (iii) supports measures beneficial to environmental conservation and rehabilitation; and (iv) responds to the needs of vulnerable groups especially poor women. The Project focuses exclusively on sustainable developmental initiatives, and also supports the establi…"
+      }
+    },
+    {
+      "n": 142,
+      "item": "c-ade53ef8fa357827",
+      "record_a": {
+        "source": "Asian Development Bank",
+        "project": "42052-022",
+        "operations": [
+          {
+            "identifier": "XM-DAC-46004-42052-022-GRNT0245",
+            "title": "Central Asia Regional Economic Cooperation (CAREC) Corridor 3 (Dushanbe-Uzbekistan Border) Improvement Project",
+            "first commitment or start": "2011-01-20",
+            "end (actual, else planned)": "2016-08-08",
+            "status": "finalisation",
+            "commitments": [
+              "120,000,000 USD"
+            ]
+          }
+        ],
+        "countries": [
+          "Tajikistan"
+        ],
+        "sectors": [
+          "National road construction"
+        ],
+        "organisations": [
+          "Asian Development Bank (accountable)",
+          "Ministry of Transport (implementing)"
+        ],
+        "description": "CAREC Corridor 3 covers almost 7,000 km of roads and runs across Central Asia in the north-south direction, linking the Russian Federation to the Persian Gulf. The corridor serves as a main conduit for regional and international trade. The project will complete the corridor's missing link in Tajikistan's territory - the section from Dushanbe to the Uzbekistan border. This will help further reduce transport cost and travel time, and increase regional and transit trade."
+      },
+      "record_b": {
+        "source": "World Bank",
+        "project": "P118196",
+        "title": "Second Dushanbe Water Supply Project",
+        "countries": [
+          "Tajikistan"
+        ],
+        "approved": "2011-06-07",
+        "closing": "2020-03-31",
+        "status": "Closed",
+        "World Bank commitment": "16,000,000 USD",
+        "sectors": [
+          "Water Supply",
+          "Public Administration - Water, Sanitation and Waste Management"
+        ],
+        "financing plan": [
+          "Borrower/Recipient",
+          "Ida Grant"
+        ],
+        "borrower": "MINISTRY OF FINANCE",
+        "implementing agency": "Dushanbe Vodokanal, DUSHANBE VODOKANAL-IDA 36641, DUSHANBE VODOKANAL - C36640",
+        "description": "The objective of the Second Dushanbe Water Supply Project for Tajikistan is to improve water utility performance and water supply services in selected areas of Dushanbe. There are four components to the project, the first component being metering and demand management. The component will finance consumption metering and bulk metering of water, for increased revenue, reduced wastage, and better tracking of losses, including: i) supply and installation of 76,500 residential meters (i.e. approximately 46 percent of Dushanbe Vodokanal (DVK) users; and installation of 1,500 apartment building mast…"
+      }
+    },
+    {
+      "n": 143,
+      "item": "c-96cd2314a4485374",
+      "record_a": {
+        "source": "African Development Bank",
+        "project": "46002-G-RW-D00-ZZZ-001",
+        "operations": [
+          {
+            "identifier": "46002-G-RW-D00-ZZZ-001",
+            "title": "Rwanda - Transport & Energy Infrastructure Action plan in Rwanda",
+            "first commitment or start": "2011-12-15",
+            "end (actual, else planned)": "2014-03-31",
+            "status": "finalisation",
+            "commitments": [
+              "113,551 XDR"
+            ]
+          }
+        ],
+        "countries": [
+          "Rwanda"
+        ],
+        "sectors": [
+          "Public transport services"
+        ],
+        "organisations": [
+          "Global Affairs Canada (funding)"
+        ],
+        "description": "The overall objective of the study is to provide a comprehensive and prioritized action plan explicitly indicating the short-, medium-, and longer-term transport and energy investment needs; resource and other requirements; and options for mobilizing these resources. The study will guide the implementation of Rwanda’s strategic transport and energy infrastructure development programme by providing a roadmap to inform investments in these sectors; quantifying the required financial and other resources; and recommending options for mobilizing these resources. The seminar will facilitate debate…"
+      },
+      "record_b": {
+        "source": "World Bank",
+        "project": "P119901",
+        "title": "Rwanda Transport Sector Support Project Additional Financing",
+        "countries": [
+          "Rwanda"
+        ],
+        "approved": "2011-06-16",
+        "closing": null,
+        "status": "Closed",
+        "World Bank commitment": "11,000,000 USD",
+        "sectors": [
+          "Public Administration - Transportation",
+          "Rural and Inter-Urban Roads"
+        ],
+        "financing plan": [
+          "Ida Credit"
+        ],
+        "borrower": null,
+        "implementing agency": null,
+        "description": "The objectives of the project are to improve the quality of Rwandas paved road network and to generate sustained employment in rural areas through road maintenance works The objectives of the project are: (a) to improve the quality of Rwanda's paved road network and (b) to generate sustained employment in rural areas through road maintenance works."
+      }
+    },
+    {
+      "n": 144,
+      "item": "c-09377348e39bc9a8",
+      "record_a": {
+        "source": "Asian Development Bank",
+        "project": "45203-006",
+        "operations": [
+          {
+            "identifier": "XM-DAC-46004-45203-006-LN3461",
+            "title": "Natural Gas Infrastructure and Efficiency Improvement Project",
+            "first commitment or start": "2016-12-29",
+            "end (actual, else planned)": "2024-07-30",
+            "status": "finalisation",
+            "commitments": [
+              "100,000,000 USD"
+            ]
+          },
+          {
+            "identifier": "XM-DAC-46004-45203-006-LN3462",
+            "title": "Natural Gas Infrastructure and Efficiency Improvement Project",
+            "first commitment or start": "2016-12-29",
+            "end (actual, else planned)": "2024-07-30",
+            "status": "finalisation",
+            "commitments": [
+              "67,000,000 USD"
+            ]
+          }
+        ],
+        "countries": [
+          "Bangladesh"
+        ],
+        "sectors": [
+          "Retail gas distribution"
+        ],
+        "organisations": [
+          "Asian Development Bank (accountable)",
+          "Bangladesh Gas Fields Company Ltd. (implementing)",
+          "Gas Transmission Company Ltd. (implementing)"
+        ],
+        "description": "The project aims to (i) improve efficiency in natural gas production by installing seven wellhead gas compressors at location A of Titas gas field, and (ii) expand natural gas transmission pipeline capacity by constructing an approximately 181-kilometer, 36-inch parallel gas transmission pipeline from Chittagong through Feni to Bakhrabad."
+      },
+      "record_b": {
+        "source": "World Bank",
+        "project": "P161566",
+        "title": "Additional Financing to Chittagong Water Supply Improvement and Sanitation Project",
+        "countries": [
+          "Bangladesh"
+        ],
+        "approved": "2017-06-23",
+        "closing": null,
+        "status": "Closed",
+        "World Bank commitment": "47,490,000 USD",
+        "sectors": [
+          "Sanitation",
+          "Water Supply"
+        ],
+        "financing plan": [
+          "Borrower/Recipient",
+          "Ida Credit"
+        ],
+        "borrower": null,
+        "implementing agency": null,
+        "description": "The revised PDO is to increase access to safe water and improve CWASA’s institutional capacity and investment planning for sanitation and drainage in Chittagong City."
+      }
+    },
+    {
+      "n": 145,
+      "item": "c-5a4f74b0e627b6e8",
+      "record_a": {
+        "source": "African Development Bank",
+        "project": "46002-P-KE-EB0-003",
+        "operations": [
+          {
+            "identifier": "46002-P-KE-EB0-003",
+            "title": "Kenya - Nairobi Rivers Basin Rehabilitation and Restoration Program: Sewerage Improvement Project",
+            "first commitment or start": "2011-03-23",
+            "end (actual, else planned)": "2017-10-31",
+            "status": "finalisation",
+            "commitments": [
+              "38,932,218 XDR"
+            ]
+          }
+        ],
+        "countries": [
+          "Kenya"
+        ],
+        "sectors": [
+          "Sanitation - large systems"
+        ],
+        "organisations": [
+          "African Development Fund (funding)",
+          "Government Of Kenya (extending)",
+          "Government of Kenya (extending)",
+          "Ministry of Water Development (implementing)"
+        ],
+        "description": "The present intervention relates to the Sanitation Improvement Project. It’s part of the Nairobi Rivers Rehabilitation and Restoration Program and aims to improve the access, quality, availability and sustainability of wastewater services in Nairobi City with a view to contribute to the restoration of Nairobi Rivers Basin. The water and sanitation sector goal is to contribute to the health and quality of life and reduce poverty levels of the population of Kenya through provision of water and sanitation services on a sustainable basis. The activities financed by the African Development Bank (A…"
+      },
+      "record_b": {
+        "source": "World Bank",
+        "project": "P120038",
+        "title": "BEIA-Scaling up Biodiesel Production in Kenya",
+        "countries": [
+          "Kenya"
+        ],
+        "approved": "2010-04-06",
+        "closing": "2012-09-30",
+        "status": "Closed",
+        "World Bank commitment": "0 USD",
+        "sectors": [
+          "Renewable energy"
+        ],
+        "financing plan": [
+          "Energy Sector Management Assistance Program",
+          "Borrower/Recipient"
+        ],
+        "borrower": null,
+        "implementing agency": null,
+        "description": null
+      }
+    },
+    {
+      "n": 146,
+      "item": "c-3bfe39f5615db69d",
+      "record_a": {
+        "source": "African Development Bank",
+        "project": "46002-P-RW-EAZ-001",
+        "operations": [
+          {
+            "identifier": "46002-P-RW-EAZ-001",
+            "title": "Rwanda - Pilot project for the introduction of rainwater harvesting and use techniques in Bugesera",
+            "first commitment or start": "2007-05-22",
+            "end (actual, else planned)": "2010-12-31",
+            "status": "finalisation",
+            "commitments": [
+              "396,148 XDR"
+            ]
+          }
+        ],
+        "countries": [
+          "Rwanda"
+        ],
+        "sectors": [
+          "Water sector policy and administrative management"
+        ],
+        "organisations": [
+          "AfricaWater Facility Fund (funding)",
+          "Ministère des terres, de l'environnement, des forêts, de l'eau et des mines (implementing)"
+        ],
+        "description": "The present intervention is about a pilot project to introduce the techniques of collecting and using rainwater in Bugesera. It aims to help improve the living conditions of the target groups through the protection and sustainable management of natural resources for food security in the country.The results of this pilot project should also popularize and generalize water collection techniques throughout the country. The components of the project are: (i) promotion of rainwater harvesting techniques; (ii) promotion of soil conservation and improvement techniques; (iii) capacity building; (iv)…"
+      },
+      "record_b": {
+        "source": "World Bank",
+        "project": "P120037",
+        "title": "BEIA-Promotion of Charcoal Producers' Organization in Rwanda",
+        "countries": [
+          "Rwanda"
+        ],
+        "approved": "2010-04-06",
+        "closing": "2012-09-30",
+        "status": "Closed",
+        "World Bank commitment": "0 USD",
+        "sectors": [
+          "Renewable energy"
+        ],
+        "financing plan": [
+          "Energy Sector Management Assistance Program",
+          "Borrower/Recipient"
+        ],
+        "borrower": null,
+        "implementing agency": null,
+        "description": null
+      }
+    },
+    {
+      "n": 147,
+      "item": "c-bd454c2d0d40ef26",
+      "record_a": {
+        "source": "World Bank",
+        "project": "P110463",
+        "title": "NP: AF Second Rural Water Sup.& San.",
+        "countries": [
+          "Nepal"
+        ],
+        "approved": "2008-05-06",
+        "closing": null,
+        "status": "Closed",
+        "World Bank commitment": "27,000,000 USD",
+        "sectors": [
+          "Health",
+          "Sanitation",
+          "Water Supply"
+        ],
+        "financing plan": [
+          "Borrower/Recipient",
+          "Local Communities",
+          "Ida Grant"
+        ],
+        "borrower": null,
+        "implementing agency": null,
+        "description": "The primary objectives of the project are to: (i) improve rural water supply and sanitation sector institutional performance and mainstream the \"Fund Board\" (Rural Water Supply and Sanitation Fund Development Board) approach in the Government's system, and (ii) support communities to form inclusive local water supply and sanitation user groups that can plan, implement, and operate drinking water and sanitation infrastructure that delivers sustainable health, hygiene and productivity benefits to rural households."
+      },
+      "record_b": {
+        "source": "Asian Development Bank",
+        "project": "40554-022",
+        "operations": [
+          {
+            "identifier": "XM-DAC-46004-40554-022-GRNT0093",
+            "title": "Rural Reconstruction and Rehabilitation Sector Development Program (Project grant)",
+            "first commitment or start": "2008-01-14",
+            "end (actual, else planned)": "2014-06-23",
+            "status": "finalisation",
+            "commitments": [
+              "50,000,000 USD"
+            ]
+          }
+        ],
+        "countries": [
+          "Nepal"
+        ],
+        "sectors": [
+          "National road construction"
+        ],
+        "organisations": [
+          "Asian Development Bank (accountable)",
+          "Ministry of Federal Affairs and Local Development (implementing)",
+          "Ministry of Local Development (implementing)"
+        ],
+        "description": "The goal of the Program is to improve the living conditions and well-being of number of people int he conflict affected areas by restoring basic social infrstructure, community and public services, and livelihoods. The Program will provide basic needs in the conflict-affected areas through income-generation activities through rural roads, water supply and sanitation, community development and institutional infrastructure."
+      }
+    },
+    {
+      "n": 148,
+      "item": "c-027c3be3fd420c98",
+      "record_a": {
+        "source": "World Bank",
+        "project": "P160395",
+        "title": "Ethiopia Electrification Program (ELEAP)",
+        "countries": [
+          "Ethiopia"
+        ],
+        "approved": "2018-03-01",
+        "closing": "2026-07-07",
+        "status": "Active",
+        "World Bank commitment": "375,000,000 USD",
+        "sectors": [
+          "Public Administration - Energy and Extractives",
+          "Energy Transmission and Distribution",
+          "Renewable Energy Solar"
+        ],
+        "financing plan": [
+          "Borrower/Recipient",
+          "Local Beneficiaries",
+          "Ida Credit"
+        ],
+        "borrower": "Ministry of Finance and Economic Cooperation",
+        "implementing agency": "Ethiopian Electric Utility",
+        "description": "The development objective of Electrification Program Project is to increase access to electricity in Ethiopia and to enhance institutional capacity for planning and implementation of the government’s electrification program. The National Electrification Program (NEP) aims to achieve universal electrification by 2025. The NEP will be carried out in phases, with the immediate focus being on the early years of the Program (2018–2023). The NEP is organized into three pillars addressing the dominant challenges of the sector: (a) Pillar 1: Ongrid electrification; (b) Pillar 2: Off-grid service prov…"
+      },
+      "record_b": {
+        "source": "Green Climate Fund",
+        "project": "XM-DAC-41317-FP027",
+        "operations": [
+          {
+            "identifier": "XM-DAC-41317-FP027",
+            "title": "Universal Green Energy Access Programme (UGEAP)",
+            "first commitment or start": "2016-10-14",
+            "end (actual, else planned)": "2042-07-06",
+            "status": "implementation",
+            "commitments": [
+              "301,600,000 USD"
+            ]
+          }
+        ],
+        "countries": [
+          "Benin",
+          "Ethiopia",
+          "Kenya",
+          "Namibia",
+          "Nigeria",
+          "Tanzania, the United Republic of",
+          "Uganda"
+        ],
+        "sectors": [
+          "Energy generation, renewable sources - multiple technologies"
+        ],
+        "organisations": [
+          "Deutsche Bank AktienGesellschaft AG (implementing)",
+          "Green Climate Fund (funding)"
+        ],
+        "description": "The programme is an investment fund designed to mobilize private sector funding through on-lending to local financial institutions and syndicated loans for sustainable energy access in sub-Saharan Africa. • It targets sustainable energy for all in low-income countries in sub-Saharan Africa. The business model of the target investees for customer ownership of solar home systems is expected to empower people, especially women, thereby accelerating local democratization processes and contribute to low-income rural populations. • It enhances local financial institutions’ knowledge of and appetite…"
+      }
+    },
+    {
+      "n": 149,
+      "item": "c-a248d6438cb917e3",
+      "record_a": {
+        "source": "Asian Development Bank",
+        "project": "53328-001",
+        "operations": [
+          {
+            "identifier": "XM-DAC-46004-53328-001-LN4111",
+            "title": "Advanced Gas Metering Project",
+            "first commitment or start": "2019-07-31",
+            "end (actual, else planned)": null,
+            "status": "implementation",
+            "commitments": [
+              "42,558,000,000 KZT"
+            ]
+          }
+        ],
+        "countries": [
+          "Kazakhstan"
+        ],
+        "sectors": [
+          "District heating and cooling"
+        ],
+        "organisations": [
+          "Asian Development Bank (accountable)",
+          "Joint Stock Company KazTransGas (implementing)"
+        ],
+        "description": "The proposed loan will enable the borrower to procure and install up to 1 million advanced smart gas meters across Kazakhstan."
+      },
+      "record_b": {
+        "source": "World Bank",
+        "project": "P174367",
+        "title": "A Private-Sector Led and More Sustainable Economic Recovery DPF",
+        "countries": [
+          "Kazakhstan"
+        ],
+        "approved": "2021-12-09",
+        "closing": "2023-12-31",
+        "status": "Closed",
+        "World Bank commitment": "400,000,000 USD",
+        "sectors": [
+          "Central Government (Central Agencies)",
+          "Sub-National Government",
+          "Other Public Administration",
+          "ICT Infrastructure",
+          "Banking Institutions",
+          "Non-Renewable Energy Generation",
+          "Other Energy and Extractives"
+        ],
+        "financing plan": [
+          "International Bank For Reconstruction And Development"
+        ],
+        "borrower": "Republic of Kazakhstan",
+        "implementing agency": "Ministry of Finance",
+        "description": "The development objectives of the Private-Sector-Led and More Sustainable Economic Recovery Development Policy Financing in Kazakhstan support institutional and policy changes for: (i) a more competitive economy driven by a more vibrant private sector and accountable public sector; and (ii) a more sustainable economic transition. The first pillar supports a decisive shift to a more competitive economy driven by a more vibrant private sector and accountable public sector. To improve the environment for private sector growth, an independent Agency for Protection and Development of Competition (…"
+      }
+    },
+    {
+      "n": 150,
+      "item": "c-6e3b8a8d6e863a89",
+      "record_a": {
+        "source": "Asian Development Bank",
+        "project": "49423-006",
+        "operations": [
+          {
+            "identifier": "XM-DAC-46004-49423-006-LN4039",
+            "title": "Bangladesh Power System Enhancement and Efficiency Improvement Project -Additional Financing",
+            "first commitment or start": "2020-12-29",
+            "end (actual, else planned)": "2026-06-30",
+            "status": "implementation",
+            "commitments": [
+              "130,000,000 USD"
+            ]
+          },
+          {
+            "identifier": "XM-DAC-46004-49423-006-LN4040",
+            "title": "Bangladesh Power System Enhancement and Efficiency Improvement Project -Additional Financing",
+            "first commitment or start": "2020-12-29",
+            "end (actual, else planned)": "2026-06-30",
+            "status": "implementation",
+            "commitments": [
+              "70,000,000 USD"
+            ]
+          }
+        ],
+        "countries": [
+          "Bangladesh"
+        ],
+        "sectors": [
+          "Electric power transmission and distribution (centralised grids)"
+        ],
+        "organisations": [
+          "Asian Development Bank (accountable)",
+          "Bangladesh Rural Electrification Board (implementing)",
+          "Ministry of Power, Energy and Mineral Resources (implementing)"
+        ],
+        "description": "The proposed additional financing will yield expansion of Output 3 (distribution network in rural areas of Bangladesh improved) of the original project. Over 46,000 km (Original: 38,000 km) of 33 kV and 11 kV distribution lines and associated facilities rehabilitated, and over 16,000 km (Original: 12,000 km) of 33 kV and 11 kV distribution lines and associated facilities will be constructed. An updated design and monitoring framework is in Attachment 2."
+      },
+      "record_b": {
+        "source": "World Bank",
+        "project": "P179009",
+        "title": "GAS SECTOR EFFICIENCY IMPROVEMENT AND CARBON ABATEMENT PROJECT",
+        "countries": [
+          "Bangladesh"
+        ],
+        "approved": "2023-07-27",
+        "closing": "2028-12-31",
+        "status": "Active",
+        "World Bank commitment": "300,000,000 USD",
+        "sectors": [
+          "Oil and Gas",
+          "Public Administration - Energy and Extractives",
+          "Energy Transmission and Distribution"
+        ],
+        "financing plan": [
+          "Ida Shorter Maturity Loan (Sml)",
+          "Borrower/Recipient",
+          "Ida Credit"
+        ],
+        "borrower": "Peoples Republic of Bangladesh",
+        "implementing agency": "Titas Gas Transmission and Distribution Company Limited, Petrobangla, Pashchimanchal Gas Company Limited (PGCL)",
+        "description": "The development objective of the Gas Sector Efficiency Improvement and Carbon Abatement Project for Bangladesh is to improve efficiency of gas distribution and end-use, and support carbon abatement in the gas sector. The project comprises of two components. The first component, strengthening the gas sector downstream monitoring and control capabilities consists of following sub-components: (i) enhancing efficiency of the gas distribution network and end-use through metering systems for residential and industrial consumers; (ii) reducing gas leakages on Pashchimanchal Gas Company Limited (PGCL…"
+      }
+    }
+  ]
+}

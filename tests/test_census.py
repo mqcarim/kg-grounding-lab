@@ -332,3 +332,24 @@ def test_cli_key_writes_labels_and_summary(census_dir: Path, capsys: pytest.Capt
     summary = json.loads((census_dir / "summary.json").read_text(encoding="utf-8"))
     assert summary["audit"] == {"rejected": census.AUDIT}
     assert len(summary["near_misses"]) == census.NEAR_MISSES
+
+
+def test_each_batch_is_read_as_sheets_that_hold_every_item_once_in_order(
+    real: tuple[tables.Tables, census.Draw],
+) -> None:
+    tabs, result = real
+    files = census.rendered(result, census.describe(tabs))
+    for name, text in files.items():
+        if not name.startswith("batches/"):
+            continue
+        ids = [json.loads(line)["item"] for line in text.splitlines()]
+        stem = name.removeprefix("batches/").removesuffix(".jsonl")
+        sheets = sorted(n for n in files if n.startswith(f"sheets/{stem}-part-"))
+        assert len(sheets) == -(-len(ids) // census.SHEET)
+        pages = [json.loads(files[s]) for s in sheets]
+        assert [i["item"] for page in pages for i in page["answer_each_item_by_its_id"]] == ids
+        assert [i["n"] for page in pages for i in page["answer_each_item_by_its_id"]] == list(
+            range(1, len(ids) + 1)
+        )
+        assert all(page["items"] <= census.SHEET for page in pages)
+        assert max(len(line) for s in sheets for line in files[s].splitlines()) < 1_000  # readable lines

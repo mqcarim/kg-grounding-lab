@@ -31,7 +31,7 @@ import random
 import re
 from bisect import bisect_right
 from collections import Counter
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
@@ -487,6 +487,19 @@ def batches(result: Draw, shown: dict[str, dict[str, object]]) -> list[list[dict
     return [items[i : i + BATCH] for i in range(0, len(items), BATCH)]
 
 
+SHEET = 50  # items a rater reads in one session (D-018, amended): a batch is read as three sheets
+
+
+def sheet(items: Sequence[dict[str, Any]], name: str, first: int) -> str:
+    """Items as a sheet a rater reads in full: indented JSON, one field per line, each item numbered.
+
+    JSON, not prose, so the leak check reads it value by value, as it reads the batches: fields that run
+    together on a page would form word sequences no open record holds."""
+    numbered = [{"n": n, **item} for n, item in enumerate(items, start=first)]
+    body = {"sheet": name, "items": len(items), "answer_each_item_by_its_id": numbered}
+    return json.dumps(body, ensure_ascii=False, indent=2) + "\n"
+
+
 def rendered(result: Draw, shown: dict[str, dict[str, object]]) -> dict[str, str]:
     """Every file of a draw, by path relative to the census folder, as the bytes :func:`write_all` writes."""
 
@@ -500,6 +513,10 @@ def rendered(result: Draw, shown: dict[str, dict[str, object]]) -> dict[str, str
     }
     for i, group in enumerate(batches(result, shown), start=1):
         files[f"batches/batch-{i:02d}.jsonl"] = jsonl(group)
+        for k in range(0, len(group), SHEET):
+            part = k // SHEET + 1
+            name = f"batch-{i:02d}-part-{part}"
+            files[f"sheets/{name}.json"] = sheet(group[k : k + SHEET], name, k + 1)
     return files
 
 
@@ -508,8 +525,15 @@ def rated(directory: Path = CENSUS_DIR) -> list[Path]:
     return sorted(directory.glob("rounds/*/batch-*.jsonl"))
 
 
+GENERATED = (("batches", "batch-*.jsonl"), ("sheets", "batch-*.json"))
+
+
+def _generated(directory: Path) -> list[Path]:
+    return [p for folder, pattern in GENERATED for p in (directory / folder).glob(pattern)]
+
+
 def write_all(files: dict[str, str], directory: Path = CENSUS_DIR) -> None:
-    for old in (directory / "batches").glob("batch-*.jsonl"):
+    for old in _generated(directory):
         old.unlink()
     for name, text in files.items():
         path = directory / name
@@ -520,7 +544,7 @@ def write_all(files: dict[str, str], directory: Path = CENSUS_DIR) -> None:
 def differences(files: dict[str, str], directory: Path = CENSUS_DIR) -> list[str]:
     """The files of a fresh draw that differ from or are missing in the folder, and any extra batch."""
     out = [name for name, text in sorted(files.items()) if _read(directory / name) != text]
-    extra = {f"batches/{p.name}" for p in (directory / "batches").glob("batch-*.jsonl")} - set(files)
+    extra = {p.relative_to(directory).as_posix() for p in _generated(directory)} - set(files)
     return out + sorted(extra)
 
 

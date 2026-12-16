@@ -60,6 +60,9 @@ Closing Phase 2 after two independent audits (data and method; engineering and l
   see is open-tier text only, shuffled and side-swapped by the seed, in 19 batches, with the rating guide
   (`docs/PROJECT_MATCH_GUIDE.md`) and the prompt (`data/census/PROMPT.md`). `--check` (in CI) proves the draw
   reproduces; `--key` builds the AI key from two blind rounds. The draw is refused once any answer exists.
+  *Amended before any valid rating:* each batch is read as sheets of at most 50 pairs, one field per line,
+  under prompt version 2 (no programs, reasons written pair by pair, tool calls audited); the first 450
+  answers, read through scripts, are discarded and kept in `data/census/discarded/`.
 - **`kglab doctor`**: fails where the local documents exist and the pre-commit or pre-push hook is not
   installed (the only guard against committing licence-restricted text), and checks gitleaks and `uv.lock`.
 - **The leak check reads what will be committed.** The pre-commit hook runs `kglab overlap --staged` over the

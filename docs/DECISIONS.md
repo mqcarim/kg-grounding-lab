@@ -978,6 +978,24 @@ trigger fired.
 **Frozen.** The code, the guide, the stop list, the seed and `candidates.jsonl` are committed and tagged
 `census-v1`, and the tag is pushed, before any pair is rated.
 
+**Amended before any valid rating** (2026-12-16, tag `census-v1.1`; marked as an amendment). Under the first
+prompt, round 1 rated batches 01 to 03 (450 pairs). Two of the three sessions reported that they had read the
+records through scripts that cut descriptions to 130-260 characters and had written the reasons for
+*different* labels from a template; the third rated 150 pairs in under a minute. Each batch line is about
+2,300 characters, longer than a session's file reader shows, which invited the scripts. Those answers are
+discarded (`data/census/discarded/`, kept unchanged and used for nothing), and round 2 had written none. The
+maintainer read none of the labels; the sessions' one-line reports gave their totals and named three pairs
+they called the same, which is all that is known of them. What changed, and only this:
+- *How a batch is read.* Each frozen batch is rendered, unchanged in content and order, as sheets of at most
+  50 pairs (`data/census/sheets/`, 56 sheets) as indented JSON, one field per line; each session rates one sheet. The draw, the
+  batches, the guide and the key are unchanged.
+- *The prompt* (version 2, `data/census/PROMPT.md`, version 1 kept beside it) forbids any program, script or
+  shell command, requires every field to be read and every reason to be written for its pair, and says the
+  answers will be checked by a person.
+- *An audit.* After each session the maintainer counts its tool calls by name (not its content); a session
+  that ran a program is discarded and its sheet rated again in a fresh session. The audit is recorded in
+  `data/census/rounds/<round>/RUN.md`.
+
 ## D-019 Recall addendum to D-013: design. *Adopted 2026-12-16, under D-016 (council resolution D4). Post hoc: D-013's verdict stands as written. Fixed, committed and pushed before any pair is labelled.*
 
 **Why.** D-013's headline recall, 0.728, rests on strata where most true matches were seen, but 67,534

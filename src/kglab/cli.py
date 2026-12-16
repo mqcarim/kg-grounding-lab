@@ -573,7 +573,8 @@ def _census(args: argparse.Namespace) -> int:
     counts = result.counts
     print(f"{sum(counts['units'].values())} units, {counts['block_pairs']} pairs in the block")
     print(f"{counts['candidates']} candidates {counts['by_tier']}; {counts['audit_drawn']} audit pairs")
-    print(f"{len(files) - 3} batches in data/census/batches")
+    sheets = sum(name.startswith("sheets/") for name in files)
+    print(f"{sum(name.startswith('batches/') for name in files)} batches, read as {sheets} sheets")
     return 0
 
 
