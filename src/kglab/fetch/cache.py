@@ -6,6 +6,10 @@ for every cached file it records the key, source, URL, SHA-256, byte length, ret
 verify the checksum, so a corrupted or edited cache never feeds the pipeline silently. Offline runs read only
 from the cache.
 
+A file restored from the open deposit (``kglab fetch --from-archive``, :mod:`kglab.archive`) may hold the
+redacted copy instead: the cache accepts it when its SHA-256 is the one the committed archive manifest
+(``archive.jsonl`` beside the raw manifest) records for that key, and nothing else.
+
 A key the manifest already records is only ever re-fetched when its file is not on disk (another machine, a
 cleared cache). If the source now serves other bytes, the cache refuses them (``UpstreamChangedError``): the
 committed tables, graph and chunks were built from the recorded bytes, and a silent swap would make every
@@ -78,6 +82,13 @@ class RawCache:
         self.accept_changed = accept_changed
         self.changed: list[Change] = []
         self._entries: dict[str, ManifestEntry] = {}
+        self._deposited: dict[str, str] = {}
+        archive = manifest.with_name("archive.jsonl")
+        if archive.exists():
+            for line in archive.read_text(encoding="utf-8").splitlines():
+                if line.strip():
+                    row = json.loads(line)
+                    self._deposited[row["key"]] = row["archive_sha256"]
         if manifest.exists():
             for line in manifest.read_text(encoding="utf-8").splitlines():
                 if line.strip():
@@ -143,7 +154,8 @@ class RawCache:
         if not path.exists():
             raise MissingFromCacheError(f"{key} is in the manifest but not on disk; re-fetch it")
         body = path.read_bytes()
-        if hashlib.sha256(body).hexdigest() != entry.sha256:
+        digest = hashlib.sha256(body).hexdigest()
+        if digest != entry.sha256 and digest != self._deposited.get(key):
             msg = f"checksum mismatch for {key}: the cached file changed after it was fetched"
             raise CacheCorruptError(msg)
         return body

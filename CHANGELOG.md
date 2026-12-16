@@ -26,6 +26,14 @@ equal by a test, which also requires a CHANGELOG entry.
   counted as matches. D-013's verdict stands. The exact bound is taken on *missed* matches, a marked
   post-hoc reading of D-019 (one caught match was seen in the draw).
 - 21 logic mutants for the addendum's key and estimates and the census summary (509 in all), all killed.
+- **The open deposit (D-021).** `kglab archive --out DIR [--tarball FILE]` writes the 39 open source files
+  with personal data removed (5,860 IATI `contact-info` elements; 5 sentences naming staff in 3 World Bank
+  pages), the public chunk list of the World Bank documents (214,752 rows, no text, no headings), a manifest,
+  a README with the sources' licences and `SHA256SUMS`, and packs it reproducibly.
+  `kglab fetch --from-archive DIR` restores the raw cache, checking each file against the committed
+  `data/manifests/archive.jsonl`; the cache accepts a deposited copy only under its recorded SHA-256. A cache
+  restored this way normalises to `data/normalised` byte for byte. 15 more logic mutants (524 in all), all
+  killed.
 
 ### Changed
 - **The w3id redirect is proposed** ([perma-id/w3id.org#7558](https://github.com/perma-id/w3id.org/pull/7558)),

@@ -91,6 +91,12 @@ build figures against item 11; the rest are checked by nothing, so go through th
     same (checked on a trial bump to 0.4.1, 2026-12-16). Any other change in the report means the release
     changed the graph: find out why before releasing.
 12. Then the usual gates (section 8) and, after merging to `main`, the explorer republishes itself.
+13. The open deposit (D-021): `uv run kglab archive --out ../kglab-sources-X.Y.Z --tarball
+    ../kglab-sources-X.Y.Z.tar.gz`, on the machine that holds the raw cache and the chunk lists. It rewrites
+    `data/manifests/archive.jsonl`; commit it if it changed (it changes only when a source file does). Write
+    the tarball's SHA-256 to `kglab-sources-X.Y.Z.tar.gz.sha256` (`sha256sum` format) and attach both files to
+    the GitHub release. Publishing the release runs `.github/workflows/deposit.yml`, which rebuilds the tables
+    from the asset and must pass.
 
 Component versions are separate from the release version. Bump each when its output changes, never with a
 release alone: `BUILDER_VERSION` (`src/kglab/build.py`, recorded in the build report), `TABLES_VERSION`
@@ -186,6 +192,7 @@ workflow must be re-enabled there.
 |---|---|---|
 | dependency audit | `osv-scanner` finds a known vulnerability in a package of `uv.lock` or `site/package-lock.json` | Read the advisory. If it affects how the lab uses the package, upgrade that package alone (`uv lock --upgrade-package NAME`, or `npm update NAME` in `site/` and then `site/vendor.json`) and prove the outputs unchanged (section 7). If it does not, record why in DECISIONS.md; osv-scanner reads an ignore list from `osv-scanner.toml` with a reason per entry. |
 | link check | a link in README.md, DATA_SOURCES.md or docs/*.md is broken (config: `.github/lychee.toml`) | Fix the link. A site that refuses automated checks is never worked around: exclude it in the config with a comment and the date, and check it by hand. |
+| deposit (`.github/workflows/deposit.yml`, also on every published release) | the latest release's deposit no longer rebuilds `data/normalised` byte for byte, or its tarball or a file fails its SHA-256 | A failing checksum means the asset was replaced or damaged: restore it from the release machine and say so in the release notes. A table difference at the release's own tag means the normaliser no longer reads the deposited files as it read the originals; that is a bug in the redaction or the normaliser, to fix before the next release. |
 | source canary | `scripts/source_canary.py` finds a source whose response the fetcher's parsers refuse, a scope file whose publisher or licence changed, a missing in-scope country or document list, or a block | Run the canary locally (`uv run python scripts/source_canary.py`). A changed API needs a fetcher change with tests; a changed licence is a decision (DATA_SOURCES.md, DECISIONS.md) before anything is fetched again; a block is recorded and never worked around. The canary never writes to the cache. |
 
 ## 7. Yearly: dependencies and Python

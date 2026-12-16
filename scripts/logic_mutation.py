@@ -126,6 +126,8 @@ DOCS = "src/kglab/documents.py"
 T_DOCS = ("tests/test_documents.py", "tests/test_pipeline.py")
 OVERLAP = "src/kglab/overlap.py"
 T_OVERLAP = ("tests/test_overlap.py",)
+ARCHIVE = "src/kglab/archive.py"
+T_ARCHIVE = ("tests/test_archive.py",)
 DOCTOR = "src/kglab/doctor.py"
 T_DOCTOR = ("tests/test_doctor.py",)
 
@@ -320,7 +322,14 @@ MUTANTS = [
     Mutant(HTTP, "wait > self.max_retry_after:", "wait >= self.max_retry_after:", ("tests/fetch",)),
     Mutant(HTTP, "            if wait > 0:\n                self.sleep(wait)\n", "", ("tests/fetch",)),
     Mutant(HTTP, "state.interval = max(state.interval, float(delay))", "pass", ("tests/fetch",)),
-    Mutant(CACHE, "if hashlib.sha256(body).hexdigest() != entry.sha256:", "if False:", ("tests/fetch",)),
+    Mutant(
+        CACHE,
+        "if digest != entry.sha256 and digest != self._deposited.get(key):",
+        "if False:",
+        ("tests/fetch", *T_ARCHIVE),
+    ),
+    Mutant(CACHE, " and digest != self._deposited.get(key):", " and False:", T_ARCHIVE),
+    Mutant(CACHE, ' = row["archive_sha256"]', ' = row["sha256"]', T_ARCHIVE),
     # a source's error page is never data (engineering audit, finding 3)
     Mutant(HTTP, "            if response.status_code != 200:", "            if False:", ("tests/fetch",)),
     Mutant(CACHE, "        if known is None or known.sha256 == new:", "        if True:", ("tests/fetch",)),
@@ -1194,6 +1203,35 @@ MUTANTS = [
         T_ER_APPLY,
     ),
     Mutant(BUILD, "            if r is None:\n", "            if False:\n", T_ER_APPLY),
+    # ---------------------------------------------------------------- the open deposit (D-016 item 7)
+    Mutant(ARCHIVE, 'rb"(?:\\r?\\n[ \\t]*)?<contact-info', 'rb"<contact-info', T_ARCHIVE),
+    Mutant(ARCHIVE, "    if after or cut != before:", "    if after:", T_ARCHIVE),
+    Mutant(ARCHIVE, "    if dropped == 0:\n        return data, 0\n", "", T_ARCHIVE),
+    Mutant(
+        ARCHIVE,
+        "return out, (REDACTION_WB if n else REDACTION_NONE), n",
+        "return out, REDACTION_WB, n",
+        T_ARCHIVE,
+    ),
+    Mutant(ARCHIVE, ' or row["id"] in seen:', ":", T_ARCHIVE),
+    Mutant(
+        ARCHIVE,
+        '("id", "start", "end", "page", "text_sha256")',
+        '("id", "start", "end", "page", "section")',
+        T_ARCHIVE,
+    ),
+    Mutant(ARCHIVE, 'or len(items) != row["chunks"]:', ":", T_ARCHIVE),
+    Mutant(
+        ARCHIVE,
+        '        if _sha("\\n".join(lines).encode()) != row["chunks_sha256"]',
+        "        if False",
+        T_ARCHIVE,
+    ),
+    Mutant(ARCHIVE, '        if _sha(data) != rec["sha256"]:', "        if False:", T_ARCHIVE),
+    Mutant(ARCHIVE, '        if _sha(data) != rec["archive_sha256"]:', "        if False:", T_ARCHIVE),
+    Mutant(ARCHIVE, "        if got != want:", "        if False:", T_ARCHIVE),
+    Mutant(ARCHIVE, "    if out.exists() and any(out.iterdir()):", "    if False:", T_ARCHIVE),
+    Mutant(CLI, '    if not (folder / "raw").is_dir():', "    if False:", T_ARCHIVE),
 ]
 
 

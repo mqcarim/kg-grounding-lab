@@ -20,6 +20,7 @@ import rdflib
 
 from kglab import (
     __version__,
+    archive,
     build,
     census,
     doctor,
@@ -145,7 +146,50 @@ def log_changes(cache: RawCache, reason: str | None, path: Path | None = None) -
             print(f"accepted change: {change.key} ({change.old_sha256[:12]} -> {change.new_sha256[:12]})")
 
 
+def _from_archive(folder: Path) -> int:
+    """Restore the raw cache from an unpacked deposit, every file checked against the committed manifest."""
+    if not archive.ARCHIVE_MANIFEST.is_file():
+        raise InputError(f"no {archive.ARCHIVE_MANIFEST}; this checkout has no deposit manifest")
+    if not (folder / "raw").is_dir():
+        raise InputError(f"{folder} holds no raw/ folder; unpack the deposit and pass its folder")
+    try:
+        keys = archive.restore(folder, archive.ARCHIVE_MANIFEST, RAW_DIR, index=documents.INDEX)
+    except archive.ArchiveError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    print(f"{len(keys)} file(s) restored into {RAW_DIR}; next: kglab normalise")
+    return 0
+
+
+def _archive(args: argparse.Namespace) -> int:
+    """Build the open deposit (D-016 item 7) and record its manifest in data/manifests/archive.jsonl."""
+    try:
+        entries = archive.build(
+            RAW_DIR,
+            RAW_MANIFEST,
+            args.out,
+            documents=(documents.CHUNKS_DIR, documents.INDEX),
+            version=__version__,
+        )
+    except archive.ArchiveError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    archive.write_jsonl((asdict(e) for e in entries), archive.ARCHIVE_MANIFEST)
+    removed = Counter[str]()
+    for e in entries:
+        removed[e.redaction] += e.removed
+    print(
+        f"{len(entries)} files in {args.out}; removed: "
+        + ", ".join(f"{k} {v}" for k, v in sorted(removed.items()) if k != archive.REDACTION_NONE)
+    )
+    if args.tarball:
+        print(f"{args.tarball}: sha256 {archive.pack(args.out, args.tarball)}")
+    return 0
+
+
 def _fetch(args: argparse.Namespace) -> int:
+    if args.from_archive is not None:
+        return _from_archive(args.from_archive)
     scope = load_scope()
     cache = _cache(RAW_MANIFEST, args.accept_changed)
     client = None if args.offline else PoliteClient()
@@ -770,7 +814,17 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915 - one block per 
         "--offline", action="store_true", help="read only from the cache; fail on anything missing"
     )
     f.add_argument("--accept-changed", metavar="REASON", help=ACCEPT_HELP)
+    f.add_argument(
+        "--from-archive",
+        type=Path,
+        metavar="DIR",
+        help="restore the raw cache from an unpacked deposit instead of the network (each file checked)",
+    )
     f.set_defaults(func=_fetch)
+    ar = sub.add_parser("archive", help="build the open deposit of the raw inputs, redacted (D-016 item 7)")
+    ar.add_argument("--out", type=Path, required=True, help="an empty folder for the deposit")
+    ar.add_argument("--tarball", type=Path, help="also pack it as a reproducible .tar.gz")
+    ar.set_defaults(func=_archive)
     n = sub.add_parser(
         "normalise", help="normalise the raw cache into the committed tables (data/normalised)"
     )

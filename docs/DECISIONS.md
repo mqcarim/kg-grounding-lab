@@ -1143,6 +1143,47 @@ D-013's 15 are. The report states the addendum's recall again with the owner's v
 exact registry link; ER precision stays "AI-rated, not independently verified"; the feasibility census reports
 how much each category shrinks. If only half is possible, pack A comes first.
 
+## D-021 The open deposit of the raw inputs, as built. *Adopted 2026-12-16, under D-016 (item 7; council resolution D7). Two departures from the resolution's text, found while building and marked below.*
+
+**What it is.** `kglab archive --out DIR` writes the deposit: the 39 open source files of
+`data/manifests/raw.jsonl` under `raw/`, the public chunk list, a manifest, a README and `SHA256SUMS`;
+`--tarball` packs it reproducibly (sorted names, zero times, no owners). The manifest is also committed as
+`data/manifests/archive.jsonl`: per file, the SHA-256 the lab was built from and the SHA-256 of the deposited
+copy. `kglab fetch --from-archive DIR` checks each deposited file against that committed manifest, never against
+the deposit's own copy, and restores the raw cache, which accepts a deposited copy only under its recorded
+SHA-256. A test requires the committed manifest to cover every raw file with its recorded bytes.
+
+**Redactions.**
+- *IATI activity files (18).* Every `contact-info` element is cut from the bytes, with the line break before
+  it: 5,860 elements (staff names, e-mail addresses, telephone numbers, postal addresses). Nothing else changes.
+  The cut is checked: the redacted file must parse, hold no `contact-info`, and have lost exactly as many as the
+  original held. Every e-mail address in these files sat inside `contact-info`; none is left.
+- *World Bank project pages (3 of 13), a departure, marked.* The resolution named only the IATI files. Three
+  pages carry staff names in free text (co-task leaders in three development objectives, and a person given as
+  one implementing agency); the lab's privacy filter already drops them from the tables (RESEARCH_NOTES F5).
+  The deposit applies that same filter to every string of every page: 5 sentences dropped in 3 pages. A page it
+  leaves alone is deposited byte for byte.
+- *Everything else* (code lists, the IATI dataset index, which holds no e-mail address, the country list): byte
+  for byte.
+
+**The proof.** A cache restored from the deposit, normalised, gives `data/normalised` byte for byte (measured
+2026-12-16 on all four files). CI repeats it from the release asset.
+
+**The chunk list.** 214,752 rows, one per chunk of the 1,512 local-use World Bank documents: document id, chunk
+id, offsets, page and the SHA-256 of the chunk's text; no text, no section heading (DATA_SOURCES §2a, as
+amended by D-016). *Departure, marked:* the resolution said a 128-bit hash. The full SHA-256 is kept, because
+the per-document digests committed in the document index are computed over it, so the published list can be
+checked against git; a shorter hash would make it uncheckable, and a hash of either length lets someone holding
+a text confirm it, nothing more. `--from-archive` refuses a list whose digests differ from the index.
+
+**Licences.** Each source file keeps its publisher's licence (CC BY 4.0, ODC-BY 1.0 for EBRD, CC0 1.0 for GCF),
+listed per file; the deposit README carries the attribution the sources require. The lab's own additions are
+CC BY 4.0 (D-016 item 12).
+
+**Where it goes.** A GitHub release asset at each release from 0.5.1 on, then the Zenodo dataset record and a
+Software Heritage save (D-016 item 7). Zenodo needs the owner's login (Ask 6); until then the GitHub asset is
+the only copy, which the README states.
+
 ## Proposed for the owner's decision (Phase 3 pre-registration)
 
 The figures below are the reviewer's original proposals. [EVAL_DESIGN.md](EVAL_DESIGN.md) develops them and

@@ -33,10 +33,25 @@ the World Bank project documents is never committed or redistributed (DATA_SOURC
 | [`documents/`](documents/) | `worldbank.jsonl`: one row per World Bank project document: WDS id, project, type, title, date, page and text URLs, and the lab's SHA-256, size, chunk count and chunk-list digest. `unavailable.jsonl`: documents the source did not serve, and why. **Metadata only, no text** | The descriptive fields come from the World Bank Documents & Reports API, which states no open licence; they are used, as citations, under the World Bank's terms ([terms-conditions](https://www.worldbank.org/ext/en/legal/terms-conditions)). The lab's hashes, sizes and chunk counts: CC BY 4.0 | World Bank documents notice, below; the lab |
 | [`er/`](er/) | Entity resolution: `records.jsonl` (organisation names as each source wrote them, with source, country and roles), `pairs.jsonl`, `clusters.jsonl`, `model.json`, `summary.json`; `gold/` and `gold-v2/`: the drawn pairs, the two AI labellers' rounds, the labels and the evaluations | Labels, scores, clusters, model and evaluations: the lab's own, CC BY 4.0. Organisation names and titles quoted from the sources stay under the source's licence | the lab; and the source of each name (World Bank, ADB, AfDB, EBRD, GCF), below |
 | [`enrich/`](enrich/) | World Bank sectors and themes linked to DAC purpose codes: `concepts.jsonl` (World Bank sector and theme codes and names), `targets.jsonl` (DAC codes and names), `links.jsonl`, `baseline.jsonl`, `method.json`, `evaluation.json`; `gold-dev/`, `gold-test/`: the AI labellers' rounds, the labels and evaluations; `spot-check/`: the sample for the owner's check | Links, labels, baseline scores and evaluations: the lab's own, CC BY 4.0. World Bank sector and theme names: CC BY 4.0 (World Bank). DAC code names: from the IATI code lists, CC BY 4.0 (only codes and IATI's names, not the OECD descriptions) | the lab; World Bank; IATI Standard, below |
-| [`manifests/`](manifests/) | `raw.jsonl`: every downloaded source file (cache key, source, URL, SHA-256, size, media type, retrieval time, licence IRI). `documents.jsonl`: the same for each World Bank document and document list (no text). `changes.jsonl`, once a run accepts a changed source: old and new SHA-256, times and the reason | the lab's own records, CC BY 4.0 | the lab |
+| [`manifests/`](manifests/) | `raw.jsonl`: every downloaded source file (cache key, source, URL, SHA-256, size, media type, retrieval time, licence IRI). `documents.jsonl`: the same for each World Bank document and document list (no text). `archive.jsonl`: per source file, the SHA-256 of the copy in the open deposit and the redaction applied (D-021). `changes.jsonl`, once a run accepts a changed source: old and new SHA-256, times and the reason | the lab's own records, CC BY 4.0 | the lab |
 
 Every normalised row names its `source_file` (a cache key). `manifests/raw.jsonl` gives that file's URL and
 licence, so the licence of any row can be looked up, not guessed.
+
+## The open deposit
+
+The source files themselves are not in git, but they are published, with personal data removed, as a deposit
+attached to each GitHub release from 0.5.1 on (D-021): the 39 files of `manifests/raw.jsonl`, each under its
+publisher's licence, and the public chunk list of the World Bank project documents (no text). Every `contact-info`
+element is cut from the IATI files (5,860 of them), and sentences naming staff are dropped from three World Bank
+pages; the lab never reads either. To rebuild from it without the network:
+
+```bash
+uv run kglab fetch --from-archive kglab-sources-<version>   # each file checked against manifests/archive.jsonl
+uv run kglab normalise && git diff --exit-code data/normalised
+```
+
+The project documents are not in the deposit; `kglab documents` fetches them from the World Bank.
 
 ## Known data issues
 

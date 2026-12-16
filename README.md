@@ -341,6 +341,10 @@ network.
   size and SHA-256 are recorded in [`data/manifests/raw.jsonl`](data/manifests/raw.jsonl), so a later fetch can be
   checked against the one used here. `uv run kglab fetch --offline` replays from the cache and fails on anything
   missing.
+- **From the deposit, without the sources.** Each GitHub release from 0.5.1 carries the source files, with
+  personal data removed (D-021). `uv run kglab fetch --from-archive <unpacked folder>` restores the raw cache,
+  checking every file against the committed [`data/manifests/archive.jsonl`](data/manifests/archive.jsonl);
+  `kglab normalise` then gives the committed tables byte for byte, and CI checks that from the release asset.
 - **Data figures.** Every number the documents cite about the source data (record counts, format quirks, the
   in-scope counts) is reproduced from the cache by `uv run python scripts/profile_worldbank.py` and
   `scripts/profile_iati.py`.
@@ -367,7 +371,7 @@ Every pull request and every push to `main` runs these in CI ([`.github/workflow
 | Graph | `kglab all --offline` on Ubuntu and Windows: the full graph passes SHACL, and its N-Quads hash and counts match the committed build report |
 | Ontology | OWL 2 DL profile and the ROBOT quality report |
 | Shape mutation | Every SHACL constraint, deleted, weakened or inverted, is caught by a test case |
-| Logic mutation | 509 hand-written mutants of the validator, materialiser, store, command line, fetcher, raw cache, normalisers, privacy filter, organisation registry, graph builder, pipeline, SPARQL endpoint, entity resolution, its evaluator, recall addendum draw, key and estimates, the census summary, the applied clusters, the enrichment (published links, baseline scores, spot-check draw and page), the document fetcher, corpus run, chunker and leak check, the explorer's build, its SPARQL guard, term writer and digest, and the distribution check are all caught |
+| Logic mutation | 524 hand-written mutants of the validator, materialiser, store, command line, fetcher, raw cache, normalisers, privacy filter, organisation registry, graph builder, pipeline, SPARQL endpoint, entity resolution, its evaluator, recall addendum draw, key and estimates, the census summary, the applied clusters, the enrichment (published links, baseline scores, spot-check draw and page), the document fetcher, corpus run, chunker and leak check, the open deposit's redaction, restore and chunk list, the explorer's build, its SPARQL guard, term writer and digest, and the distribution check are all caught |
 | Package | The wheel carries the ontology and validates without a checkout; the source distribution holds nothing private |
 | Explorer | `kglab site`, then headless Chrome on a desktop and a phone profile, then Firefox and WebKit (iPhone): every answer matches the build's digest, a trace shows source, licence and SHA-256, updates and `SERVICE` are refused, IRIs resolve, the console stays clean |
 | Secrets | gitleaks over the full history |

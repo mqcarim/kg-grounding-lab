@@ -78,7 +78,8 @@ with `kglab documents` (D-015), which checks each file against the committed SHA
 | Artefact | May contain | Must never contain |
 |---|---|---|
 | Document manifest (`data/manifests/documents.jsonl`) | cache key, URL, SHA-256, byte length, fetch date, licence statement | text |
-| Document index (`data/documents/worldbank.jsonl`) | WDS id, project, type, title, date, page and text URLs, SHA-256, size, number of chunks and a digest of the chunk list | text; the chunk list itself (offsets and hashes) stays in the local `data/interim/chunks/` |
+| Document index (`data/documents/worldbank.jsonl`) | WDS id, project, type, title, date, page and text URLs, SHA-256, size, number of chunks and a digest of the chunk list | text; the chunk list itself is not in git (below) |
+| Public chunk list (in the open deposit, D-021; not in git) | per chunk: document id, chunk id, character offsets, page, SHA-256 of the text; checked against the index's digests | text; section headings (they are the documents' own words) |
 | Gold answers (category e) | document id + character offsets; the answer as a fact in our own words | copied passages |
 | Retrieval run files | per question and stage: ordered chunk ids, scores | chunk text, chunk embedding vectors |
 | Cached model responses | the answer, with citations as chunk ids and **verbatim quotes of at most 25 words each and 50 words in total per answer** | prompts containing passages (stored as chunk ids + template hash) |

@@ -1,0 +1,85 @@
+# The open deposit (D-021): from the source files attached to a release, with personal data removed, the lab
+# rebuilds its committed tables byte for byte. Runs when a release is published, monthly with the scheduled
+# checks, and by hand. It checks out the release's own tag, downloads its deposit, checks the tarball against the
+# SHA-256 published beside it and every file against the committed data/manifests/archive.jsonl
+# (`kglab fetch --from-archive`), normalises, and fails on any difference in data/normalised.
+name: deposit
+
+on:
+  release:
+    types: [published]
+  schedule:
+    - cron: "41 6 3 * *"  # 06:41 UTC on the 3rd of every month, after the scheduled checks
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "release tag to check (default: the latest release)"
+        required: false
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  UV_VERSION: "0.11.8"
+  PYTHONUTF8: "1"
+
+jobs:
+  rebuild:
+    name: tables rebuilt from the release's deposit are byte-identical
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: which release
+        id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_TAG: ${{ github.event.release.tag_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          tag="${EVENT_TAG:-$INPUT_TAG}"
+          if [ -z "$tag" ]; then
+            tag=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "checking release $tag"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.tag.outputs.tag }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+      - run: uv sync --locked
+      - name: download the deposit and check it against its published SHA-256
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/deposit"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/deposit" \
+            --pattern 'kglab-sources-*.tar.gz' --pattern 'kglab-sources-*.tar.gz.sha256'
+          cd "$RUNNER_TEMP/deposit"
+          sha256sum -c kglab-sources-*.tar.gz.sha256
+          tar -xzf kglab-sources-*.tar.gz
+          (cd kglab-sources-* && sha256sum -c SHA256SUMS --quiet)
+      - name: restore the raw cache from the deposit, normalise, and compare with the committed tables
+        run: |
+          uv run kglab fetch --from-archive "$(ls -d "$RUNNER_TEMP"/deposit/kglab-sources-*/)" 2>&1 \
+            | tee "$RUNNER_TEMP/check.log"
+          uv run kglab normalise 2>&1 | tee -a "$RUNNER_TEMP/check.log"
+          git diff --exit-code --stat data/normalised 2>&1 | tee -a "$RUNNER_TEMP/check.log"
+      - if: failure() && github.event_name != 'release'
+        uses: ./.github/actions/report-failure
+        with:
+          title: "Scheduled check failed: the release deposit no longer rebuilds the tables"
+          log: ${{ runner.temp }}/check.log
