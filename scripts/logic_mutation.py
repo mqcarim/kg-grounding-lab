@@ -220,7 +220,11 @@ MUTANTS = [
     ),
     Mutant(ER_PAGE, '    name = html.escape(str(m["name"]))', '    name = str(m["name"])', T_ER_PAGE),
     Mutant(ER_PAGE, "        if method in RULES:", "        if False:", T_ER_PAGE),
-    Mutant(ER_PAGE, "pairs, read_evaluation(er_dir, summary, er.V1))", "pairs, None)", T_ER_PAGE),
+    Mutant(ER_PAGE, "        read_evaluation(er_dir, summary, er.V1),", "        None,", T_ER_PAGE),
+    Mutant(ER_PAGE, "        read_addendum(er_dir),", "        None,", T_ER_PAGE),
+    Mutant(ER_PAGE, 'if report.get("post_hoc") is not True or', "if", T_ER_PAGE),
+    Mutant(ER_PAGE, "it finds {_num(scored['recall'])} of", "it finds {_num(head['recall'])} of", T_ER_PAGE),
+    Mutant(ER_PAGE, "        return among + frame + caveat\n", "        return among + frame\n", T_ER_PAGE),
     Mutant(ER_PAGE, 'or report.get("pairs_labelled") != drawn', "", T_ER_PAGE),
     Mutant(ER_PAGE, '    if head["fp"] == 0:', "    if True:", T_ER_PAGE),
     Mutant(ER_PAGE, "not by hand", "by hand", T_ER_PAGE),
@@ -1307,6 +1311,30 @@ MUTANTS = [
         'if r.activity.source == "adb" and r.activity.parent_project',
         "if r.activity.parent_project",
         T_FZS,
+    ),
+    # ----------------------------------------------------------- the endpoint's Host check (D-016 audit, 14b)
+    Mutant(SERVE, '            if host_allowed(self.headers.get("Host")):', "            if True:", T_SERVE),
+    Mutant(
+        SERVE, '    if name.lower() == "localhost":', '    if name.lower().startswith("localhost"):', T_SERVE
+    ),
+    Mutant(
+        SERVE, '        if not bracket or (port and not port.startswith(":")):', "        if False:", T_SERVE
+    ),
+    Mutant(SERVE, "    if port and not (port.isascii() and port.isdigit()):", "    if False:", T_SERVE),
+    Mutant(
+        SERVE,
+        "        def do_POST(self) -> None:\n            if self._foreign():\n                return\n",
+        "        def do_POST(self) -> None:\n",
+        T_SERVE,
+    ),
+    # ------------------------------------------------------------- enrichment coverage by use (D-016 audit 4)
+    Mutant(ENRICH, 'for r in links if r["label"] != NONE}', "for r in links}", T_ENRICH),
+    Mutant(ENRICH, 'if kind in ("all", c.kind)]', "if kind == c.kind]", T_ENRICH),
+    Mutant(
+        ENRICH,
+        "hit = sum(c.uses for c in mine if c.id in linked)",
+        "hit = sum(1 for c in mine if c.id in linked)",
+        T_ENRICH,
     ),
     # ---------------------------------------------------------------- a template's signature (F1, D-024 Q1)
     Mutant(FZG, 'return [CLASSES.get(str(p), f"<{p}>")]', 'return [f"<{p}>"]', T_FZG),

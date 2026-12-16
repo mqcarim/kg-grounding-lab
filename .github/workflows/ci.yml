@@ -8,6 +8,8 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: "47 5 3 * *"  # monthly, before the scheduled checks: the whole CI on an unchanged main (D-016 audit)
 
 permissions:
   contents: read
@@ -42,13 +44,16 @@ jobs:
       - run: uv run mypy
 
   test:
-    name: tests (${{ matrix.os }})
+    name: tests (${{ matrix.os }}, Python ${{ matrix.python }})
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-24.04, windows-2025]
+        python: ["3.12", "3.13"]  # 3.12 is the reference; 3.13 must pass too (D-016, D10)
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
+    env:
+      UV_PYTHON: ${{ matrix.python }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -64,18 +69,21 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: shacl-report-${{ matrix.os }}
+          name: shacl-report-${{ matrix.os }}-${{ matrix.python }}
           path: shacl-report.json
           if-no-files-found: ignore
 
   graph:
-    name: graph (kglab all --offline, ${{ matrix.os }})
+    name: graph (kglab all --offline, ${{ matrix.os }}, Python ${{ matrix.python }})
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-24.04, windows-2025]
+        python: ["3.12", "3.13"]  # the same bytes under both, or the 3.13 widening is withdrawn (D-016, D10)
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
+    env:
+      UV_PYTHON: ${{ matrix.python }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -108,7 +116,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: graph-reports-${{ matrix.os }}
+          name: graph-reports-${{ matrix.os }}-${{ matrix.python }}
           path: |
             data/build/build-report.json
             data/build/shacl-report.json

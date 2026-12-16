@@ -141,3 +141,30 @@ def test_accept_picks_the_first_known_format() -> None:
     assert media == "text/csv"
     _, media = serve.run_query(store, "CONSTRUCT WHERE { ?s ?p ?o }", "text/turtle")
     assert media == "text/turtle"
+
+
+@pytest.mark.parametrize(
+    ("header", "allowed"),
+    [
+        ("localhost", True),
+        ("LOCALHOST:7878", True),
+        ("127.0.0.1:7878", True),
+        ("127.0.0.1", True),
+        ("192.168.1.20:7878", True),  # bound to another interface by choice: still an address, not a name
+        ("[::1]:7878", True),
+        ("[::1]", True),
+        ("evil.example", False),  # DNS rebinding: a name that now points here
+        ("evil.example:7878", False),
+        ("localhost.evil.example", False),
+        ("127.0.0.1.nip.io", False),
+        ("::1", False),  # an IPv6 address must be bracketed
+        ("[::1", False),
+        ("[::1]x", False),
+        ("127.0.0.1:port", False),
+        ("127.0.0.1:\u00b2", False),
+        ("", False),
+        (None, False),
+    ],
+)
+def test_only_a_host_that_names_this_machine_by_address_is_served(header: str | None, allowed: bool) -> None:
+    assert serve.host_allowed(header) is allowed

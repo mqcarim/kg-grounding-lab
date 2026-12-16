@@ -534,14 +534,17 @@ def _enrich_evaluate(folder: Path) -> int:
         return 2
     links = enrich.links_from_keys(keys, tgts)
     enrich.write_jsonl(folder / enrich.LINKS, links)
+    usage = enrich.usage_coverage(items, links)
     summary: dict[str, object] = {
         "concepts": len(items),
         "labelled": len(links),
         "links": dict(sorted(Counter(r["label"].split(":")[0] for r in links).items())),
         "basis": dict(sorted(Counter(r["basis"] for r in links).items())),
         "links_id": enrich.links_id(links),
+        "usage": usage,
     }
     print(f"published: {summary['links']} by {summary['basis']} -> {folder / enrich.LINKS}")
+    print(f"coverage by use: {usage['all']['linked']} of {usage['all']['uses']} uses on a linked concept")
     try:
         summary["spot_check"] = _enrich_spot(folder, links, items, tgts)
     except enrich.LabelError as exc:
@@ -561,8 +564,9 @@ def _enrich_spot(
     sample = enrich.spot_sample(links, {c.id: c for c in items}, tgts)
     enrich.write_jsonl(spot / enrich.SPOT_SAMPLE, sample)
     if not (spot / enrich.SPOT_CHECKS).is_file():
-        print(f"spot-check pending: {len(sample)} links drawn to {spot / enrich.SPOT_SAMPLE};"
-              " judge them in tools/labelling/spot-check.html")  # fmt: skip
+        print(f"spot-check pending: {len(sample)} links drawn to {spot / enrich.SPOT_SAMPLE}; D-020's"
+              " enrichment pack (whitelist, random 40, decoys) replaces it once the feasibility census"
+              " freezes the whitelist")  # fmt: skip
         return {"status": "pending", "drawn": len(sample)}
     result = enrich.spot_score(enrich.read_jsonl(spot / enrich.SPOT_CHECKS), sample)
     print(f"owner's spot-check: {result['checked']} of {result['drawn']} judged"

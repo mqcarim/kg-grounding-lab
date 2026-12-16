@@ -440,6 +440,21 @@ def evaluate(
     }
 
 
+def usage_coverage(items: Iterable[Concept], links: Iterable[Mapping[str, Any]]) -> dict[str, Any]:
+    """Coverage by use, not by concept (D-016 audit, finding 4).
+
+    Of the projects' uses of each sector and theme, how many fall on a concept the graph links to a DAC code.
+    A concept with no link, or with ``none``, counts as not linked."""
+    linked = {str(r["concept"]) for r in links if r["label"] != NONE}
+    out: dict[str, Any] = {}
+    for kind in ("sector", "theme", "all"):
+        mine = [c for c in items if kind in ("all", c.kind)]
+        uses = sum(c.uses for c in mine)
+        hit = sum(c.uses for c in mine if c.id in linked)
+        out[kind] = {"uses": uses, "linked": hit, "share": round(hit / uses, 4) if uses else None}
+    return out
+
+
 # ------------------------------------------------------------------------------------------------------ files
 
 

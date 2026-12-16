@@ -237,7 +237,7 @@ hierarchy.
 | LLM fluency | Judgement: models are probably less fluent in SPARQL than in Cypher | Probably more fluent |
 
 **Decision: RDF.** Validation, provenance and standards reuse are core to what this lab demonstrates, and an
-embedded store lets the whole pipeline run offline from a single command (planned).
+embedded store lets the whole pipeline run offline from a single command (`kglab all --offline`).
 
 The main cost is query fluency. It is mitigated three ways: the shortcut layer (R2), the schema and few-shot
 examples in the prompt, and a validator with one retry. The SPARQL validity rate is measured, not assumed. If it

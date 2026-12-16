@@ -144,8 +144,9 @@ Fellegi-Sunter model, and clusters at 0.95 (D-010, D-013).
 - *Owner verification pending.* D-020 sets packs for the owner to verify ER merges and misses, the anchor
   organisations' names, an enrichment whitelist plus 40 random links, and the census accepted, review and near-
   miss pairs, each with decoys. None is done yet: the census key is marked pending the owner (D-018), and
-  `data/gold-links/`, where verdicts go (D-020), does not exist. The enrichment spot-check of 30 links is drawn and pending
-  (`enrich/evaluation.json` `spot_check`). The census count is the number of pairs the owner confirms; the 34 is
+  `data/gold-links/`, where verdicts go (D-020), does not exist. The first enrichment spot-check of 30 links is
+  drawn (`enrich/evaluation.json` `spot_check`); D-020's enrichment pack replaces it once the feasibility census
+  freezes the whitelist. The links carry 67% of the projects' uses of a sector or theme (`usage`). The census count is the number of pairs the owner confirms; the 34 is
   the AI key's count, not the census count (D-018). Phase 3 gold answers will read only owner-verified links
   (D-016 item 1).
 

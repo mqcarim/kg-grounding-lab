@@ -482,6 +482,9 @@ that bound. No acceptance criterion changes.
 - *One model family.* Both raters are Claude models and may share blind spots; their agreement measures
   consistency, not correctness. A third rater from another family is planned (a labelling pack is prepared
   locally for the owner). Its labels will be reported beside these, not used to change this key.
+  *Note 2026-12-16 (marked):* that pack, kept locally and out of git, has not been run. The Phase 2 resolution
+  (D-016) makes a rater from another family optional and only at no cost; the independent check is now the
+  owner's pack A (D-020).
 - *The owner's three labels.* Of the three pairs the owner labelled before this decision, the owner and both
   models differed on one: a name that lists two bodies, which the guide's rule 4 calls different from either.
 - D-007's rule that the question-answering gold for the KG arm comes from hand-verified links is not changed by
@@ -603,6 +606,15 @@ Both criteria are **met**: headline precision **1.000** (at least 0.905 by the r
 **Added after the first holdout score (descriptive only).** The evaluation report printed the unsure bounds
 only over all strata. `er_eval.evaluate` now gives them for each section, the headline included, and `kglab er
 --evaluate` prints the headline's. No estimate, label or criterion changed.
+
+**Note added 2026-12-16 (D-016 audit, finding 5; marked; no estimate, label or criterion changed).**
+- "Fresh" means fresh *pairs*. The holdout shares no pair with development, but it is drawn over the same 953
+  name records: 340 of its 413 pairs contain a record that appears in a development pair.
+- The sheets showed the repeat flag and the same pair id. The intra-rater kappa of 1.0 is therefore void, not
+  merely weak. `gold-v2/evaluation.json` is frozen and still reports it; the addendum (D-019) dropped both the
+  flag and the statistic.
+- Precision 1.000 measures agreement with one guide, which the rules follow and the labellers apply, by one
+  model family. The independent check is the owner's pack A (D-020).
 
 ## D-014 Semantic enrichment: World Bank sectors and themes linked to DAC purpose codes. *Approved 2026-12-15 (labels: two AI models, then an owner spot-check). The published links were changed from a matcher's to the labellers' consensus after the development split was scored and before the test split was labelled; marked below.*
 

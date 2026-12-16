@@ -69,8 +69,37 @@ equal by a test, which also requires a CHANGELOG entry.
   - a file whose id or folder disagrees with it;
   - a pool with two templates of one id.
 - 27 more logic mutants (588), all killed.
+- **Enrichment coverage by use** (D-016 audit, finding 4). `kglab enrich --evaluate` reports, beside the concept
+  count, how many of the projects' uses of a sector or theme fall on a linked concept:
+  - 5,016 of 7,516 overall (67%);
+  - sectors 87%, themes 61%.
+  The figure is in `data/enrich/evaluation.json` (`usage`), and CI's `git diff` gate holds it.
+- **CI runs Python 3.13 beside 3.12** in the tests and graph jobs, on both operating systems, and the graph job
+  requires the same bytes under each (D-016, D10). CI also runs once a month on an unchanged `main`.
+- 4 more logic mutants for the merges page, 3 for coverage by use and 5 for the endpoint's Host check (600 in
+  all), all killed.
 
 ### Fixed
+- **The merges page stated D-013's 95% recall interval as valid** (D-016 audit, finding 3; D-019 required the
+  page to change with the README). It now states recall in D-019's order:
+  - among scored and similar-name pairs, 86%;
+  - over the frame, 73% as a point estimate, with its heuristic floor and "not established at 95%";
+  - then the addendum: 73% (60% to 88%), at least 62% at 95%.
+  Version 1's comparison loses its interval too.
+- **"Rule of three" was worded as a bound.** The README, the merges page and PROPERTIES.md now call it a
+  heuristic floor, which allows 3 errors even in strata labelled in full (audit, finding 10).
+- **`kglab serve` answered any `Host`, so a DNS-rebinding page could read it.** It now answers only `localhost`
+  or an IP address (audit, 14b).
+- **Stale documents** (audit, finding 4 of each audit):
+  - DATA_SOURCES records the corpus as built (D-015) against the Phase 0 plan, the date of its revision, and
+    the licence-reading risk (data audit, 11).
+  - D-013 has a marked note: "fresh" means fresh pairs over the same 953 records, and the intra-rater kappa is
+    void (data audit, 5).
+  - D-012 has a marked note on the unrun third-rater pack.
+  - ONTOLOGY no longer calls the offline build planned.
+  - The README's status, enrichment section and diagram follow D-019 and D-020.
+  - data/README covers `data/census/` and the addendum.
+  - MAINTAINING lists the audit's accepted limits with their reasons (13b, 13c, 13f, 14a, 14c).
 - The deposit workflow named the deposit by a glob that matched both the tarball and its unpacked folder once
   unpacked, so its first run on 0.5.1 stopped after checking the tarball's SHA-256 (which passed). It now uses
   the exact names `kglab-sources-X.Y.Z.tar.gz` and `kglab-sources-X.Y.Z/`.

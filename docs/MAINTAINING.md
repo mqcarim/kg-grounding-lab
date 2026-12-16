@@ -239,11 +239,14 @@ Once a year, bump the dependencies and Python, and keep the bump only if the lab
 The 2026-12-16 trial is the model: `requires-python` widened to `>=3.12,<3.14`, `uv lock` left every 3.12 pin
 unchanged (only Python 3.13 wheels were added), and under Python 3.13 `kglab all --offline`, `kglab er`,
 `kglab er --evaluate` and `kglab enrich --evaluate` reproduced `data/build`, `data/er` and `data/enrich`
-byte for byte, and the test suite passed. Development and CI stay on 3.12 until CI runs a 3.13 leg.
+byte for byte, and the test suite passed. Development stays on 3.12 (`.python-version`); CI's tests and graph
+jobs run on both 3.12 and 3.13, on both operating systems, and the graph job requires the same bytes under each.
 
 ## 8. How CI is organised
 
-`.github/workflows/ci.yml` runs on every pull request, every push to `main` and by hand. Every job is offline
+`.github/workflows/ci.yml` runs on every pull request, every push to `main`, by hand, and once a month on
+`main` (the 3rd, 05:47 UTC), so an unchanged repository is still rebuilt and tested; a failed scheduled run
+is e-mailed to the owner by GitHub. Every job is offline
 after installing dependencies: none fetches source data, calls a model or needs a secret. Actions are pinned
 to commit SHAs (Dependabot, `.github/dependabot.yml`, proposes updates monthly); downloaded tools are pinned by
 version and SHA-256. A newer push cancels an older run of the same pull request, never a run on `main`.
@@ -251,8 +254,8 @@ version and SHA-256. A newer push cancels an older run of the same pull request,
 | Job | What it proves |
 |---|---|
 | `lint` | `ruff check`, `ruff format --check`, `mypy` (strict, over src, tests and scripts) |
-| `test` (Ubuntu, Windows) | the test suite, with branch coverage of at least 95%; the fixture validates through the command line |
-| `graph` (Ubuntu, Windows) | `kglab all --offline` reproduces the committed build report byte for byte; `kglab er`, `er --evaluate` and `enrich --evaluate` reproduce `data/er` and `data/enrich`; `kglab gold-dataset --check` reproduces the gold dataset's summary; the store answers a query |
+| `test` (Ubuntu, Windows; Python 3.12 and 3.13) | the test suite, with branch coverage of at least 95%; the fixture validates through the command line |
+| `graph` (Ubuntu, Windows; Python 3.12 and 3.13) | `kglab all --offline` reproduces the committed build report byte for byte; `kglab er`, `er --evaluate` and `enrich --evaluate` reproduce `data/er` and `data/enrich`; `kglab gold-dataset --check` reproduces the gold dataset's summary; `kglab feasibility --check`, `census --check` and `addendum --check` reproduce their draws; the store answers a query |
 | `explorer` | the page's WebAssembly engine answers every competency question as pyoxigraph does; `kglab site`; headless Chrome (desktop and phone), Firefox and WebKit |
 | `ontology` | OWL 2 DL profile and the ROBOT quality report |
 | `mutation` | every shape mutant and every logic mutant is killed |
@@ -265,3 +268,18 @@ What CI cannot check, because it has no downloaded data: the leak check (`kglab 
 `data/documents` from the raw cache. Run those locally before a release.
 
 `.github/workflows/scheduled.yml` holds the monthly checks of section 6.
+
+## 9. Known limits, accepted
+
+The Phase 2 engineering audit (docs/reviews/2026-12-16-phase2-close/audit-phase2-eng.md) named these. The
+resolution deferred two and ruled on none of the others. Each is accepted here, by the maintainer under the
+owner's delegation (D-022), with its reason and what would reopen it. The owner can overrule any of them.
+
+| Audit row | Limit | Why it stays | Reopen when |
+|---|---|---|---|
+| 13b | `pipeline.run_all` passes state between steps in an untyped `holder` dict | Its steps and outputs are pinned by the byte-identical build in CI, so a typing slip cannot change a result silently | Phase 4 adds a step to the pipeline: type the steps' returns first |
+| 13c | Paths are fixed at import (`paths.REPO` and the folders built from it); tests patch module globals | Only tests suffer, and `pipeline.Locations` already carries the paths a run writes to | A second data folder or a library user needs other paths |
+| 13f | SHACL validation is most of `kglab all` (about 133 of 142 s) | CI's graph jobs finish well inside their 20 minutes; a faster validator would have to give the same report | The scope widens (D-002 trigger) or the graph job nears its timeout |
+| 14a | `RawCache.put` rewrites the sorted manifest on every file | A whole rewrite keeps the manifest sorted and complete after a crash; a documents run spends seconds on it, against the hours the crawl delay takes | A fetch run's own time, not the crawl delay, becomes the limit |
+| 14c | `scripts/` is outside coverage; the two mutation harnesses have no tests of their own | Each harness checks itself: the unmutated baseline must pass, every mutant's text must exist exactly once, and a test ties the README's count to the mutant list | A harness gains logic that no run exercises |
+

@@ -241,6 +241,8 @@ def test_construct_returns_n_triples(endpoint: str) -> None:
         ("/sparql", {"Content-Type": "application/sparql-query", "Content-Length": "-1"}, b"", 400),
         ("/sparql", {"Content-Type": "application/sparql-query", "Content-Length": "ten"}, b"", 400),
         ("/sparql", {"Content-Type": "application/sparql-query", "Content-Length": "\u00b2"}, b"", 400),
+        ("/sparql?query=" + urllib.parse.quote(ASK), {"Host": "rebound.example"}, None, 403),  # DNS rebinding
+        ("/sparql", {"Host": "rebound.example", "Content-Type": "application/sparql-query"}, b"ASK {}", 403),
     ],
 )
 def test_the_endpoint_refuses_what_it_does_not_serve(

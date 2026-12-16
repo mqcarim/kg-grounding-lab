@@ -1,12 +1,14 @@
 """The merges page (``er/index.html``): every group of organisation names the resolver merges.
 
 The groups are applied in ``graph:er`` (D-017), and none is verified by hand. They are the clusters of
-``kglab er`` (D-010, D-013), read
-from the committed files in ``data/er/``. Before it lists any group, the page says how often the resolver is
-right, from the scored holdout sample (``gold-v2/evaluation.json``, labelled by two AI models: D-012, D-013),
-or that this is not yet known, with version 1's figures beside it. For each group it shows the names as each
-publisher wrote them and the evidence that joined them: a registry organisation's labels, a rule, or a model
-score. Static HTML. Its only scripts are the site's own theme and find-box files; its CSP allows nothing else.
+``kglab er`` (D-010, D-013), read from the committed files in ``data/er/``. Before it lists any group, the
+page says how often the resolver is right, from the scored holdout sample (``gold-v2/evaluation.json``,
+labelled by two AI models: D-012, D-013), or that this is not yet known, with version 1's figures beside it.
+Recall is stated as D-019 requires: among scored and similar-name pairs first, then the frame-wide point
+estimate with its floor ("not established at 95%"), then the post-hoc addendum's figures
+(``gold-v2-addendum/evaluation.json``) when they exist. For each group it shows the names as each publisher
+wrote them and the evidence that joined them: a registry organisation's labels, a rule, or a model score.
+Static HTML. Its only scripts are the site's own theme and find-box files; its CSP allows nothing else.
 """
 
 from __future__ import annotations
@@ -101,23 +103,76 @@ def read_evaluation(
     return report
 
 
+ADDENDUM = "gold-v2-addendum"
+
+
+def _num(x: object, form: str = ".0%") -> str:
+    return f'<span class="num">{format(float(str(x)), form)}</span>'
+
+
 def _finds(report: dict[str, object]) -> str:
-    """How many true matches a scored sample says the resolver finds, with the 95% interval."""
+    """How many true matches a scored sample says the resolver finds, over its frame. No interval: the
+    never-scored pairs behind it rest on few labels, so a 95% interval would claim too much (D-019)."""
     head = report["headline_without_exact_names"]
     assert isinstance(head, dict)
-    ci = head["ci95"]
-    assert isinstance(ci, dict)
-    lo, hi = ci["recall"]
+    return f"{_num(head['recall'])} of the true matches"
+
+
+def read_addendum(er_dir: Path) -> dict[str, object] | None:
+    """The post-hoc recall addendum's figures (D-019), or None if it was never scored."""
+    path = er_dir / ADDENDUM / "evaluation.json"
+    if not path.is_file():
+        return None
+    report: dict[str, object] = json.loads(path.read_text(encoding="utf-8"))
+    if report.get("post_hoc") is not True or report.get("decision") != "D-019":
+        msg = f"{path} is not the post-hoc addendum of D-019"
+        raise ErPageError(msg)
+    return report
+
+
+def _recall(report: dict[str, object], addendum: dict[str, object] | None, caveat: str = "") -> str:
+    """Recall as D-019 states it: scored and similar-name pairs, the frame with its floor, the addendum."""
+    head = report["headline_without_exact_names"]
+    assert isinstance(head, dict)
+    scored = report.get("scored_strata_only")
+    among = (
+        f" Among the scored and similar-name pairs it finds {_num(scored['recall'])} of the true matches."
+        if isinstance(scored, dict) and scored.get("recall") is not None
+        else ""
+    )
+    floor = head.get("recall_floor_rule_of_three")
+    frame = (
+        f" Over every pair of the frame the point estimate is {_num(head['recall'])}, but the pairs no model"
+        " scored rest on few labels"
+        + (f" (a heuristic rule-of-three floor of {_num(floor, '.3f')})" if floor is not None else "")
+        + ": the recall target is met on the point estimate, not established at 95%."
+    )
+    if addendum is None:
+        return among + frame + caveat
+    a = addendum["headline_without_exact_names"]
+    assert isinstance(a, dict)
+    lo, hi = a["clustered_ci95"]["recall"]
+    bound = a["exact_bound"]
+    assert isinstance(bound, dict)
     return (
-        f'<span class="num">{head["recall"]:.0%}</span> of the true matches (95% interval'
-        f' <span class="num">{lo:.0%}</span> to <span class="num">{hi:.0%}</span>)'
+        f"{among}{frame}{caveat}"
+        f' A post-hoc addendum (<a href="{DECISIONS}">D-019</a>) had the same two models label'
+        f" {_num(addendum['pairs'], ',.0f')} more pairs: frame-wide recall is then {_num(a['recall'])}"
+        f" ({_num(lo)} to {_num(hi)}, a bootstrap over organisations), and at least"
+        f" {_num(bound['recall_floor'])} at 95%."
     )
 
 
-def _measured(report: dict[str, object] | None, pairs: object, first: dict[str, object] | None = None) -> str:
+def _measured(
+    report: dict[str, object] | None,
+    pairs: object,
+    first: dict[str, object] | None = None,
+    addendum: dict[str, object] | None = None,
+) -> str:
     """The sentence that says how often the resolver is right, or that nobody knows yet.
 
-    ``first`` is version 1's scored sample, shown beside version 2's result for comparison."""
+    ``first`` is version 1's scored sample, shown beside version 2's result for comparison; ``addendum`` is
+    D-019's post-hoc recall addendum."""
     before = f" Version 1 found {_finds(first)} on its own sample (D-012)." if first is not None else ""
     if report is None:
         return (
@@ -132,7 +187,7 @@ def _measured(report: dict[str, object] | None, pairs: object, first: dict[str, 
     if head["fp"] == 0:
         right = (
             "no merge it proposes was labelled wrong (precision"
-            f' <span class="num">{head["precision"]:.2f}</span>; at least'
+            f' <span class="num">{head["precision"]:.2f}</span>; a heuristic floor of'
             f' <span class="num">{head["precision_floor_rule_of_three"]:.2f}</span> by the rule of three)'
         )
     else:
@@ -148,12 +203,13 @@ def _measured(report: dict[str, object] | None, pairs: object, first: dict[str, 
     if unsure and isinstance(bound, dict) and bound.get("recall") is not None:
         caveat = (
             f' If the <span class="num">{unsure}</span> pairs the two models disagreed on are all the same'
-            f' organisation, it finds <span class="num">{bound["recall"]:.0%}</span>.'
+            f' organisation, it finds <span class="num">{bound["recall"]:.0%}</span> over the frame.'
         )
     return (
         f'Measured on <span class="num">{report["pairs_labelled"]}</span> pairs it was not built on, labelled'
-        f' by two AI models, not by hand (<a href="{DECISIONS}">D-013</a>): {right}, and it finds'
-        f" {_finds(report)}, exact-name pairs left out.{caveat}{before}"
+        f' by two AI models, not by hand (<a href="{DECISIONS}">D-013</a>), exact-name pairs left out:'
+        f" {right}."
+        f"{_recall(report, addendum, caveat)}{before}"
     )
 
 
@@ -271,7 +327,12 @@ def render(er_dir: Path) -> str:
     threshold = float(str(summary["cluster_threshold"]))
     sample = summary.get("gold_sample")
     pairs = sample.get("pairs") if isinstance(sample, dict) else None
-    measured = _measured(read_evaluation(er_dir, summary), pairs, read_evaluation(er_dir, summary, er.V1))
+    measured = _measured(
+        read_evaluation(er_dir, summary),
+        pairs,
+        read_evaluation(er_dir, summary, er.V1),
+        read_addendum(er_dir),
+    )
     grouped = sum(len(g.members) for g in groups)
     toc = "".join(
         f'<li><a href="#{html.escape(g.id)}">{html.escape(g.title)}</a>'

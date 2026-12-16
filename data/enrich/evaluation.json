@@ -16,5 +16,22 @@
   "spot_check": {
     "drawn": 30,
     "status": "pending"
+  },
+  "usage": {
+    "all": {
+      "linked": 5016,
+      "share": 0.6674,
+      "uses": 7516
+    },
+    "sector": {
+      "linked": 1501,
+      "share": 0.8732,
+      "uses": 1719
+    },
+    "theme": {
+      "linked": 3515,
+      "share": 0.6063,
+      "uses": 5797
+    }
   }
 }

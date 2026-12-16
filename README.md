@@ -25,8 +25,8 @@ test questions; until then it is a proposal ([docs/EVAL_DESIGN.md](docs/EVAL_DES
 |---|---|---|
 | 0 | Sources, licences, data policy | Done: [DATA_SOURCES.md](DATA_SOURCES.md), [decisions D-001 to D-005](docs/DECISIONS.md) |
 | 1 | Ontology, SHACL shapes, rules, regression suite | Done: ontology 0.5.1, [docs/ONTOLOGY.md](docs/ONTOLOGY.md) |
-| 2 | Ingestion, entity resolution, SKOS enrichment, document chunks, store | In progress: fetch, normalise, graph build, validation, store and SPARQL endpoint done ([D-009](docs/DECISIONS.md)); entity resolution: version 2 on a fresh holdout, precision 1.000, recall 0.855 among scored and similar-name pairs and 0.73 over the frame (version 1: 0.23), the recall target met on the point estimate but not established at 95%, an addendum designed ([D-010, D-012, D-013, D-019](docs/DECISIONS.md)); enrichment done: 167 World Bank sectors and themes linked to DAC codes, both AI labellers agreeing, owner spot-check pending ([D-014](docs/DECISIONS.md)); documents done: 1,512 World Bank project documents indexed and chunked locally, and the open text of 1,983 records in the graph ([D-015](docs/DECISIONS.md)) |
-| 3 | Pre-registered question set and acceptance criteria | Not started; draft design in [docs/EVAL_DESIGN.md](docs/EVAL_DESIGN.md) |
+| 2 | Ingestion, entity resolution, SKOS enrichment, document chunks, store | In progress: fetch, normalise, graph build, validation, store and SPARQL endpoint done ([D-009](docs/DECISIONS.md)); entity resolution: version 2 on a fresh holdout, precision 1.000, recall 0.855 among scored and similar-name pairs and 0.73 over the frame (version 1: 0.23), the recall target met on the point estimate but not established at 95% by D-013's sample; a post-hoc addendum puts frame-wide recall at 0.73 and at least 0.62 at 95% ([D-010, D-012, D-013, D-019](docs/DECISIONS.md)); enrichment done: 167 World Bank sectors and themes linked to DAC codes, covering 67% of the projects' uses, both AI labellers agreeing, owner verification pending ([D-014, D-020](docs/DECISIONS.md)); documents done: 1,512 World Bank project documents indexed and chunked locally, and the open text of 1,983 records in the graph ([D-015](docs/DECISIONS.md)) |
+| 3 | Pre-registered question set and acceptance criteria | In progress: the feasibility census ([D-022 to D-024](docs/DECISIONS.md), [docs/FEASIBILITY.md](docs/FEASIBILITY.md)): gold dataset, dev countries, split, signature and template loader done; draft design in [docs/EVAL_DESIGN.md](docs/EVAL_DESIGN.md) |
 | 4 | The three arms, across local and API models | Not started |
 | 5 | Metrics, scorecard, methodology | Not started |
 
@@ -216,10 +216,11 @@ flowchart LR
   stratum, so the estimates cover the 71,411 pairs of the frame outside the development sample, with the
   exact-name pairs left out of the headline.
 - **Result: precision met; recall met on the point estimate, not established at 95%.** On the holdout no
-  merge the resolver proposes was labelled wrong (precision 1.000; at least 0.905 by the rule of three).
+  merge the resolver proposes was labelled wrong (precision 1.000; a heuristic floor of 0.905 by the rule of three, which allows 3 errors even in strata
+  labelled in full).
   **Recall among scored and similar-name pairs is 0.855.** Over the whole frame the point estimate is 0.728, up
   from 0.23 and above the 0.60 target, but its 67,534 never-scored pairs rest on 30 labels, so the
-  rule-of-three floor is 0.031 and the target is not established at 95% ([D-016](docs/DECISIONS.md)). The
+  heuristic rule-of-three floor is 0.031 and the target is not established at 95% ([D-016](docs/DECISIONS.md)). The
   post-hoc addendum ([D-019](docs/DECISIONS.md)) had the same two models label 3,500 of those pairs and all
   1,113 cannot-link pairs: one match among the 3,500, already merged, and 7 cannot-link matches the resolver
   misses, mostly renamed ministries. Frame-wide recall is then 0.729 (0.604 to 0.885 by a bootstrap over
@@ -257,7 +258,7 @@ flowchart LR
     R2["Round 2<br/>Claude Opus 5.5"]
     P["Published link<br/>narrowest DAC concept<br/>holding both labels"]
     B["Baseline: embedding matcher<br/>frozen before test labels"]
-    O["Owner spot-check<br/>30 random links"]
+    O["Owner pack (D-020)<br/>whitelist · random 40 · decoys"]
     G[("graph:enrich<br/>closeMatch · broadMatch")]
 
     C --> S
@@ -282,8 +283,13 @@ flowchart LR
   71% of the time (95% interval 62% to 78%), not enough to publish, so the matcher stays a baseline.
 - **What it changes.** "Where are the renewable-energy projects?" now counts World Bank projects too: Kenya
   has 30, where the IATI sources alone show 19.
-- **Not yet measured by a person.** The links' accuracy rests on two models of one family agreeing until the
-  owner judges 30 random links in [an offline page](tools/labelling/spot-check.html).
+- **Coverage by use, not only by concept.** The linked concepts carry 5,016 of the projects' 7,516 uses of a
+  sector or theme (67%; sectors 87%, themes 61%), recomputed by `kglab enrich --evaluate`. The gaps matter: three
+  energy sectors the labellers left unlinked (LZ, LP and LC) carry 162 of the energy sectors' 434 uses.
+- **Not yet measured by a person.** The links' accuracy rests on two models of one family agreeing. The owner's
+  enrichment pack ([D-020](docs/DECISIONS.md)) replaces the first 30-link spot-check: every decision a gold
+  answer crosses (non-links included), then a random 40 of the rest, with 10 decoys. Gold answers read only
+  links the owner has verified.
 
 ## Project documents
 
@@ -371,7 +377,7 @@ Every pull request and every push to `main` runs these in CI ([`.github/workflow
 | Graph | `kglab all --offline` on Ubuntu and Windows: the full graph passes SHACL, and its N-Quads hash and counts match the committed build report |
 | Ontology | OWL 2 DL profile and the ROBOT quality report |
 | Shape mutation | Every SHACL constraint, deleted, weakened or inverted, is caught by a test case |
-| Logic mutation | 588 hand-written mutants of the validator, materialiser, store, command line, fetcher, raw cache, normalisers, privacy filter, organisation registry, graph builder, pipeline, SPARQL endpoint, entity resolution, its evaluator, recall addendum draw, key and estimates, the census summary, the applied clusters, the enrichment (published links, baseline scores, spot-check draw and page), the document fetcher, corpus run, chunker and leak check, the open deposit's redaction, restore and chunk list, the gold dataset's isolation and query guard, the dev-country draw, the split of each entity, a template's signature and the template loader, the explorer's build, its SPARQL guard, term writer and digest, and the distribution check are all caught |
+| Logic mutation | 600 hand-written mutants of the validator, materialiser, store, command line, fetcher, raw cache, normalisers, privacy filter, organisation registry, graph builder, pipeline, SPARQL endpoint, entity resolution, its evaluator, recall addendum draw, key and estimates, the census summary, the applied clusters, the enrichment (published links, baseline scores, coverage by use, spot-check draw and page), the merges page's recall statement, the document fetcher, corpus run, chunker and leak check, the open deposit's redaction, restore and chunk list, the gold dataset's isolation and query guard, the dev-country draw, the split of each entity, a template's signature and the template loader, the SPARQL endpoint's Host check, the explorer's build, its SPARQL guard, term writer and digest, and the distribution check are all caught |
 | Package | The wheel carries the ontology and validates without a checkout; the source distribution holds nothing private |
 | Explorer | `kglab site`, then headless Chrome on a desktop and a phone profile, then Firefox and WebKit (iPhone): every answer matches the build's digest, a trace shows source, licence and SHA-256, updates and `SERVICE` are refused, IRIs resolve, the console stays clean |
 | Secrets | gitleaks over the full history |
@@ -382,7 +388,7 @@ Every pull request and every push to `main` runs these in CI ([`.github/workflow
 |---|---|
 | [`ontology/`](ontology/) | The OWL ontology, SKOS vocabularies, SHACL shapes and materialisation rules |
 | [`src/kglab/`](src/kglab/) | The `kglab` package: fetcher, normalisers, graph builder, validator, store, materialiser, SPARQL endpoint, entity resolution and its evaluator, enrichment, document corpus and chunker, leak check, command line |
-| [`tools/labelling/`](tools/labelling/) | The offline labelling tool for the entity-resolution gold set, and the enrichment spot-check page |
+| [`tools/labelling/`](tools/labelling/) | The offline labelling tool for the entity-resolution gold set, and the first enrichment spot-check page |
 | [`site/`](site/) | The explorer: its page, questions, pinned engine and the headless-Chrome check |
 | [`tests/`](tests/) | The test suite; [`tests/cq/`](tests/cq/) holds the competency questions |
 | [`scripts/`](scripts/) | Mutation checks, the distribution check and the data profiles |

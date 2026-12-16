@@ -253,6 +253,31 @@ def _links(n: int) -> tuple[list[dict[str, Any]], dict[str, enrich.Concept]]:
     return links, {r["concept"]: concept(r["concept"], f"Theme {i}") for i, r in enumerate(links)}
 
 
+def test_coverage_by_use_weights_each_concept_by_its_projects() -> None:
+    items = [
+        enrich.Concept("wb-sector-A", "sector", "A", "a", (), (), 10),
+        enrich.Concept("wb-sector-B", "sector", "B", "b", (), (), 30),
+        enrich.Concept("wb-theme-1", "theme", "1", "c", (), (), 5),
+        enrich.Concept("wb-theme-2", "theme", "2", "d", (), (), 5),
+    ]
+    links = [
+        {"concept": "wb-sector-A", "label": "dac3:311"},
+        {"concept": "wb-sector-B", "label": "none"},
+        {"concept": "wb-theme-1", "label": "dac5:12110"},
+    ]  # wb-theme-2 has no row: not linked
+    usage = enrich.usage_coverage(items, links)
+    assert usage["sector"] == {"uses": 40, "linked": 10, "share": 0.25}
+    assert usage["theme"] == {"uses": 10, "linked": 5, "share": 0.5}
+    assert usage["all"] == {"uses": 50, "linked": 15, "share": 0.3}
+    assert enrich.usage_coverage([], [])["all"]["share"] is None
+
+
+def test_the_committed_coverage_by_use_is_the_audit_s() -> None:
+    """The audit counted 5,016 of 7,516 uses on linked concepts; the committed report must say the same."""
+    report = json.loads((enrich.ENRICH_DIR / enrich.REPORT).read_text(encoding="utf-8"))
+    assert report["usage"]["all"] == {"uses": 7516, "linked": 5016, "share": 0.6674}
+
+
 def test_the_spot_check_draws_written_links_by_a_seed_and_shows_no_basis() -> None:
     links, items = _links(90)
     sample = enrich.spot_sample(links, items, TGTS)
@@ -605,3 +630,4 @@ def test_the_committed_links_are_the_rounds_consensus() -> None:
     assert enrich.read_jsonl(folder / enrich.SPOT_DIR / enrich.SPOT_SAMPLE) == sample
     summary = json.loads((folder / enrich.REPORT).read_text(encoding="utf-8"))
     assert summary["links_id"] == enrich.links_id(links) and summary["labelled"] == len(items)
+    assert summary["usage"] == enrich.usage_coverage(items, links)

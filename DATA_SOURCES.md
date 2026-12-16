@@ -1,7 +1,9 @@
 # Data sources, licences and attribution
 
-All checks were made on **2026-12-14**. The verification trail (URLs and exact quotes) is in
-[docs/RESEARCH_NOTES.md](docs/RESEARCH_NOTES.md) §1.
+The licence checks were made on **2026-12-14**; the verification trail (URLs and exact quotes) is in
+[docs/RESEARCH_NOTES.md](docs/RESEARCH_NOTES.md) §1. *Revised 2026-12-16:* §2a (the public chunk list of the open
+deposit, D-021, and the stated licence risk) and §4 (the document corpus as built, D-015); no licence was
+re-checked.
 
 **Inclusion rule.** A source is used only if its terms **explicitly** allow reuse: a named open licence (CC BY,
 CC0, ODC-BY, PDDL, UK OGL) or an explicit written reuse grant. If the terms are unclear, the source is excluded.
@@ -121,6 +123,14 @@ least defensible step, so local-use text will go only to providers whose own ter
 and limited retention. Those terms will be recorded here, with URL and date, before the first paid run. If a provider's
 terms cannot be verified, local-use documents run on local (Ollama) models only.
 
+**A stated risk: the reading of the World Bank's terms** (D-016 audit, finding 11). The site terms allow
+non-commercial use "but you may not make any derivative work" (§1). Fetching and chunking locally, publishing
+chunk offsets and text hashes (D-021), and (planned) answers in the lab's own words with short quotes rest on the
+owner's reading that this is research use, not a derivative work; it is not a permission verified with the World
+Bank. If the World Bank objects to any of it, the lab withdraws what it names (for example the chunk list or
+cached quotes) rather than argue. The graph, the open tables and the open text slice do not depend on this
+reading.
+
 **Licence of this repository.** Apache-2.0 covers the code only. It grants no rights in any source data or
 document, which remain under their original terms (§1).
 
@@ -183,10 +193,14 @@ true-match *organisation* pairs. The lever is fixed in advance: add agriculture/
 311xx), because it adds cross-source cases, whereas dropping the World Bank year filter adds only one source. If
 the trigger fires, the project owner decides before anything is widened.
 
-**Documents (target 200, range 150–300):** World Bank project documents from the **local-use tier** (§2a),
-stratified by country, sector, document
-type (PAD/PID at appraisal, ICR/ICR Review at completion) and project status. In a 20-project sample of World Bank
-in-scope projects, 15/20 had an ICR, 10/20 a PAD and 16/20 a PID, almost all with a `.txt` rendition.
+**Documents.** *Planned in Phase 0:* a target of 200 (range 150–300) World Bank project documents from the
+**local-use tier** (§2a), stratified by country, sector, document type and project status; in a 20-project
+sample of in-scope projects, 15/20 had an ICR, 10/20 a PAD and 16/20 a PID, almost all with a `.txt`
+rendition. *As built (D-015; a departure from that plan, recorded 2026-12-16):* no stratified sample but one
+rule for every project in scope: per project and core type, the latest English document with a text version.
+That gives 1,560 selections, 1,512 distinct documents for 484 of the 515 projects, cut into 214,752 chunks
+locally. Taking every project avoids choosing documents by hand; the question set, not the corpus, is sampled
+(D-022).
 
 **Download volume** (measured from `data/manifests/raw.jsonl`): 246 MB of World Bank JSON (85% of it
 repeated `themedata`, RESEARCH_NOTES F3), 165 MB of IATI XML (18 files) and a 16 MB IATI bulk index: 427 MB in

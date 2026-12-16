@@ -7,6 +7,10 @@ and has no switch to turn that off, so a query that uses the ``SERVICE`` keyword
 (see :func:`uses_service`). Queries see the union of all named graphs as their default graph; ``GRAPH``
 patterns reach the provenance of every triple.
 
+It answers only a request whose ``Host`` names the machine by ``localhost`` or an IP address (see
+:func:`host_allowed`), so a web page cannot reach it through a DNS name it re-points to this machine (DNS
+rebinding).
+
 Limits: there is no query timeout (pyoxigraph has none), so the endpoint is for local use, not for the open
 internet. Request bodies over 1 MB are refused.
 """
@@ -15,6 +19,7 @@ from __future__ import annotations
 
 import csv
 import io
+import ipaddress
 import re
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -144,6 +149,31 @@ def run_query(store: ox.Store, text: str, accept: str = "") -> tuple[bytes, str]
     return body, media
 
 
+def host_allowed(header: str | None) -> bool:
+    """True if a ``Host`` header names this machine as ``localhost`` or an IP address, with an optional port.
+
+    A DNS name is refused, whatever it resolves to: a page served under a name its owner later points at
+    127.0.0.1 (DNS rebinding) would otherwise read the endpoint through the browser. A missing header is
+    refused too; every browser and HTTP/1.1 client sends one."""
+    host = (header or "").strip()
+    if host.startswith("["):  # an IPv6 address, as RFC 3986 writes it in a Host
+        name, bracket, port = host[1:].partition("]")
+        if not bracket or (port and not port.startswith(":")):
+            return False
+        port = port[1:]
+    else:
+        name, _, port = host.partition(":")
+    if port and not (port.isascii() and port.isdigit()):
+        return False
+    if name.lower() == "localhost":
+        return True
+    try:
+        ipaddress.ip_address(name)
+    except ValueError:
+        return False
+    return True
+
+
 def make_handler(store: ox.Store) -> type[BaseHTTPRequestHandler]:
     class Handler(BaseHTTPRequestHandler):
         server_version = "kglab-sparql"
@@ -171,7 +201,16 @@ def make_handler(store: ox.Store) -> type[BaseHTTPRequestHandler]:
                 return
             self._send(HTTPStatus.OK, body, media)
 
+        def _foreign(self) -> bool:
+            """Refuse, and say so, a request whose Host is not this machine by name or address."""
+            if host_allowed(self.headers.get("Host")):
+                return False
+            self._send(HTTPStatus.FORBIDDEN, b"the Host must be localhost or an IP address\n")
+            return True
+
         def do_GET(self) -> None:
+            if self._foreign():
+                return
             url = urlsplit(self.path)
             if url.path != ENDPOINT:
                 self._send(HTTPStatus.NOT_FOUND, f"the SPARQL endpoint is {ENDPOINT}\n".encode())
@@ -179,6 +218,8 @@ def make_handler(store: ox.Store) -> type[BaseHTTPRequestHandler]:
             self._answer(parse_qs(url.query))
 
         def do_POST(self) -> None:
+            if self._foreign():
+                return
             url = urlsplit(self.path)
             if url.path != ENDPOINT:
                 self._send(HTTPStatus.NOT_FOUND, f"the SPARQL endpoint is {ENDPOINT}\n".encode())

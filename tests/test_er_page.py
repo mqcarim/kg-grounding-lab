@@ -104,6 +104,7 @@ def _evaluation(  # noqa: PLR0913, PLR0917 - one knob for each figure the banner
         "recall": recall,
         "fp": fp,
         "precision_floor_rule_of_three": 0.93,
+        "recall_floor_rule_of_three": 0.031,
         "ci95": {"precision": [0.8, 1.0], "recall": [recall - 0.15, recall + 0.2]},
         "unsure_as_same": {"recall": recall if recall_if_same is None else recall_if_same},
     }
@@ -113,6 +114,7 @@ def _evaluation(  # noqa: PLR0913, PLR0917 - one knob for each figure the banner
         "pairs_labelled": labelled,
         "labels": {"same": 100, "different": 116, "unsure": unsure},
         "headline_without_exact_names": head,
+        "scored_strata_only": {"recall": 0.86},
     }
     (folder / sample.folder).mkdir(exist_ok=True)
     (folder / sample.folder / "evaluation.json").write_text(json.dumps(report), encoding="utf-8")
@@ -125,9 +127,13 @@ def test_the_page_states_the_measured_figures_and_who_labelled(tmp_path: Path) -
     banner = page[page.index("Applied, not verified by hand.") : page.index('<section class="term group"')]
     assert "pairs it was not built on, labelled by two AI models, not by hand" in banner and "D-013" in banner
     assert "no merge it proposes was labelled wrong" in banner
-    assert '<span class="num">0.93</span> by the rule of three' in banner
-    assert '<span class="num">40%</span> of the true matches' in banner
-    assert '25%</span> to <span class="num">60%' in banner
+    assert 'a heuristic floor of <span class="num">0.93</span> by the rule of three' in banner
+    # D-019: scored and similar-name pairs first, then the frame with its floor, and no 95% interval
+    assert 'Among the scored and similar-name pairs it finds <span class="num">86%</span>' in banner
+    assert 'the point estimate is <span class="num">40%</span>' in banner
+    assert 'floor of <span class="num">0.031</span>' in banner
+    assert "not established at 95%" in banner
+    assert "95% interval" not in banner and "D-019" not in banner
     assert "not yet known" not in banner and "Version 1" not in banner
     assert "disagreed" not in banner  # no unsure label, no bound to state
     _evaluation(folder, unsure=9, recall_if_same=0.58)
@@ -135,7 +141,7 @@ def test_the_page_states_the_measured_figures_and_who_labelled(tmp_path: Path) -
     disagreed = (
         'If the <span class="num">9</span> pairs the two models disagreed on are all the same organisation'
     )
-    assert f'{disagreed}, it finds <span class="num">58%</span>.' in banner
+    assert f'{disagreed}, it finds <span class="num">58%</span> over the frame.' in banner
     path = folder / er.CURRENT.folder / "evaluation.json"
     report = json.loads(path.read_text(encoding="utf-8"))
     for counts in ({"same": 100}, None):  # a report written before labels were counted states no bound
@@ -145,10 +151,49 @@ def test_the_page_states_the_measured_figures_and_who_labelled(tmp_path: Path) -
     banner = er_page.render(folder)
     assert 'Version 1 found <span class="num">23%</span> of the true matches' in banner
     assert banner.index('<span class="num">40%</span>') < banner.index("Version 1 found")
+    assert 'Version 1 found <span class="num">23%</span> of the true matches on its own sample' in banner
     _evaluation(folder, fp=3.0)
     banner = er_page.render(folder)
     interval = '(95% interval <span class="num">0.80</span> to <span class="num">1.00</span>)'
     assert f'<span class="num">0.90</span> {interval}' in banner
+
+
+def _addendum(folder: Path, **extra: object) -> None:
+    report = {
+        "decision": "D-019",
+        "post_hoc": True,
+        "pairs": 4613,
+        "headline_without_exact_names": {
+            "recall": 0.729,
+            "clustered_ci95": {"recall": [0.604, 0.885]},
+            "exact_bound": {"recall_floor": 0.62},
+        },
+        **extra,
+    }
+    (folder / er_page.ADDENDUM).mkdir(exist_ok=True)
+    (folder / er_page.ADDENDUM / "evaluation.json").write_text(json.dumps(report), encoding="utf-8")
+
+
+def test_the_addendum_s_figures_follow_the_frame_s(tmp_path: Path) -> None:
+    folder = _write(tmp_path)
+    _evaluation(folder)
+    _addendum(folder)
+    page = er_page.render(folder)
+    banner = page[page.index("Applied, not verified by hand.") : page.index('<section class="term group"')]
+    said = (
+        'label <span class="num">4,613</span> more pairs: frame-wide recall is then'
+        ' <span class="num">73%</span> (<span class="num">60%</span> to <span class="num">88%</span>,'
+        " a bootstrap over organisations), and"
+        ' at least <span class="num">62%</span> at 95%.'
+    )
+    assert said in banner and "D-019" in banner
+    assert banner.index("not established at 95%") < banner.index("D-019")
+    _evaluation(folder, unsure=9, recall_if_same=0.58)
+    banner = er_page.render(folder)
+    assert banner.index("not established at 95%") < banner.index("disagreed on") < banner.index("D-019")
+    _addendum(folder, post_hoc=False)
+    with pytest.raises(er_page.ErPageError, match="not the post-hoc addendum"):
+        er_page.render(folder)
 
 
 def test_figures_of_another_sample_are_refused(tmp_path: Path) -> None:
