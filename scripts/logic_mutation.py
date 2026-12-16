@@ -81,7 +81,13 @@ T_BUILD = ("tests/test_build.py",)
 T_ORGS = ("tests/test_organisations.py", "tests/test_build.py")
 T_PIPE = ("tests/test_pipeline.py",)
 T_SERVE = ("tests/test_serve.py", "tests/test_pipeline.py")
-ER = "src/kglab/er.py"
+ER_RUN = "src/kglab/er/__init__.py"
+ER_NAMES = "src/kglab/er/names.py"
+ER_RECORDS = "src/kglab/er/records.py"
+ER_RULES = "src/kglab/er/rules.py"
+ER_MODEL = "src/kglab/er/model.py"
+ER_CLUSTER = "src/kglab/er/cluster.py"
+ER_SAMPLE = "src/kglab/er/sample.py"
 EVAL = "src/kglab/er_eval.py"
 T_ER = ("tests/test_er.py",)
 T_EVAL = ("tests/test_er_eval.py",)
@@ -466,102 +472,117 @@ MUTANTS = [
         SERVE, "if not (declared.isascii() and declared.isdigit()):", "if not declared.isdigit():", T_SERVE
     ),
     # ---------------------------------------------------------------- entity resolution (D-010)
-    Mutant(ER, ' and a["country"] != b["country"]', "", T_ER),
-    Mutant(ER, 'return not (a["source"] == REGISTRY and b["source"] == REGISTRY)', "return True", T_ER),
-    Mutant(ER, 'return a["name_norm"] is not None and a["name_norm"]', 'return a["name_norm"]', T_ER),
-    Mutant(ER, 'if set(a["abbrevs"] or ()) & set(b["abbrevs"] or ()):', "if False:", T_ER),
-    Mutant(ER, "and blocked(a, b) and not same_canonical(a, b)", "and blocked(a, b)", T_ER),
-    Mutant(ER, 'if lv["m_probability"] < MIN_M:', "if False:", T_ER),
-    Mutant(ER, "if factors[0] <= 1 or against is None:", "if against is None:", T_ER),
-    Mutant(ER, "if factors[0] <= 1 or against is None:", "if factors[0] <= 1:", T_ER),
-    Mutant(ER, "if any(b >= a for a, b in", "if any(b > a for a, b in", T_ER),
-    Mutant(ER, "f >= 1 for f in factors[against:]", "f > 1 for f in factors[against:]", T_ER),
-    Mutant(ER, "if a == b or len(orgs[a] | orgs[b]) > 1 or", "if a == b or", T_ER),
-    Mutant(ER, " or len(countries[a] | countries[b]) > 1:", ":", T_ER),
-    Mutant(ER, "continue  # a list of bodies", "pass  # a list of bodies", T_ER),
+    Mutant(ER_RULES, ' and a["country"] != b["country"]', "", T_ER),
+    Mutant(ER_RULES, 'return not (a["source"] == REGISTRY and b["source"] == REGISTRY)', "return True", T_ER),
+    Mutant(ER_RULES, 'return a["name_norm"] is not None and a["name_norm"]', 'return a["name_norm"]', T_ER),
+    Mutant(ER_RULES, 'if set(a["abbrevs"] or ()) & set(b["abbrevs"] or ()):', "if False:", T_ER),
+    Mutant(ER_RULES, "and blocked(a, b) and not same_canonical(a, b)", "and blocked(a, b)", T_ER),
+    Mutant(ER_MODEL, 'if lv["m_probability"] < MIN_M:', "if False:", T_ER),
+    Mutant(ER_MODEL, "if factors[0] <= 1 or against is None:", "if against is None:", T_ER),
+    Mutant(ER_MODEL, "if factors[0] <= 1 or against is None:", "if factors[0] <= 1:", T_ER),
+    Mutant(ER_MODEL, "if any(b >= a for a, b in", "if any(b > a for a, b in", T_ER),
+    Mutant(ER_MODEL, "f >= 1 for f in factors[against:]", "f > 1 for f in factors[against:]", T_ER),
+    Mutant(ER_CLUSTER, "if a == b or len(orgs[a] | orgs[b]) > 1 or", "if a == b or", T_ER),
+    Mutant(ER_CLUSTER, " or len(countries[a] | countries[b]) > 1:", ":", T_ER),
+    Mutant(ER_CLUSTER, "continue  # a list of bodies", "pass  # a list of bodies", T_ER),
     Mutant(
-        ER, "key=lambda p: (-p.match_probability, p.left", "key=lambda p: (p.match_probability, p.left", T_ER
+        ER_CLUSTER,
+        "key=lambda p: (-p.match_probability, p.left",
+        "key=lambda p: (p.match_probability, p.left",
+        T_ER,
     ),
-    Mutant(ER, "if p.match_probability >= threshold]", "if p.match_probability > threshold]", T_ER),
-    Mutant(ER, 'part in re.split(r"[,;]", flat)) >= 2', 'part in re.split(r"[,;]", flat)) >= 1', T_ER),
+    Mutant(ER_CLUSTER, "if p.match_probability >= threshold]", "if p.match_probability > threshold]", T_ER),
+    Mutant(ER_NAMES, 'part in re.split(r"[,;]", flat)) >= 2', 'part in re.split(r"[,;]", flat)) >= 1', T_ER),
     Mutant(
-        ER, "    if words & STATE_WORDS:\n        return False", "    if False:\n        return False", T_ER
+        ER_NAMES,
+        "    if words & STATE_WORDS:\n        return False",
+        "    if False:\n        return False",
+        T_ER,
     ),
-    Mutant(ER, "    if not rest:\n        return False", "    if False:\n        return False", T_ER),
-    Mutant(ER, "if rest & BODY_WORDS or words & LEGAL_FORMS:", "if rest & BODY_WORDS:", T_ER),
-    Mutant(ER, ' or set(fa["frame_tokens"]).isdisjoint(fb["frame_tokens"]):', ":", T_ER),
-    Mutant(ER, 'fb["frame_tokens"]) >= SIMILAR_JACCARD', 'fb["frame_tokens"]) > SIMILAR_JACCARD', T_ER),
-    Mutant(ER, "name, len(members), w)", "name, len(eligible), w)", T_ER),
-    Mutant(ER, "enumerate(rows[: max(0, n - REPEAT_GAP)])", "enumerate(rows)", T_ER),
-    Mutant(ER, '"a": rows[i]["b"], "b": rows[i]["a"]}', '"a": rows[i]["a"], "b": rows[i]["b"]}', T_ER),
-    Mutant(ER, "rng.uniform(i + REPEAT_GAP, n)", "rng.uniform(i, n)", T_ER),
-    Mutant(ER, 'if sample == "again" and (gold / LABELS).exists():', "if False:", T_ER),
-    Mutant(ER, '"same_cluster": found[c.left] == found[c.right]}', '"same_cluster": True}', T_ER),
-    Mutant(ER, 'draw = max(int(d["draw"]) for d in design) + 1', "draw = 1", T_ER),
-    Mutant(ER, 'exclude=frozenset(d["pair_id"] for d in design),', "exclude=frozenset(),", T_ER),
+    Mutant(ER_NAMES, "    if not rest:\n        return False", "    if False:\n        return False", T_ER),
+    Mutant(ER_NAMES, "if rest & BODY_WORDS or words & LEGAL_FORMS:", "if rest & BODY_WORDS:", T_ER),
+    Mutant(ER_SAMPLE, ' or set(fa["frame_tokens"]).isdisjoint(fb["frame_tokens"]):', ":", T_ER),
+    Mutant(
+        ER_SAMPLE, 'fb["frame_tokens"]) >= SIMILAR_JACCARD', 'fb["frame_tokens"]) > SIMILAR_JACCARD', T_ER
+    ),
+    Mutant(ER_SAMPLE, "name, len(members), w)", "name, len(eligible), w)", T_ER),
+    Mutant(ER_SAMPLE, "enumerate(rows[: max(0, n - REPEAT_GAP)])", "enumerate(rows)", T_ER),
+    Mutant(ER_SAMPLE, '"a": rows[i]["b"], "b": rows[i]["a"]}', '"a": rows[i]["a"], "b": rows[i]["b"]}', T_ER),
+    Mutant(ER_SAMPLE, "rng.uniform(i + REPEAT_GAP, n)", "rng.uniform(i, n)", T_ER),
+    Mutant(ER_RUN, 'if sample == "again" and (gold / LABELS).exists():', "if False:", T_ER),
+    Mutant(ER_RUN, '"same_cluster": found[c.left] == found[c.right]}', '"same_cluster": True}', T_ER),
+    Mutant(ER_RUN, 'draw = max(int(d["draw"]) for d in design) + 1', "draw = 1", T_ER),
+    Mutant(ER_RUN, 'exclude=frozenset(d["pair_id"] for d in design),', "exclude=frozenset(),", T_ER),
     # version 2 (D-013): canonical names, the rules before the model, siblings and the holdout
-    Mutant(ER, "if STATE_FORM_WORDS & set(tail.split()) and state_of(tail)", "if state_of(tail)", T_ER),
+    Mutant(ER_NAMES, "if STATE_FORM_WORDS & set(tail.split()) and state_of(tail)", "if state_of(tail)", T_ER),
     Mutant(
-        ER,
+        ER_NAMES,
         "    if _ASIDE.match(inner.strip()):\n        return False",
         "    if False:\n        return False",
         T_ER,
     ),
-    Mutant(ER, 'if set(roles) == {"cofinancier"}:', "if True:", T_ER),
+    Mutant(ER_NAMES, 'if set(roles) == {"cofinancier"}:', "if True:", T_ER),
     Mutant(
-        ER,
+        ER_NAMES,
         "while len(words) > 1 and words[-1] in INSTRUMENT_WORDS",
         "while words and words[-1] in INSTRUMENT_WORDS",
         T_ER,
     ),
-    Mutant(ER, 'if _words(text).startswith(prefix + " "):', "if False:", T_ER),
-    Mutant(ER, 'r"(?=\\s*(?:$|[:(]))",  # only where', 'r"",  # only where', T_ER),
-    Mutant(ER, 'key = key.removeprefix("federal ")', "pass", T_ER),
+    Mutant(ER_NAMES, 'if _words(text).startswith(prefix + " "):', "if False:", T_ER),
+    Mutant(ER_NAMES, 'r"(?=\\s*(?:$|[:(]))",  # only where', 'r"",  # only where', T_ER),
+    Mutant(ER_NAMES, 'key = key.removeprefix("federal ")', "pass", T_ER),
     Mutant(
-        ER,
+        ER_NAMES,
         'if len(found) == 1 and not prefix:\n            return f"state:{found.pop()}"',
         "if False:\n            pass",
         T_ER,
     ),
     Mutant(
-        ER,
+        ER_RULES,
         "return len(differ) == 1 and _jaro_winkler(*differ[0]) < SIBLING_JW",
         "return len(differ) == 1",
         T_ER,
     ),
-    Mutant(ER, "if len(ta) != len(tb) or len(ta) < 2:", "if len(ta) != len(tb):", T_ER),
-    Mutant(ER, "    ) and not siblings(a, b)  # fmt: skip", "    )  # fmt: skip", T_ER),
-    Mutant(ER, "if check_siblings and any(", "if False and any(", T_ER),
-    Mutant(ER, "if len({d.canonical for d in found}) != 1:", "if not found:", T_ER),
-    Mutant(ER, " and not lists_bodies(r.name):  # a list declares", ":  # a list declares", T_ER),
-    Mutant(ER, "chain(s for s in sets if small < s) and chain(s for s in sets if s < large)", "True", T_ER),
-    Mutant(ER, "return found if found and found <= PORTFOLIO_WORDS else None", "return found or None", T_ER),
-    Mutant(ER, 'or " of " in f" {rest} ":', ":", T_ER),
+    Mutant(ER_RULES, "if len(ta) != len(tb) or len(ta) < 2:", "if len(ta) != len(tb):", T_ER),
+    Mutant(ER_RULES, "    ) and not siblings(a, b)  # fmt: skip", "    )  # fmt: skip", T_ER),
+    Mutant(ER_CLUSTER, "if check_siblings and any(", "if False and any(", T_ER),
+    Mutant(ER_RULES, "if len({d.canonical for d in found}) != 1:", "if not found:", T_ER),
+    Mutant(ER_RULES, " and not lists_bodies(r.name):  # a list declares", ":  # a list declares", T_ER),
     Mutant(
-        ER, "method = EXACT_METHOD if same_name(a, b) else CANONICAL_METHOD", "method = EXACT_METHOD", T_ER
+        ER_RULES, "chain(s for s in sets if small < s) and chain(s for s in sets if s < large)", "True", T_ER
     ),
     Mutant(
-        ER,
+        ER_RULES, "return found if found and found <= PORTFOLIO_WORDS else None", "return found or None", T_ER
+    ),
+    Mutant(ER_RULES, 'or " of " in f" {rest} ":', ":", T_ER),
+    Mutant(
+        ER_RULES,
+        "method = EXACT_METHOD if same_name(a, b) else CANONICAL_METHOD",
+        "method = EXACT_METHOD",
+        T_ER,
+    ),
+    Mutant(
+        ER_SAMPLE,
         "stratum = EXACT_STRATUM if p.method == EXACT_METHOD else RULE_STRATUM",
         "stratum = EXACT_STRATUM",
         T_ER,
     ),
     Mutant(
-        ER,
+        ER_SAMPLE,
         "members = [m for m in strata[name] if pair_id(m[0], m[1]) not in outside]",
         "members = strata[name]",
         T_ER,
     ),
     Mutant(
-        ER,
+        ER_RUN,
         "records, pairs, sizes=CURRENT.sizes, seed=CURRENT.seed, outside=development",
         "records, pairs, sizes=CURRENT.sizes, seed=CURRENT.seed",
         T_ER,
     ),
-    Mutant(ER, "if any(f <= 1 for f in subset):", "if False:", T_ER),
-    Mutant(ER, '"abbrevs": abbrevs or None,', '"abbrevs": abbrevs,', T_ER),
+    Mutant(ER_MODEL, "if any(f <= 1 for f in subset):", "if False:", T_ER),
+    Mutant(ER_RECORDS, '"abbrevs": abbrevs or None,', '"abbrevs": abbrevs,', T_ER),
     Mutant(
-        ER,
+        ER_RECORDS,
         '"country_key": self.country if _specific(self.country) else None,',
         '"country_key": self.country,',
         T_ER,
