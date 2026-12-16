@@ -1,0 +1,1895 @@
+{
+  "about": "The (e) precision audit's items (D-025, step 3), drawn by the SHA-256 of 20261216|<purpose>|<id>: 5 matched documents per pair, 10 per bare pattern, 30 misses. Ids and line numbers only.",
+  "items": [
+    {
+      "id": "wds-31205939",
+      "doc_type": "icr",
+      "kind": "achievement",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-31205939.txt",
+      "heading_lines": [
+        132,
+        840
+      ]
+    },
+    {
+      "id": "wds-32466111",
+      "doc_type": "icr",
+      "kind": "achievement",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-32466111.txt",
+      "heading_lines": [
+        108,
+        637,
+        1042
+      ]
+    },
+    {
+      "id": "wds-18004188",
+      "doc_type": "icr",
+      "kind": "achievement",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-18004188.txt",
+      "heading_lines": [
+        153,
+        1476,
+        1496,
+        3080
+      ]
+    },
+    {
+      "id": "wds-29955538",
+      "doc_type": "icr",
+      "kind": "achievement",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-29955538.txt",
+      "heading_lines": [
+        120,
+        1079,
+        1116
+      ]
+    },
+    {
+      "id": "wds-40085910",
+      "doc_type": "icr",
+      "kind": "achievement",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-40085910.txt",
+      "heading_lines": [
+        650
+      ]
+    },
+    {
+      "id": "wds-31945401",
+      "doc_type": "icr",
+      "kind": "bank-performance",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-31945401.txt",
+      "heading_lines": [
+        116,
+        119,
+        1260,
+        1396
+      ]
+    },
+    {
+      "id": "wds-20263589",
+      "doc_type": "icr",
+      "kind": "bank-performance",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-20263589.txt",
+      "heading_lines": [
+        177,
+        1898,
+        1901
+      ]
+    },
+    {
+      "id": "wds-11330371",
+      "doc_type": "icr",
+      "kind": "bank-performance",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-11330371.txt",
+      "heading_lines": [
+        112,
+        1487,
+        2767
+      ]
+    },
+    {
+      "id": "wds-18781035",
+      "doc_type": "icr",
+      "kind": "bank-performance",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-18781035.txt",
+      "heading_lines": [
+        252,
+        253,
+        2007,
+        2008
+      ]
+    },
+    {
+      "id": "wds-29773695",
+      "doc_type": "icr",
+      "kind": "bank-performance",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-29773695.txt",
+      "heading_lines": [
+        1601,
+        1770
+      ]
+    },
+    {
+      "id": "wds-29404426",
+      "doc_type": "icr",
+      "kind": "completion-lessons",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-29404426.txt",
+      "heading_lines": [
+        109,
+        1151
+      ]
+    },
+    {
+      "id": "wds-20263589",
+      "doc_type": "icr",
+      "kind": "completion-lessons",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-20263589.txt",
+      "heading_lines": [
+        178,
+        2124,
+        3188
+      ]
+    },
+    {
+      "id": "wds-9718249",
+      "doc_type": "icr",
+      "kind": "completion-lessons",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-9718249.txt",
+      "heading_lines": [
+        127,
+        1267
+      ]
+    },
+    {
+      "id": "wds-33811922",
+      "doc_type": "icr",
+      "kind": "completion-lessons",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-33811922.txt",
+      "heading_lines": [
+        120,
+        1154
+      ]
+    },
+    {
+      "id": "wds-33867890",
+      "doc_type": "icr",
+      "kind": "completion-lessons",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-33867890.txt",
+      "heading_lines": [
+        190,
+        1400,
+        1401,
+        2285
+      ]
+    },
+    {
+      "id": "wds-27749334",
+      "doc_type": "icr",
+      "kind": "compliance",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-27749334.txt",
+      "heading_lines": [
+        1190,
+        3280
+      ]
+    },
+    {
+      "id": "wds-34292547",
+      "doc_type": "icr",
+      "kind": "compliance",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-34292547.txt",
+      "heading_lines": [
+        154,
+        1284,
+        2485,
+        3007,
+        3008,
+        3673
+      ]
+    },
+    {
+      "id": "wds-34222748",
+      "doc_type": "icr",
+      "kind": "compliance",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-34222748.txt",
+      "heading_lines": [
+        120,
+        1287
+      ]
+    },
+    {
+      "id": "wds-16426192",
+      "doc_type": "icr",
+      "kind": "compliance",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-16426192.txt",
+      "heading_lines": [
+        828
+      ]
+    },
+    {
+      "id": "wds-29773708",
+      "doc_type": "icr",
+      "kind": "compliance",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-29773708.txt",
+      "heading_lines": [
+        128,
+        1181
+      ]
+    },
+    {
+      "id": "wds-30329893",
+      "doc_type": "icr",
+      "kind": "implementation-factors",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-30329893.txt",
+      "heading_lines": [
+        122,
+        1132
+      ]
+    },
+    {
+      "id": "wds-11330371",
+      "doc_type": "icr",
+      "kind": "implementation-factors",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-11330371.txt",
+      "heading_lines": [
+        109,
+        709
+      ]
+    },
+    {
+      "id": "wds-29993332",
+      "doc_type": "icr",
+      "kind": "implementation-factors",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-29993332.txt",
+      "heading_lines": [
+        122,
+        1045
+      ]
+    },
+    {
+      "id": "wds-40085910",
+      "doc_type": "icr",
+      "kind": "implementation-factors",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-40085910.txt",
+      "heading_lines": [
+        120,
+        939
+      ]
+    },
+    {
+      "id": "wds-26910166",
+      "doc_type": "icr",
+      "kind": "implementation-factors",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-26910166.txt",
+      "heading_lines": [
+        149,
+        1411
+      ]
+    },
+    {
+      "id": "wds-17141045",
+      "doc_type": "icr",
+      "kind": "me-quality",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-17141045.txt",
+      "heading_lines": [
+        1187,
+        3825
+      ]
+    },
+    {
+      "id": "wds-17410554",
+      "doc_type": "icr",
+      "kind": "me-quality",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-17410554.txt",
+      "heading_lines": [
+        104,
+        897,
+        1398
+      ]
+    },
+    {
+      "id": "wds-27710318",
+      "doc_type": "icr",
+      "kind": "me-quality",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-27710318.txt",
+      "heading_lines": [
+        1735,
+        3380
+      ]
+    },
+    {
+      "id": "wds-15650443",
+      "doc_type": "icr",
+      "kind": "me-quality",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-15650443.txt",
+      "heading_lines": [
+        943,
+        2982,
+        3047,
+        3057,
+        3214,
+        3284,
+        3327,
+        3350,
+        3373,
+        3538,
+        3619,
+        3665,
+        3675,
+        3825
+      ]
+    },
+    {
+      "id": "wds-9838906",
+      "doc_type": "icr",
+      "kind": "me-quality",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-9838906.txt",
+      "heading_lines": [
+        732
+      ]
+    },
+    {
+      "id": "wds-33811922",
+      "doc_type": "icr",
+      "kind": "sustainability-risk",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-33811922.txt",
+      "heading_lines": [
+        119,
+        1149
+      ]
+    },
+    {
+      "id": "wds-40111871",
+      "doc_type": "icr",
+      "kind": "sustainability-risk",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-40111871.txt",
+      "heading_lines": [
+        1202
+      ]
+    },
+    {
+      "id": "wds-7100050",
+      "doc_type": "icr",
+      "kind": "sustainability-risk",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-7100050.txt",
+      "heading_lines": [
+        99,
+        668
+      ]
+    },
+    {
+      "id": "wds-18719150",
+      "doc_type": "icr",
+      "kind": "sustainability-risk",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-18719150.txt",
+      "heading_lines": [
+        150,
+        1594
+      ]
+    },
+    {
+      "id": "wds-16439030",
+      "doc_type": "icr",
+      "kind": "sustainability-risk",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-16439030.txt",
+      "heading_lines": [
+        152,
+        255,
+        2113
+      ]
+    },
+    {
+      "id": "wds-34103394",
+      "doc_type": "icr-review",
+      "kind": "achievement",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-34103394.txt",
+      "heading_lines": [
+        352,
+        354
+      ]
+    },
+    {
+      "id": "wds-19703320",
+      "doc_type": "icr-review",
+      "kind": "achievement",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-19703320.txt",
+      "heading_lines": [
+        153
+      ]
+    },
+    {
+      "id": "wds-34345554",
+      "doc_type": "icr-review",
+      "kind": "achievement",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-34345554.txt",
+      "heading_lines": [
+        311,
+        313
+      ]
+    },
+    {
+      "id": "wds-33652853",
+      "doc_type": "icr-review",
+      "kind": "achievement",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-33652853.txt",
+      "heading_lines": [
+        428,
+        430,
+        1146
+      ]
+    },
+    {
+      "id": "wds-40097092",
+      "doc_type": "icr-review",
+      "kind": "achievement",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-40097092.txt",
+      "heading_lines": [
+        411,
+        413,
+        755
+      ]
+    },
+    {
+      "id": "wds-19703360",
+      "doc_type": "icr-review",
+      "kind": "bank-performance",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-19703360.txt",
+      "heading_lines": [
+        278
+      ]
+    },
+    {
+      "id": "wds-40144136",
+      "doc_type": "icr-review",
+      "kind": "bank-performance",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-40144136.txt",
+      "heading_lines": [
+        600,
+        826
+      ]
+    },
+    {
+      "id": "wds-29250241",
+      "doc_type": "icr-review",
+      "kind": "bank-performance",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-29250241.txt",
+      "heading_lines": [
+        482,
+        811
+      ]
+    },
+    {
+      "id": "wds-32852430",
+      "doc_type": "icr-review",
+      "kind": "bank-performance",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-32852430.txt",
+      "heading_lines": [
+        840,
+        1107
+      ]
+    },
+    {
+      "id": "wds-19706399",
+      "doc_type": "icr-review",
+      "kind": "bank-performance",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-19706399.txt",
+      "heading_lines": [
+        741
+      ]
+    },
+    {
+      "id": "wds-27685514",
+      "doc_type": "icr-review",
+      "kind": "completion-lessons",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-27685514.txt",
+      "heading_lines": [
+        857
+      ]
+    },
+    {
+      "id": "wds-32852430",
+      "doc_type": "icr-review",
+      "kind": "completion-lessons",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-32852430.txt",
+      "heading_lines": [
+        1114
+      ]
+    },
+    {
+      "id": "wds-32745978",
+      "doc_type": "icr-review",
+      "kind": "completion-lessons",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-32745978.txt",
+      "heading_lines": [
+        877
+      ]
+    },
+    {
+      "id": "wds-19692729",
+      "doc_type": "icr-review",
+      "kind": "completion-lessons",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-19692729.txt",
+      "heading_lines": [
+        315
+      ]
+    },
+    {
+      "id": "wds-19674296",
+      "doc_type": "icr-review",
+      "kind": "completion-lessons",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-19674296.txt",
+      "heading_lines": [
+        98
+      ]
+    },
+    {
+      "id": "wds-29942596",
+      "doc_type": "icr-review",
+      "kind": "compliance",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-29942596.txt",
+      "heading_lines": [
+        902,
+        955
+      ]
+    },
+    {
+      "id": "wds-32852430",
+      "doc_type": "icr-review",
+      "kind": "compliance",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-32852430.txt",
+      "heading_lines": [
+        983,
+        1028
+      ]
+    },
+    {
+      "id": "wds-19726169",
+      "doc_type": "icr-review",
+      "kind": "compliance",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-19726169.txt",
+      "heading_lines": [
+        379,
+        400
+      ]
+    },
+    {
+      "id": "wds-34017610",
+      "doc_type": "icr-review",
+      "kind": "compliance",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-34017610.txt",
+      "heading_lines": [
+        720,
+        753
+      ]
+    },
+    {
+      "id": "wds-40097270",
+      "doc_type": "icr-review",
+      "kind": "compliance",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-40097270.txt",
+      "heading_lines": [
+        580,
+        612
+      ]
+    },
+    {
+      "id": "wds-19692759",
+      "doc_type": "icr-review",
+      "kind": "me-quality",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-19692759.txt",
+      "heading_lines": [
+        198
+      ]
+    },
+    {
+      "id": "wds-40088224",
+      "doc_type": "icr-review",
+      "kind": "me-quality",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-40088224.txt",
+      "heading_lines": [
+        691,
+        693,
+        710,
+        723,
+        742
+      ]
+    },
+    {
+      "id": "wds-32745978",
+      "doc_type": "icr-review",
+      "kind": "me-quality",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-32745978.txt",
+      "heading_lines": [
+        733,
+        743,
+        754,
+        768,
+        778
+      ]
+    },
+    {
+      "id": "wds-27677184",
+      "doc_type": "icr-review",
+      "kind": "me-quality",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-27677184.txt",
+      "heading_lines": [
+        839,
+        841,
+        865,
+        881,
+        889
+      ]
+    },
+    {
+      "id": "wds-40129054",
+      "doc_type": "icr-review",
+      "kind": "me-quality",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-40129054.txt",
+      "heading_lines": [
+        369,
+        371,
+        377,
+        391,
+        401
+      ]
+    },
+    {
+      "id": "wds-19701594",
+      "doc_type": "icr-review",
+      "kind": "sustainability-risk",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-19701594.txt",
+      "heading_lines": [
+        265
+      ]
+    },
+    {
+      "id": "wds-34407877",
+      "doc_type": "icr-review",
+      "kind": "sustainability-risk",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-34407877.txt",
+      "heading_lines": [
+        911
+      ]
+    },
+    {
+      "id": "wds-33452423",
+      "doc_type": "icr-review",
+      "kind": "sustainability-risk",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-33452423.txt",
+      "heading_lines": [
+        454
+      ]
+    },
+    {
+      "id": "wds-29905787",
+      "doc_type": "icr-review",
+      "kind": "sustainability-risk",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-29905787.txt",
+      "heading_lines": [
+        443,
+        475
+      ]
+    },
+    {
+      "id": "wds-40094436",
+      "doc_type": "icr-review",
+      "kind": "sustainability-risk",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-40094436.txt",
+      "heading_lines": [
+        837
+      ]
+    },
+    {
+      "id": "wds-12935060",
+      "doc_type": "pad",
+      "kind": "appraisal-risks",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-12935060.txt",
+      "heading_lines": [
+        115,
+        972,
+        974
+      ]
+    },
+    {
+      "id": "wds-16711203",
+      "doc_type": "pad",
+      "kind": "appraisal-risks",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-16711203.txt",
+      "heading_lines": [
+        123,
+        1579,
+        3341,
+        3349
+      ]
+    },
+    {
+      "id": "wds-26256705",
+      "doc_type": "pad",
+      "kind": "appraisal-risks",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-26256705.txt",
+      "heading_lines": [
+        141,
+        1200
+      ]
+    },
+    {
+      "id": "wds-27234000",
+      "doc_type": "pad",
+      "kind": "appraisal-risks",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-27234000.txt",
+      "heading_lines": [
+        195,
+        1064
+      ]
+    },
+    {
+      "id": "wds-33952274",
+      "doc_type": "pad",
+      "kind": "appraisal-risks",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-33952274.txt",
+      "heading_lines": [
+        154,
+        2209
+      ]
+    },
+    {
+      "id": "wds-33960121",
+      "doc_type": "pad",
+      "kind": "context-problem",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-33960121.txt",
+      "heading_lines": [
+        136,
+        469,
+        652
+      ]
+    },
+    {
+      "id": "wds-9459531",
+      "doc_type": "pad",
+      "kind": "context-problem",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-9459531.txt",
+      "heading_lines": [
+        209,
+        211,
+        423,
+        425
+      ]
+    },
+    {
+      "id": "wds-26204366",
+      "doc_type": "pad",
+      "kind": "context-problem",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-26204366.txt",
+      "heading_lines": [
+        125,
+        126,
+        127,
+        529,
+        531,
+        637
+      ]
+    },
+    {
+      "id": "wds-20433145",
+      "doc_type": "pad",
+      "kind": "context-problem",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-20433145.txt",
+      "heading_lines": [
+        187,
+        188,
+        189,
+        487,
+        489,
+        575
+      ]
+    },
+    {
+      "id": "wds-33758937",
+      "doc_type": "pad",
+      "kind": "context-problem",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-33758937.txt",
+      "heading_lines": [
+        124,
+        125,
+        126,
+        503,
+        505,
+        632
+      ]
+    },
+    {
+      "id": "wds-27211665",
+      "doc_type": "pad",
+      "kind": "design-lessons",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-27211665.txt",
+      "heading_lines": [
+        153,
+        1118
+      ]
+    },
+    {
+      "id": "wds-33121051",
+      "doc_type": "pad",
+      "kind": "design-lessons",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-33121051.txt",
+      "heading_lines": [
+        250,
+        1914
+      ]
+    },
+    {
+      "id": "wds-32361973",
+      "doc_type": "pad",
+      "kind": "design-lessons",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-32361973.txt",
+      "heading_lines": [
+        246,
+        2654
+      ]
+    },
+    {
+      "id": "wds-33134315",
+      "doc_type": "pad",
+      "kind": "design-lessons",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-33134315.txt",
+      "heading_lines": [
+        144,
+        1189
+      ]
+    },
+    {
+      "id": "wds-1792433",
+      "doc_type": "pad",
+      "kind": "design-lessons",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-1792433.txt",
+      "heading_lines": [
+        80,
+        825
+      ]
+    },
+    {
+      "id": "wds-19225324",
+      "doc_type": "pad",
+      "kind": "implementation-arrangements",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-19225324.txt",
+      "heading_lines": [
+        151,
+        1148
+      ]
+    },
+    {
+      "id": "wds-30984828",
+      "doc_type": "pad",
+      "kind": "implementation-arrangements",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-30984828.txt",
+      "heading_lines": [
+        147,
+        148,
+        1299,
+        1301,
+        2438
+      ]
+    },
+    {
+      "id": "wds-16918931",
+      "doc_type": "pad",
+      "kind": "implementation-arrangements",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-16918931.txt",
+      "heading_lines": [
+        180,
+        1281
+      ]
+    },
+    {
+      "id": "wds-10491253",
+      "doc_type": "pad",
+      "kind": "implementation-arrangements",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-10491253.txt",
+      "heading_lines": [
+        271,
+        1047
+      ]
+    },
+    {
+      "id": "wds-17091368",
+      "doc_type": "pad",
+      "kind": "implementation-arrangements",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-17091368.txt",
+      "heading_lines": [
+        130,
+        916
+      ]
+    },
+    {
+      "id": "wds-25518477",
+      "doc_type": "pad",
+      "kind": "safeguards-design",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-25518477.txt",
+      "heading_lines": [
+        319,
+        2016
+      ]
+    },
+    {
+      "id": "wds-23908378",
+      "doc_type": "pad",
+      "kind": "safeguards-design",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-23908378.txt",
+      "heading_lines": [
+        320,
+        2886,
+        3416
+      ]
+    },
+    {
+      "id": "wds-33657165",
+      "doc_type": "pad",
+      "kind": "safeguards-design",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-33657165.txt",
+      "heading_lines": [
+        185,
+        1733
+      ]
+    },
+    {
+      "id": "wds-7361583",
+      "doc_type": "pad",
+      "kind": "safeguards-design",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-7361583.txt",
+      "heading_lines": [
+        135,
+        1084,
+        1092
+      ]
+    },
+    {
+      "id": "wds-1346358",
+      "doc_type": "pad",
+      "kind": "safeguards-design",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-1346358.txt",
+      "heading_lines": [
+        98,
+        1322
+      ]
+    },
+    {
+      "id": "wds-15875303",
+      "doc_type": "pid",
+      "kind": "context-problem",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-15875303.txt",
+      "heading_lines": [
+        20
+      ]
+    },
+    {
+      "id": "wds-18224393",
+      "doc_type": "pid",
+      "kind": "context-problem",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-18224393.txt",
+      "heading_lines": [
+        38,
+        39,
+        72,
+        74
+      ]
+    },
+    {
+      "id": "wds-7163494",
+      "doc_type": "pid",
+      "kind": "context-problem",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-7163494.txt",
+      "heading_lines": [
+        33
+      ]
+    },
+    {
+      "id": "wds-2460389",
+      "doc_type": "pid",
+      "kind": "context-problem",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-2460389.txt",
+      "heading_lines": [
+        23
+      ]
+    },
+    {
+      "id": "wds-437778",
+      "doc_type": "pid",
+      "kind": "context-problem",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-437778.txt",
+      "heading_lines": [
+        27
+      ]
+    },
+    {
+      "id": "wds-34034990",
+      "doc_type": "pid",
+      "kind": "implementation-arrangements",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-34034990.txt",
+      "heading_lines": [
+        241,
+        245
+      ]
+    },
+    {
+      "id": "wds-6441213",
+      "doc_type": "pid",
+      "kind": "implementation-arrangements",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-6441213.txt",
+      "heading_lines": [
+        235,
+        262
+      ]
+    },
+    {
+      "id": "wds-5748235",
+      "doc_type": "pid",
+      "kind": "implementation-arrangements",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-5748235.txt",
+      "heading_lines": [
+        539
+      ]
+    },
+    {
+      "id": "wds-12368088",
+      "doc_type": "pid",
+      "kind": "implementation-arrangements",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-12368088.txt",
+      "heading_lines": [
+        308
+      ]
+    },
+    {
+      "id": "wds-11890442",
+      "doc_type": "pid",
+      "kind": "implementation-arrangements",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-11890442.txt",
+      "heading_lines": [
+        244
+      ]
+    },
+    {
+      "id": "wds-33981664",
+      "doc_type": "pid",
+      "kind": "safeguards-design",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-33981664.txt",
+      "heading_lines": [
+        539
+      ]
+    },
+    {
+      "id": "wds-32074355",
+      "doc_type": "pid",
+      "kind": "safeguards-design",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-32074355.txt",
+      "heading_lines": [
+        285,
+        390
+      ]
+    },
+    {
+      "id": "wds-40054410",
+      "doc_type": "pid",
+      "kind": "safeguards-design",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-40054410.txt",
+      "heading_lines": [
+        361
+      ]
+    },
+    {
+      "id": "wds-34160262",
+      "doc_type": "pid",
+      "kind": "safeguards-design",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-34160262.txt",
+      "heading_lines": [
+        374
+      ]
+    },
+    {
+      "id": "wds-33803856",
+      "doc_type": "pid",
+      "kind": "safeguards-design",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-33803856.txt",
+      "heading_lines": [
+        702
+      ]
+    },
+    {
+      "id": "wds-33955044",
+      "doc_type": "program-document",
+      "kind": "appraisal-risks",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-33955044.txt",
+      "heading_lines": [
+        119,
+        2326
+      ]
+    },
+    {
+      "id": "wds-31118346",
+      "doc_type": "program-document",
+      "kind": "appraisal-risks",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-31118346.txt",
+      "heading_lines": [
+        139,
+        2497
+      ]
+    },
+    {
+      "id": "wds-5129876",
+      "doc_type": "program-document",
+      "kind": "appraisal-risks",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-5129876.txt",
+      "heading_lines": [
+        162,
+        266,
+        2750,
+        2775
+      ]
+    },
+    {
+      "id": "wds-32033794",
+      "doc_type": "program-document",
+      "kind": "appraisal-risks",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-32033794.txt",
+      "heading_lines": [
+        181,
+        1142
+      ]
+    },
+    {
+      "id": "wds-31330663",
+      "doc_type": "program-document",
+      "kind": "appraisal-risks",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-31330663.txt",
+      "heading_lines": [
+        181,
+        3110
+      ]
+    },
+    {
+      "id": "wds-7782544",
+      "doc_type": "program-document",
+      "kind": "context-problem",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-7782544.txt",
+      "heading_lines": [
+        102,
+        267
+      ]
+    },
+    {
+      "id": "wds-9488596",
+      "doc_type": "program-document",
+      "kind": "context-problem",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-9488596.txt",
+      "heading_lines": [
+        178,
+        518
+      ]
+    },
+    {
+      "id": "wds-34196989",
+      "doc_type": "program-document",
+      "kind": "context-problem",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-34196989.txt",
+      "heading_lines": [
+        122,
+        385
+      ]
+    },
+    {
+      "id": "wds-15778302",
+      "doc_type": "program-document",
+      "kind": "context-problem",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-15778302.txt",
+      "heading_lines": [
+        122,
+        363
+      ]
+    },
+    {
+      "id": "wds-34254323",
+      "doc_type": "program-document",
+      "kind": "context-problem",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-34254323.txt",
+      "heading_lines": [
+        117,
+        380
+      ]
+    },
+    {
+      "id": "wds-40084648",
+      "doc_type": "project-paper",
+      "kind": "change-description",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-40084648.txt",
+      "heading_lines": [
+        8,
+        172,
+        173,
+        315,
+        414
+      ]
+    },
+    {
+      "id": "wds-27184651",
+      "doc_type": "project-paper",
+      "kind": "change-description",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-27184651.txt",
+      "heading_lines": [
+        181,
+        795
+      ]
+    },
+    {
+      "id": "wds-40011298",
+      "doc_type": "project-paper",
+      "kind": "change-description",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-40011298.txt",
+      "heading_lines": [
+        8,
+        132,
+        133,
+        251,
+        268
+      ]
+    },
+    {
+      "id": "wds-29944104",
+      "doc_type": "project-paper",
+      "kind": "change-description",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-29944104.txt",
+      "heading_lines": [
+        16,
+        197,
+        218
+      ]
+    },
+    {
+      "id": "wds-32938084",
+      "doc_type": "project-paper",
+      "kind": "change-description",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-32938084.txt",
+      "heading_lines": [
+        132,
+        609
+      ]
+    },
+    {
+      "id": "wds-40022057",
+      "doc_type": "project-paper",
+      "kind": "change-rationale",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-40022057.txt",
+      "heading_lines": [
+        153,
+        168
+      ]
+    },
+    {
+      "id": "wds-27572447",
+      "doc_type": "project-paper",
+      "kind": "change-rationale",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-27572447.txt",
+      "heading_lines": [
+        136,
+        371,
+        425
+      ]
+    },
+    {
+      "id": "wds-32922369",
+      "doc_type": "project-paper",
+      "kind": "change-rationale",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-32922369.txt",
+      "heading_lines": [
+        123,
+        212,
+        520
+      ]
+    },
+    {
+      "id": "wds-40062465",
+      "doc_type": "project-paper",
+      "kind": "change-rationale",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-40062465.txt",
+      "heading_lines": [
+        142,
+        152
+      ]
+    },
+    {
+      "id": "wds-6837075",
+      "doc_type": "project-paper",
+      "kind": "change-rationale",
+      "drawn_as": "matched",
+      "text_key": "worldbank/documents/text/wds-6837075.txt",
+      "heading_lines": [
+        111
+      ]
+    },
+    {
+      "id": "wds-31437481",
+      "doc_type": "icr",
+      "kind": "sustainability-risk",
+      "drawn_as": "bare:sustainability\\b",
+      "text_key": "worldbank/documents/text/wds-31437481.txt",
+      "heading_lines": [
+        3488
+      ]
+    },
+    {
+      "id": "wds-1959747",
+      "doc_type": "icr",
+      "kind": "sustainability-risk",
+      "drawn_as": "bare:sustainability\\b",
+      "text_key": "worldbank/documents/text/wds-1959747.txt",
+      "heading_lines": [
+        93,
+        579,
+        1774
+      ]
+    },
+    {
+      "id": "wds-6947112",
+      "doc_type": "icr",
+      "kind": "sustainability-risk",
+      "drawn_as": "bare:sustainability\\b",
+      "text_key": "worldbank/documents/text/wds-6947112.txt",
+      "heading_lines": [
+        99,
+        539
+      ]
+    },
+    {
+      "id": "wds-10215592",
+      "doc_type": "icr",
+      "kind": "sustainability-risk",
+      "drawn_as": "bare:sustainability\\b",
+      "text_key": "worldbank/documents/text/wds-10215592.txt",
+      "heading_lines": [
+        2305,
+        3084
+      ]
+    },
+    {
+      "id": "wds-6704705",
+      "doc_type": "icr",
+      "kind": "sustainability-risk",
+      "drawn_as": "bare:sustainability\\b",
+      "text_key": "worldbank/documents/text/wds-6704705.txt",
+      "heading_lines": [
+        98,
+        592,
+        1874,
+        2456
+      ]
+    },
+    {
+      "id": "wds-7100050",
+      "doc_type": "icr",
+      "kind": "sustainability-risk",
+      "drawn_as": "bare:sustainability\\b",
+      "text_key": "worldbank/documents/text/wds-7100050.txt",
+      "heading_lines": [
+        99,
+        668
+      ]
+    },
+    {
+      "id": "wds-25002273",
+      "doc_type": "pid",
+      "kind": "implementation-arrangements",
+      "drawn_as": "bare:implementation$",
+      "text_key": "worldbank/documents/text/wds-25002273.txt",
+      "heading_lines": [
+        230
+      ]
+    },
+    {
+      "id": "wds-24440282",
+      "doc_type": "pid",
+      "kind": "implementation-arrangements",
+      "drawn_as": "bare:implementation$",
+      "text_key": "worldbank/documents/text/wds-24440282.txt",
+      "heading_lines": [
+        109
+      ]
+    },
+    {
+      "id": "wds-19333448",
+      "doc_type": "pid",
+      "kind": "implementation-arrangements",
+      "drawn_as": "bare:implementation$",
+      "text_key": "worldbank/documents/text/wds-19333448.txt",
+      "heading_lines": [
+        96
+      ]
+    },
+    {
+      "id": "wds-2625752",
+      "doc_type": "pid",
+      "kind": "implementation-arrangements",
+      "drawn_as": "bare:implementation$",
+      "text_key": "worldbank/documents/text/wds-2625752.txt",
+      "heading_lines": [
+        181
+      ]
+    },
+    {
+      "id": "wds-12033883",
+      "doc_type": "pid",
+      "kind": "implementation-arrangements",
+      "drawn_as": "bare:implementation$",
+      "text_key": "worldbank/documents/text/wds-12033883.txt",
+      "heading_lines": [
+        286
+      ]
+    },
+    {
+      "id": "wds-2216144",
+      "doc_type": "pid",
+      "kind": "implementation-arrangements",
+      "drawn_as": "bare:implementation$",
+      "text_key": "worldbank/documents/text/wds-2216144.txt",
+      "heading_lines": [
+        273,
+        438
+      ]
+    },
+    {
+      "id": "wds-14073078",
+      "doc_type": "pid",
+      "kind": "implementation-arrangements",
+      "drawn_as": "bare:implementation$",
+      "text_key": "worldbank/documents/text/wds-14073078.txt",
+      "heading_lines": [
+        282
+      ]
+    },
+    {
+      "id": "wds-2812182",
+      "doc_type": "pid",
+      "kind": "implementation-arrangements",
+      "drawn_as": "bare:implementation$",
+      "text_key": "worldbank/documents/text/wds-2812182.txt",
+      "heading_lines": [
+        137
+      ]
+    },
+    {
+      "id": "wds-11315502",
+      "doc_type": "pid",
+      "kind": "implementation-arrangements",
+      "drawn_as": "bare:implementation$",
+      "text_key": "worldbank/documents/text/wds-11315502.txt",
+      "heading_lines": [
+        360
+      ]
+    },
+    {
+      "id": "wds-14147859",
+      "doc_type": "pid",
+      "kind": "implementation-arrangements",
+      "drawn_as": "bare:implementation$",
+      "text_key": "worldbank/documents/text/wds-14147859.txt",
+      "heading_lines": [
+        320
+      ]
+    },
+    {
+      "id": "wds-14649334",
+      "doc_type": "project-paper",
+      "kind": "change-rationale",
+      "drawn_as": "bare:rationale\\b",
+      "text_key": "worldbank/documents/text/wds-14649334.txt",
+      "heading_lines": [
+        547
+      ]
+    },
+    {
+      "id": "wds-17132029",
+      "doc_type": "project-paper",
+      "kind": "change-rationale",
+      "drawn_as": "bare:rationale\\b",
+      "text_key": "worldbank/documents/text/wds-17132029.txt",
+      "heading_lines": [
+        363
+      ]
+    },
+    {
+      "id": "wds-17809970",
+      "doc_type": "project-paper",
+      "kind": "change-rationale",
+      "drawn_as": "bare:rationale\\b",
+      "text_key": "worldbank/documents/text/wds-17809970.txt",
+      "heading_lines": [
+        177,
+        326
+      ]
+    },
+    {
+      "id": "wds-33952668",
+      "doc_type": "project-paper",
+      "kind": "change-rationale",
+      "drawn_as": "bare:rationale\\b",
+      "text_key": "worldbank/documents/text/wds-33952668.txt",
+      "heading_lines": [
+        199
+      ]
+    },
+    {
+      "id": "wds-24067137",
+      "doc_type": "project-paper",
+      "kind": "change-rationale",
+      "drawn_as": "bare:rationale\\b",
+      "text_key": "worldbank/documents/text/wds-24067137.txt",
+      "heading_lines": [
+        853,
+        904,
+        961,
+        1019
+      ]
+    },
+    {
+      "id": "wds-9810691",
+      "doc_type": "project-paper",
+      "kind": "change-rationale",
+      "drawn_as": "miss",
+      "text_key": "worldbank/documents/text/wds-9810691.txt",
+      "heading_lines": []
+    },
+    {
+      "id": "wds-11427411",
+      "doc_type": "pid",
+      "kind": "context-problem",
+      "drawn_as": "miss",
+      "text_key": "worldbank/documents/text/wds-11427411.txt",
+      "heading_lines": []
+    },
+    {
+      "id": "wds-17616972",
+      "doc_type": "project-paper",
+      "kind": "change-rationale",
+      "drawn_as": "miss",
+      "text_key": "worldbank/documents/text/wds-17616972.txt",
+      "heading_lines": []
+    },
+    {
+      "id": "wds-32327377",
+      "doc_type": "pid",
+      "kind": "safeguards-design",
+      "drawn_as": "miss",
+      "text_key": "worldbank/documents/text/wds-32327377.txt",
+      "heading_lines": []
+    },
+    {
+      "id": "wds-5154938",
+      "doc_type": "program-document",
+      "kind": "appraisal-risks",
+      "drawn_as": "miss",
+      "text_key": "worldbank/documents/text/wds-5154938.txt",
+      "heading_lines": []
+    },
+    {
+      "id": "wds-14090633",
+      "doc_type": "pid",
+      "kind": "implementation-arrangements",
+      "drawn_as": "miss",
+      "text_key": "worldbank/documents/text/wds-14090633.txt",
+      "heading_lines": []
+    },
+    {
+      "id": "wds-13980342",
+      "doc_type": "pid",
+      "kind": "implementation-arrangements",
+      "drawn_as": "miss",
+      "text_key": "worldbank/documents/text/wds-13980342.txt",
+      "heading_lines": []
+    },
+    {
+      "id": "wds-14281685",
+      "doc_type": "project-paper",
+      "kind": "change-rationale",
+      "drawn_as": "miss",
+      "text_key": "worldbank/documents/text/wds-14281685.txt",
+      "heading_lines": []
+    },
+    {
+      "id": "wds-10788175",
+      "doc_type": "pad",
+      "kind": "implementation-arrangements",
+      "drawn_as": "miss",
+      "text_key": "worldbank/documents/text/wds-10788175.txt",
+      "heading_lines": []
+    },
+    {
+      "id": "wds-10455511",
+      "doc_type": "pid",
+      "kind": "implementation-arrangements",
+      "drawn_as": "miss",
+      "text_key": "worldbank/documents/text/wds-10455511.txt",
+      "heading_lines": []
+    },
+    {
+      "id": "wds-13609337",
+      "doc_type": "project-paper",
+      "kind": "change-rationale",
+      "drawn_as": "miss",
+      "text_key": "worldbank/documents/text/wds-13609337.txt",
+      "heading_lines": []
+    },
+    {
+      "id": "wds-19675940",
+      "doc_type": "icr-review",
+      "kind": "compliance",
+      "drawn_as": "miss",
+      "text_key": "worldbank/documents/text/wds-19675940.txt",
+      "heading_lines": []
+    },
+    {
+      "id": "wds-9044336",
+      "doc_type": "pad",
+      "kind": "design-lessons",
+      "drawn_as": "miss",
+      "text_key": "worldbank/documents/text/wds-9044336.txt",
+      "heading_lines": []
+    },
+    {
+      "id": "wds-2363033",
+      "doc_type": "pad",
+      "kind": "implementation-arrangements",
+      "drawn_as": "miss",
+      "text_key": "worldbank/documents/text/wds-2363033.txt",
+      "heading_lines": []
+    },
+    {
+      "id": "wds-7581854",
+      "doc_type": "pid",
+      "kind": "context-problem",
+      "drawn_as": "miss",
+      "text_key": "worldbank/documents/text/wds-7581854.txt",
+      "heading_lines": []
+    },
+    {
+      "id": "wds-11902305",
+      "doc_type": "pid",
+      "kind": "context-problem",
+      "drawn_as": "miss",
+      "text_key": "worldbank/documents/text/wds-11902305.txt",
+      "heading_lines": []
+    },
+    {
+      "id": "wds-1959747",
+      "doc_type": "icr",
+      "kind": "me-quality",
+      "drawn_as": "miss",
+      "text_key": "worldbank/documents/text/wds-1959747.txt",
+      "heading_lines": []
+    },
+    {
+      "id": "wds-30737173",
+      "doc_type": "icr",
+      "kind": "achievement",
+      "drawn_as": "miss",
+      "text_key": "worldbank/documents/text/wds-30737173.txt",
+      "heading_lines": []
+    },
+    {
+      "id": "wds-29162108",
+      "doc_type": "project-paper",
+      "kind": "change-rationale",
+      "drawn_as": "miss",
+      "text_key": "worldbank/documents/text/wds-29162108.txt",
+      "heading_lines": []
+    },
+    {
+      "id": "wds-6433287",
+      "doc_type": "project-paper",
+      "kind": "change-rationale",
+      "drawn_as": "miss",
+      "text_key": "worldbank/documents/text/wds-6433287.txt",
+      "heading_lines": []
+    },
+    {
+      "id": "wds-16274039",
+      "doc_type": "project-paper",
+      "kind": "change-description",
+      "drawn_as": "miss",
+      "text_key": "worldbank/documents/text/wds-16274039.txt",
+      "heading_lines": []
+    },
+    {
+      "id": "wds-33303506",
+      "doc_type": "project-paper",
+      "kind": "change-rationale",
+      "drawn_as": "miss",
+      "text_key": "worldbank/documents/text/wds-33303506.txt",
+      "heading_lines": []
+    },
+    {
+      "id": "wds-10788175",
+      "doc_type": "pad",
+      "kind": "design-lessons",
+      "drawn_as": "miss",
+      "text_key": "worldbank/documents/text/wds-10788175.txt",
+      "heading_lines": []
+    },
+    {
+      "id": "wds-19676148",
+      "doc_type": "icr-review",
+      "kind": "compliance",
+      "drawn_as": "miss",
+      "text_key": "worldbank/documents/text/wds-19676148.txt",
+      "heading_lines": []
+    },
+    {
+      "id": "wds-17885647",
+      "doc_type": "project-paper",
+      "kind": "change-rationale",
+      "drawn_as": "miss",
+      "text_key": "worldbank/documents/text/wds-17885647.txt",
+      "heading_lines": []
+    },
+    {
+      "id": "wds-1614877",
+      "doc_type": "pid",
+      "kind": "implementation-arrangements",
+      "drawn_as": "miss",
+      "text_key": "worldbank/documents/text/wds-1614877.txt",
+      "heading_lines": []
+    },
+    {
+      "id": "wds-18346691",
+      "doc_type": "pid",
+      "kind": "context-problem",
+      "drawn_as": "miss",
+      "text_key": "worldbank/documents/text/wds-18346691.txt",
+      "heading_lines": []
+    },
+    {
+      "id": "wds-9869573",
+      "doc_type": "pid",
+      "kind": "context-problem",
+      "drawn_as": "miss",
+      "text_key": "worldbank/documents/text/wds-9869573.txt",
+      "heading_lines": []
+    },
+    {
+      "id": "wds-34181609",
+      "doc_type": "pid",
+      "kind": "safeguards-design",
+      "drawn_as": "miss",
+      "text_key": "worldbank/documents/text/wds-34181609.txt",
+      "heading_lines": []
+    },
+    {
+      "id": "wds-11348978",
+      "doc_type": "project-paper",
+      "kind": "change-rationale",
+      "drawn_as": "miss",
+      "text_key": "worldbank/documents/text/wds-11348978.txt",
+      "heading_lines": []
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "status": "A check, not a decision: the list of D-025 was fixed from the guidelines, and no share decides a pair. Over the whole corpus; no per-split or per-country count.",
+  "strata": {
+    "icr-review/investment": {
+      "documents": 206,
+      "with_heading": {
+        "achievement": 206,
+        "bank-performance": 202,
+        "me-quality": 206,
+        "compliance": 202,
+        "sustainability-risk": 202,
+        "completion-lessons": 206
+      }
+    },
+    "icr/investment": {
+      "documents": 208,
+      "with_heading": {
+        "achievement": 203,
+        "implementation-factors": 204,
+        "bank-performance": 208,
+        "me-quality": 205,
+        "compliance": 200,
+        "sustainability-risk": 207,
+        "completion-lessons": 206
+      }
+    },
+    "pad/investment": {
+      "documents": 292,
+      "with_heading": {
+        "context-problem": 286,
+        "implementation-arrangements": 275,
+        "appraisal-risks": 283,
+        "safeguards-design": 277,
+        "design-lessons": 272
+      }
+    },
+    "pid/investment": {
+      "documents": 270,
+      "with_heading": {
+        "context-problem": 230,
+        "implementation-arrangements": 218
+      }
+    },
+    "pid/investment/esf": {
+      "documents": 48,
+      "with_heading": {
+        "context-problem": 43,
+        "implementation-arrangements": 44,
+        "safeguards-design": 44
+      }
+    },
+    "program-document/development-policy": {
+      "documents": 60,
+      "with_heading": {
+        "context-problem": 48,
+        "appraisal-risks": 55
+      }
+    },
+    "project-paper/investment": {
+      "documents": 286,
+      "with_heading": {
+        "change-description": 247,
+        "change-rationale": 209
+      }
+    }
+  }
+}
