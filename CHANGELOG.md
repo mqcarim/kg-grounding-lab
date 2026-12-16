@@ -27,6 +27,13 @@ equal by a test, which also requires a CHANGELOG entry.
   dataset holds neither. `materialise` can infer into a named graph other than `graph:inferred`. 14 more
   logic mutants (538 in all), all killed.
 
+- **The dev countries, drawn (D-022 step 3, first part; D-023).** `kglab feasibility --write | --check` and
+  `src/kglab/feasibility/`: the draw device (SHA-256 of `20261216|<purpose>|<id>`), F2's three rules over the
+  80 combinations, and `data/feasibility/v1/countries.json`. 45 combinations qualify, as the chair counted; dev
+  is Rwanda, Pakistan and Kazakhstan, test the other ten. Rule 2 removes 21 combinations, not the 20 the
+  resolution says (Tanzania, Pakistan and Tajikistan is touched by 5 operations); reported in D-023, not
+  adjusted. Committed before any template. 13 more logic mutants (551 in all), all killed.
+
 ### Fixed
 - The deposit workflow named the deposit by a glob that matched both the tarball and its unpacked folder once
   unpacked, so its first run on 0.5.1 stopped after checking the tarball's SHA-256 (which passed). It now uses

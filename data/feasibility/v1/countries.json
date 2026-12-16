@@ -1,0 +1,1106 @@
+{
+  "accepted_census_operations": 17,
+  "combinations": [
+    {
+      "countries": "ET-BD-KG",
+      "fails": [
+        "1"
+      ],
+      "multi_source_clusters": {
+        "BD": 6,
+        "ET": 5,
+        "KG": 5
+      },
+      "operations_touching": 1,
+      "sha256": "4cbf3ec0944259725b321be77810b164206153e8f036f58a521a1187316607ec",
+      "wholly_inside": 399
+    },
+    {
+      "countries": "ET-BD-KZ",
+      "fails": [],
+      "multi_source_clusters": {
+        "BD": 6,
+        "ET": 5,
+        "KZ": 3
+      },
+      "operations_touching": 2,
+      "sha256": "87baa9bafe6237eb0b9a950695b2ac01951b916593c0d5ee98cc67b4eeac3bf5",
+      "wholly_inside": 351
+    },
+    {
+      "countries": "ET-BD-TJ",
+      "fails": [
+        "1"
+      ],
+      "multi_source_clusters": {
+        "BD": 6,
+        "ET": 5,
+        "TJ": 3
+      },
+      "operations_touching": 2,
+      "sha256": "7f521da67554185c4a2423da1327fdf4c01bc99cb549d3369e24e3ab7a8edf14",
+      "wholly_inside": 367
+    },
+    {
+      "countries": "ET-BD-UZ",
+      "fails": [
+        "1",
+        "2"
+      ],
+      "multi_source_clusters": {
+        "BD": 6,
+        "ET": 5,
+        "UZ": 3
+      },
+      "operations_touching": 11,
+      "sha256": "49e15d9294d47bd3164214c8f240c7cc3b52e52e17873344de2d9dc3168a06ab",
+      "wholly_inside": 404
+    },
+    {
+      "countries": "ET-LK-KG",
+      "fails": [],
+      "multi_source_clusters": {
+        "ET": 5,
+        "KG": 5,
+        "LK": 5
+      },
+      "operations_touching": 1,
+      "sha256": "acb21d87c759920051a6e19a0b9017b8fa63c7d06a571c97245c8775e0fc75e4",
+      "wholly_inside": 315
+    },
+    {
+      "countries": "ET-LK-KZ",
+      "fails": [],
+      "multi_source_clusters": {
+        "ET": 5,
+        "KZ": 3,
+        "LK": 5
+      },
+      "operations_touching": 2,
+      "sha256": "5f4089a408a898ae561bebca3df13bc209ab9c7a0a04ac1e962401d7296c6ff2",
+      "wholly_inside": 267
+    },
+    {
+      "countries": "ET-LK-TJ",
+      "fails": [],
+      "multi_source_clusters": {
+        "ET": 5,
+        "LK": 5,
+        "TJ": 3
+      },
+      "operations_touching": 2,
+      "sha256": "882d24cac290b932a7d21af7076fc8a4f373cae7ea67dcfb47734de028a145b7",
+      "wholly_inside": 283
+    },
+    {
+      "countries": "ET-LK-UZ",
+      "fails": [
+        "2"
+      ],
+      "multi_source_clusters": {
+        "ET": 5,
+        "LK": 5,
+        "UZ": 3
+      },
+      "operations_touching": 11,
+      "sha256": "130557a3b3fc8e9db9a51abbee3f8b31bfd13da9198ac066c6021962d1ee5b6c",
+      "wholly_inside": 320
+    },
+    {
+      "countries": "ET-NP-KG",
+      "fails": [],
+      "multi_source_clusters": {
+        "ET": 5,
+        "KG": 5,
+        "NP": 6
+      },
+      "operations_touching": 1,
+      "sha256": "6a8473676dc50749eedf5a1fe60efc1948fdbb8b1ba39809899d81d7dc8d3332",
+      "wholly_inside": 308
+    },
+    {
+      "countries": "ET-NP-KZ",
+      "fails": [],
+      "multi_source_clusters": {
+        "ET": 5,
+        "KZ": 3,
+        "NP": 6
+      },
+      "operations_touching": 2,
+      "sha256": "b4b7308dd251a8986f352e67014480d44f6f1ad31dbe1b8655c172dc3a71f1d1",
+      "wholly_inside": 260
+    },
+    {
+      "countries": "ET-NP-TJ",
+      "fails": [],
+      "multi_source_clusters": {
+        "ET": 5,
+        "NP": 6,
+        "TJ": 3
+      },
+      "operations_touching": 2,
+      "sha256": "afca5bbaf1d1bb49601ee010d85c28ac485c32b19ad7597609d186277c6a900d",
+      "wholly_inside": 276
+    },
+    {
+      "countries": "ET-NP-UZ",
+      "fails": [
+        "2"
+      ],
+      "multi_source_clusters": {
+        "ET": 5,
+        "NP": 6,
+        "UZ": 3
+      },
+      "operations_touching": 11,
+      "sha256": "1241df089a9152c3571a08faea156f20a44811eca4f57ee9da6e6587c5e38910",
+      "wholly_inside": 313
+    },
+    {
+      "countries": "ET-PK-KG",
+      "fails": [
+        "1"
+      ],
+      "multi_source_clusters": {
+        "ET": 5,
+        "KG": 5,
+        "PK": 2
+      },
+      "operations_touching": 2,
+      "sha256": "55a16ffd8e098faa34c05e7fd14b489708c86b13ca0032e65f422af9ff8d6ff5",
+      "wholly_inside": 371
+    },
+    {
+      "countries": "ET-PK-KZ",
+      "fails": [],
+      "multi_source_clusters": {
+        "ET": 5,
+        "KZ": 3,
+        "PK": 2
+      },
+      "operations_touching": 3,
+      "sha256": "6c784d0a53011ce067aa2ecba69b92a1e6d7f8089fd69a2931fdd4cd9ac855c2",
+      "wholly_inside": 323
+    },
+    {
+      "countries": "ET-PK-TJ",
+      "fails": [],
+      "multi_source_clusters": {
+        "ET": 5,
+        "PK": 2,
+        "TJ": 3
+      },
+      "operations_touching": 3,
+      "sha256": "c21eda6b99cc53e1331398dd2773cc6ce0451d0fd2a918f3e1d03385c061bd77",
+      "wholly_inside": 339
+    },
+    {
+      "countries": "ET-PK-UZ",
+      "fails": [
+        "1",
+        "2"
+      ],
+      "multi_source_clusters": {
+        "ET": 5,
+        "PK": 2,
+        "UZ": 3
+      },
+      "operations_touching": 12,
+      "sha256": "f5670cd0976fd07837b98775520521949ab0c59fdf51f53d6504823614fc8003",
+      "wholly_inside": 377
+    },
+    {
+      "countries": "KE-BD-KG",
+      "fails": [
+        "1"
+      ],
+      "multi_source_clusters": {
+        "BD": 6,
+        "KE": 3,
+        "KG": 5
+      },
+      "operations_touching": 1,
+      "sha256": "5410c8708f7f22ac0a1fe97abcebe400ab3d02bcb83c60e77419b55c64474ce3",
+      "wholly_inside": 398
+    },
+    {
+      "countries": "KE-BD-KZ",
+      "fails": [],
+      "multi_source_clusters": {
+        "BD": 6,
+        "KE": 3,
+        "KZ": 3
+      },
+      "operations_touching": 1,
+      "sha256": "dd5bee59aa3b0c5853ffaa93b75be06b7791f215b7559492274a085f2b0cb19e",
+      "wholly_inside": 350
+    },
+    {
+      "countries": "KE-BD-TJ",
+      "fails": [
+        "1"
+      ],
+      "multi_source_clusters": {
+        "BD": 6,
+        "KE": 3,
+        "TJ": 3
+      },
+      "operations_touching": 2,
+      "sha256": "e4ebad5530c90b4127b9cf4ec739be63152bed3395f1fe1f44bbbd8c3cd5ab58",
+      "wholly_inside": 366
+    },
+    {
+      "countries": "KE-BD-UZ",
+      "fails": [
+        "1",
+        "2"
+      ],
+      "multi_source_clusters": {
+        "BD": 6,
+        "KE": 3,
+        "UZ": 3
+      },
+      "operations_touching": 10,
+      "sha256": "d415fbde8772681c92a3f727cc72d46e50a167d793934b63cb00cc7424e3a1dd",
+      "wholly_inside": 404
+    },
+    {
+      "countries": "KE-LK-KG",
+      "fails": [],
+      "multi_source_clusters": {
+        "KE": 3,
+        "KG": 5,
+        "LK": 5
+      },
+      "operations_touching": 1,
+      "sha256": "33af8a96c27ab9d9dcb5a6a9b039db91d0598ce138562ea61d5d298ff4ea0ce3",
+      "wholly_inside": 314
+    },
+    {
+      "countries": "KE-LK-KZ",
+      "fails": [],
+      "multi_source_clusters": {
+        "KE": 3,
+        "KZ": 3,
+        "LK": 5
+      },
+      "operations_touching": 1,
+      "sha256": "3caa504179f18c014c58391eb557d3f8cb1183aa3e45f8b441bba2da9961cc3c",
+      "wholly_inside": 266
+    },
+    {
+      "countries": "KE-LK-TJ",
+      "fails": [],
+      "multi_source_clusters": {
+        "KE": 3,
+        "LK": 5,
+        "TJ": 3
+      },
+      "operations_touching": 2,
+      "sha256": "a879be75b6e0a91b927fae01bb0fdd0ea8336d318da9f72f57a8ccef1e205243",
+      "wholly_inside": 282
+    },
+    {
+      "countries": "KE-LK-UZ",
+      "fails": [
+        "2"
+      ],
+      "multi_source_clusters": {
+        "KE": 3,
+        "LK": 5,
+        "UZ": 3
+      },
+      "operations_touching": 10,
+      "sha256": "4a268383b57b1f82e78e7b7e39c37c0deb60802998e9435a26d52ab45a82b542",
+      "wholly_inside": 320
+    },
+    {
+      "countries": "KE-NP-KG",
+      "fails": [],
+      "multi_source_clusters": {
+        "KE": 3,
+        "KG": 5,
+        "NP": 6
+      },
+      "operations_touching": 1,
+      "sha256": "ab820ad18ea4c2f3b39a8d15f41121ecd86125b92c10527440c023a0722edda8",
+      "wholly_inside": 307
+    },
+    {
+      "countries": "KE-NP-KZ",
+      "fails": [],
+      "multi_source_clusters": {
+        "KE": 3,
+        "KZ": 3,
+        "NP": 6
+      },
+      "operations_touching": 1,
+      "sha256": "a53badd9fb5133377bfea286d261761e11ec8941b7ef9f754f383576c4981372",
+      "wholly_inside": 259
+    },
+    {
+      "countries": "KE-NP-TJ",
+      "fails": [],
+      "multi_source_clusters": {
+        "KE": 3,
+        "NP": 6,
+        "TJ": 3
+      },
+      "operations_touching": 2,
+      "sha256": "c4162412face4c019993761614c07e67ca4e29406e765a8a64dfda16923de1dc",
+      "wholly_inside": 275
+    },
+    {
+      "countries": "KE-NP-UZ",
+      "fails": [
+        "2"
+      ],
+      "multi_source_clusters": {
+        "KE": 3,
+        "NP": 6,
+        "UZ": 3
+      },
+      "operations_touching": 10,
+      "sha256": "ca32ced853a042628d6da43c1598f14bfa94ad90de795dbf96f176a6c3a318e0",
+      "wholly_inside": 313
+    },
+    {
+      "countries": "KE-PK-KG",
+      "fails": [
+        "1"
+      ],
+      "multi_source_clusters": {
+        "KE": 3,
+        "KG": 5,
+        "PK": 2
+      },
+      "operations_touching": 2,
+      "sha256": "26b85a05ee0ce3863573251978de114fb30e4e42cba1eb93660b5e4b11ffacdd",
+      "wholly_inside": 370
+    },
+    {
+      "countries": "KE-PK-KZ",
+      "fails": [],
+      "multi_source_clusters": {
+        "KE": 3,
+        "KZ": 3,
+        "PK": 2
+      },
+      "operations_touching": 2,
+      "sha256": "d7d44a431dcc7bccff585d51a61ded6365957c1c26cfd1e89bf122503e659ea7",
+      "wholly_inside": 322
+    },
+    {
+      "countries": "KE-PK-TJ",
+      "fails": [],
+      "multi_source_clusters": {
+        "KE": 3,
+        "PK": 2,
+        "TJ": 3
+      },
+      "operations_touching": 3,
+      "sha256": "9077258fdba917e2cd0b82909c7ef37f14cf62cbfd71abcfa18fa95340fe4d78",
+      "wholly_inside": 338
+    },
+    {
+      "countries": "KE-PK-UZ",
+      "fails": [
+        "1",
+        "2"
+      ],
+      "multi_source_clusters": {
+        "KE": 3,
+        "PK": 2,
+        "UZ": 3
+      },
+      "operations_touching": 11,
+      "sha256": "64dcb39ed385446e7317f1be8e6d048e8747e4342954ed069df4732fca0c4217",
+      "wholly_inside": 377
+    },
+    {
+      "countries": "RW-BD-KG",
+      "fails": [
+        "1"
+      ],
+      "multi_source_clusters": {
+        "BD": 6,
+        "KG": 5,
+        "RW": 4
+      },
+      "operations_touching": 2,
+      "sha256": "91fe26268608afce1d5d0720d6a0f579c76d66a9f25e5aba32d4feb1185e4278",
+      "wholly_inside": 375
+    },
+    {
+      "countries": "RW-BD-KZ",
+      "fails": [],
+      "multi_source_clusters": {
+        "BD": 6,
+        "KZ": 3,
+        "RW": 4
+      },
+      "operations_touching": 2,
+      "sha256": "b98345f290649317bf586e4422a4369d6876eebf6d797f9afebd651ded21a071",
+      "wholly_inside": 327
+    },
+    {
+      "countries": "RW-BD-TJ",
+      "fails": [],
+      "multi_source_clusters": {
+        "BD": 6,
+        "RW": 4,
+        "TJ": 3
+      },
+      "operations_touching": 3,
+      "sha256": "6b0454b673aec9cc0025a3a789c8fbbca82674bdded8b5f6782be100ef371a87",
+      "wholly_inside": 343
+    },
+    {
+      "countries": "RW-BD-UZ",
+      "fails": [
+        "1",
+        "2"
+      ],
+      "multi_source_clusters": {
+        "BD": 6,
+        "RW": 4,
+        "UZ": 3
+      },
+      "operations_touching": 11,
+      "sha256": "b9c765e7c01ed26f8a8c6e2617c67d13388220e06e2ec3fd916bef7e914cb052",
+      "wholly_inside": 380
+    },
+    {
+      "countries": "RW-LK-KG",
+      "fails": [],
+      "multi_source_clusters": {
+        "KG": 5,
+        "LK": 5,
+        "RW": 4
+      },
+      "operations_touching": 2,
+      "sha256": "e442c537fa2cc13ec3f6e1502218b5e641fd20279d803a45f02184b21c3529ba",
+      "wholly_inside": 291
+    },
+    {
+      "countries": "RW-LK-KZ",
+      "fails": [],
+      "multi_source_clusters": {
+        "KZ": 3,
+        "LK": 5,
+        "RW": 4
+      },
+      "operations_touching": 2,
+      "sha256": "993c1705803098f763e2c4545c08dd499edc18fcded3f45b7788aab6c137efc4",
+      "wholly_inside": 243
+    },
+    {
+      "countries": "RW-LK-TJ",
+      "fails": [],
+      "multi_source_clusters": {
+        "LK": 5,
+        "RW": 4,
+        "TJ": 3
+      },
+      "operations_touching": 3,
+      "sha256": "77a4a8132078b81ab28f6de2053b3f4893e8e1f14d4f96eacb4b644a53d78937",
+      "wholly_inside": 259
+    },
+    {
+      "countries": "RW-LK-UZ",
+      "fails": [
+        "2"
+      ],
+      "multi_source_clusters": {
+        "LK": 5,
+        "RW": 4,
+        "UZ": 3
+      },
+      "operations_touching": 11,
+      "sha256": "18dd4854f2e25d1a2f5753f82f81d980cf29ef26c361b91044f47c4c49a39fba",
+      "wholly_inside": 296
+    },
+    {
+      "countries": "RW-NP-KG",
+      "fails": [],
+      "multi_source_clusters": {
+        "KG": 5,
+        "NP": 6,
+        "RW": 4
+      },
+      "operations_touching": 2,
+      "sha256": "cd0f9e77098562da5db7f551625f2e9e8da88568c0513a012d124f6d3e3243c5",
+      "wholly_inside": 284
+    },
+    {
+      "countries": "RW-NP-KZ",
+      "fails": [],
+      "multi_source_clusters": {
+        "KZ": 3,
+        "NP": 6,
+        "RW": 4
+      },
+      "operations_touching": 2,
+      "sha256": "b9ad604c080f3e573e5522fcea11142ba69d8e64c699bd37ca071b640142284d",
+      "wholly_inside": 236
+    },
+    {
+      "countries": "RW-NP-TJ",
+      "fails": [],
+      "multi_source_clusters": {
+        "NP": 6,
+        "RW": 4,
+        "TJ": 3
+      },
+      "operations_touching": 3,
+      "sha256": "32c848fdae2b11e796ff9db2aa16b87fc0d7ca63c9fd7cd9679fc535b4aa223c",
+      "wholly_inside": 252
+    },
+    {
+      "countries": "RW-NP-UZ",
+      "fails": [
+        "2"
+      ],
+      "multi_source_clusters": {
+        "NP": 6,
+        "RW": 4,
+        "UZ": 3
+      },
+      "operations_touching": 11,
+      "sha256": "53628b1aeb0fe20e4bba5b01c90fea0aa8fdf8a9c9d701045e2c852fd902645f",
+      "wholly_inside": 289
+    },
+    {
+      "countries": "RW-PK-KG",
+      "fails": [],
+      "multi_source_clusters": {
+        "KG": 5,
+        "PK": 2,
+        "RW": 4
+      },
+      "operations_touching": 3,
+      "sha256": "5532f3140e457010c68bcef119e1eca8bc851dcd3b43daf49ea320fe3f4ae8b7",
+      "wholly_inside": 347
+    },
+    {
+      "countries": "RW-PK-KZ",
+      "fails": [],
+      "multi_source_clusters": {
+        "KZ": 3,
+        "PK": 2,
+        "RW": 4
+      },
+      "operations_touching": 3,
+      "sha256": "0b037c9bffc33c878ec2deaa4ea46e4ce94443c19752c002f50c4ef8e43891e1",
+      "wholly_inside": 299
+    },
+    {
+      "countries": "RW-PK-TJ",
+      "fails": [],
+      "multi_source_clusters": {
+        "PK": 2,
+        "RW": 4,
+        "TJ": 3
+      },
+      "operations_touching": 4,
+      "sha256": "d30dce2df42e0783e75db23494cad13ec4bd303b3f08c4ecaa247e03162047ea",
+      "wholly_inside": 315
+    },
+    {
+      "countries": "RW-PK-UZ",
+      "fails": [
+        "1",
+        "2"
+      ],
+      "multi_source_clusters": {
+        "PK": 2,
+        "RW": 4,
+        "UZ": 3
+      },
+      "operations_touching": 12,
+      "sha256": "0fae12aaf20e067e127dea6393c567538ea2e9251620005f79c37b0383e2ccdf",
+      "wholly_inside": 353
+    },
+    {
+      "countries": "TZ-BD-KG",
+      "fails": [
+        "1"
+      ],
+      "multi_source_clusters": {
+        "BD": 6,
+        "KG": 5,
+        "TZ": 4
+      },
+      "operations_touching": 3,
+      "sha256": "8a6c645efecff90b81ba58b2c18ceb7f386bc99777401b87faf4770ce0701b6a",
+      "wholly_inside": 399
+    },
+    {
+      "countries": "TZ-BD-KZ",
+      "fails": [],
+      "multi_source_clusters": {
+        "BD": 6,
+        "KZ": 3,
+        "TZ": 4
+      },
+      "operations_touching": 3,
+      "sha256": "1298b84b1e3e9dc75d788bf6175029bdbbe8034013ba050d95b8d49a2d496dbb",
+      "wholly_inside": 351
+    },
+    {
+      "countries": "TZ-BD-TJ",
+      "fails": [
+        "1"
+      ],
+      "multi_source_clusters": {
+        "BD": 6,
+        "TJ": 3,
+        "TZ": 4
+      },
+      "operations_touching": 4,
+      "sha256": "97d6cdf4d4890233404277a8ca2dfc1981775347adff25e4261ca14d17b23487",
+      "wholly_inside": 367
+    },
+    {
+      "countries": "TZ-BD-UZ",
+      "fails": [
+        "1",
+        "2"
+      ],
+      "multi_source_clusters": {
+        "BD": 6,
+        "TZ": 4,
+        "UZ": 3
+      },
+      "operations_touching": 12,
+      "sha256": "1a210bf0d76d7323cca7f8e752a321f7c9db88b4170900d6db74a3e84e2dc7d4",
+      "wholly_inside": 404
+    },
+    {
+      "countries": "TZ-LK-KG",
+      "fails": [],
+      "multi_source_clusters": {
+        "KG": 5,
+        "LK": 5,
+        "TZ": 4
+      },
+      "operations_touching": 3,
+      "sha256": "3e5d01875c19519a0db4922ae431386607bbb63d21cfdac8b8c2779a0c63e1e3",
+      "wholly_inside": 315
+    },
+    {
+      "countries": "TZ-LK-KZ",
+      "fails": [],
+      "multi_source_clusters": {
+        "KZ": 3,
+        "LK": 5,
+        "TZ": 4
+      },
+      "operations_touching": 3,
+      "sha256": "fc14a1457f576ce23934171a87939d22411853ffa17462af695e96aa6755175d",
+      "wholly_inside": 267
+    },
+    {
+      "countries": "TZ-LK-TJ",
+      "fails": [],
+      "multi_source_clusters": {
+        "LK": 5,
+        "TJ": 3,
+        "TZ": 4
+      },
+      "operations_touching": 4,
+      "sha256": "edfd6ed1a94b37212613078476970aeef7656c898c354ac1dd33e45de7d3708f",
+      "wholly_inside": 283
+    },
+    {
+      "countries": "TZ-LK-UZ",
+      "fails": [
+        "2"
+      ],
+      "multi_source_clusters": {
+        "LK": 5,
+        "TZ": 4,
+        "UZ": 3
+      },
+      "operations_touching": 12,
+      "sha256": "93e84155ce5fd4da979eee7b99df7f1efaf01a510affc8a7a8bdaf873c0c838c",
+      "wholly_inside": 320
+    },
+    {
+      "countries": "TZ-NP-KG",
+      "fails": [],
+      "multi_source_clusters": {
+        "KG": 5,
+        "NP": 6,
+        "TZ": 4
+      },
+      "operations_touching": 3,
+      "sha256": "0b98131b3741b158fe0eeffa48cdef10f6a5011e59d9f3539357e5f185c4fe2e",
+      "wholly_inside": 308
+    },
+    {
+      "countries": "TZ-NP-KZ",
+      "fails": [],
+      "multi_source_clusters": {
+        "KZ": 3,
+        "NP": 6,
+        "TZ": 4
+      },
+      "operations_touching": 3,
+      "sha256": "5d879924e45585d9ade3050908087adf40866927409652681a3ade9cf893c6a2",
+      "wholly_inside": 260
+    },
+    {
+      "countries": "TZ-NP-TJ",
+      "fails": [],
+      "multi_source_clusters": {
+        "NP": 6,
+        "TJ": 3,
+        "TZ": 4
+      },
+      "operations_touching": 4,
+      "sha256": "0c70b4ced6e285e82ab91d05fde972904b12c6c82714ad511fbc3ee5e252c421",
+      "wholly_inside": 276
+    },
+    {
+      "countries": "TZ-NP-UZ",
+      "fails": [
+        "2"
+      ],
+      "multi_source_clusters": {
+        "NP": 6,
+        "TZ": 4,
+        "UZ": 3
+      },
+      "operations_touching": 12,
+      "sha256": "2275f6e64bfe065547ccc051a1ceeceb242fa9f4c2b556c12bb31f637c9eba9b",
+      "wholly_inside": 313
+    },
+    {
+      "countries": "TZ-PK-KG",
+      "fails": [
+        "1"
+      ],
+      "multi_source_clusters": {
+        "KG": 5,
+        "PK": 2,
+        "TZ": 4
+      },
+      "operations_touching": 4,
+      "sha256": "5bf84061b7b86fc05e5f9746ee5eb8b2fb245aee65fce0bc254a1a3b55fcfaaa",
+      "wholly_inside": 371
+    },
+    {
+      "countries": "TZ-PK-KZ",
+      "fails": [],
+      "multi_source_clusters": {
+        "KZ": 3,
+        "PK": 2,
+        "TZ": 4
+      },
+      "operations_touching": 4,
+      "sha256": "5b17cf27915712d0f881cbdb70cd3b1161352ff42a6db58ca7a19707d2c217eb",
+      "wholly_inside": 323
+    },
+    {
+      "countries": "TZ-PK-TJ",
+      "fails": [
+        "2"
+      ],
+      "multi_source_clusters": {
+        "PK": 2,
+        "TJ": 3,
+        "TZ": 4
+      },
+      "operations_touching": 5,
+      "sha256": "628398f49b5992d1f74094009ee807808414cb532570ecd7efcd4932be1c22e4",
+      "wholly_inside": 339
+    },
+    {
+      "countries": "TZ-PK-UZ",
+      "fails": [
+        "1",
+        "2"
+      ],
+      "multi_source_clusters": {
+        "PK": 2,
+        "TZ": 4,
+        "UZ": 3
+      },
+      "operations_touching": 13,
+      "sha256": "04a7b04f4ee5c63f615314381758220998a208abfd93b0c2a2fc8272ca8a0e88",
+      "wholly_inside": 377
+    },
+    {
+      "countries": "UG-BD-KG",
+      "fails": [
+        "1"
+      ],
+      "multi_source_clusters": {
+        "BD": 6,
+        "KG": 5,
+        "UG": 5
+      },
+      "operations_touching": 1,
+      "sha256": "04ebf5fd4ddc9eb607f3f127bd48e7f4807ca1af80928325361d60da2e0bb104",
+      "wholly_inside": 404
+    },
+    {
+      "countries": "UG-BD-KZ",
+      "fails": [
+        "1"
+      ],
+      "multi_source_clusters": {
+        "BD": 6,
+        "KZ": 3,
+        "UG": 5
+      },
+      "operations_touching": 1,
+      "sha256": "787a08832e9a3c38ba9c9fabd146c401d5217375c22602cf33225600fb7e2050",
+      "wholly_inside": 356
+    },
+    {
+      "countries": "UG-BD-TJ",
+      "fails": [
+        "1"
+      ],
+      "multi_source_clusters": {
+        "BD": 6,
+        "TJ": 3,
+        "UG": 5
+      },
+      "operations_touching": 2,
+      "sha256": "97d42f9f4d8324065ed045156f97155425ecffa558194be8268fc3dd66dfb110",
+      "wholly_inside": 372
+    },
+    {
+      "countries": "UG-BD-UZ",
+      "fails": [
+        "1",
+        "2"
+      ],
+      "multi_source_clusters": {
+        "BD": 6,
+        "UG": 5,
+        "UZ": 3
+      },
+      "operations_touching": 10,
+      "sha256": "4f95174b86622fbcf3c2f0224e96b64efd00e285bab987181f0a6a8c8fd1aada",
+      "wholly_inside": 409
+    },
+    {
+      "countries": "UG-LK-KG",
+      "fails": [],
+      "multi_source_clusters": {
+        "KG": 5,
+        "LK": 5,
+        "UG": 5
+      },
+      "operations_touching": 1,
+      "sha256": "bd93457cdee76c5ae0041305fbac06da50ad54be0201f878fd029eeb6741c7d0",
+      "wholly_inside": 320
+    },
+    {
+      "countries": "UG-LK-KZ",
+      "fails": [],
+      "multi_source_clusters": {
+        "KZ": 3,
+        "LK": 5,
+        "UG": 5
+      },
+      "operations_touching": 1,
+      "sha256": "7deac3b9b606a27f65f527fff5a37e049e288fc9d65f63d4ca7876c170879106",
+      "wholly_inside": 272
+    },
+    {
+      "countries": "UG-LK-TJ",
+      "fails": [],
+      "multi_source_clusters": {
+        "LK": 5,
+        "TJ": 3,
+        "UG": 5
+      },
+      "operations_touching": 2,
+      "sha256": "be689002bcef9e99f7888a1150d2379ccb97048ac2c9a421b4c5edf1549b6f73",
+      "wholly_inside": 288
+    },
+    {
+      "countries": "UG-LK-UZ",
+      "fails": [
+        "2"
+      ],
+      "multi_source_clusters": {
+        "LK": 5,
+        "UG": 5,
+        "UZ": 3
+      },
+      "operations_touching": 10,
+      "sha256": "5cb4c83bdb6b8567a3de6be5306a2055b34de12ac61c388a24459e32959bfbc0",
+      "wholly_inside": 325
+    },
+    {
+      "countries": "UG-NP-KG",
+      "fails": [],
+      "multi_source_clusters": {
+        "KG": 5,
+        "NP": 6,
+        "UG": 5
+      },
+      "operations_touching": 1,
+      "sha256": "3c43c2860e47d3a4c3b3c0f82257a54f32228beba0903ce77c593f770baf6a00",
+      "wholly_inside": 313
+    },
+    {
+      "countries": "UG-NP-KZ",
+      "fails": [],
+      "multi_source_clusters": {
+        "KZ": 3,
+        "NP": 6,
+        "UG": 5
+      },
+      "operations_touching": 1,
+      "sha256": "da0644c0e33eb01ec8dde0897ea9693ae06e1ea98f5f4320f490f5b7a12803cf",
+      "wholly_inside": 265
+    },
+    {
+      "countries": "UG-NP-TJ",
+      "fails": [],
+      "multi_source_clusters": {
+        "NP": 6,
+        "TJ": 3,
+        "UG": 5
+      },
+      "operations_touching": 2,
+      "sha256": "a2ed51721d0dc5406371887adf73935c72584fa4779791a8ecc71dee4c143745",
+      "wholly_inside": 281
+    },
+    {
+      "countries": "UG-NP-UZ",
+      "fails": [
+        "2"
+      ],
+      "multi_source_clusters": {
+        "NP": 6,
+        "UG": 5,
+        "UZ": 3
+      },
+      "operations_touching": 10,
+      "sha256": "3e27e1ef3f75ed2531eef56683af01b675afaf637f7276e1c431eba435499f55",
+      "wholly_inside": 318
+    },
+    {
+      "countries": "UG-PK-KG",
+      "fails": [
+        "1"
+      ],
+      "multi_source_clusters": {
+        "KG": 5,
+        "PK": 2,
+        "UG": 5
+      },
+      "operations_touching": 2,
+      "sha256": "d164fe6a9c92e356a2c7836d3f212e71675cfc5254e701e31fe76fb056bd6040",
+      "wholly_inside": 376
+    },
+    {
+      "countries": "UG-PK-KZ",
+      "fails": [],
+      "multi_source_clusters": {
+        "KZ": 3,
+        "PK": 2,
+        "UG": 5
+      },
+      "operations_touching": 2,
+      "sha256": "1e09b336ea090b0f49d01d9edd0a99e26dd8a27a48b8afb28604500d8ef736cc",
+      "wholly_inside": 328
+    },
+    {
+      "countries": "UG-PK-TJ",
+      "fails": [],
+      "multi_source_clusters": {
+        "PK": 2,
+        "TJ": 3,
+        "UG": 5
+      },
+      "operations_touching": 3,
+      "sha256": "c1809d1dc97c473211873561d13d9200ae134ac8437edd72fc0e79cce21e567c",
+      "wholly_inside": 344
+    },
+    {
+      "countries": "UG-PK-UZ",
+      "fails": [
+        "1",
+        "2"
+      ],
+      "multi_source_clusters": {
+        "PK": 2,
+        "UG": 5,
+        "UZ": 3
+      },
+      "operations_touching": 11,
+      "sha256": "491d2fff31a7a1abf85d92c14c747ad99d0051d78a9f592483939dae341d7bcd",
+      "wholly_inside": 382
+    }
+  ],
+  "decision": "D-022, resolution F2",
+  "dev": "RW-PK-KZ",
+  "dev_countries": [
+    "RW",
+    "PK",
+    "KZ"
+  ],
+  "digest_of": "20261216|dev-countries|XX-YY-ZZ, codes in region order",
+  "failing_by_rule": {
+    "1": 24,
+    "2": 21,
+    "3": 0
+  },
+  "inputs": {
+    "data/census/candidates.jsonl": "f660b178b1297c09562a19e5b3e54fec8bf9933b89553987c197c523d33d805d",
+    "data/census/labels.jsonl": "95140c3dc77dba62b0dc2f51951a202b44e7376e1ebf7340aca5fd78037086fe",
+    "data/er/clusters.jsonl": "73172895d7e41240c72f9ce72a7d75ae12bcb6684144a8e2daeacba279f71ab3",
+    "data/er/records.jsonl": "c7f2d1e4690d6a4e9a9816b800ea52bebd7e86421bc6d37966448c3f3a24d246",
+    "tables_scope_sha256": "4f38c719762a31f098cea7a27088ccbcc8fc3c62c20fed676e4a520bf2d5f496"
+  },
+  "purpose": "dev-countries",
+  "qualifying": 45,
+  "records": 1404,
+  "regions": {
+    "central-asia": [
+      "UZ",
+      "KG",
+      "TJ",
+      "KZ"
+    ],
+    "eastern-africa": [
+      "KE",
+      "TZ",
+      "UG",
+      "ET",
+      "RW"
+    ],
+    "south-asia": [
+      "BD",
+      "NP",
+      "LK",
+      "PK"
+    ]
+  },
+  "rules": {
+    "1": "the records wholly inside the three countries are 15% to 25% of all",
+    "2": "at most 25% of the AI-accepted census operations touch the three countries",
+    "3": "each country has a single-country resolver cluster with more than one source"
+  },
+  "test_countries": [
+    "BD",
+    "ET",
+    "KE",
+    "KG",
+    "LK",
+    "NP",
+    "TJ",
+    "TZ",
+    "UG",
+    "UZ"
+  ]
+}

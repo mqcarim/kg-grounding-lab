@@ -175,6 +175,9 @@ the files and look at the differences:
 1. `uv run kglab normalise`, then `git diff --stat data/normalised`.
 2. `uv run kglab all --offline`; the build report's hashes and counts will change. Then
    `uv run kglab gold-dataset --write`: the gold dataset's summary names the graph's hash (D-022).
+   `uv run kglab feasibility --check` will fail if the tables, the census key or the resolver's clusters
+   changed: the dev-country draw is never redone (D-022, D-023). Do not run `--write`; record in DECISIONS.md
+   which combinations' counts moved and whether the dev countries would still qualify.
 3. `uv run --group er kglab er`, `kglab er --evaluate`, `kglab enrich --evaluate`; `git diff data/er data/enrich`.
    Entity-resolution clusters drawn from changed names can move, and the gold sets were labelled on the old ones.
 4. For documents: the index's chunk digests change for each changed document; run `uv run kglab overlap`.

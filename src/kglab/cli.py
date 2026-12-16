@@ -634,6 +634,40 @@ def _gold_dataset(args: argparse.Namespace) -> int:
     return 0
 
 
+def _feasibility(args: argparse.Namespace) -> int:
+    """D-022's feasibility census. So far: the dev-country draw, committed before any template exists."""
+    from kglab import feasibility  # noqa: PLC0415 (only this command needs it)
+    from kglab.feasibility import countries  # noqa: PLC0415
+
+    try:
+        tabs = tables.read_tables()
+    except FileNotFoundError as exc:
+        raise InputError(f"{exc}; run `kglab normalise` first") from exc
+    try:
+        result = countries.draw(tabs, organisations.load_registry(), load_scope(), countries.default_inputs())
+    except FileNotFoundError as exc:
+        raise InputError(f"{exc}; the census key and the resolver's clusters must be committed") from exc
+    target = feasibility.FEASIBILITY_DIR / countries.OUTPUT
+    text = countries.text(result)
+    for c in result["combinations"]:
+        if not c["fails"]:
+            print(f"qualifies  {c['countries']}  {c['wholly_inside']:4d} records  {c['sha256'][:16]}")
+    summary = (
+        f"{result['qualifying']} of {len(result['combinations'])} combinations qualify"
+        f" (failing rule 1: {result['failing_by_rule']['1']}, rule 2: {result['failing_by_rule']['2']},"
+        f" rule 3: {result['failing_by_rule']['3']}); dev countries {result['dev']};"
+        f" test countries {' '.join(result['test_countries'])}"
+    )
+    if args.check:
+        same = target.is_file() and target.read_text(encoding="utf-8") == text
+        print(summary if same else f"FAIL: the country draw differs from {target.name}")
+        return 0 if same else 1
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(text, encoding="utf-8", newline="\n")
+    print(summary)
+    return 0
+
+
 def _census(args: argparse.Namespace) -> int:
     if args.key:
         return _census_key()
@@ -932,6 +966,13 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915 - one block per 
     how5.add_argument("--write", action="store_true", help="build it and write its summary")
     how5.add_argument("--check", action="store_true", help="fail if it differs from the committed summary")
     gd.set_defaults(func=_gold_dataset)
+    fz = sub.add_parser("feasibility", help="the feasibility census: the dev-country draw so far (D-022)")
+    how6 = fz.add_mutually_exclusive_group(required=True)
+    how6.add_argument("--write", action="store_true", help="draw and write data/feasibility/v1")
+    how6.add_argument(
+        "--check", action="store_true", help="fail if a fresh draw differs from what is committed"
+    )
+    fz.set_defaults(func=_feasibility)
     c = sub.add_parser("census", help="the cross-source project census (D-002, D-018)")
     how3 = c.add_mutually_exclusive_group(required=True)
     how3.add_argument(

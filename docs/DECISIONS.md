@@ -1251,6 +1251,31 @@ order: pack A (the 14 addendum pairs first), the enrichment whitelist, pack B, t
 the closing signature: "trigger rule ratified" or "widen" (default: the rule stands as "not ratified by the
 owner"; never widened). (3) Optionally, another expiry date.
 
+## D-023 The dev countries, as drawn: Rwanda, Pakistan and Kazakhstan. *Drawn 2026-12-16 by `kglab feasibility` under D-022 (resolution F2), before any template exists. No redraw.*
+
+**The draw.** `kglab feasibility --write` applied F2's three rules to the 80 combinations of one study country per
+region and took the qualifying combination with the smallest SHA-256 of `20261216|dev-countries|XX-YY-ZZ`. The
+output, with every combination's counts and digest and the SHA-256 of each input file, is
+[`data/feasibility/v1/countries.json`](../data/feasibility/v1/countries.json); CI and the tests recompute it.
+
+- **Dev:** Rwanda, Pakistan, Kazakhstan (`RW-PK-KZ`, digest `0b037c9b…`). 299 of the 1,404 records (21.3%) lie
+  wholly inside them; 3 of the 17 AI-accepted census operations touch them (one each); their single-country
+  multi-source resolver clusters number 4, 2 and 3.
+- **Test:** Bangladesh, Ethiopia, Kenya, Kyrgyzstan, Nepal, Sri Lanka, Tajikistan, Tanzania, Uganda, Uzbekistan.
+
+**Against the chair's counts.** The tool reproduces every figure the resolution gives: records by country,
+1,379 records naming one study country, 236 records inside Rwanda, Nepal and Kazakhstan and 243 inside Rwanda,
+Sri Lanka and Kazakhstan, shares from 16.8% to 29.1%, 17 operations with 10 in Uzbekistan, 54 single-country
+multi-source clusters, and **45 qualifying combinations**. One breakdown differs: the resolution says rule 2
+removes exactly the 20 combinations with Uzbekistan and rule 1 removes 15 more. Rule 2 also removes
+Tanzania, Pakistan and Tajikistan (5 operations touch it: Tanzania's 2, Pakistan's 1, Tajikistan's 1 and the one
+naming Ethiopia, Kyrgyzstan and Tajikistan), so rule 2 removes 21 and rule 1 removes 14 more. The total and the
+draw are unaffected; this is reported, not adjusted, as F2 requires.
+
+**Disclosed again.** Rule 2 was written after the council saw that Uzbekistan holds 10 of the 17 operations;
+its effect is to keep the cross-source stratum in test. The digest was computed only after the rules and the
+tool were fixed; the chair had not computed it.
+
 ## Proposed for the owner's decision (Phase 3 pre-registration)
 
 The figures below are the reviewer's original proposals. [EVAL_DESIGN.md](EVAL_DESIGN.md) develops them and

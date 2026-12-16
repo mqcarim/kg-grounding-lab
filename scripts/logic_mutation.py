@@ -130,6 +130,8 @@ T_OVERLAP = ("tests/test_overlap.py",)
 ARCHIVE = "src/kglab/archive.py"
 T_ARCHIVE = ("tests/test_archive.py",)
 GOLD = "src/kglab/gold_dataset.py"
+FZC = "src/kglab/feasibility/countries.py"
+T_FZC = ("tests/test_feasibility_countries.py",)
 T_GOLD = ("tests/test_gold_dataset.py",)
 DOCTOR = "src/kglab/doctor.py"
 T_DOCTOR = ("tests/test_doctor.py",)
@@ -1225,6 +1227,37 @@ MUTANTS = [
         'same = target.is_file() and target.read_text(encoding="utf-8") == text',
         "same = target.is_file()",
         T_GOLD,
+    ),
+    # ---------------------------------------------------------------- the dev-country draw (D-022)
+    Mutant(FZC, "if not SHARE_LOW * total <= 100 * inside", "if not SHARE_LOW * total < 100 * inside", T_FZC),
+    Mutant(FZC, "<= 100 * inside <= SHARE_HIGH * total:", "<= 100 * inside < SHARE_HIGH * total:", T_FZC),
+    Mutant(
+        FZC,
+        "if 100 * touching > OPERATIONS_HIGH * ops:",
+        "if 100 * touching >= OPERATIONS_HIGH * ops:",
+        T_FZC,
+    ),
+    Mutant(FZC, "        if min(clusters.values()) < 1:", "        if False:", T_FZC),
+    Mutant(
+        FZC,
+        "for c in records.values() if c and c <= chosen)",
+        "for c in records.values() if c <= chosen)",
+        T_FZC,
+    ),
+    Mutant(
+        FZC,
+        "for c in operation_countries if c & chosen)",
+        "for c in operation_countries if c <= chosen)",
+        T_FZC,
+    ),
+    Mutant(FZC, 'len({r["source"] for r in rows}) > 1', 'len({r["source"] for r in rows}) >= 1', T_FZC),
+    Mutant(FZC, "if len(countries) == 1 and", "if", T_FZC),
+    Mutant(FZC, "    return min(qualifying, key=", "    return max(qualifying, key=", T_FZC),
+    Mutant(FZC, "        parent[find(left)] = find(right)", "        find(left)", T_FZC),
+    Mutant(FZC, 'if r["decision"] == "accepted"', 'if r["decision"] != "rejected"', T_FZC),
+    Mutant(FZC, "frozenset(r.project.countries) & study", "frozenset(r.project.countries)", T_FZC),
+    Mutant(
+        "src/kglab/feasibility/draw.py", 'f"{SEED}|{purpose}|{stable_id}"', 'f"{SEED}|{stable_id}"', T_FZC
     ),
     # ---------------------------------------------------------------- the open deposit (D-016 item 7)
     Mutant(ARCHIVE, 'rb"(?:\\r?\\n[ \\t]*)?<contact-info', 'rb"<contact-info', T_ARCHIVE),

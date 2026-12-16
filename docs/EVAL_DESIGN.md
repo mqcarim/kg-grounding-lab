@@ -56,7 +56,8 @@ provider's own pricing page, among models that:
 - **Splitting by template family.** A family is one gold-query shape or question frame, and it goes wholly to dev
   or wholly to test. Each category has at least 8 test families, with at most 8 instances per family.
 - **Disjoint anchors.** No project, organisation, document or concept anchors questions in both splits. Dev is
-  three whole study countries, one per region, drawn by a fixed hash rule; test is the other ten (D-022). A
+  three whole study countries, one per region, drawn by a fixed hash rule; test is the other ten (D-022). The
+  draw gave Rwanda, Pakistan and Kazakhstan (D-023). A
   family's signature, its split and every draw are computed by `kglab feasibility`, never chosen by hand.
 - **Who wrote the templates.** A Claude-family model (the maintainer) wrote the template pool and saw all of
   it, test families included; families are assigned to dev or test by the seed after the pool is frozen
@@ -257,4 +258,5 @@ Separately, the verification packs of D-020 (entity resolution, enrichment, the 
 | 2026-12-16 | The Anthropic family is excluded from the evaluated API tiers | The authoring family wrote the design, labels and templates (D-016 item 5 of section 2; D-022) |
 | 2026-12-16 | Gold (a)–(d) reads owner-verified AI proposals on an isolated gold dataset, not "hand-verified" links | D-012 and D-016: the ER labels are AI; `graph:inferred` is built from `graph:er` (D-022) |
 | 2026-12-16 | Disjointness covers concepts; dev is three whole countries; families and draws are computed | Council resolution on feasibility (D-022) |
+| 2026-12-16 | The dev countries drawn: Rwanda, Pakistan, Kazakhstan (an outcome of the rule, not a change to it) | D-023 |
 | 2026-12-16 | Section 9: the owner's burden is the D-020 packs, with an expiry | It said 250 ER pairs, which D-012 replaced |
