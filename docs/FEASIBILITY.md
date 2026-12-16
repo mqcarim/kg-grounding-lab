@@ -200,7 +200,10 @@ Every draw orders by the SHA-256 of `20261216|<purpose>|<stable id>` (`kglab.fea
   in passes over the countries in code order, one per country per pass. Across a category, instances are dealt
   **one per family per turn until the planned count** of EVAL_DESIGN section 2 (test 40, 60, 40, 60, 40, 40; dev
   10, 14, 12, 14, 10, 10), so each family holds as few as the pool allows and never more than 8; everything after
-  is the reserve, in order. The planned counts are in `design.json`.
+  is the reserve, in order. The planned counts are in `design.json`. Reading R3, the tool's
+  (`kglab.feasibility.allocate`): dealing goes on past the planned count in the same way to give the reserve,
+  and the cap of 8 holds over a family's drawn and reserve instances together, because the ladder fills from
+  the reserve.
 - **Pack B,** in one pass: validity on the S4 stand-ins (every cluster treated as verified); eligibility; F2's two
   strata and three rounds by `20261216|packB|<representative record>` (a record is the resolver's name record:
   the frame is 147 clusters, 58 with several records and 89 with one, and the draw takes 17 and 13; D-024, Q2);

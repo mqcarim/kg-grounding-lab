@@ -154,6 +154,10 @@ FZW = "src/kglab/feasibility/answers.py"
 T_FZN = ("tests/test_feasibility_instances.py",)
 T_FZU = ("tests/test_feasibility_surfaces.py",)
 T_FZW = ("tests/test_feasibility_answers.py",)
+FZD = "src/kglab/feasibility/allocate.py"
+T_FZD = ("tests/test_feasibility_allocate.py",)
+FZB = "src/kglab/feasibility/packb.py"
+T_FZB = ("tests/test_feasibility_packb.py",)
 T_GOLD = ("tests/test_gold_dataset.py",)
 DOCTOR = "src/kglab/doctor.py"
 T_DOCTOR = ("tests/test_doctor.py",)
@@ -1490,6 +1494,81 @@ MUTANTS = [
         'orgs = {i.id for i in items if i.layer in ("er", "anchor")}',
         'orgs = {i.id for i in items if i.layer == "er"}',
         T_FZL,
+    ),
+    # ------------------------------------------------------------------ families and the instance draw (F7)
+    Mutant(
+        FZD,
+        "        if len(signatures) != 1 or len(categories) != 1:",
+        "        if len(categories) != 1:",
+        T_FZD,
+    ),
+    Mutant(FZD, "        if sig in owner:", "        if False:", T_FZD),
+    Mutant(
+        FZD,
+        "max(DEV_MINIMUM, math.ceil(families_in_category / DEV_SHARE))",
+        "math.ceil(families_in_category / DEV_SHARE)",
+        T_FZD,
+    ),
+    Mutant(FZD, "DEV_SHARE = 5", "DEV_SHARE = 4", T_FZD),
+    Mutant(FZD, '"dev" if i < dev else "test"', '"dev" if i <= dev else "test"', T_FZD),
+    Mutant(
+        FZD,
+        'ordered("family", by_category[c], lambda f: f.signature)',
+        'ordered("family", by_category[c], lambda f: f.id)',
+        T_FZD,
+    ),
+    Mutant(FZD, "        for c in sorted(by_country)\n", "        for c in by_country\n", T_FZD),
+    Mutant(FZD, 'return "|".join([family, *values])', 'return "|".join(values)', T_FZD),
+    Mutant(
+        FZD,
+        "if taken[f] >= min(cap, len(queues.get(f, ()))):",
+        "if taken[f] >= len(queues.get(f, ())):",
+        T_FZD,
+    ),
+    Mutant(
+        FZD,
+        "            if sum(map(len, drawn.values())) < planned:",
+        "            if sum(map(len, drawn.values())) <= planned:",
+        T_FZD,
+    ),
+    # --------------------------------------------------------------------------- pack B's anchors (F2, Q2)
+    Mutant(FZB, "        and c.mentions >= MIN_MENTIONS", "        and c.mentions > MIN_MENTIONS", T_FZB),
+    Mutant(FZB, "        not c.registry\n", "        True\n", T_FZB),
+    Mutant(FZB, "        and c.country not in NOT_ONE_COUNTRY\n", "", T_FZB),
+    Mutant(FZB, "    pool = [c for c in frame if c.organisation in allowed]", "    pool = frame", T_FZB),
+    Mutant(
+        FZB,
+        'ordered("packB", members, lambda c: c.representative)',
+        'ordered("packB", members, lambda c: c.records[-1])',
+        T_FZB,
+    ),
+    Mutant(
+        FZB, "        for stratum in (several, not several):", "        for stratum in (several,):", T_FZB
+    ),
+    Mutant(
+        FZB,
+        "    for country in dev + test:\n        take(country, several=True, round_=1)",
+        "    for country in test + dev:\n        take(country, several=True, round_=1)",
+        T_FZB,
+    ),
+    Mutant(
+        FZB,
+        "key=lambda k: (-eligible_by_country[k], k))",
+        "key=lambda k: (eligible_by_country[k], k))",
+        T_FZB,
+    ),
+    Mutant(
+        FZB,
+        "    while kept and sum(a.rows for a in kept) > cap:",
+        "    while kept and sum(a.rows for a in kept) >= cap:",
+        T_FZB,
+    ),
+    Mutant(FZB, ' if str(r["pair_id"]) in labelled]', "]", T_FZB),
+    Mutant(
+        FZB,
+        "        shown = set(recs).union(*(partners[r] for r in recs))",
+        "        shown = set(recs)",
+        T_FZB,
     ),
     # ------------------------------------------------------------------------- (e)'s frame kinds (D-025)
     Mutant(

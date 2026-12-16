@@ -122,6 +122,15 @@ equal by a test, which also requires a CHANGELOG entry.
   population, agreement, the two guards, the split, and (f)'s full-graph flag. Both sides' answers go through
   one normalisation (`kglab.feasibility.answers`). A fixture world of three projects tests each check by a
   binding or a twin built to fail it. 30 more logic mutants (681), all killed.
+- **The family split, the instance draw and pack B's anchors (FEASIBILITY.md sections 3 and 7).**
+  `kglab.feasibility.allocate` forms families by signature (refusing a signature under two names, or a family
+  with two signatures or categories), splits each category's families by digest (the first max(2, ceil(F/5))
+  dev), queues a family's instances by digest in passes over the countries, and deals one per family per turn
+  to the planned counts, at most 8 per family. `kglab.feasibility.packb` draws pack B in the three rounds of F2,
+  passing a turn to the other stratum where a country has none left, and cuts from the end above 600 rows. On
+  the committed clusters its frame is the chair's 147 (58 with several records, 89 with one); with every frame
+  cluster eligible it draws 30 anchors, 17 and 13, 24 test and 6 dev, in 318 rows. 21 more logic mutants (702),
+  all killed.
 - **(e)'s frame kinds (D-025).** `kglab.feasibility.frame_kinds` holds the chair's list: 25 pairs over 14
   kinds, by stratum, with strata read only from a document's type and date and its project's
   `instrument_code`. Components and policy actions are not kinds, because the open text slice holds them.
