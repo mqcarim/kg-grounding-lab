@@ -76,6 +76,13 @@ equal by a test, which also requires a CHANGELOG entry.
   The figure is in `data/enrich/evaluation.json` (`usage`), and CI's `git diff` gate holds it.
 - **CI runs Python 3.13 beside 3.12** in the tests and graph jobs, on both operating systems, and the graph job
   requires the same bytes under each (D-016, D10). CI also runs once a month on an unchanged `main`.
+- **The labelling prompts and reports of D-012, D-013 and D-014** (D-016 audit, finding 7).
+  - Committed under each gold folder's `rounds/`: the second round and top-ups of the first ER sample, the ER
+    holdout, and the enrichment development (both guide versions) and test splits.
+  - Recovered from the maintainer's session transcript with the model id of every run, and unedited except
+    for local paths.
+  - The first ER round was run in a separate session, and its prompt was not kept; its notes are committed.
+  - Each folder says that these files were committed after the labels.
 - 4 more logic mutants for the merges page, 3 for coverage by use and 5 for the endpoint's Host check (600 in
   all), all killed.
 
