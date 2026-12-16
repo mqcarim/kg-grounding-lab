@@ -158,6 +158,8 @@ FZD = "src/kglab/feasibility/allocate.py"
 T_FZD = ("tests/test_feasibility_allocate.py",)
 FZB = "src/kglab/feasibility/packb.py"
 T_FZB = ("tests/test_feasibility_packb.py",)
+FZH = "src/kglab/feasibility/whitelist.py"
+T_FZH = ("tests/test_feasibility_whitelist.py",)
 T_GOLD = ("tests/test_gold_dataset.py",)
 DOCTOR = "src/kglab/doctor.py"
 T_DOCTOR = ("tests/test_doctor.py",)
@@ -1569,6 +1571,19 @@ MUTANTS = [
         "        shown = set(recs).union(*(partners[r] for r in recs))",
         "        shown = set(recs)",
         T_FZB,
+    ),
+    # ------------------------------------------------------------------- the enrichment whitelist (F3)
+    Mutant(FZH, "    if any(c.sector_quantifier for c in found):", "    if False:", T_FZH),
+    Mutant(FZH, "out = set(fallback).union(", "out = set().union(", T_FZH),
+    Mutant(FZH, "    while len(found) > cap:", "    while len(found) >= cap:", T_FZH),
+    Mutant(FZH, "worst = max(themed, key=", "worst = min(themed, key=", T_FZH),
+    Mutant(FZH, "key=lambda c: (c.family_digest, c.template))", "key=lambda c: (c.family_digest,))", T_FZH),
+    Mutant(FZH, "return any(c.startswith(THEME_PREFIX) for c in self.concepts)", "return True", T_FZH),
+    Mutant(
+        FZH,
+        'FALLBACK_BASES = frozenset({"category", "group"})',
+        'FALLBACK_BASES = frozenset({"category"})',
+        T_FZH,
     ),
     # ------------------------------------------------------------------------- (e)'s frame kinds (D-025)
     Mutant(

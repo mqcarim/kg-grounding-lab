@@ -211,7 +211,9 @@ Every draw orders by the SHA-256 of `20261216|<purpose>|<stable id>` (`kglab.fea
   instance draw and the reserve; then the whitelist closure and its cap. Every drawn anchor must still have an
   instance after the cap; if not, it is reported, never redrawn.
 - **Whitelist:** the closure of section 6 over dev and test, reserves included; all 62 sector decisions once a
-  cross-taxonomy template survives; above 110, theme-crossing templates are dropped by highest family digest.
+  cross-taxonomy template survives; above 110, theme-crossing templates are dropped by highest family digest
+  (ties by template id, the tool's reading, because a family can hold several templates), and the closure is
+  taken again after each drop. The 19 fallback links are always on it (D-020).
 
 ## 8. The ladder (F5)
 

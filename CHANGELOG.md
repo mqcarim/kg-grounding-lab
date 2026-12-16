@@ -131,6 +131,11 @@ equal by a test, which also requires a CHANGELOG entry.
   the committed clusters its frame is the chair's 147 (58 with several records, 89 with one); with every frame
   cluster eligible it draws 30 anchors, 17 and 13, 24 test and 6 dev, in 318 rows. 21 more logic mutants (702),
   all killed.
+- **The enrichment whitelist (D-022 F3; FEASIBILITY.md section 7).** `kglab.feasibility.whitelist` takes the
+  closure of the D-014 decisions the instances cross (dev and test, reserves and non-links included), adds all
+  62 sector decisions once a cross-taxonomy template has an instance and the 19 fallback links (basis category
+  or group) always, and above 110 drops theme-crossing templates, highest family digest first (ties by template
+  id), retaking the closure each time. 7 more logic mutants (709), all killed.
 - **(e)'s frame kinds (D-025).** `kglab.feasibility.frame_kinds` holds the chair's list: 25 pairs over 14
   kinds, by stratum, with strata read only from a document's type and date and its project's
   `instrument_code`. Components and policy actions are not kinds, because the open text slice holds them.
