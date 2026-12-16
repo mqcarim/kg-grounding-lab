@@ -1,0 +1,56 @@
+{
+  "title": "kg-grounding-lab: when does vector RAG, knowledge-graph querying or a hybrid best ground LLM answers?",
+  "upload_type": "software",
+  "version": "0.5.0",
+  "creators": [
+    {
+      "name": "Carim, Qasim"
+    }
+  ],
+  "description": "<p>A reproducible lab that builds an institutional knowledge graph from open development-finance data (World Bank, IATI) and is designed to measure when vector retrieval, LLM-written SPARQL over the graph, or a hybrid grounds LLM answers best, reporting accuracy, hallucination, traceability, latency and cost under a pre-registered protocol.</p><p>The archive holds the code, the ontology and the lab's data products: normalised project tables, the graph's build report, entity-resolution and enrichment gold sets, and a cross-source project census. Every label is the consensus of two AI models and is not yet verified by a person. See docs/DATASHEET.md and croissant.json.</p><p>Licences: code Apache-2.0; the ontology, labels and data products CC BY 4.0. Source data keeps its own licence (World Bank, ADB, AfDB, IATI code lists CC BY 4.0; EBRD ODC-BY 1.0; GCF CC0 1.0); see DATA_SOURCES.md and data/README.md. World Bank project document text is not included.</p>",
+  "license": "apache-2.0",
+  "access_right": "open",
+  "language": "eng",
+  "keywords": [
+    "knowledge graph",
+    "retrieval-augmented generation",
+    "GraphRAG",
+    "SPARQL",
+    "SHACL",
+    "ontology",
+    "LLM evaluation",
+    "IATI"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/mqcarim/kg-grounding-lab/tree/v0.5.0",
+      "relation": "isSupplementTo",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "https://mqcarim.github.io/kg-grounding-lab/",
+      "relation": "isDocumentedBy",
+      "resource_type": "other"
+    },
+    {
+      "identifier": "https://github.com/mqcarim/kg-grounding-lab/blob/v0.5.0/README.md",
+      "relation": "isDocumentedBy",
+      "resource_type": "publication-softwaredocumentation"
+    },
+    {
+      "identifier": "https://github.com/mqcarim/kg-grounding-lab/blob/v0.5.0/docs/DECISIONS.md",
+      "relation": "isDocumentedBy",
+      "resource_type": "publication-softwaredocumentation"
+    },
+    {
+      "identifier": "https://github.com/mqcarim/kg-grounding-lab/blob/main/docs/DATASHEET.md",
+      "relation": "isDocumentedBy",
+      "resource_type": "publication-softwaredocumentation"
+    },
+    {
+      "identifier": "https://github.com/mqcarim/kg-grounding-lab/blob/main/croissant.json",
+      "relation": "hasMetadata",
+      "resource_type": "other"
+    }
+  ]
+}
