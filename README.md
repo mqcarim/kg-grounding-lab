@@ -35,8 +35,8 @@ not the comparison.
 
 ## The explorer
 
-**[mqcarim.github.io/kg-grounding-lab](https://mqcarim.github.io/kg-grounding-lab/)**: the whole store, 195,592
-quads (the built graph, the 33,810 quads the rules infer, and the ontology) in a 2.1 MB download, loaded into your
+**[mqcarim.github.io/kg-grounding-lab](https://mqcarim.github.io/kg-grounding-lab/)**: the whole store, 206,740
+quads (the built graph, the 37,222 quads the rules infer, and the ontology) in a 2.3 MB download, loaded into your
 browser tab. A WebAssembly build of Oxigraph, the same engine the
 Python pipeline uses, answers SPARQL there, so no server answers your questions.
 
@@ -58,10 +58,11 @@ Python pipeline uses, answers SPARQL there, so no server answers your questions.
   kept in the address (`#own=…`), so it can be sent or bookmarked, and "Download CSV" saves every row, not only
   the 500 on screen, as the same bytes `kglab query` writes. The build refuses a stored value a spreadsheet would
   run as a formula; the CSV of your own query holds what the engine returns.
-- **The merges the resolver proposes, shown as proposals.** [A page](https://mqcarim.github.io/kg-grounding-lab/er/)
-  lists the 115 groups of organisation names the resolver would merge. Each group shows the names as written and
-  the evidence that joined them: registry labels, exact names or the model's score. None is applied until the
-  labelled sample says how often the resolver is right.
+- **The resolver's merges, with their evidence.** [A page](https://mqcarim.github.io/kg-grounding-lab/er/)
+  lists the 115 groups of organisation names the resolver merges. Each group shows the names as written and
+  the evidence that joined them: registry labels, exact names or the model's score. Version 2's clusters are
+  applied in `graph:er`, each link with its method and probability ([D-017](docs/DECISIONS.md)); no link is
+  verified by hand, and the gold answers never read them.
 - **Answers without the engine.** With no WebAssembly, or with `?precomputed` in the address (useful on a phone
   short of memory or data), the page shows the answers the build stored, pinned by SHA-256 in the manifest. It
   still hashes each one against the build's digest and still traces every row to its file.
@@ -74,17 +75,17 @@ Python pipeline uses, answers SPARQL there, so no server answers your questions.
 
 **The twelve competency questions on the full graph.** The twelve in [`tests/cq/`](tests/cq/) are written against
 the test fixture, with its record identifiers, so they are the parity test, not the page's questions. Rows on the
-full store, counted with `uv run kglab query --file tests/cq/<file>` on 2026-12-15:
+full store, counted with `uv run kglab query --file tests/cq/<file>` on 2026-12-16:
 
 | CQ | Asks | Rows on the full graph | On the page |
 |---|---|---|---|
 | 01 | the status of one project | 0: names fixture project P000001 | any project's description (click its id) |
-| 02 | co-financiers in Eastern Africa that also lend there | 0; likely until name merges are accepted (inferred) | question I lists the co-financiers as written |
+| 02 | co-financiers in Eastern Africa that also lend there | 2 (inferred, through the resolver's links) | question I lists the co-financiers as written |
 | 03 | commitments by currency in one country | 2 (Kenya) | question VII, split as question II is |
 | 04 | projects under a climate theme | 219 | question VIII, read from the source classifications |
 | 05 | text chunks with their source | 0: names a fixture project (the graph holds 2,305 open-text chunks) | not yet |
 | 06 | the file and licence behind one fact | 0: names a fixture project | the trace on every row |
-| 07 | the names the World Bank goes by, with match scores | 535 mentions | question IX, counted per name (14 names) |
+| 07 | the names the World Bank goes by, with match scores | 9 mentions | question IX, counted per name (2 names) |
 | 08 | records from other sources that match one record | 0: names a fixture record | not until the labels |
 | 09 | an amount no source reports | 0, by design (unanswerable) | not yet |
 | 10 | Eastern Africa projects that ended before 2019, against their planned end | 68 | question X, read from the source milestones |
@@ -130,8 +131,8 @@ node site/tests/engines.mjs --dir _site         # Firefox and WebKit (npx playwr
 ```
 
 **Limits.** The page is a snapshot of the committed build, not a live view. Co-financier, borrower and most
-implementer names appear as each source writes them: the resolver's merges are measured, on pairs labelled by two
-AI models, and listed as proposals, not applied ([D-010, D-012, D-013](docs/DECISIONS.md)). GitHub Pages cannot rewrite paths, so an IRI reaches its
+implementer names appear as each source writes them; the resolver's links to one organisation are in `graph:er`,
+measured on pairs labelled by two AI models, not verified by hand ([D-013, D-017](docs/DECISIONS.md)). GitHub Pages cannot rewrite paths, so an IRI reaches its
 description through `404.html`. A linked-data client that asks for RDF by content negotiation therefore gets a 404;
 the RDF is in `graph.nq.gz` and [`ontology/`](ontology/). The decision record is
 [D-011](docs/DECISIONS.md).
@@ -163,7 +164,7 @@ flowchart LR
 ```
 
 From the committed tables, `kglab all --offline` builds **1,404 projects** (World Bank 515, ADB 557 activities
-of 388 projects, AfDB 158, EBRD 134, GCF 40) into 160,509 quads in 522 named graphs, with 0 SHACL violations and
+of 388 projects, AfDB 158, EBRD 134, GCF 40) into 168,245 quads in 522 named graphs, with 0 SHACL violations and
 0 warnings. Every graph is described in `graph:prov` with its source URL, licence and SHA-256, so any answer
 can be traced to the file it came from. The [build report](data/build/build-report.json) records the N-Quads hash and every value the
 builder did not store; CI rebuilds the graph on Ubuntu and Windows and fails if anything differs.
@@ -220,8 +221,11 @@ flowchart LR
   rule-of-three floor is 0.031 and the target is not established at 95% ([D-016](docs/DECISIONS.md)). An
   addendum that labels 3,500 of those pairs and all 1,113 cannot-link pairs is designed in advance and will be
   reported as post hoc ([D-019](docs/DECISIONS.md)). Counted against it, the 9 pairs the models disagreed on
-  would bring frame-wide recall to 0.58. Most of the 15 labelled misses are ministries renamed over the years (8 of them Ethiopia's finance ministry). The merges
-  stay [proposals](https://mqcarim.github.io/kg-grounding-lab/er/), not applied to the graph.
+  would bring frame-wide recall to 0.58. Most of the 15 labelled misses are ministries renamed over the years (8 of them Ethiopia's finance ministry). Version 2,
+  frozen as it is, is [applied](https://mqcarim.github.io/kg-grounding-lab/er/) in `graph:er`
+  ([D-017](docs/DECISIONS.md)): each of the 2,080 mentions links to its cluster's organisation (a registry
+  organisation, or one named after the cluster's most-mentioned record) with the method and probability of its
+  strongest pair, and a name merged with no other is marked `er-unmerged-2`. The 15 known misses are not patched.
 
 ## Enrichment: World Bank sectors to DAC codes
 
@@ -347,7 +351,7 @@ Every pull request and every push to `main` runs these in CI ([`.github/workflow
 | Graph | `kglab all --offline` on Ubuntu and Windows: the full graph passes SHACL, and its N-Quads hash and counts match the committed build report |
 | Ontology | OWL 2 DL profile and the ROBOT quality report |
 | Shape mutation | Every SHACL constraint, deleted, weakened or inverted, is caught by a test case |
-| Logic mutation | 465 hand-written mutants of the validator, materialiser, store, command line, fetcher, raw cache, normalisers, privacy filter, organisation registry, graph builder, pipeline, SPARQL endpoint, entity resolution, its evaluator and recall addendum draw, the enrichment (published links, baseline scores, spot-check draw and page), the document fetcher, corpus run, chunker and leak check, the explorer's build, its SPARQL guard, term writer and digest, and the distribution check are all caught |
+| Logic mutation | 484 hand-written mutants of the validator, materialiser, store, command line, fetcher, raw cache, normalisers, privacy filter, organisation registry, graph builder, pipeline, SPARQL endpoint, entity resolution, its evaluator, recall addendum draw and applied clusters, the enrichment (published links, baseline scores, spot-check draw and page), the document fetcher, corpus run, chunker and leak check, the explorer's build, its SPARQL guard, term writer and digest, and the distribution check are all caught |
 | Package | The wheel carries the ontology and validates without a checkout; the source distribution holds nothing private |
 | Explorer | `kglab site`, then headless Chrome on a desktop and a phone profile, then Firefox and WebKit (iPhone): every answer matches the build's digest, a trace shows source, licence and SHA-256, updates and `SERVICE` are refused, IRIs resolve, the console stays clean |
 | Secrets | gitleaks over the full history |

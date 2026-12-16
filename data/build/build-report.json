@@ -18,8 +18,8 @@
     "theme to dac3": 27,
     "theme to dac5": 85
   },
-  "inferred_quads": 33810,
-  "kg_nquads_sha256": "02f67232a6848cde222b7dc7b97a424f9935bbe2ed1c38fd9808458613b32562",
+  "inferred_quads": 37222,
+  "kg_nquads_sha256": "f61e5690d55ee350981945e9098c6eb771a598d32fd83aef5b5c76cfe9c9f442",
   "mentions": 4036,
   "not_stored": {
     "World Bank EA category 'U' (undocumented)": 10,
@@ -35,10 +35,16 @@
     "gcf": 40,
     "worldbank": 515
   },
-  "quads": 160509,
+  "quads": 168245,
   "resolved_mentions": {
+    "canonical-name-2": 282,
+    "er-unmerged-2": 1043,
+    "exact-name-2": 656,
     "iati-ref-crosswalk-1": 1426,
-    "source-crosswalk-1": 530
+    "portfolio-2": 64,
+    "short-form-2": 8,
+    "source-crosswalk-1": 530,
+    "splink-2": 27
   },
   "rules_applied": {
     "IATI funder from commitment providers (no funding organisation named)": 530
@@ -48,6 +54,6 @@
     "violations": 0,
     "warnings": 0
   },
-  "store_nquads_sha256": "f74cf9c6cda386909474e62aebab77cee5db4e8b65af520f86221346b191707d",
-  "store_quads": 195592
+  "store_nquads_sha256": "6e9d77445b71c2ff87944d02209529a835fe06af2f00d09048346c163af4ca0f",
+  "store_quads": 206740
 }

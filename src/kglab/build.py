@@ -6,7 +6,8 @@ Every triple sits in a named graph that says where it came from (decision D-001)
   their qualified nodes (participations, classifications, financings, milestones) and organisation mentions.
   World Bank sector, theme and instrument concepts live in the first page that uses them;
 * ``graph:codelist-<name>``: concepts from one source code list (IATI code lists, World Bank countries);
-* ``graph:er``: canonical organisations and the mentions resolved to them by exact rules (decision D-009);
+* ``graph:er``: canonical organisations and the mentions resolved to them, by exact rules (decision D-009)
+  and by resolver version 2's committed clusters, each link with its method and probability (decision D-017);
 * documents (decision D-015): a World Bank project document (local-use tier: metadata, checksum and type, no
   text and no chunks) in the graph of the project's document list; an open text field (a World Bank abstract
   or development objective, an IATI description) as an open-tier document with its chunks and their text, in
@@ -37,6 +38,8 @@ from rdflib.namespace import DCAT, DCTERMS, ORG, OWL, PROV
 from kglab import chunks, enrich, paths
 from kglab.config import load_scope
 from kglab.documents import DocumentRecord, OpenText
+from kglab.er.apply import Applied
+from kglab.er.records import MULTI, NONE, record_id
 from kglab.fetch import documents as wds
 from kglab.namespaces import (
     ACTIVITY,
@@ -64,6 +67,7 @@ RAW_MANIFEST = paths.REPO / "data" / "manifests" / "raw.jsonl"
 BUILDER_VERSION = "build-1"
 
 EN = "en"
+UNDETERMINED = "und"  # BCP 47: the language of a name as a source writes it is not recorded
 ONE = Decimal("1.0")
 _HUNDRED = Decimal(100)
 IATI_REF_METHOD = "iati-ref-crosswalk-1"
@@ -232,6 +236,7 @@ class _Builder:
     used_files: set[str] = field(default_factory=set)
     defined: set[URIRef] = field(default_factory=set)
     resolutions: dict[URIRef, tuple[str, str]] = field(default_factory=dict)  # mention -> (org id, method)
+    mentions: dict[URIRef, tuple[rdflib.Graph, URIRef, str | None, str | None]] = field(default_factory=dict)
 
     def _graph_for(self, key: str, iri: URIRef) -> rdflib.Graph:
         if key not in self.manifest:
@@ -274,6 +279,7 @@ class _Builder:
 
     def mention(self, w: _ProjectWriter, role: str, name: str | None, ref: str | None) -> URIRef:
         mention = w.participation(role, name, ref)
+        self.mentions[mention] = (w.g, w.iri, name, ref)
         self.stats.mentions += 1
         org = self.registry.by_ref(ref)
         if org is not None:
@@ -652,7 +658,8 @@ class _Builder:
 
     # ------------------------------------------------------------------ entity resolution and provenance
 
-    def entity_resolution(self, activity: URIRef) -> None:
+    def entity_resolution(self, activity: URIRef, applied: Applied | None = None) -> None:
+        """The registry, the exact resolutions and, with ``applied``, resolver version 2's (D-017)."""
         g = self.ds.graph(URIRef(str(ER_GRAPH)))
         for o in self.registry.organisations:
             org = ORGANISATION[o.id]
@@ -662,15 +669,48 @@ class _Builder:
                 g.add((org, SKOS.altLabel, Literal(alt, lang=EN)))
             if o.part_of is not None:
                 g.add((org, ORG.subOrganizationOf, ORGANISATION[o.part_of]))
-        for mention, (org_id, method) in sorted(self.resolutions.items()):
+        links = {m: (org_id, method, ONE) for m, (org_id, method) in self.resolutions.items()}
+        if applied is not None:
+            links |= self._applied(g, applied)
+        for mention, (org_id, method, probability) in sorted(links.items()):
             g.add((mention, KGL.resolvedTo, ORGANISATION[org_id]))
-            g.add((mention, KGL.matchProbability, Literal(ONE, datatype=XSD.decimal)))
+            g.add((mention, KGL.matchProbability, Literal(probability, datatype=XSD.decimal)))
             g.add((mention, KGL.matchMethod, Literal(method)))
             self.stats.resolved_mentions[method] += 1
         prov = self.ds.graph(URIRef(str(PROV_GRAPH)))
         prov.add((URIRef(str(ER_GRAPH)), RDF.type, KGL.DerivedGraph))
         prov.add((URIRef(str(ER_GRAPH)), PROV.wasGeneratedBy, activity))
         prov.add((activity, RDF.type, KGL.EntityResolutionActivity))
+
+    def name_record(self, mention: URIRef) -> str:
+        """The id of the resolver's name record that stands for a mention (as :mod:`kglab.er.records` reads
+        it from the store: publisher, name, reference, and the project's one country, or multi or none)."""
+        g, project, name, ref = self.mentions[mention]
+        prefix = str(KGV["country-"])
+        countries = sorted(
+            str(c)[len(prefix) :] for c in g.objects(project, KGL.locatedIn) if str(c).startswith(prefix)
+        )
+        country = countries[0] if len(countries) == 1 else (MULTI if countries else NONE)
+        publisher = str(g.value(project, KGL.reportedBy)).rsplit("/", 1)[1]
+        return record_id(publisher, name, ref, country)
+
+    def _applied(self, g: rdflib.Graph, applied: Applied) -> dict[URIRef, tuple[str, str, Decimal]]:
+        """Resolver version 2's links for every mention no exact rule resolved, and the organisations it
+        mints. A mention whose record the resolver never saw (the tables changed since) stays unresolved."""
+        for o in applied.organisations:
+            org = ORGANISATION[o.id]
+            g.add((org, RDF.type, KGL.Organisation))
+            g.add((org, SKOS.prefLabel, Literal(o.label, lang=UNDETERMINED)))
+            for alt in o.alt_labels:
+                g.add((org, SKOS.altLabel, Literal(alt, lang=UNDETERMINED)))
+        out: dict[URIRef, tuple[str, str, Decimal]] = {}
+        for mention in sorted(self.mentions.keys() - self.resolutions.keys()):
+            r = applied.resolutions.get(self.name_record(mention))
+            if r is None:
+                self.stats.skipped["mention whose name record the resolver has not seen (unresolved)"] += 1
+                continue
+            out[mention] = (r.organisation, r.method, r.probability)
+        return out
 
     def provenance(self, ingest: URIRef) -> None:
         prov = self.ds.graph(URIRef(str(PROV_GRAPH)))
@@ -712,11 +752,13 @@ def build(  # noqa: PLR0913 - the document inputs are keyword-only
     *,
     documents: Iterable[DocumentRecord] = (),
     open_text: Iterable[OpenText] = (),
+    resolved: Applied | None = None,
 ) -> tuple[rdflib.Dataset, BuildStats]:
     """The knowledge graph of the normalised tables, with provenance for every named graph; with ``links``
     (concept id to frozen label, D-014), the enrichment graph too; with ``documents`` (the committed index of
     World Bank project documents, whose document lists must be in ``manifest``) and ``open_text``, the
-    documents of D-015."""
+    documents of D-015; with ``resolved`` (resolver version 2's committed clusters), its links in ``graph:er``
+    (D-017)."""
     b = _Builder(tables, registry, manifest)
     b.code_lists()
     b.worldbank_concepts()
@@ -735,7 +777,11 @@ def build(  # noqa: PLR0913 - the document inputs are keyword-only
             sort_keys=True,
         ).encode()
     ).hexdigest()
-    b.entity_resolution(ACTIVITY[f"er-exact-{inputs[:16]}"])
+    if resolved is None:
+        b.entity_resolution(ACTIVITY[f"er-exact-{inputs[:16]}"])
+    else:
+        digest = hashlib.sha256(f"{inputs}\0{resolved.sha256}".encode()).hexdigest()
+        b.entity_resolution(ACTIVITY[f"er-2-{digest[:16]}"], resolved)
     if links:
         if targets is None:
             msg = "enrichment links need the DAC targets they name"

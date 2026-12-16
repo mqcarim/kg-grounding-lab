@@ -1,5 +1,5 @@
 # title: CQ07 · Under which names does the World Bank appear?
-# note: The lab's competency question 7: each way a source writes the World Bank, how the name was resolved, and how many records use it. Only exact rules resolve names in the graph; the statistical model's merges are measured and listed under Proposed merges, not applied.
+# note: The lab's competency question 7: each way a source writes the World Bank, how the name was resolved, and how many records use it. Exact rules resolve most names; resolver version 2's merges (D-017) add the rest, with their method and probability, and are listed under Proposed merges.
 # reads: graph:er
 PREFIX kgl: <https://mqcarim.github.io/kg-grounding-lab/ont#>
 PREFIX organisation: <https://mqcarim.github.io/kg-grounding-lab/id/organisation/>

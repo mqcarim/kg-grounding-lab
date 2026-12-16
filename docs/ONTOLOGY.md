@@ -153,6 +153,16 @@ hierarchy.
 - **Organisations.** Each `OrgMention` keeps the source's name and reference. Entity resolution adds
   `resolvedTo`, with a probability and a method, in its own `er` graph. An unresolved mention yields no role
   shortcut, so a query never guesses.
+- **What `graph:er` holds (D-017).** Exact crosswalks first (`iati-ref-crosswalk-1`, `source-crosswalk-1`,
+  probability 1). Every other mention resolves through resolver version 2's committed clusters: to the
+  registry organisation its cluster reaches, or else to a new `Organisation`, `id/organisation/er/<record>`,
+  named after the cluster's representative record (most mentions, then lowest record id), so the IRI holds
+  while that record stays in the cluster. Its `skos:prefLabel` is that record's name and the other members'
+  names are `skos:altLabel`s, tagged `und` (BCP 47: undetermined), because a source does not say in which
+  language it wrote a name. The method and probability are those of the strongest pair joining the record to
+  another member (highest probability; on a tie a rule before the model, the strictest rule first, then the
+  higher match weight); a record alone in its cluster gets `er-unmerged-2` and probability 1. The resolver
+  reads only mentions no exact crosswalk resolved, so these links never change its input.
 - **Projects.** Two records of the same operation are linked by a `ProjectMatch` with a decision (accepted,
   rejected or review). Only accepted matches yield the symmetric `correspondsTo`, and each record keeps its own,
   possibly conflicting, facts. Rejected matches stay as evidence (CQ08).

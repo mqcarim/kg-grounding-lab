@@ -92,6 +92,8 @@ ER_RULES = "src/kglab/er/rules.py"
 ER_MODEL = "src/kglab/er/model.py"
 ER_CLUSTER = "src/kglab/er/cluster.py"
 ER_SAMPLE = "src/kglab/er/sample.py"
+ER_APPLY = "src/kglab/er/apply.py"
+T_ER_APPLY = ("tests/test_er_apply.py",)
 EVAL = "src/kglab/er_eval.py"
 T_ER = ("tests/test_er.py",)
 CENSUS = "src/kglab/census.py"
@@ -197,7 +199,9 @@ MUTANTS = [
     Mutant(ER_PAGE, "where.get(right) == group.id", "True", T_ER_PAGE),
     Mutant(ER_PAGE, "key=lambda n: (-counts[n], len(n), n)", "key=lambda n: (counts[n], n)", T_ER_PAGE),
     Mutant(ER_PAGE, "key=lambda g: (-g.mentions, g.title, g.id)", "key=lambda g: (g.title, g.id)", T_ER_PAGE),
-    Mutant(ER_PAGE, "<strong>Proposals, not facts.</strong>", "<strong>Proposals.</strong>", T_ER_PAGE),
+    Mutant(
+        ER_PAGE, "<strong>Applied, not verified by hand.</strong>", "<strong>Applied.</strong>", T_ER_PAGE
+    ),
     Mutant(ER_PAGE, '    name = html.escape(str(m["name"]))', '    name = str(m["name"])', T_ER_PAGE),
     Mutant(ER_PAGE, "        if method in RULES:", "        if False:", T_ER_PAGE),
     Mutant(ER_PAGE, "pairs, read_evaluation(er_dir, summary, er.V1))", "pairs, None)", T_ER_PAGE),
@@ -1056,6 +1060,69 @@ MUTANTS = [
         DOCTOR, "    return [p for t in HOOK_TYPES if", "    return [p for t in HOOK_TYPES[:1] if", T_DOCTOR
     ),
     Mutant(CLI, "    if found:\n        return 1\n", "", T_DOCTOR),
+    Mutant(
+        ER_APPLY,
+        "key=lambda r: (-r.mentions, r.record_id))",
+        "key=lambda r: (r.mentions, r.record_id))",
+        T_ER_APPLY,
+    ),
+    Mutant(ER_APPLY, "key=lambda r: (-r.mentions, r.record_id))", "key=lambda r: r.record_id)", T_ER_APPLY),
+    Mutant(
+        ER_APPLY,
+        "return (-p.match_probability, _RANK.get(p.method, len(_RANK)), -weight, partner)",
+        "return (-p.match_probability, -weight, partner)",
+        T_ER_APPLY,
+    ),
+    Mutant(
+        ER_APPLY,
+        "return (-p.match_probability, _RANK.get(p.method, len(_RANK)), -weight, partner)",
+        "return (-p.match_probability, _RANK.get(p.method, len(_RANK)), weight, partner)",
+        T_ER_APPLY,
+    ),
+    Mutant(
+        ER_APPLY,
+        "return (-p.match_probability, _RANK.get(p.method, len(_RANK)), -weight, partner)",
+        "return (_RANK.get(p.method, len(_RANK)), -weight, partner)",
+        T_ER_APPLY,
+    ),
+    Mutant(ER_APPLY, "in cluster - {record}", "not in ()", T_ER_APPLY),
+    Mutant(ER_APPLY, "        if registry:\n", "        if False:\n", T_ER_APPLY),
+    Mutant(ER_APPLY, "        if len(registry) > 1:", "        if False:", T_ER_APPLY),
+    Mutant(
+        ER_APPLY, "{_label(r) for r in mentioned} - {label})", "{_label(r) for r in mentioned})", T_ER_APPLY
+    ),
+    Mutant(ER_APPLY, "                if len(group) > 1:", "                if False:", T_ER_APPLY),
+    Mutant(
+        ER_APPLY,
+        "Resolution(organisation, UNMERGED_METHOD, _ONE)",
+        "Resolution(organisation, UNMERGED_METHOD, Decimal(0))",
+        T_ER_APPLY,
+    ),
+    Mutant(ER_APPLY, "if r.organisation is None]", "]", T_ER_APPLY),
+    Mutant(ER_APPLY, "    if set(by_id) != set(clusters):", "    if False:", T_ER_APPLY),
+    Mutant(
+        ER_APPLY, "    if not all((er_dir / name).exists() for name in FILES):", "    if False:", T_ER_APPLY
+    ),
+    Mutant(BUILD, "            links |= self._applied(g, applied)", "            pass", T_ER_APPLY),
+    Mutant(
+        BUILD,
+        "country = countries[0] if len(countries) == 1 else (MULTI if countries else NONE)",
+        "country = MULTI if countries else NONE",
+        T_ER_APPLY,
+    ),
+    Mutant(
+        BUILD,
+        "for mention in sorted(self.mentions.keys() - self.resolutions.keys()):",
+        "for mention in sorted(self.mentions.keys()):",
+        T_ER_APPLY,
+    ),
+    Mutant(
+        BUILD,
+        "SKOS.prefLabel, Literal(o.label, lang=UNDETERMINED)",
+        "SKOS.prefLabel, Literal(o.label, lang=EN)",
+        T_ER_APPLY,
+    ),
+    Mutant(BUILD, "            if r is None:\n", "            if False:\n", T_ER_APPLY),
 ]
 
 

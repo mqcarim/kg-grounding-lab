@@ -24,6 +24,7 @@ import rdflib
 
 from kglab import build, documents, enrich, materialise, organisations, paths, shacl, tables
 from kglab.config import load_scope
+from kglab.er import apply as er_apply
 from kglab.fetch import documents as wds
 from kglab.fetch.cache import RawCache
 from kglab.namespaces import INFERRED_GRAPH
@@ -68,6 +69,7 @@ class Locations:
     enrich_dir: Path = enrich.ENRICH_DIR  # the frozen enrichment links, if any (D-014)
     documents_index: Path = documents.INDEX  # the World Bank project documents, if any (D-015)
     documents_manifest: Path = wds.MANIFEST
+    er_dir: Path = er_apply.ER_DIR  # resolver version 2's committed clusters, if any (D-017)
 
 
 def run_all(
@@ -108,6 +110,7 @@ def run_all(
             targets=targets,
             documents=index,
             open_text=documents.open_texts(t.worldbank, t.iati),
+            resolved=er_apply.load(where.er_dir),
         )
         nquads = build.to_nquads(ds)
         path = out_dir / "kg.nq"

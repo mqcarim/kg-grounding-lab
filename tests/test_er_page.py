@@ -1,4 +1,4 @@
-"""The proposed-merges page: what it groups, what evidence it shows, and that it says nothing is applied."""
+"""The merges page: what it groups, what evidence it shows, and that it says no merge is verified by hand."""
 
 from __future__ import annotations
 
@@ -76,9 +76,9 @@ def test_a_group_keeps_only_the_links_inside_it_at_or_above_the_threshold(tmp_pa
     assert links == {"r-1": [("r-1", "r-2")], "r-4": [("r-4", "r-6")]}
 
 
-def test_the_page_says_nothing_is_applied_before_any_group(tmp_path: Path) -> None:
+def test_the_page_says_what_is_applied_before_any_group(tmp_path: Path) -> None:
     page = er_page.render(_write(tmp_path))
-    banner = page.index("Proposals, not facts.")
+    banner = page.index("Applied, not verified by hand.")
     assert banner < page.index('<section class="term group"')
     assert "not yet known: it is measured on 225 labelled pairs it was not built on" in page
     assert "0.95 or more" in page and "Version 1 found" not in page  # no version 1 figures on disk
@@ -122,7 +122,7 @@ def test_the_page_states_the_measured_figures_and_who_labelled(tmp_path: Path) -
     folder = _write(tmp_path)
     _evaluation(folder)
     page = er_page.render(folder)
-    banner = page[page.index("Proposals, not facts.") : page.index('<section class="term group"')]
+    banner = page[page.index("Applied, not verified by hand.") : page.index('<section class="term group"')]
     assert "pairs it was not built on, labelled by two AI models, not by hand" in banner and "D-013" in banner
     assert "no merge it proposes was labelled wrong" in banner
     assert '<span class="num">0.93</span> by the rule of three' in banner

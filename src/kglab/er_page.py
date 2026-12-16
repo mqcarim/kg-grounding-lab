@@ -1,6 +1,7 @@
-"""The proposed-merges page (``er/index.html``): every group of organisation names the resolver would merge.
+"""The merges page (``er/index.html``): every group of organisation names the resolver merges.
 
-Nothing on this page is applied to the graph. The groups are the clusters of ``kglab er`` (D-010, D-013), read
+The groups are applied in ``graph:er`` (D-017), and none is verified by hand. They are the clusters of
+``kglab er`` (D-010, D-013), read
 from the committed files in ``data/er/``. Before it lists any group, the page says how often the resolver is
 right, from the scored holdout sample (``gold-v2/evaluation.json``, labelled by two AI models: D-012, D-013),
 or that this is not yet known, with version 1's figures beside it. For each group it shows the names as each
@@ -285,7 +286,7 @@ def render(er_dir: Path) -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="{CSP}">
 <title>kg-grounding-lab · proposed merges</title>
-<meta name="description" content="Organisation names the entity resolver would merge. None is applied yet.">
+<meta name="description" content="Organisation names the entity resolver merges, with the evidence for each.">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../style.css">
 {SCRIPTS}
@@ -298,13 +299,14 @@ def render(er_dir: Path) -> str:
       <span class="kicker-tail">· proposed merges</span></p>
     {site_nav("Proposed merges")}
     <h1>Which names are the same organisation?</h1>
-    <p class="lede">The sources name one organisation many ways. The resolver proposes
-    <strong class="num">{len(groups)}</strong> groups of names that it would merge, covering
+    <p class="lede">The sources name one organisation many ways. The resolver merges
+    <strong class="num">{len(groups)}</strong> groups of names, covering
     <strong class="num">{grouped:,}</strong> of {int(str(summary["records"])):,} records.
     A record is one name as one publisher writes it.</p>
-    <p class="proposal" role="note"><strong>Proposals, not facts.</strong> None of these merges is applied to
-    the graph, and the explorer shows each name as written. {measured} A model pair joins a group at a match
-    probability of {threshold:g} or more.</p>
+    <p class="proposal" role="note"><strong>Applied, not verified by hand.</strong> Version 2's merges are
+    applied in the graph's <code>graph:er</code>, each link with its method and probability (D-017); every
+    mention keeps its name as written. {measured} A model pair joins a group at a match probability of
+    {threshold:g} or more.</p>
   </div>
 </header>
 <main class="ont-layout">

@@ -695,13 +695,13 @@ try {
   await sleep(300);
   await shot(`${report.profile}-ontology`);
 
-  // the proposed merges: every group listed under the banner that says none is applied, and nothing wider than the screen
+  // the merges: every group listed under the banner that says none is verified by hand, and nothing wider than the screen
   await send("Page.navigate", { url: new URL("er/", url).href });
   report.merges = await until(
     "(() => { const b = document.readyState === 'complete' && document.querySelector('.proposal'); return b && { groups: document.querySelectorAll('section.group').length, banner: b.textContent.trim().slice(0, 40), wide: document.documentElement.scrollWidth - document.documentElement.clientWidth } })()",
     20000,
   );
-  check(report.merges.groups >= 50 && /^Proposals, not facts/.test(report.merges.banner), `merges page: ${JSON.stringify(report.merges)}`);
+  check(report.merges.groups >= 50 && /^Applied, not verified by hand/.test(report.merges.banner), `merges page: ${JSON.stringify(report.merges)}`);
   check(report.merges.wide <= 0, `the merges page is ${report.merges.wide}px wider than the screen`);
   report.frame.merges = await js(navLeft);
   report.merges.layout = await js(`(() => { window.scrollTo(0, 2500); const f = document.getElementById('find').getBoundingClientRect().top;

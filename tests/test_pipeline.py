@@ -47,6 +47,7 @@ def _locations(root: Path, t: tables.Tables) -> pipeline.Locations:
         root / "enrich",
         root / "documents" / "worldbank.jsonl",
         root / "documents" / "manifest.jsonl",
+        root / "er",
     )
 
 

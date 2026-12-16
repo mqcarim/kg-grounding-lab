@@ -17,6 +17,15 @@ equal by a test, which also requires a CHANGELOG entry.
 Closing Phase 2 after two independent audits (data and method; engineering and longevity), both "not yet".
 
 ### Added
+- **Resolved organisations in `graph:er` (D-017).** Resolver version 2's committed clusters are applied, read
+  only: each of the 2,080 mentions no exact crosswalk resolves gets `kgl:resolvedTo` its cluster's organisation,
+  with the method and probability of the strongest pair joining it to another member (1,037 links), or
+  `er-unmerged-2` and probability 1 when its cluster holds no other record (1,043). A cluster that reaches a
+  registry record resolves to that organisation; the other 682 become `kgl:Organisation`s
+  `id/organisation/er/<record>`, named after the representative record (most mentions, then lowest record id),
+  with the other members' names as `skos:altLabel` (language `und`). `data/er` and `data/enrich` are
+  byte-identical after `kglab er`; the build grows to 168,245 quads, 37,222 inferred. The merges page and the
+  explorer's notes now say the merges are applied and not verified by hand.
 - **The recall addendum's draw (D-019), frozen before any label.** `kglab addendum --draw` draws 3,500 of the
   67,504 never-scored pairs of resolver version 2's frame that D-013 did not draw (proportional to six
   sub-strata: same country or not, by three bands of core-name similarity; seed 20261216), takes all 1,113
