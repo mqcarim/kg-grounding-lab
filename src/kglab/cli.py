@@ -578,6 +578,38 @@ def _census(args: argparse.Namespace) -> int:
     return 0
 
 
+def _addendum(args: argparse.Namespace) -> int:
+    from kglab.er import addendum  # noqa: PLC0415 (er's package import is heavy; only this command needs it)
+
+    try:
+        records, pairs, found, development, before = addendum.load(er.ER_DIR)
+    except FileNotFoundError as exc:
+        raise InputError(f"{exc}; run `kglab er` first") from exc
+    drawn, counts = addendum.draw(records, pairs, found, development=development, drawn_before=before)
+    files = addendum.rendered(drawn, counts, records)
+    folder = er.ER_DIR / addendum.FOLDER
+    if args.check:
+        changed = addendum.differences(files, folder)
+        for name in changed:
+            print(f"differs: data/er/{addendum.FOLDER}/{name}", file=sys.stderr)
+        print(
+            "FAIL: the addendum draw differs from what is committed"
+            if changed
+            else "addendum draw: unchanged"
+        )
+        return 1 if changed else 0
+    if addendum.rated(folder):
+        print("error: the addendum is labelled; its draw is frozen (D-019)", file=sys.stderr)
+        return 1
+    addendum.write_all(files, folder)
+    cannot = counts["population"]["unscored-cannot-link"]
+    sheets = sum(n.startswith("sheets/") for n in files)
+    print(
+        f"{counts['pairs']} pairs: {counts['allocation']} and the {cannot} cannot-link pairs; {sheets} sheets"
+    )
+    return 0
+
+
 def _census_key() -> int:
     folder = census.CENSUS_DIR
     candidates, audit = (_jsonl(folder / name) for name in ("candidates.jsonl", "audit.jsonl"))
@@ -767,6 +799,13 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915 - one block per 
         "--key", action="store_true", help="build the AI key from the two rounds' answers (D-018)"
     )
     c.set_defaults(func=_census)
+    ad = sub.add_parser("addendum", help="the recall addendum to D-013: draw and check (D-019)")
+    how4 = ad.add_mutually_exclusive_group(required=True)
+    how4.add_argument("--draw", action="store_true", help="draw the pairs and the rater sheets")
+    how4.add_argument(
+        "--check", action="store_true", help="fail if a fresh draw differs from what is committed"
+    )
+    ad.set_defaults(func=_addendum)
     n2 = sub.add_parser("enrich", help="link World Bank sectors and themes to DAC purpose codes (D-014)")
     how2 = n2.add_mutually_exclusive_group()
     how2.add_argument(

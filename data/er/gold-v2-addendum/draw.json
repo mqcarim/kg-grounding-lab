@@ -1,0 +1,48 @@
+{
+  "allocation": {
+    "other-country/j0.2..0.4": 592,
+    "other-country/j<0.2": 2546,
+    "other-country/j>=0.4": 43,
+    "same-country/j0.2..0.4": 69,
+    "same-country/j<0.2": 244,
+    "same-country/j>=0.4": 6
+  },
+  "bands": [
+    [
+      0.0,
+      0.2,
+      "j<0.2"
+    ],
+    [
+      0.2,
+      0.4,
+      "j0.2..0.4"
+    ],
+    [
+      0.4,
+      1.01,
+      "j>=0.4"
+    ]
+  ],
+  "by_stratum": {
+    "unscored-cannot-link": 1113,
+    "unscored-other": 3500
+  },
+  "drawn_before": 30,
+  "pairs": 4613,
+  "population": {
+    "unscored-cannot-link": 1113,
+    "unscored-other": 67534
+  },
+  "same_cluster": 1,
+  "sample_id": "er-gold-v2-addendum-20261216",
+  "seed": 20261216,
+  "substrata": {
+    "other-country/j0.2..0.4": 11420,
+    "other-country/j<0.2": 49100,
+    "other-country/j>=0.4": 824,
+    "same-country/j0.2..0.4": 1327,
+    "same-country/j<0.2": 4709,
+    "same-country/j>=0.4": 124
+  }
+}

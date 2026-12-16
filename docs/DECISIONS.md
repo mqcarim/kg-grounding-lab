@@ -1038,6 +1038,20 @@ stratum, the sub-stratum, every score and prediction and the other rater; agree 
 **Frozen.** The draw code, the sample, the seed and this entry are committed and tagged
 `er-addendum-v1`, and the tag is pushed, before any label exists.
 
+**As drawn** (recorded with the freeze, before any label). `kglab addendum --draw` (`src/kglab/er/addendum.py`)
+reads only the committed outputs of the frozen resolver and the two earlier designs. Of `unscored-other`'s 67,534
+pairs, the 30 D-013 drew leave 67,504, in six sub-strata (pairs, then pairs drawn): other country, Jaccard
+below 0.2: 49,100, 2,546; other country, 0.2 to 0.4: 11,420, 592; other country, 0.4 or more: 824, 43; same
+country, below 0.2: 4,709, 244; same country, 0.2 to 0.4: 1,327, 69; same country, 0.4 or more: 124, 6. Each
+sub-stratum is drawn with its own generator (seed `20261216-<sub-stratum>`), so a change in one cannot move
+another. With the 1,113 cannot-link pairs that makes 4,613 pairs; the resolver put the two records of one of
+them in the same cluster. Labellers see the D-013 labelling rows without the repeat flag, shuffled and sides
+swapped by the seed, in 47 sheets of at most 100 pairs (`sheets/`), and are given `PROMPT.md` (version 1):
+guide version 2, no program, no code, a look-up on the web allowed as the guide's section 4 says and noted.
+Each session is audited as the census's are (D-018): its tool calls counted from its transcript, a session that
+ran a program discarded and its sheet labelled again. Answers go to `rounds/round-1/` (Sonnet) and
+`rounds/round-2/` (Opus); the first answer file freezes the draw. CI runs `kglab addendum --check`.
+
 ## D-020 What the owner verifies, and how. *Adopted 2026-12-16, under D-016 (council resolution D1, Asks 3 to 5). Fixed before any pack is built.*
 
 **Why.** Gold answers in Phase 3 may read only links the owner has verified (D-016, item 1). The owner checks

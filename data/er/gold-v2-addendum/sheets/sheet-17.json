@@ -1,0 +1,3237 @@
+{
+  "sheet": "sheet-17",
+  "items": 100,
+  "label_each_pair_by_its_id": [
+    {
+      "n": 1601,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-ce1457f3a7e6",
+      "a": {
+        "name": "Ministry of Local Government and Provinical Councils",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "LKA",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Provincial Roads"
+        ]
+      },
+      "b": {
+        "name": "Ministry of Education, Ministry of Water, Irrigation and Energy, Ministry of Health, Water Deveolopment Commission",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "ETH",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "One WASH—Consolidated Water Supply, Sanitation, and Hygiene Account Project (One WASH—CWA)"
+        ]
+      }
+    },
+    {
+      "n": 1602,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-79287d23f6f8",
+      "a": {
+        "name": "Ministry of Finance and Planning",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "TZA",
+        "roles": [
+          "borrower"
+        ],
+        "mentions": 3,
+        "projects": [
+          "TSCP Second Additional Financing",
+          "Sustainable Rural Water Supply and Sanitation Program",
+          "Sustainable Rural Water Supply and Sanitation Program - Additional Financing"
+        ]
+      },
+      "b": {
+        "name": "Ministry of Finance (MoF)",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "TJK",
+        "roles": [
+          "borrower"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Tajikistan Strengthening Water and Irrigation Management Project"
+        ]
+      }
+    },
+    {
+      "n": 1603,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-aaa9f90bee86",
+      "a": {
+        "name": "Rwanda Energy Group LtD",
+        "ref": "RW-COA-18",
+        "publisher": "afdb",
+        "country": "RWA",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Rwanda - Scaling Up Electricity Access Program Phase II (SEAP II)"
+        ]
+      },
+      "b": {
+        "name": "Ministry of Energy and Petroleum, Rural Electrification and Renewable Energy Corporation, Kenya Power and Lighting Company (KPLC)",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "KEN",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 2,
+        "projects": [
+          "KE Electricity Modernization Project",
+          "Kenya: Off-grid Solar Access Project for Underserved Counties"
+        ]
+      }
+    },
+    {
+      "n": 1604,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-f79e83109019",
+      "a": {
+        "name": "Ministry of Finance, Planning and Economic Development",
+        "ref": null,
+        "publisher": "adb",
+        "country": "LKA",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Power Sector Reforms and Financial Sustainability Program (Subprogram 2)"
+        ]
+      },
+      "b": {
+        "name": "Ministry of Finance of the Republic of Uzbekistan",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "UZB",
+        "roles": [
+          "borrower",
+          "implementing"
+        ],
+        "mentions": 3,
+        "projects": [
+          "Sustaining Market Reforms in Uzbekistan Development Policy Operation",
+          "Uzbekistan: Supporting a Transparent and Inclusive Market Transition"
+        ]
+      }
+    },
+    {
+      "n": 1605,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-fb9402044017",
+      "a": {
+        "name": "Ministry of Energy and Minerals",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "TZA",
+        "roles": [
+          "borrower"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Sustainable Management of Mineral Resources"
+        ]
+      },
+      "b": {
+        "name": "Ministry of finance",
+        "ref": "UG-COA-008",
+        "publisher": "afdb",
+        "country": "UGA",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Uganda - Biogas and Electric Cooking Project (UBEP)"
+        ]
+      }
+    },
+    {
+      "n": 1606,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-e31fbd6120ad",
+      "a": {
+        "name": "Ministry of Construction, Housing and Communal Services",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "UZB",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "District Heating Energy Efficiency Project"
+        ]
+      },
+      "b": {
+        "name": "Ministry of Natural Resource , Ecology and Technical Supervision",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "KGZ",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Kyrgyz Republic Air Quality Improvement Project"
+        ]
+      }
+    },
+    {
+      "n": 1607,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-d2b6712df385",
+      "a": {
+        "name": "Ministry of Investment, Industry and Trade",
+        "ref": null,
+        "publisher": "adb",
+        "country": "UZB",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 2,
+        "projects": [
+          "Solar Public-Private Partnership Investment Program - Tranche 1 (Sherabad Solar Project)",
+          "Solar Public-Private Partnership Investment Program - Tranche 2"
+        ]
+      },
+      "b": {
+        "name": "Ministry of Highways, Ministry of Agriculture, Ministry Finance, Ministry of Women, Child Affairs and Social Empowerment",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "LKA",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Inclusive Connectivity and Development Project"
+        ]
+      }
+    },
+    {
+      "n": 1608,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-c83ed5e30a6a",
+      "a": {
+        "name": "Ministry of Transport, Architecture, Construction and Communications (formerly Ministry of Transport and Roads)",
+        "ref": null,
+        "publisher": "adb",
+        "country": "KGZ",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 17,
+        "projects": [
+          "Central Asia Regional Economic Cooperation (CAREC) Transport Corridor 1 (Bishkek-Torugart Road) Project 1",
+          "Central Asia Regional Economic Cooperation (CAREC) Regional Road Corridor Improvement Project (Supplementary)",
+          "Central Asia Regional Economic Cooperation (CAREC) Transport Corridor I (Bishkek-Torugart Road) Project 2"
+        ]
+      },
+      "b": {
+        "name": "Ministry of Finance, Economic Stabilization and National Policies",
+        "ref": null,
+        "publisher": "adb",
+        "country": "LKA",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 3,
+        "projects": [
+          "Rooftop Solar Power Generation Project",
+          "Power Sector Reforms and Financial Sustainability Program (Subprogram I)"
+        ]
+      }
+    },
+    {
+      "n": 1609,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-5e994e63ac85",
+      "a": {
+        "name": "European Commission Development Fund - Tf",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "TJK",
+        "roles": [
+          "cofinancier"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Tajikistan Strengthening Water and Irrigation Management Project"
+        ]
+      },
+      "b": {
+        "name": "National Transmission and Despatch Company (NTDC), Water and Power Development Authority (WAPDA)",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "PAK",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Tarbela Fourth Extension Hydropower Project"
+        ]
+      }
+    },
+    {
+      "n": 1610,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-b5cc4f981d50",
+      "a": {
+        "name": "Ministry of Finance and Planning of the Revolutionary Government of Zanzibar",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "TZA",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Zanzibar Urban Services Project"
+        ]
+      },
+      "b": {
+        "name": "Finance Division, MOF (EA)",
+        "ref": "BD-COA-109",
+        "publisher": "adb",
+        "country": "BGD",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Emergency Disaster Damage Rehabilitation (Sector) Project."
+        ]
+      }
+    },
+    {
+      "n": 1611,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-0ecabf00d713",
+      "a": {
+        "name": "Finance Division, Ministry of Finance",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "BGD",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 3,
+        "projects": [
+          "Bangladesh Second Programmatic Jobs Development Policy Credit",
+          "Bangladesh First Recovery and Resilience DPC",
+          "First Green and Climate Resilient Development Credit"
+        ]
+      },
+      "b": {
+        "name": "MINISTRY OF FINANCE",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "TJK",
+        "roles": [
+          "borrower"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Second Dushanbe Water Supply Project"
+        ]
+      }
+    },
+    {
+      "n": 1612,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-e1efee595564",
+      "a": {
+        "name": "Eastern Africa Power Pool, Ministry of Finance and Planning (on behalf of the Government of the United Republic of Tanz",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "TZA",
+        "roles": [
+          "borrower"
+        ],
+        "mentions": 1,
+        "projects": [
+          "AFR RI-3A Tanzania-Zambia Transmission Interconnector"
+        ]
+      },
+      "b": {
+        "name": "Extra-budgetary Intersectoral Energy Savings Fund, Ministry of Energy",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "UZB",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Clean Energy for Buildings in Uzbekistan"
+        ]
+      }
+    },
+    {
+      "n": 1613,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-5cbca6be6930",
+      "a": {
+        "name": "Ministry of Energy of Kyrgyz Republic (formerly State Committee for Industry, Energy and Subsoil Use of the Kyrgyz Republic)",
+        "ref": null,
+        "publisher": "adb",
+        "country": "KGZ",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 8,
+        "projects": [
+          "Power Sector Improvement Project (formerly Transmission and Distribution Metering Project)",
+          "Power Sector Rehabilitation Project",
+          "Toktogul Rehabilitation Phase 2 Project"
+        ]
+      },
+      "b": {
+        "name": "Samruk-Energy JSC",
+        "ref": null,
+        "publisher": "adb",
+        "country": "KAZ",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Samruk Energy Restructuring and Transformation Project"
+        ]
+      }
+    },
+    {
+      "n": 1614,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-8ab0a9b3d77a",
+      "a": {
+        "name": "Ministry of Water Development",
+        "ref": "KE-COA-1107",
+        "publisher": "afdb",
+        "country": "KEN",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 8,
+        "projects": [
+          "Kenya - Rift Valley Water Supply & Sanitation",
+          "Kenya - Water services boards support project",
+          "Kenya - Small Towns and Rural Water Supply and Sanitation Project"
+        ]
+      },
+      "b": {
+        "name": "Ministry of Policy Planning, Economic Affairs, Child, Youth and Cultural Affairs",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "LKA",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Second Community Development and Livelihood Improvement Project"
+        ]
+      }
+    },
+    {
+      "n": 1615,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-9ee6c050d23d",
+      "a": {
+        "name": "Ministry of Finance (MoF)",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "TJK",
+        "roles": [
+          "borrower"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Tajikistan Strengthening Water and Irrigation Management Project"
+        ]
+      },
+      "b": {
+        "name": "Ministry of Finance and Revenue",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "PAK",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 2,
+        "projects": [
+          "Resilient Institutions for Sustainable Economy",
+          "Second Resilient Institutions for Sustainable Economy"
+        ]
+      }
+    },
+    {
+      "n": 1616,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-9cefb0786d64",
+      "a": {
+        "name": "Ministry of Water Resources",
+        "ref": null,
+        "publisher": "adb",
+        "country": "UZB",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 2,
+        "projects": [
+          "Climate Adaptive Water Resources Management in the Aral Sea Basin Sector Project"
+        ]
+      },
+      "b": {
+        "name": "Ministry of Water",
+        "ref": "TZ-COA-49",
+        "publisher": "afdb",
+        "country": "TZA",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 4,
+        "projects": [
+          "Tanzania - Dodoma Resilient and Sustainable Water Development and Sanitation Program – Phase 1",
+          "Tanzania - Rural Water Supply and Sanitation Program",
+          "Tanzania - Rural Water Supply and Sanitation Program (Phase II)"
+        ]
+      }
+    },
+    {
+      "n": 1617,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-1df6a0dd3ae0",
+      "a": {
+        "name": "Ministry of Finance",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "KAZ",
+        "roles": [
+          "borrower",
+          "implementing"
+        ],
+        "mentions": 2,
+        "projects": [
+          "Center West Regional Development Corridor",
+          "A Private-Sector Led and More Sustainable Economic Recovery DPF"
+        ]
+      },
+      "b": {
+        "name": "Federal Ministry of Finance",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "ETH",
+        "roles": [
+          "borrower"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Ethiopia- Expressway Development Support Project"
+        ]
+      }
+    },
+    {
+      "n": 1618,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-40cbfc88f9fb",
+      "a": {
+        "name": "Ministry of Chittagong Hill Tracts Affairs Bangladesh",
+        "ref": null,
+        "publisher": "adb",
+        "country": "BGD",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 2,
+        "projects": [
+          "Second Chittagong Hill Tracts Rural Development Project",
+          "Climate-Resilient Livelihood Improvement and Watershed Management in Chittagong Hill Tracts Sector Project"
+        ]
+      },
+      "b": {
+        "name": "Ministry of Transport and Highways",
+        "ref": null,
+        "publisher": "adb",
+        "country": "LKA",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 2,
+        "projects": [
+          "South Asia Subregional Economic Cooperation Port Access Elevated Highway Project"
+        ]
+      }
+    },
+    {
+      "n": 1619,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-1458d4645584",
+      "a": {
+        "name": "Government of Uzbekistan",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "UZB",
+        "roles": [
+          "borrower"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Talimarjan Transmission Project"
+        ]
+      },
+      "b": {
+        "name": "LGD, Government of Bangladesh",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "BGD",
+        "roles": [
+          "borrower"
+        ],
+        "mentions": 1,
+        "projects": [
+          "BD Dhaka Water Supply and Sanitation Project"
+        ]
+      }
+    },
+    {
+      "n": 1620,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-c60cfde9b9bc",
+      "a": {
+        "name": "Ministry of Finance and Economic Planning, Republic of Rwanda",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "RWA",
+        "roles": [
+          "borrower"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Lake Victoria Transport Program - SOP1, Rwanda"
+        ]
+      },
+      "b": {
+        "name": "Ministry of Finance, Economic Development and Planning",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "UGA",
+        "roles": [
+          "borrower"
+        ],
+        "mentions": 1,
+        "projects": [
+          "UG - Sustainable Environment & Carbon Finance"
+        ]
+      }
+    },
+    {
+      "n": 1621,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-36fc39e0a810",
+      "a": {
+        "name": "Bangladesh Gas Fields Company Ltd.",
+        "ref": null,
+        "publisher": "adb",
+        "country": "BGD",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 6,
+        "projects": [
+          "Gas Transmission and Development Project",
+          "Natural Gas Access Improvement Project (formerly Clean Fuel Development Project)",
+          "Natural Gas Infrastructure and Efficiency Improvement Project"
+        ]
+      },
+      "b": {
+        "name": "Kenya Power and Lighting Company (KPLC)",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "KEN",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Kenya Green and Resilient Expansion of Energy Program"
+        ]
+      }
+    },
+    {
+      "n": 1622,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-8b6ad7d02995",
+      "a": {
+        "name": "Ministry of Natural Resources, Ecology and Technical Supervision",
+        "ref": null,
+        "publisher": "adb",
+        "country": "KGZ",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Preparing the Solid Waste Environmental Enhancement Project"
+        ]
+      },
+      "b": {
+        "name": "Ministry of Economy and Finance",
+        "ref": null,
+        "publisher": "adb",
+        "country": "UZB",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 5,
+        "projects": [
+          "Central Asia Regional Economic Cooperation (CAREC) Regional Road Project",
+          "Solar Public-Private Partnership Investment Program - Tranche 1 (Sherabad Solar Project)",
+          "Solar Public-Private Partnership Investment Program - Tranche 2"
+        ]
+      }
+    },
+    {
+      "n": 1623,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-ab43fdaa5df5",
+      "a": {
+        "name": "Multan Electric Power Company",
+        "ref": null,
+        "publisher": "adb",
+        "country": "PAK",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 4,
+        "projects": [
+          "Power Distribution Enhancement Investment Program - Project 1",
+          "Power Distribution Enhancement Investment Program - Tranche 2",
+          "Power Distribution Strengthening Project"
+        ]
+      },
+      "b": {
+        "name": "Gujranwala Electric Power Company",
+        "ref": null,
+        "publisher": "adb",
+        "country": "PAK",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 3,
+        "projects": [
+          "Power Distribution Enhancement Investment Program - Project 1",
+          "Power Distribution Enhancement Investment Program - Tranche 2"
+        ]
+      }
+    },
+    {
+      "n": 1624,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-e82fa10c8c87",
+      "a": {
+        "name": "Ministry of Energy and Water Resources",
+        "ref": null,
+        "publisher": "adb",
+        "country": "TJK",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 3,
+        "projects": [
+          "Regional Power Transmission Project",
+          "Power Sector Development Program"
+        ]
+      },
+      "b": {
+        "name": "Ministry of Water Supply (formerly Ministry of City Planning and Water Supply)",
+        "ref": null,
+        "publisher": "adb",
+        "country": "LKA",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 12,
+        "projects": [
+          "Jaffna and Kilinochchi Water Supply and Sanitation Project",
+          "Jaffna and Kilinochchi Water Supply Project",
+          "Greater Colombo Water and Wastewater Management Improvement Investment Program - Tranche 1"
+        ]
+      }
+    },
+    {
+      "n": 1625,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-ccc1dfa9b678",
+      "a": {
+        "name": "ACE EUROPEAN GROUP LTD.",
+        "ref": null,
+        "publisher": "adb",
+        "country": "UZB",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "UZB: KANDYM GAS FIELD DEVELOPMENT"
+        ]
+      },
+      "b": {
+        "name": "AMEA POWER AYSHA WIND ONE PRIVATE Ltd",
+        "ref": null,
+        "publisher": "afdb",
+        "country": "ETH",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Ethiopia – AMEA Power Aysha One Wind Project"
+        ]
+      }
+    },
+    {
+      "n": 1626,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-4fe61585ead3",
+      "a": {
+        "name": "Uk: British Department For International Development (Dfid)",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "BGD",
+        "roles": [
+          "cofinancier"
+        ],
+        "mentions": 1,
+        "projects": [
+          "BD Private Sector Development"
+        ]
+      },
+      "b": {
+        "name": "Nordic Development Fund (Ndf)",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "KEN",
+        "roles": [
+          "cofinancier"
+        ],
+        "mentions": 2,
+        "projects": [
+          "Northern Corridor Transport Improvement Project",
+          "Energy Sector Recovery Project"
+        ]
+      }
+    },
+    {
+      "n": 1627,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-5474a7cfe19f",
+      "a": {
+        "name": "Ministry of Energy",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "KGZ",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 3,
+        "projects": [
+          "Electricity Sector Modernization and Sustainability Project",
+          "Kyrgyz Renewable Energy Development Project",
+          "Technical Assistance for Kambarata 1 Hydropower Plant Project"
+        ]
+      },
+      "b": {
+        "name": "Ministry of Finance of the Republic of Uzbekistan",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "UZB",
+        "roles": [
+          "borrower",
+          "implementing"
+        ],
+        "mentions": 3,
+        "projects": [
+          "Sustaining Market Reforms in Uzbekistan Development Policy Operation",
+          "Uzbekistan: Supporting a Transparent and Inclusive Market Transition"
+        ]
+      }
+    },
+    {
+      "n": 1628,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-140ddba37074",
+      "a": {
+        "name": "Federal Democratic Republic of Ethiopia - Ministry of Finance and Economic Cooperation",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "ETH",
+        "roles": [
+          "borrower",
+          "implementing"
+        ],
+        "mentions": 2,
+        "projects": [
+          "Ethiopia Growth and Competitiveness"
+        ]
+      },
+      "b": {
+        "name": "Ministry of Water & Power",
+        "ref": null,
+        "publisher": "adb",
+        "country": "PAK",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 4,
+        "projects": [
+          "Energy Efficiency Investment Program - Tranche 1",
+          "Second Power Distribution Enhancement Investment Program - Tranche 1"
+        ]
+      }
+    },
+    {
+      "n": 1629,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-721e3901ae09",
+      "a": {
+        "name": "Ministry of Finance",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "NPL",
+        "roles": [
+          "borrower",
+          "implementing"
+        ],
+        "mentions": 9,
+        "projects": [
+          "Kabeli Transmission Project",
+          "NP Modernization of Rani Jamara Kulariya Irrigation Scheme - Phase 1",
+          "Nepal: Community Action for Nutrition Project (Sunaula Hazar Din)"
+        ]
+      },
+      "b": {
+        "name": "Ministry of Finance",
+        "ref": null,
+        "publisher": "adb",
+        "country": "PAK",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 3,
+        "projects": [
+          "Energy Sector Reforms and Financial Sustainability Program (Subprogram 1)",
+          "Energy Sector Reforms and Financial Sustainability Program (Subprogram 2)",
+          "Sustainable and Green Infrastructure Project"
+        ]
+      }
+    },
+    {
+      "n": 1630,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-12c34ad779d5",
+      "a": {
+        "name": "Ministry of Finance",
+        "ref": null,
+        "publisher": "adb",
+        "country": "PAK",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 3,
+        "projects": [
+          "Energy Sector Reforms and Financial Sustainability Program (Subprogram 1)",
+          "Energy Sector Reforms and Financial Sustainability Program (Subprogram 2)",
+          "Sustainable and Green Infrastructure Project"
+        ]
+      },
+      "b": {
+        "name": "Ministry of Energy and Water Resources, Barqi Tojik",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "TJK",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Additional Financing to Power Utility Financial Recovery Project"
+        ]
+      }
+    },
+    {
+      "n": 1631,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-f40e8920df29",
+      "a": {
+        "name": "EU-Africa Infrastructure Trust Fund",
+        "ref": "XM-DAC-EU-AITF",
+        "publisher": "afdb",
+        "country": "KEN",
+        "roles": [
+          "cofinancier"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Kenya - Sirari Corridor Accessibility and Road Safety Improvement Project: Isebania-Kisii-Ahero (A1) Road Rehabilitation"
+        ]
+      },
+      "b": {
+        "name": "Korea Economic Development Cooperation Fund (EDCF)",
+        "ref": "XM-DAC-EDCF",
+        "publisher": "afdb",
+        "country": "KEN",
+        "roles": [
+          "cofinancier"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Kenya - Transmission Network Improvement Project"
+        ]
+      }
+    },
+    {
+      "n": 1632,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-cf26969a2311",
+      "a": {
+        "name": "Government of Ethiopia",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "ETH",
+        "roles": [
+          "borrower"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Ethiopia Geothermal Sector Development Project"
+        ]
+      },
+      "b": {
+        "name": "Government of the United Kingdom (UK)",
+        "ref": "XM-DAC-UK",
+        "publisher": "afdb",
+        "country": "TZA",
+        "roles": [
+          "cofinancier"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Tanzania - Rural Water Supply and Sanitation Program (Phase II)"
+        ]
+      }
+    },
+    {
+      "n": 1633,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-36814d505f13",
+      "a": {
+        "name": "Ministry of Urban Development and Housing",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "LKA",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Sri Lanka Strategic Cities Development Project"
+        ]
+      },
+      "b": {
+        "name": "Ministry of Water Development",
+        "ref": "KE-COA-1107",
+        "publisher": "afdb",
+        "country": "KEN",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 8,
+        "projects": [
+          "Kenya - Rift Valley Water Supply & Sanitation",
+          "Kenya - Water services boards support project",
+          "Kenya - Small Towns and Rural Water Supply and Sanitation Project"
+        ]
+      }
+    },
+    {
+      "n": 1634,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-bd3a48207a51",
+      "a": {
+        "name": "Ministry of Physical Infrastructure and Transport",
+        "ref": "NP-COA-337",
+        "publisher": "adb",
+        "country": "NPL",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 15,
+        "projects": [
+          "Secondary Towns Integrated Urban Environmental Improvement Project",
+          "Roads Connectivity Sector I",
+          "South Asia Subregional Economic Cooperation Road Connectivity Project"
+        ]
+      },
+      "b": {
+        "name": "Ministry of Finance",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "TZA",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Tanzania Business Environment and Competitiveness for Jobs DPO"
+        ]
+      }
+    },
+    {
+      "n": 1635,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-c4a153e31f28",
+      "a": {
+        "name": "Ministry of Transport (Project Implementation Group under the Ministry of Transport), Agency for Land Reclamation & Irrigation (Project Management Unit at ALRI), Ministry of Finance (Project Implementation Unit under the Ministry of Finance)",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "TJK",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Strengthening Critical Infrastructure against Natural Hazards"
+        ]
+      },
+      "b": {
+        "name": "International Finance Corporation (Ifc)",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "UGA",
+        "roles": [
+          "cofinancier"
+        ],
+        "mentions": 1,
+        "projects": [
+          "UG - Private Power Generation (Bujagali) Project"
+        ]
+      }
+    },
+    {
+      "n": 1636,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-9b6b66bd9220",
+      "a": {
+        "name": "Tanzania Electric Supply Company LTD (TANESCO)",
+        "ref": null,
+        "publisher": "afdb",
+        "country": "TZA",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Tanzania - Submarine Cable to Zanzibar Project"
+        ]
+      },
+      "b": {
+        "name": "InnoCSR Co. Ltd.",
+        "ref": null,
+        "publisher": "adb",
+        "country": "NPL",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Administration of Equity Investment in InnoCSR Co. Ltd."
+        ]
+      }
+    },
+    {
+      "n": 1637,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-f596965d8298",
+      "a": {
+        "name": "Triconboston Consulting Corporation (Private) Limited",
+        "ref": null,
+        "publisher": "adb",
+        "country": "PAK",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Triconboston Wind Power Project"
+        ]
+      },
+      "b": {
+        "name": "International Finance Corporation (Ifc)",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "UGA",
+        "roles": [
+          "cofinancier"
+        ],
+        "mentions": 1,
+        "projects": [
+          "UG - Private Power Generation (Bujagali) Project"
+        ]
+      }
+    },
+    {
+      "n": 1638,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-a9fba9b68b62",
+      "a": {
+        "name": "Ministry of Transport and Infrastructure, Kenya National Highways Authority, Kenya Civil Aviation Authority, Kenya Airports Authority",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "KEN",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Northern Corridor Transport Improvement Project"
+        ]
+      },
+      "b": {
+        "name": "Asian Infrastructure Investment Bank",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "TJK",
+        "roles": [
+          "cofinancier"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Technical Assistance for Financing Framework for Rogun Hydropower Project"
+        ]
+      }
+    },
+    {
+      "n": 1639,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-db588e82f2dd",
+      "a": {
+        "name": "Community Development and Investment Agency (ARIS), Department of Drinking Water Supply and Wastewater Disposal",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "KGZ",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Sustainable Rural Water Supply and Sanitation Development Project - Second Additional Financing"
+        ]
+      },
+      "b": {
+        "name": "Ministry of Finance and Economy Development, Ministry of Finance",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "ETH",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Ethiopia Promoting Basic Services Program Phase III Project"
+        ]
+      }
+    },
+    {
+      "n": 1640,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-71036d655616",
+      "a": {
+        "name": "Ministry of Finance, Republic of Tajikistan",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "TJK",
+        "roles": [
+          "borrower"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Dushanbe Water Supply and Wastewater Project"
+        ]
+      },
+      "b": {
+        "name": "Ministry of Finance (formerly Ministry of Finance and Treasury)",
+        "ref": null,
+        "publisher": "adb",
+        "country": "KGZ",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Multisector Activities Support Facility"
+        ]
+      }
+    },
+    {
+      "n": 1641,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-4c1356335595",
+      "a": {
+        "name": "Ministry of Energy and Mineral Development (MEMD), Ministry of Finance, Planning and Economic Development, Uganda Energy Credit Capitalization Company (UECCC)",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "UGA",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Energy for Rural Transformation III"
+        ]
+      },
+      "b": {
+        "name": "Ministry of Energy",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "KGZ",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 3,
+        "projects": [
+          "Electricity Sector Modernization and Sustainability Project",
+          "Kyrgyz Renewable Energy Development Project",
+          "Technical Assistance for Kambarata 1 Hydropower Plant Project"
+        ]
+      }
+    },
+    {
+      "n": 1642,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-241c4a290ee8",
+      "a": {
+        "name": "Electricity, Water and Sanitation Authority (EWSA)",
+        "ref": "RW-COA-18",
+        "publisher": "afdb",
+        "country": "RWA",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Rwanda - Scaling Up Energy Access Project"
+        ]
+      },
+      "b": {
+        "name": "Energy Water and Sanitation Authority (EWASA)",
+        "ref": "RW-COA-18",
+        "publisher": "afdb",
+        "country": "RWA",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 2,
+        "projects": [
+          "Rwanda - Sustainable Water Supply and Sanitation Program",
+          "Rwanda - Transformative and Sustainable Water and Sanitation Program, Phase I"
+        ]
+      }
+    },
+    {
+      "n": 1643,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-7ebd91c09986",
+      "a": {
+        "name": "Gas Transmission Comapny Limited (GTCL), Electricity Generation Company of Bangladesh (EGCB), Power Grid Company of Bangladesh (PGCB)",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "BGD",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Siddhirganj Power Project"
+        ]
+      },
+      "b": {
+        "name": "ACWA POWER SAZAGAN SOLAR 1 FE LLC",
+        "ref": null,
+        "publisher": "ebrd",
+        "country": "UZB",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Sazagan-1 Solar PV and BESS"
+        ]
+      }
+    },
+    {
+      "n": 1644,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-5be66a07418c",
+      "a": {
+        "name": "Ministry of Urban Development and Housing",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "LKA",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Sri Lanka Strategic Cities Development Project"
+        ]
+      },
+      "b": {
+        "name": "Rural Water Supply and Sanitation Fund Development Board, Ministry of Water Supply and Sanitation",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "NPL",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "NP Rural Water Supply and Sanitation Improvement Project"
+        ]
+      }
+    },
+    {
+      "n": 1645,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-a2233314e806",
+      "a": {
+        "name": "MINISTRY OF FINANCE",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "TJK",
+        "roles": [
+          "borrower"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Second Dushanbe Water Supply Project"
+        ]
+      },
+      "b": {
+        "name": "MINISTRY OF FINANCE",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "KEN",
+        "roles": [
+          "borrower"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Kenya Infrastructure Finance/PPP project"
+        ]
+      }
+    },
+    {
+      "n": 1646,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-346ae03dc995",
+      "a": {
+        "name": "Ministry of Road Transport and Bridges",
+        "ref": null,
+        "publisher": "adb",
+        "country": "BGD",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 5,
+        "projects": [
+          "South Asia Subregional Economic Cooperation Dhaka-Northwest Corridor Road Project, Phase 2 (Tranche 3)",
+          "Dhaka-Chittagong Expressway Public-Private Partnership Design Project",
+          "South Asia Subregional Economic Cooperation Dhaka‚ÄìSylhet Corridor Road Investment Project"
+        ]
+      },
+      "b": {
+        "name": "Ministry of Finance of the Republic of Uzbekistan",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "UZB",
+        "roles": [
+          "borrower",
+          "implementing"
+        ],
+        "mentions": 3,
+        "projects": [
+          "Sustaining Market Reforms in Uzbekistan Development Policy Operation",
+          "Uzbekistan: Supporting a Transparent and Inclusive Market Transition"
+        ]
+      }
+    },
+    {
+      "n": 1647,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-3c1ddee7d538",
+      "a": {
+        "name": "Ministry of Transport, Architecture, Construction and Communications (formerly Ministry of Transport and Roads)",
+        "ref": null,
+        "publisher": "adb",
+        "country": "KGZ",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 17,
+        "projects": [
+          "Central Asia Regional Economic Cooperation (CAREC) Transport Corridor 1 (Bishkek-Torugart Road) Project 1",
+          "Central Asia Regional Economic Cooperation (CAREC) Regional Road Corridor Improvement Project (Supplementary)",
+          "Central Asia Regional Economic Cooperation (CAREC) Transport Corridor I (Bishkek-Torugart Road) Project 2"
+        ]
+      },
+      "b": {
+        "name": "Economic Affairs Division, Ministry of Petroleum and Natural Resources",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "PAK",
+        "roles": [
+          "borrower"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Natural Gas Efficiency Project"
+        ]
+      }
+    },
+    {
+      "n": 1648,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-63d76122f555",
+      "a": {
+        "name": "Ministry of Finance",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "KAZ",
+        "roles": [
+          "borrower",
+          "implementing"
+        ],
+        "mentions": 2,
+        "projects": [
+          "Center West Regional Development Corridor",
+          "A Private-Sector Led and More Sustainable Economic Recovery DPF"
+        ]
+      },
+      "b": {
+        "name": "Ministry of finance",
+        "ref": "TZ-COA-50",
+        "publisher": "afdb",
+        "country": "TZA",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 4,
+        "projects": [
+          "Tanzania - Singida – Babati – Minjingu Road Upgrading Project",
+          "Tanzania - The Kikonge Multipurpose Dam, Hydropower and Irrigation Project",
+          "Tanzania - Submarine Cable to Zanzibar Project"
+        ]
+      }
+    },
+    {
+      "n": 1649,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-fe3c7805d4b2",
+      "a": {
+        "name": "Ministry of Energy",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "KGZ",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 3,
+        "projects": [
+          "Electricity Sector Modernization and Sustainability Project",
+          "Kyrgyz Renewable Energy Development Project",
+          "Technical Assistance for Kambarata 1 Hydropower Plant Project"
+        ]
+      },
+      "b": {
+        "name": "EWURA, Ministry of Energy and Minerals",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "TZA",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Energy Sector Capacity Building Project (ESCBP)"
+        ]
+      }
+    },
+    {
+      "n": 1650,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-1525da051dcb",
+      "a": {
+        "name": "Agency for Land Reclamation and Irrigation (ALRI), Ministry of Energy and Water Resources (MEWR), FVWRMP PMU under the ALRI",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "TJK",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Tajikistan Strengthening Water and Irrigation Management Project"
+        ]
+      },
+      "b": {
+        "name": "Alternative Energy Promotion Center (AEPC)",
+        "ref": null,
+        "publisher": "adb",
+        "country": "NPL",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 4,
+        "projects": [
+          "South Asia Subregional Economic Cooperation Power System Expansion Project"
+        ]
+      }
+    },
+    {
+      "n": 1651,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-4c50060ac088",
+      "a": {
+        "name": "United Republic of Tanzania, Ministry of Finance",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "TZA",
+        "roles": [
+          "borrower"
+        ],
+        "mentions": 1,
+        "projects": [
+          "TZ-Energy Development & Access Expansion Project"
+        ]
+      },
+      "b": {
+        "name": "EWURA, Ministry of Energy and Minerals",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "TZA",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Energy Sector Capacity Building Project (ESCBP)"
+        ]
+      }
+    },
+    {
+      "n": 1652,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-64c20823a971",
+      "a": {
+        "name": "Ministry of Finance",
+        "ref": null,
+        "publisher": "adb",
+        "country": "TJK",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Building Climate Resilience in the Pyanj River Basin"
+        ]
+      },
+      "b": {
+        "name": "Ministry of Finance",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "NPL",
+        "roles": [
+          "borrower",
+          "implementing"
+        ],
+        "mentions": 9,
+        "projects": [
+          "Kabeli Transmission Project",
+          "NP Modernization of Rani Jamara Kulariya Irrigation Scheme - Phase 1",
+          "Nepal: Community Action for Nutrition Project (Sunaula Hazar Din)"
+        ]
+      }
+    },
+    {
+      "n": 1653,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-7d7686c97955",
+      "a": {
+        "name": "Rural Water Supply & Sanitation",
+        "ref": "XM-DAC-RWSSI",
+        "publisher": "afdb",
+        "country": "ETH",
+        "roles": [
+          "cofinancier"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Ethiopia - Support to the One Water, Sanitation and Hygiene National Program (OWNP)"
+        ]
+      },
+      "b": {
+        "name": "Zanzibar Electricity Corporation (ZECO), Ministry of Water, Energy and Minerals of Zanzibar",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "TZA",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Zanzibar Energy Sector Transformation and Access Project"
+        ]
+      }
+    },
+    {
+      "n": 1654,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-2e5f6cbacc59",
+      "a": {
+        "name": "International Development Association (IDA)",
+        "ref": "XM-DAC-IDA",
+        "publisher": "afdb",
+        "country": "TZA",
+        "roles": [
+          "cofinancier"
+        ],
+        "mentions": 4,
+        "projects": [
+          "Tanzania - Dar es Salaam Supply and Sanitation Project",
+          "Tanzania - Rural Water Supply and Sanitation Program",
+          "Tanzania - Rural Water Supply and Sanitation Program (Phase II)"
+        ]
+      },
+      "b": {
+        "name": "Iceland: Icelandic International Development Authority",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "ETH",
+        "roles": [
+          "cofinancier"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Ethiopia Geothermal Sector Development Project"
+        ]
+      }
+    },
+    {
+      "n": 1655,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-c895c59d6501",
+      "a": {
+        "name": "Ministry of Ecology, Environmental Protection, and Climate Change of the Republic of Uzbekistan (formerly State Committee for Ecology and Environmental Protection)",
+        "ref": null,
+        "publisher": "adb",
+        "country": "UZB",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Solid Waste Management Improvement Project"
+        ]
+      },
+      "b": {
+        "name": "Ministry of Energy and Mineral Development",
+        "ref": "UG-COA-017",
+        "publisher": "afdb",
+        "country": "UGA",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 2,
+        "projects": [
+          "Uganda - Uganda Rural Electricity Access Project I - Additional Financing (UREAP-I AF)",
+          "Uganda - Alternative Energy Resource Assessment and Utilization Study"
+        ]
+      }
+    },
+    {
+      "n": 1656,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-5cfaf5341911",
+      "a": {
+        "name": "Tanzania National Roads Agency (TANROADS), Dar Rapid Transit Agency (DART)",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "TZA",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 2,
+        "projects": [
+          "Second Central Transport Corridor Project",
+          "Dar es Salaam Urban Transport Improvement Project"
+        ]
+      },
+      "b": {
+        "name": "Department of Drinking Water Supply and Sewerage Development under the State Agency of Architecture, Construction, Housing and Communal Services under the Cabinet of Ministers of the Kyrgyz Republic",
+        "ref": null,
+        "publisher": "adb",
+        "country": "KGZ",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 7,
+        "projects": [
+          "Issyk-Kul Wastewater Management Project",
+          "Naryn Rural Water Supply and Sanitation Development Program",
+          "Naryn Program Readiness"
+        ]
+      }
+    },
+    {
+      "n": 1657,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-cb3a2dfaf82f",
+      "a": {
+        "name": "Ministry of Finance and Economic Development",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "ETH",
+        "roles": [
+          "borrower"
+        ],
+        "mentions": 1,
+        "projects": [
+          "ET-Road Sector Dev. Stage III Proj. (APL3) in support of Govt's RSDP"
+        ]
+      },
+      "b": {
+        "name": "Uk: British Department For International Development (Dfid)",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "ETH",
+        "roles": [
+          "cofinancier"
+        ],
+        "mentions": 6,
+        "projects": [
+          "ET- Road Sector Development Phase 2",
+          "Protection of Basic Services",
+          "Urban Water Supply and Sanitation Project"
+        ]
+      }
+    },
+    {
+      "n": 1658,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-3cd0bb7518a8",
+      "a": {
+        "name": "ACWA POWER SAZAGAN SOLAR 2 FE LLC",
+        "ref": null,
+        "publisher": "ebrd",
+        "country": "UZB",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Sazagan-2 Solar PV and BESS"
+        ]
+      },
+      "b": {
+        "name": "BUKHARA REGIONAL SUVTAMINOT LLC, Project Coordination Unit, JSC UzSuvtaminot",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "UZB",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Alat and Karakul Water Supply Project"
+        ]
+      }
+    },
+    {
+      "n": 1659,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-a2ee6c25dfdb",
+      "a": {
+        "name": "Africa Growing Together Fund",
+        "ref": "XM-DAC-AGTF",
+        "publisher": "afdb",
+        "country": "TZA",
+        "roles": [
+          "cofinancier"
+        ],
+        "mentions": 5,
+        "projects": [
+          "Tanzania - Msalato International Airport Construction Project",
+          "Tanzania - Dar es Salaam Bus Rapid Transit System Project – Phase 2",
+          "Tanzania - Dodoma City Outer Ring Road (110.2 Km) Construction Project"
+        ]
+      },
+      "b": {
+        "name": "Korea, Rep Of: Economic Development Cooperation Fund",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "TZA",
+        "roles": [
+          "cofinancier"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Tanzania - Backbone Transmission Investment Project"
+        ]
+      }
+    },
+    {
+      "n": 1660,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-2ff4a4702a48",
+      "a": {
+        "name": "Ministry of Finance",
+        "ref": null,
+        "publisher": "adb",
+        "country": "KGZ",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 8,
+        "projects": [
+          "Issyk-Kul Sustainable Development Project",
+          "Multisector Activities Support Facility",
+          "Osh-Plotina Water Treatment Plant Chlorine Neutralization Unit"
+        ]
+      },
+      "b": {
+        "name": "Ministry of Finance and Planning",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "LKA",
+        "roles": [
+          "borrower"
+        ],
+        "mentions": 1,
+        "projects": [
+          "LK Dam Safety and Water Resources Planning (DSWRPP)"
+        ]
+      }
+    },
+    {
+      "n": 1661,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-d6a1567e5cd8",
+      "a": {
+        "name": "Ministry of Finance",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "ETH",
+        "roles": [
+          "borrower",
+          "implementing"
+        ],
+        "mentions": 3,
+        "projects": [
+          "Road Sector Support Project",
+          "Renewable Energy Guarantees Program",
+          "Second Ethiopia Growth and Competitiveness Programmatic Development Policy Financing"
+        ]
+      },
+      "b": {
+        "name": "Ministry of Finance",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "KAZ",
+        "roles": [
+          "borrower",
+          "implementing"
+        ],
+        "mentions": 2,
+        "projects": [
+          "Center West Regional Development Corridor",
+          "A Private-Sector Led and More Sustainable Economic Recovery DPF"
+        ]
+      }
+    },
+    {
+      "n": 1662,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-0160b6a71975",
+      "a": {
+        "name": "Agency for Land Reclamation and Irrigation (ALRI), Ministry of Energy and Water Resources (MEWR), FVWRMP PMU under the ALRI",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "TJK",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Tajikistan Strengthening Water and Irrigation Management Project"
+        ]
+      },
+      "b": {
+        "name": "Japan: Japan International Cooperation Agency (Jica)",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "BGD",
+        "roles": [
+          "cofinancier"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Bangladesh Padma Multipurpose Bridge Project"
+        ]
+      }
+    },
+    {
+      "n": 1663,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-ab4ae62833ed",
+      "a": {
+        "name": "Ministry of Water Development",
+        "ref": "KE-COA-1107",
+        "publisher": "afdb",
+        "country": "KEN",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 8,
+        "projects": [
+          "Kenya - Rift Valley Water Supply & Sanitation",
+          "Kenya - Water services boards support project",
+          "Kenya - Small Towns and Rural Water Supply and Sanitation Project"
+        ]
+      },
+      "b": {
+        "name": "Ministry of Finance",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "TZA",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Tanzania Business Environment and Competitiveness for Jobs DPO"
+        ]
+      }
+    },
+    {
+      "n": 1664,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-6b2e4be8c745",
+      "a": {
+        "name": "Ministry of Water",
+        "ref": "ET-COA-221",
+        "publisher": "afdb",
+        "country": "ETH",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Ethiopia - Borana Resilient Water Development For Improved Livelihoods Program (PHASE II)"
+        ]
+      },
+      "b": {
+        "name": "Government of Uganda, Ministry of Finance, Planning and Economic Development, Uganda",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "UGA",
+        "roles": [
+          "borrower"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Water Management and Development Project"
+        ]
+      }
+    },
+    {
+      "n": 1665,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-ac3617450bde",
+      "a": {
+        "name": "NUR KASHKADARYA SOLAR PV FE LLC",
+        "ref": null,
+        "publisher": "ebrd",
+        "country": "UZB",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 2,
+        "projects": [
+          "Guzar Solar and BESS",
+          "Guzar Solar Guaranteed Facility"
+        ]
+      },
+      "b": {
+        "name": "NUR SHERABAD SOLAR PV FE LLC",
+        "ref": null,
+        "publisher": "ebrd",
+        "country": "UZB",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 2,
+        "projects": [
+          "Sherabad Solar Project",
+          "Sherabad Solar Revolving Facility"
+        ]
+      }
+    },
+    {
+      "n": 1666,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-97001f21cdd5",
+      "a": {
+        "name": "Government of the People's Republic of Bangladesh",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "BGD",
+        "roles": [
+          "borrower"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Emergency 2007 Cyclone Recovery and Restoration Project"
+        ]
+      },
+      "b": {
+        "name": "Local Government Department, Province of Sindh",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "PAK",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Solid Waste Emergency and Efficiency Project"
+        ]
+      }
+    },
+    {
+      "n": 1667,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-5394175b5eca",
+      "a": {
+        "name": "Committee for Roads",
+        "ref": null,
+        "publisher": "adb",
+        "country": "UZB",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 7,
+        "projects": [
+          "Second Central Asia Regional Economic Cooperation Corridor 2 Road Investment Program (Tranche 3)",
+          "Central Asia Regional Economic Cooperation Corridor 2 Karakalpakstan Road (A380 Kungrad to Daut-Ata Section) Project",
+          "Kashkadarya Regional Road Project"
+        ]
+      },
+      "b": {
+        "name": "Tanzania National Roads Agency (TANROADS)",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "TZA",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Tanzania Transport Integration Project"
+        ]
+      }
+    },
+    {
+      "n": 1668,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-072434941a9f",
+      "a": {
+        "name": "Ministry of Power and Energy",
+        "ref": null,
+        "publisher": "adb",
+        "country": "LKA",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 9,
+        "projects": [
+          "Sustainable Power Sector Support",
+          "Clean Energy and Access Improvement Project",
+          "Clean Energy and Network Efficiency Improvement Project"
+        ]
+      },
+      "b": {
+        "name": "Ministry of Water and Power",
+        "ref": null,
+        "publisher": "adb",
+        "country": "KGZ",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 2,
+        "projects": [
+          "Multisector Activities Support Facility 2025‚Äì2030"
+        ]
+      }
+    },
+    {
+      "n": 1669,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-cf7a7d90417e",
+      "a": {
+        "name": "Ministry of Finance",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "NPL",
+        "roles": [
+          "borrower",
+          "implementing"
+        ],
+        "mentions": 9,
+        "projects": [
+          "Kabeli Transmission Project",
+          "NP Modernization of Rani Jamara Kulariya Irrigation Scheme - Phase 1",
+          "Nepal: Community Action for Nutrition Project (Sunaula Hazar Din)"
+        ]
+      },
+      "b": {
+        "name": "Ministry of Finance and Planning",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "LKA",
+        "roles": [
+          "borrower"
+        ],
+        "mentions": 1,
+        "projects": [
+          "LK Dam Safety and Water Resources Planning (DSWRPP)"
+        ]
+      }
+    },
+    {
+      "n": 1670,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-6417984669e8",
+      "a": {
+        "name": "Ministry of Finance",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "ETH",
+        "roles": [
+          "borrower",
+          "implementing"
+        ],
+        "mentions": 3,
+        "projects": [
+          "Road Sector Support Project",
+          "Renewable Energy Guarantees Program",
+          "Second Ethiopia Growth and Competitiveness Programmatic Development Policy Financing"
+        ]
+      },
+      "b": {
+        "name": "Ministry of Finance (MoF)",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "TJK",
+        "roles": [
+          "borrower"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Tajikistan Strengthening Water and Irrigation Management Project"
+        ]
+      }
+    },
+    {
+      "n": 1671,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-3dec112d2a82",
+      "a": {
+        "name": "Community Integrated Development Initiatives",
+        "ref": null,
+        "publisher": "afdb",
+        "country": "UGA",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Uganda - Kawempe Urban Poor Sanitation Improvement Project"
+        ]
+      },
+      "b": {
+        "name": "Ministry of Lands, Housing and Urban Development, Uganda National Roads Authority, Ministry of Education and Sports",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "UGA",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Uganda: Albertine Region Sustainable Development Project"
+        ]
+      }
+    },
+    {
+      "n": 1672,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-6cb3a2dcdcfd",
+      "a": {
+        "name": "Peoples Republic of Bangladesh",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "BGD",
+        "roles": [
+          "borrower"
+        ],
+        "mentions": 2,
+        "projects": [
+          "Power System Reliability and Efficiency Improvement Project",
+          "GAS SECTOR EFFICIENCY IMPROVEMENT AND CARBON ABATEMENT PROJECT"
+        ]
+      },
+      "b": {
+        "name": "Government of the Federal Democratic Republic of Ethiopia, Federal Democratic Republic of Ethiopia",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "ETH",
+        "roles": [
+          "borrower"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Ethiopia Promoting Basic Services Program Phase III Project"
+        ]
+      }
+    },
+    {
+      "n": 1673,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-a1376f0014fe",
+      "a": {
+        "name": "Islamabad Electric Supply Company",
+        "ref": null,
+        "publisher": "adb",
+        "country": "PAK",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 3,
+        "projects": [
+          "Power Distribution Enhancement Investment Program - Project 1",
+          "Power Distribution Enhancement Investment Program - Tranche 2"
+        ]
+      },
+      "b": {
+        "name": "Tanzania Electric Supply Company Ltd.",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "TZA",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "AFR RI-3A Tanzania-Zambia Transmission Interconnector"
+        ]
+      }
+    },
+    {
+      "n": 1674,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-e87264857589",
+      "a": {
+        "name": "Ministry of Transport, Infrastructure, Housing and Urban Development, Kenya National Highways Authority, Kenya Railways Corporation, Kenya Urban Roads Authority",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "KEN",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "KENYA: NATIONAL URBAN TRANSPORT IMPROVEMENT PROJECT"
+        ]
+      },
+      "b": {
+        "name": "Korea Economic Development Cooperation Fund (EDCF)",
+        "ref": "XM-DAC-EDCF",
+        "publisher": "afdb",
+        "country": "ETH",
+        "roles": [
+          "cofinancier"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Ethiopia - Eastern Ethiopia Electricity Grid Reinforcement Project"
+        ]
+      }
+    },
+    {
+      "n": 1675,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-6d3519178515",
+      "a": {
+        "name": "KARAGANDA SU LLP",
+        "ref": null,
+        "publisher": "ebrd",
+        "country": "KAZ",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Karaganda WWTP Modernisation"
+        ]
+      },
+      "b": {
+        "name": "M-KAT GREEN LLP",
+        "ref": null,
+        "publisher": "ebrd",
+        "country": "KAZ",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "M-KAT Green Solar Power Plant"
+        ]
+      }
+    },
+    {
+      "n": 1676,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-fa488086c863",
+      "a": {
+        "name": "Water and Power Development Authority (WAPDA), National Transmission and Despatch Company",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "PAK",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 3,
+        "projects": [
+          "Dasu Hydropower Stage I Project",
+          "Additional Financing For Dasu Hydropower Stage I Project (Transmission Line)",
+          "Second Additional Financing for Dasu Hydropower Stage I Project"
+        ]
+      },
+      "b": {
+        "name": "Bangladesh Rural Electrification Board, Ministry of Power, Energy and Mineral Resources - Power Cell",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "BGD",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Electricity Distribution Modernization Program"
+        ]
+      }
+    },
+    {
+      "n": 1677,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-84f17883fc0a",
+      "a": {
+        "name": "Ministry of Energy",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "KGZ",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 3,
+        "projects": [
+          "Electricity Sector Modernization and Sustainability Project",
+          "Kyrgyz Renewable Energy Development Project",
+          "Technical Assistance for Kambarata 1 Hydropower Plant Project"
+        ]
+      },
+      "b": {
+        "name": "Government of Uganda, Ministry of Finance, Planning and Economic Development, Uganda",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "UGA",
+        "roles": [
+          "borrower"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Water Management and Development Project"
+        ]
+      }
+    },
+    {
+      "n": 1678,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-39b72d79cb6f",
+      "a": {
+        "name": "Ministry of Finance (MoF)",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "TJK",
+        "roles": [
+          "borrower"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Tajikistan Strengthening Water and Irrigation Management Project"
+        ]
+      },
+      "b": {
+        "name": "Ministry of Finance",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "NPL",
+        "roles": [
+          "borrower",
+          "implementing"
+        ],
+        "mentions": 9,
+        "projects": [
+          "Kabeli Transmission Project",
+          "NP Modernization of Rani Jamara Kulariya Irrigation Scheme - Phase 1",
+          "Nepal: Community Action for Nutrition Project (Sunaula Hazar Din)"
+        ]
+      }
+    },
+    {
+      "n": 1679,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-cac891529d16",
+      "a": {
+        "name": "Ministry of Energy and Mineral Development (MEMD), Ministry of Finance, Planning and Economic Development, Uganda Energy Credit Capitalization Company (UECCC)",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "UGA",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Energy for Rural Transformation III"
+        ]
+      },
+      "b": {
+        "name": "Pakhtunkhwa Energy Development Organization, Energy and Power Department, Government of Khyber Pakhtunkhwa",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "PAK",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Khyber Pakhtunkhwa Hydropower and Renewable Energy Development"
+        ]
+      }
+    },
+    {
+      "n": 1680,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-22a7f4373891",
+      "a": {
+        "name": "National Treasury PPP Directorate, Project Facilitation Fund",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "KEN",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Kenya Infrastructure Finance/PPP project"
+        ]
+      },
+      "b": {
+        "name": "National Disaster Risk Management Fund, Ministry of Climate Change",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "PAK",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Pakistan Hydromet and Climate Services Project (PHCSP)"
+        ]
+      }
+    },
+    {
+      "n": 1681,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-1e32fbdca6b9",
+      "a": {
+        "name": "Ministry of Water and Energy",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "ETH",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Tana & Beles Integrated Water Resources Development"
+        ]
+      },
+      "b": {
+        "name": "Ministry of Water & Power",
+        "ref": null,
+        "publisher": "adb",
+        "country": "PAK",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 4,
+        "projects": [
+          "Energy Efficiency Investment Program - Tranche 1",
+          "Second Power Distribution Enhancement Investment Program - Tranche 1"
+        ]
+      }
+    },
+    {
+      "n": 1682,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-1e01ff587324",
+      "a": {
+        "name": "Pakhtunkhwa Energy Development Organization, Energy and Power Department, Government of Khyber Pakhtunkhwa",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "PAK",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Khyber Pakhtunkhwa Hydropower and Renewable Energy Development"
+        ]
+      },
+      "b": {
+        "name": "Department of Public Health Engineering (DPHE), Palli Karma-Sahayak Foundation (PKSF)",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "BGD",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "BD Rural Water, Sanitation and Hygiene for Human Capital Development Project"
+        ]
+      }
+    },
+    {
+      "n": 1683,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-7006896c6e04",
+      "a": {
+        "name": "Ministry of Energy and Water Resources",
+        "ref": null,
+        "publisher": "adb",
+        "country": "TJK",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 3,
+        "projects": [
+          "Regional Power Transmission Project",
+          "Power Sector Development Program"
+        ]
+      },
+      "b": {
+        "name": "Ministry of Water Resources and Irrigation",
+        "ref": null,
+        "publisher": "afdb",
+        "country": "KEN",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "KENYA - National Urban Water Supply and Sanitation Program"
+        ]
+      }
+    },
+    {
+      "n": 1684,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-21261eb15d76",
+      "a": {
+        "name": "Ministry of Finance and Economy Development, Ministry of Finance",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "ETH",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Ethiopia Promoting Basic Services Program Phase III Project"
+        ]
+      },
+      "b": {
+        "name": "Ministry of Water Resources and Irrigation",
+        "ref": null,
+        "publisher": "afdb",
+        "country": "KEN",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "KENYA - National Urban Water Supply and Sanitation Program"
+        ]
+      }
+    },
+    {
+      "n": 1685,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-ab34e4dd6c85",
+      "a": {
+        "name": "Ministry of Finance, Economic Development and Planning",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "UGA",
+        "roles": [
+          "borrower"
+        ],
+        "mentions": 1,
+        "projects": [
+          "UG - Sustainable Environment & Carbon Finance"
+        ]
+      },
+      "b": {
+        "name": "Ministry of Finance and Economic Development",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "ETH",
+        "roles": [
+          "borrower"
+        ],
+        "mentions": 1,
+        "projects": [
+          "ET-Road Sector Dev. Stage III Proj. (APL3) in support of Govt's RSDP"
+        ]
+      }
+    },
+    {
+      "n": 1686,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-ecf2a43d6952",
+      "a": {
+        "name": "WATER AND SEWAGE COMPANY OF THE CITY OF OSKEMEN",
+        "ref": null,
+        "publisher": "ebrd",
+        "country": "KAZ",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Ust-Kamenogorsk Water"
+        ]
+      },
+      "b": {
+        "name": "Rural Water Supply and Sanitation Agency",
+        "ref": "TZ-COA-49",
+        "publisher": "afdb",
+        "country": "TZA",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Tanzania – Feasibility Studies and Detailed Designs for WASH Infrastructure in Drought-Stricken Morogoro District"
+        ]
+      }
+    },
+    {
+      "n": 1687,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-2070bb69e890",
+      "a": {
+        "name": "Ministry or Water Resources, Islamic Republic of Pakistan",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "PAK",
+        "roles": [
+          "borrower"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Additional Financing For Dasu Hydropower Stage I Project (Transmission Line)"
+        ]
+      },
+      "b": {
+        "name": "Province of Sindh through the Karachi Water and Sewerage Corporation (KWSC)",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "PAK",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Karachi Water and Sewerage Services Improvement Project (KWSSIP)"
+        ]
+      }
+    },
+    {
+      "n": 1688,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-9695fb25c364",
+      "a": {
+        "name": "Sustainable Energy Fund for Africa",
+        "ref": "XM-DAC-SEFA",
+        "publisher": "afdb",
+        "country": "ETH",
+        "roles": [
+          "cofinancier"
+        ],
+        "mentions": 3,
+        "projects": [
+          "Ethiopia – AMEA Power Aysha One Wind Project",
+          "Ethiopia - Tulu Moye Geothermal Resource Development Development",
+          "Ethiopia - Ethiopia Distributed Renewable Energy Agriculture Modalities (DREAM) Programme"
+        ]
+      },
+      "b": {
+        "name": "EWURA, Ministry of Energy and Minerals",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "TZA",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Energy Sector Capacity Building Project (ESCBP)"
+        ]
+      }
+    },
+    {
+      "n": 1689,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-ef27f20c2073",
+      "a": {
+        "name": "Ministry of Finance of the Republic of Uzbekistan",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "UZB",
+        "roles": [
+          "borrower",
+          "implementing"
+        ],
+        "mentions": 3,
+        "projects": [
+          "Sustaining Market Reforms in Uzbekistan Development Policy Operation",
+          "Uzbekistan: Supporting a Transparent and Inclusive Market Transition"
+        ]
+      },
+      "b": {
+        "name": "Ministry of Energy and Minerals",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "TZA",
+        "roles": [
+          "borrower"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Sustainable Management of Mineral Resources"
+        ]
+      }
+    },
+    {
+      "n": 1690,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-c0f4e2d79f96",
+      "a": {
+        "name": "Water and Sanitation Corporation",
+        "ref": "RW-COA-18",
+        "publisher": "afdb",
+        "country": "RWA",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 2,
+        "projects": [
+          "Rwanda - Sustainable Water Supply and Sanitation Program – Additional Financing",
+          "Rwanda - National water supply and sanitation master plans"
+        ]
+      },
+      "b": {
+        "name": "Water Resources Planning Organization, Bangladesh Water Development Board (BWDB)",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "BGD",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Water Management Improvement Project"
+        ]
+      }
+    },
+    {
+      "n": 1691,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-0a62ef9afdbb",
+      "a": {
+        "name": "KYRGYZ REPUBLIC SOVEREIGN",
+        "ref": null,
+        "publisher": "ebrd",
+        "country": "KGZ",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 28,
+        "projects": [
+          "Osh Solid Waste Project",
+          "Tokmok Water sub-project",
+          "Osh Water II sub-project"
+        ]
+      },
+      "b": {
+        "name": "Government of the Federal Democratic Republic of Ethiopia, Federal Democratic Republic of Ethiopia",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "ETH",
+        "roles": [
+          "borrower"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Ethiopia Promoting Basic Services Program Phase III Project"
+        ]
+      }
+    },
+    {
+      "n": 1692,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-9ede9135d18e",
+      "a": {
+        "name": "Global Environment - Associated Ida Fund",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "TZA",
+        "roles": [
+          "cofinancier"
+        ],
+        "mentions": 2,
+        "projects": [
+          "TZ-GEF Energy Dvpt and Access Expansion",
+          "TZ-Energy Development & Access Expansion Project"
+        ]
+      },
+      "b": {
+        "name": "Global Environment Facility (Gef)",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "ETH",
+        "roles": [
+          "cofinancier"
+        ],
+        "mentions": 1,
+        "projects": [
+          "ENERGY ACCESS PROJECT"
+        ]
+      }
+    },
+    {
+      "n": 1693,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-74255297a2bc",
+      "a": {
+        "name": "Ministry of Economy and Finance",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "UZB",
+        "roles": [
+          "borrower",
+          "implementing"
+        ],
+        "mentions": 6,
+        "projects": [
+          "Regional Roads Development Project",
+          "Water Services and Institutional Support Project",
+          "Rural Infrastructure Development Project"
+        ]
+      },
+      "b": {
+        "name": "Ministry of Water",
+        "ref": "TZ-COA-49",
+        "publisher": "afdb",
+        "country": "TZA",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 4,
+        "projects": [
+          "Tanzania - Dodoma Resilient and Sustainable Water Development and Sanitation Program – Phase 1",
+          "Tanzania - Rural Water Supply and Sanitation Program",
+          "Tanzania - Rural Water Supply and Sanitation Program (Phase II)"
+        ]
+      }
+    },
+    {
+      "n": 1694,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-cb00e0157749",
+      "a": {
+        "name": "Department of Drinking Water Supply and Wastewater Disposal, Water Resource Service (WRS)",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "KGZ",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Climate Resilient Water Services Project"
+        ]
+      },
+      "b": {
+        "name": "Committee of Water Resources",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "KAZ",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Ust-Kamenogorsk Environmental Remediation Project"
+        ]
+      }
+    },
+    {
+      "n": 1695,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-931c659efb0a",
+      "a": {
+        "name": "Ministry of finance",
+        "ref": "ET-COA-152",
+        "publisher": "afdb",
+        "country": "ETH",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 3,
+        "projects": [
+          "Ethiopia - Support to the One Water, Sanitation and Hygiene National Program (OWNP)",
+          "Ethiopia - Support to the One Water, Sanitation and Hygiene National Program (OWNP) - additional financing",
+          "Ethiopia - Climate Resilient Urban and Rural Wash Project"
+        ]
+      },
+      "b": {
+        "name": "Ministry of Finance and Planning",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "LKA",
+        "roles": [
+          "borrower"
+        ],
+        "mentions": 1,
+        "projects": [
+          "LK Dam Safety and Water Resources Planning (DSWRPP)"
+        ]
+      }
+    },
+    {
+      "n": 1696,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-39287b217e87",
+      "a": {
+        "name": "National Water and Sewerage Corporation",
+        "ref": "UG-COA-019",
+        "publisher": "afdb",
+        "country": "UGA",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 3,
+        "projects": [
+          "Uganda - Implementation of Integrated Project of Water Supply and Sanitation Services for the urban poor in Kagugube Parish, Kampala",
+          "Uganda - The Kampala Sanitation Programme – Phase I",
+          "Uganda - Supplementary Loan to Kampala Sanitation Program (AFKSP)"
+        ]
+      },
+      "b": {
+        "name": "Agency for Land Reclamation and Irrigation (ALRI), Ministry of Energy and Water Resources (MEWR), FVWRMP PMU under the ALRI",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "TJK",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Tajikistan Strengthening Water and Irrigation Management Project"
+        ]
+      }
+    },
+    {
+      "n": 1697,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-dc690ffb47ed",
+      "a": {
+        "name": "Ethiopian Electric Utility",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "ETH",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Ethiopia Electrification Program (ELEAP)"
+        ]
+      },
+      "b": {
+        "name": "Ethiopian Electric Power",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "ETH",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 2,
+        "projects": [
+          "Ethiopia Geothermal Sector Development Project",
+          "Renewable Energy Guarantees Program"
+        ]
+      }
+    },
+    {
+      "n": 1698,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-76283a0a0163",
+      "a": {
+        "name": "Ministry of Planning, Development and Special Initiatives",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "PAK",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Integrated Flood Resilience and Adaptation Project"
+        ]
+      },
+      "b": {
+        "name": "Ministry of Water",
+        "ref": "TZ-COA-49",
+        "publisher": "afdb",
+        "country": "TZA",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 4,
+        "projects": [
+          "Tanzania - Dodoma Resilient and Sustainable Water Development and Sanitation Program – Phase 1",
+          "Tanzania - Rural Water Supply and Sanitation Program",
+          "Tanzania - Rural Water Supply and Sanitation Program (Phase II)"
+        ]
+      }
+    },
+    {
+      "n": 1699,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-150f4af3be59",
+      "a": {
+        "name": "Roads and Railways Division (RRD) - Ministry of Communications",
+        "ref": null,
+        "publisher": "adb",
+        "country": "BGD",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 4,
+        "projects": [
+          "Greater Dhaka Sustainable Urban Transport Project"
+        ]
+      },
+      "b": {
+        "name": "Federal Ministry of Finance and Economic Cooperation (MoFEC)",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "ETH",
+        "roles": [
+          "borrower"
+        ],
+        "mentions": 1,
+        "projects": [
+          "Ethiopia-Road Sector Development Program APL4"
+        ]
+      }
+    },
+    {
+      "n": 1700,
+      "sample_id": "er-gold-v2-addendum-20261216",
+      "pair_id": "p-53d6602a676a",
+      "a": {
+        "name": "Ministry of Energy and Petroleum, Rural Electrification and Renewable Energy Corporation, Kenya Power and Lighting Company (KPLC)",
+        "ref": null,
+        "publisher": "world-bank",
+        "country": "KEN",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 2,
+        "projects": [
+          "KE Electricity Modernization Project",
+          "Kenya: Off-grid Solar Access Project for Underserved Counties"
+        ]
+      },
+      "b": {
+        "name": "Power Grid Bangladesh PLC (Power Grid)",
+        "ref": null,
+        "publisher": "adb",
+        "country": "BGD",
+        "roles": [
+          "implementing"
+        ],
+        "mentions": 4,
+        "projects": [
+          "Bangladesh Power System Enhancement and Efficiency Improvement Project",
+          "Power Transmission Strengthening and Integration of Renewable Energy Project"
+        ]
+      }
+    }
+  ]
+}

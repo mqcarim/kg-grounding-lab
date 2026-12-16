@@ -96,6 +96,8 @@ EVAL = "src/kglab/er_eval.py"
 T_ER = ("tests/test_er.py",)
 CENSUS = "src/kglab/census.py"
 T_CENSUS = ("tests/test_census.py",)
+ADDENDUM = "src/kglab/er/addendum.py"
+T_ADDENDUM = ("tests/test_addendum.py",)
 T_EVAL = ("tests/test_er_eval.py",)
 SITE = "src/kglab/site.py"
 ONT_PAGE = "src/kglab/ontology_page.py"
@@ -996,6 +998,29 @@ MUTANTS = [
         T_CENSUS,
     ),
     Mutant("src/kglab/cli.py", "if census.rated():", "if False:", T_CENSUS),
+    # ---------------------------------------------------------------- the recall addendum (D-019)
+    Mutant(ADDENDUM, "if lo <= jaccard < hi:", "if lo < jaccard <= hi:", T_ADDENDUM),
+    Mutant(ADDENDUM, 'same = fa["country_key"] is not None and ', "same = ", T_ADDENDUM),
+    Mutant(
+        ADDENDUM,
+        "key=lambda k: (-(quotas[k] - out[k]), k)",
+        "key=lambda k: ((quotas[k] - out[k]), k)",
+        T_ADDENDUM,
+    ),
+    Mutant(
+        ADDENDUM,
+        "key=lambda k: (-(quotas[k] - out[k]), k)",
+        "key=lambda k: (-(quotas[k] - out[k]), -ord(k[0]))",
+        T_ADDENDUM,
+    ),
+    Mutant(ADDENDUM, "return {k: min(v, sizes[k]) for", "return {k: v for", T_ADDENDUM),
+    Mutant(ADDENDUM, "if pair_id(a, b) not in development)", ")", T_ADDENDUM),
+    Mutant(ADDENDUM, "        if pair_id(a, b) not in drawn_before:\n", "        if True:\n", T_ADDENDUM),
+    Mutant(ADDENDUM, 'rng = random.Random(f"{SEED}-{name}")', "rng = random.Random(SEED)", T_ADDENDUM),
+    Mutant(ADDENDUM, '        row.pop("repeat")', "        pass", T_ADDENDUM),
+    Mutant(ADDENDUM, 'return sorted(folder.glob("rounds/*/sheet-*.jsonl"))', "return []", T_ADDENDUM),
+    Mutant(ADDENDUM, "    return out + sorted(extra)", "    return out", T_ADDENDUM),
+    Mutant(CLI, "    if addendum.rated(folder):", "    if False:", T_ADDENDUM),
     Mutant(CLI, "overlap.staged_files(paths.REPO) if args.staged else", "", T_OVERLAP),
     Mutant(OVERLAP, 'if stage == "0" and mode != "160000":', 'if mode != "160000":', T_OVERLAP),
     Mutant(OVERLAP, 'if stage == "0" and mode != "160000":', 'if stage == "0":', T_OVERLAP),

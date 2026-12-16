@@ -16,6 +16,13 @@ equal by a test, which also requires a CHANGELOG entry.
 
 Closing Phase 2 after two independent audits (data and method; engineering and longevity), both "not yet".
 
+### Added
+- **The recall addendum's draw (D-019), frozen before any label.** `kglab addendum --draw` draws 3,500 of the
+  67,504 never-scored pairs of resolver version 2's frame that D-013 did not draw (proportional to six
+  sub-strata: same country or not, by three bands of core-name similarity; seed 20261216), takes all 1,113
+  cannot-link pairs, and writes `data/er/gold-v2-addendum/` (design, counts, 47 rater sheets of at most 100
+  pairs). `--check` reproduces it in CI; the first answer file freezes it. Tagged `er-addendum-v1`.
+
 ### Fixed
 - **The fetcher never caches an error page.** Any final HTTP status other than 200 is a `FetchError`
   (a 400, 204 or unfollowed 3xx was returned as data before). Every response is parsed or checked before it is
