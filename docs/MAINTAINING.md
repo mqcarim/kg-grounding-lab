@@ -110,7 +110,14 @@ Two scripts prove the tests guard what they claim to; CI's `mutation` job runs b
 **To add a logic mutant**, append to `MUTANTS`:
 
 ```python
-Mutant(HTTP, "        if not state.robots.can_fetch(self.user_agent, url):", "        if False:", ("tests/fetch",)),
+(
+    Mutant(
+        HTTP,
+        "        if not state.robots.can_fetch(self.user_agent, url):",
+        "        if False:",
+        ("tests/fetch",),
+    ),
+)
 ```
 
 - the path (a constant at the top, such as `HTTP`, or a new one for a new file);

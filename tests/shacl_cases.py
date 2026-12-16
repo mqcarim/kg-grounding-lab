@@ -548,6 +548,40 @@ CASES: list[Case] = [
         "SourceProject-identifier",
     ),
     case(
+        "project-part-of-two-source-projects",
+        seq(
+            *(add(f"sourceproject:adb-{n}", "rdf:type", "kgl:SourceProject") for n in (1, 2)),
+            *(add(f"sourceproject:adb-{n}", "dcterms:identifier", f'"2652{n}-023"') for n in (1, 2)),
+            *(add(P1, "kgl:partOfSourceProject", f"sourceproject:adb-{n}") for n in (1, 2)),
+        ),
+        "Project-partOfSourceProject",
+    ),
+    case(
+        "source-project-with-two-numbers",
+        seq(
+            add("sourceproject:adb-1", "rdf:type", "kgl:SourceProject"),
+            add("sourceproject:adb-1", "dcterms:identifier", '"26522-023"'),
+            add("sourceproject:adb-1", "dcterms:identifier", '"26522-024"'),
+        ),
+        "SourceProject-identifier",
+    ),
+    case(
+        "source-project-with-a-number-not-a-string",
+        seq(
+            add("sourceproject:adb-1", "rdf:type", "kgl:SourceProject"),
+            add("sourceproject:adb-1", "dcterms:identifier", '"26522"^^xsd:integer'),
+        ),
+        "SourceProject-identifier",
+    ),
+    case(
+        "source-project-with-an-empty-number",
+        seq(
+            add("sourceproject:adb-1", "rdf:type", "kgl:SourceProject"),
+            add("sourceproject:adb-1", "dcterms:identifier", '""'),
+        ),
+        "SourceProject-identifier",
+    ),
+    case(
         "source-project-with-a-number",
         seq(
             add("sourceproject:adb-1", "rdf:type", "kgl:SourceProject"),
