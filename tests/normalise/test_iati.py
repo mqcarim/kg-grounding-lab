@@ -727,3 +727,21 @@ def test_providers_that_are_not_kept(body: str) -> None:
 def test_a_person_named_beside_a_provider_reference_is_dropped() -> None:
     a = norm(provided("2", '<provider-org ref="XI-4"><narrative>Ms. Bree Tamsin</narrative></provider-org>'))
     assert a.commitment_providers == (iati.OrgMention("funding", None, "XI-4", None),)
+
+
+def test_other_identifiers_keep_ref_type_and_owner_reference_but_never_the_owner_name() -> None:
+    el = activity(
+        '<other-identifier ref=" 46004 " type="B1"/>'
+        '<other-identifier ref="FP012" type="A1"><owner-org ref="XM-DAC-47045">'
+        "<narrative>Green Climate Fund</narrative></owner-org></other-identifier>"
+        '<other-identifier ref="46004" type="B1"/>'  # a repeat is kept once
+        '<other-identifier ref=" " type="B1"/>'  # a blank reference is not an identifier
+        '<other-identifier ref="X"/>'
+    )
+    got = iati.normalise_activity(el, "gcf").other_identifiers
+    assert got == (
+        iati.OtherIdentifier("46004", "B1", None),
+        iati.OtherIdentifier("FP012", "A1", "XM-DAC-47045"),
+        iati.OtherIdentifier("X", None, None),
+    )
+    assert "Green Climate Fund" not in repr(got)

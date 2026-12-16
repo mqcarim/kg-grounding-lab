@@ -94,6 +94,8 @@ jobs:
           uv run kglab er --evaluate
           uv run kglab enrich --evaluate
           git diff --exit-code -- data/er data/enrich
+      - name: the census draw reproduces its committed candidates, audit sample and rater batches (D-018)
+        run: uv run kglab census --check
       - name: the store answers a query
         run: |
           uv run kglab query "SELECT (COUNT(*) AS ?projects) WHERE { ?p a <https://mqcarim.github.io/kg-grounding-lab/ont#Project> }"

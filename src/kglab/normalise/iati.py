@@ -18,6 +18,9 @@ Every format rule here was measured on the cached files of the four IATI publish
   every commitment transaction. The distinct providers of commitments are kept
   (:attr:`IatiActivity.commitment_providers`), so the funder can be taken from them where an activity names
   no funding organisation (decision D-009);
+* ``other-identifier`` is kept with its type and owner reference (not the owner's name). In the cached files
+  it holds only publisher codes (B1, the publisher's previous identifier, at ADB and the AfDB; A1, GCF's
+  internal number), never another source's project number (D-018);
 * AfDB multinational activities name only a region (``298``, Africa), never a country, so they cannot be
   placed in a study country and fall out of scope (:func:`scope_exclusion`).
 
@@ -201,6 +204,18 @@ class Transaction:
 
 
 @dataclass(frozen=True)
+class OtherIdentifier:
+    """Another identifier the publisher gives the activity (IATI OtherIdentifierType: A1 the reporting
+    organisation's internal number, A2 a CRS number, A3 another activity identifier, B1 a previous reporting
+    organisation identifier, B9 another organisation identifier). Kept as published; the owner is by reference
+    only, never by name."""
+
+    ref: str
+    type: str | None
+    owner_ref: str | None
+
+
+@dataclass(frozen=True)
 class DocumentLink:
     url: str
     format: str | None
@@ -233,6 +248,7 @@ class IatiActivity:
     commitment_providers: tuple[OrgMention, ...]  # provider-org of commitments, as published (role "funding")
     documents: tuple[DocumentLink, ...]
     last_updated: str | None
+    other_identifiers: tuple[OtherIdentifier, ...] = ()  # D-016: read for the cross-source census (D-018)
 
     @property
     def start(self) -> date | None:
@@ -366,6 +382,19 @@ class _Reader:
                 raise self.fail("recipient-country", f"{code} listed twice with different percentages")
             out[code] = share
         return tuple(out.values())
+
+    def other_identifiers(self) -> tuple[OtherIdentifier, ...]:
+        out: list[OtherIdentifier] = []
+        for o in self.el.findall("other-identifier"):
+            ref = (o.get("ref") or "").strip()
+            if not ref:
+                continue
+            owner = o.find("owner-org")
+            owner_ref = ((owner.get("ref") or "").strip() or None) if owner is not None else None
+            item = OtherIdentifier(ref, (o.get("type") or "").strip() or None, owner_ref)
+            if item not in out:
+                out.append(item)
+        return tuple(out)
 
     def regions(self) -> tuple[str, ...]:
         codes = (
@@ -511,6 +540,7 @@ def normalise_activity(element: ET.Element, source: str) -> IatiActivity:
         commitment_providers=r.commitment_providers(),
         documents=r.documents(),
         last_updated=clean_text(element.get("last-updated-datetime")),
+        other_identifiers=r.other_identifiers(),
     )
 
 

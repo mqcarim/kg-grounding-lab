@@ -905,7 +905,8 @@ counts as the AfDB).
 frozen in `data/census/candidates.jsonl`).
 1. *Exact references.* An identifier of one record found in the other: a World Bank project number
    (`P` and six digits) in an IATI activity's identifier, `other-identifier`, title, description or document
-   link, or an IATI identifier in a World Bank record. Measured before this entry: IATI `other-identifier`
+   link, or an IATI identifier in a World Bank record (identifiers of at least seven characters: GCF's
+   five-digit internal numbers would match by chance). Measured before this entry: IATI `other-identifier`
    holds only publisher codes (2,844 of type B1, the publisher's previous identifier, and 350 of type A1, GCF's
    internal number), and no IATI title or description holds a World Bank project number. The tier runs anyway,
    so the code says what was looked for.
@@ -916,13 +917,19 @@ frozen in `data/census/candidates.jsonl`).
    financing lines name another publisher.
 3. *Blocked similarity.* The two records share at least one study country, their dates are at most three
    years apart, and their titles share at least one content word: lower-cased letters only, words of three or
-   more letters, less a fixed stop list (articles and prepositions, and the words *project, programme,
+   more letters, less a fixed stop list (common function words, and the words *project, programme,
    program, phase, additional, financing, sector, development, support, loan, grant, tranche, facility,
-   investment* and roman numerals I to V). The date of a World Bank project is its approval date; of an IATI
+   investment*, their plurals where used, and roman numerals II to IV; the full list is in `design.json`). The date of a World Bank project is its approval date; of an IATI
    activity, its earliest commitment transaction, else its actual start, else its planned start; of an ADB
    source project, the earliest over its activities. A draft of this rule (with start dates only for IATI)
    gave 10,012 pairs in the country and date block and 2,157 with a shared title word; the frozen code's
    counts are recorded in `data/census/design.json`.
+
+   *Clarified 2026-12-16, before the freeze and before any pair was rated:* the stop list and the identifier
+   length are stated as the frozen code has them. The frozen draw holds 1,235 units, 9,692 pairs in the block
+   and 2,494 candidates: 0 found by exact reference, 448 by co-financing evidence and 2,100 by title (a pair
+   can be found by two tiers), plus the 300 audit pairs. They are rated in 19 batches of at most 150, with the
+   prompt in `data/census/PROMPT.md`.
 
 **What the title filter misses is measured.** 300 pairs are drawn at random (seed 20261216) from the pairs that
 meet the country and date block but share no title word and no evidence of tiers 1 and 2. They are rated with

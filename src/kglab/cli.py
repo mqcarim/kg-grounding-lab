@@ -21,6 +21,7 @@ import rdflib
 from kglab import (
     __version__,
     build,
+    census,
     documents,
     enrich,
     er,
@@ -533,6 +534,58 @@ def _enrich(args: argparse.Namespace) -> int:
     return _enrich_frame(folder)
 
 
+def _census(args: argparse.Namespace) -> int:
+    if args.key:
+        return _census_key()
+    try:
+        tabs = tables.read_tables()
+    except FileNotFoundError as exc:
+        raise InputError(f"{exc}; run `kglab normalise` first") from exc
+    result = census.draw(tabs, organisations.load_registry(), load_scope())
+    files = census.rendered(result, census.describe(tabs))
+    if args.check:
+        changed = census.differences(files)
+        for name in changed:
+            print(f"differs: data/census/{name}", file=sys.stderr)
+        print("FAIL: the census draw differs from what is committed" if changed else "census draw: unchanged")
+        return 1 if changed else 0
+    if census.rated():
+        print("error: the census is rated; its draw is frozen (D-018)", file=sys.stderr)
+        return 1
+    census.write_all(files)
+    counts = result.counts
+    print(f"{sum(counts['units'].values())} units, {counts['block_pairs']} pairs in the block")
+    print(f"{counts['candidates']} candidates {counts['by_tier']}; {counts['audit_drawn']} audit pairs")
+    print(f"{len(files) - 3} batches in data/census/batches")
+    return 0
+
+
+def _census_key() -> int:
+    folder = census.CENSUS_DIR
+    candidates, audit = (_jsonl(folder / name) for name in ("candidates.jsonl", "audit.jsonl"))
+    shown = [str(r["pair"]) for r in (*candidates, *audit)]
+    try:
+        rounds = tuple(census.read_round(folder / "rounds" / r, shown) for r in census.ROUNDS)
+    except census.RatingError as exc:
+        print(f"FAIL: {exc}", file=sys.stderr)
+        return 1
+    decisions = census.key((rounds[0], rounds[1]))
+    with (folder / "labels.jsonl").open("w", encoding="utf-8", newline="\n") as fh:
+        for row in decisions:
+            fh.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
+    summary = census.summarise(candidates, audit, decisions)
+    text = json.dumps(summary, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+    (folder / "summary.json").write_text(text, encoding="utf-8", newline="\n")
+    print(f"candidates: {summary['candidates']}; audit: {summary['audit']}; kappa {summary['kappa']}")
+    return 0
+
+
+def _jsonl(path: Path) -> list[dict[str, Any]]:
+    if not path.is_file():
+        raise InputError(f"{path} is missing; run `kglab census --draw` first")
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
 def _er(args: argparse.Namespace) -> int:
     if args.evaluate:
         return _er_evaluate()
@@ -678,6 +731,16 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915 - one block per 
         "--evaluate", action="store_true", help="score the clusters against the gold labels (no retraining)"
     )
     e.set_defaults(func=_er)
+    c = sub.add_parser("census", help="the cross-source project census (D-002, D-018)")
+    how3 = c.add_mutually_exclusive_group(required=True)
+    how3.add_argument(
+        "--draw", action="store_true", help="draw the candidates, the audit sample and the rater batches"
+    )
+    how3.add_argument("--check", action="store_true", help="fail if a fresh draw differs from data/census")
+    how3.add_argument(
+        "--key", action="store_true", help="build the AI key from the two rounds' answers (D-018)"
+    )
+    c.set_defaults(func=_census)
     n2 = sub.add_parser("enrich", help="link World Bank sectors and themes to DAC purpose codes (D-014)")
     how2 = n2.add_mutually_exclusive_group()
     how2.add_argument(

@@ -30,7 +30,7 @@ from kglab.normalise import iati, worldbank
 from kglab.normalise.errors import NormaliseError
 
 TABLES_DIR = paths.REPO / "data" / "normalised"
-TABLES_VERSION = 3  # bump when a row's shape changes
+TABLES_VERSION = 4  # bump when a row's shape changes (4: IATI other-identifier)
 
 # ------------------------------------------------------------------------------------------------ codec
 

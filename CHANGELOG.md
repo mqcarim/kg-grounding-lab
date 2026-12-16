@@ -53,14 +53,23 @@ Closing Phase 2 after two independent audits (data and method; engineering and l
   byte-identical and all 53 of its mutants are still killed.
 
 ### Added
+- **The cross-source project census, drawn and frozen (D-018).** `kglab census --draw` pairs the 1,235 units
+  (World Bank projects, ADB projects, AfDB, EBRD and GCF activities) of different publishers by exact
+  reference, co-financing evidence or a shared title word inside a country and three-year block: 2,494
+  candidates, and 300 audit pairs drawn from the block to measure what the title filter misses. What raters
+  see is open-tier text only, shuffled and side-swapped by the seed, in 19 batches, with the rating guide
+  (`docs/PROJECT_MATCH_GUIDE.md`) and the prompt (`data/census/PROMPT.md`). `--check` (in CI) proves the draw
+  reproduces; `--key` builds the AI key from two blind rounds. The draw is refused once any answer exists.
+- The IATI tables keep each activity's `other-identifier` (reference, type, owner reference; tables version 4).
+- Decisions D-018 (census), D-019 (recall addendum) and D-020 (owner packs), pushed before any label.
 - CI: the graph job re-runs entity resolution and both evaluations on Linux and Windows and fails if
   `data/er` or `data/enrich` differ from what is committed.
 - `docs/PROPERTIES.md`: each stated property of the lab tied to the tests that check it. `verify/` (a ledger
   of a tool outside the repository, not reproducible from it) is removed (D-016).
 - Decisions D-016 (closing Phase 2: audits, council, approved resolution) and D-017 (graph conventions for
   0.5.0), with the audit and council papers in `docs/reviews/2026-12-16-phase2-close/`.
-- 30 new logic mutants for the fetch guards, the CLI, the registry's windows and groups, the builder's ADB
-  projects and the resolver's guards (all killed).
+- 48 new logic mutants for the fetch guards, the CLI, the registry's windows and groups, the builder's ADB
+  projects, the resolver's guards and the census (all killed).
 
 ## [0.4.0] - 2026-12-16
 

@@ -35,6 +35,7 @@ COPY = (
     "data/normalised",
     "data/er",
     "data/enrich",
+    "data/census",
     "data/documents",
     "data/manifests",
     "docs/ENRICHMENT_GUIDE.md",
@@ -93,6 +94,8 @@ ER_CLUSTER = "src/kglab/er/cluster.py"
 ER_SAMPLE = "src/kglab/er/sample.py"
 EVAL = "src/kglab/er_eval.py"
 T_ER = ("tests/test_er.py",)
+CENSUS = "src/kglab/census.py"
+T_CENSUS = ("tests/test_census.py",)
 T_EVAL = ("tests/test_er_eval.py",)
 SITE = "src/kglab/site.py"
 ONT_PAGE = "src/kglab/ontology_page.py"
@@ -922,6 +925,48 @@ MUTANTS = [
     ),
     Mutant(OVERLAP, "        if path.stat().st_size > MAX_BYTES:", "        if False:", T_OVERLAP),
     Mutant(CLI, "    return 1 if found else 0", "    return 0", T_OVERLAP),
+    # ---------------------------------------------------------------- the cross-source census (D-018)
+    Mutant(CENSUS, "        if a.publisher == b.publisher:\n            continue", "        pass", T_CENSUS),
+    Mutant(
+        CENSUS,
+        "abs((a.day - b.day).days) <= WINDOW_DAYS",
+        "abs((a.day - b.day).days) < WINDOW_DAYS",
+        T_CENSUS,
+    ),
+    Mutant(CENSUS, "    if not a.countries & b.countries:\n        return False", "", T_CENSUS),
+    Mutant(CENSUS, "if block and a.words & b.words:", "if a.words & b.words:", T_CENSUS),
+    Mutant(
+        CENSUS,
+        "if block and (b.publisher in a.named_publishers",
+        "if (b.publisher in a.named_publishers",
+        T_CENSUS,
+    ),
+    Mutant(CENSUS, "or a.publisher in b.named_publishers):", "):", T_CENSUS),
+    Mutant(CENSUS, "if _cites(a, b) or _cites(b, a):", "if _cites(a, b):", T_CENSUS),
+    Mutant(CENSUS, '_PNUMBER = re.compile(r"\\bP\\d{6}\\b")', '_PNUMBER = re.compile(r"P\\d{6}")', T_CENSUS),
+    Mutant(
+        CENSUS, "if len(w) >= 3 and w not in STOP_WORDS", "if len(w) >= 2 and w not in STOP_WORDS", T_CENSUS
+    ),
+    Mutant(
+        CENSUS,
+        "        elif block:\n            pool.append",
+        "        else:\n            pool.append",
+        T_CENSUS,
+    ),
+    Mutant(CENSUS, "if rng.random() < 0.5:", "if False:", T_CENSUS),
+    Mutant(CENSUS, "if len(text) <= DESCRIPTION_CHARS", "if True", T_CENSUS),
+    Mutant(CENSUS, 'if first == second == "same":', 'if first == "same":', T_CENSUS),
+    Mutant(CENSUS, 'if first == second == "different":', 'if second == "different":', T_CENSUS),
+    Mutant(CENSUS, "if item in got:", "if False:", T_CENSUS),
+    Mutant(CENSUS, "not 1 <= conf <= 5", "not 1 <= conf <= 6", T_CENSUS),
+    Mutant(CENSUS, 'if not str(row.get("reason") or "").strip():', "if False:", T_CENSUS),
+    Mutant(
+        CENSUS,
+        'key=lambda r: (-r["shared_words"], order[r["pair"]])',
+        'key=lambda r: (r["shared_words"], order[r["pair"]])',
+        T_CENSUS,
+    ),
+    Mutant("src/kglab/cli.py", "if census.rated():", "if False:", T_CENSUS),
 ]
 
 
