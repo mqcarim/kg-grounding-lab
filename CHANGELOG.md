@@ -27,6 +27,11 @@ equal by a test, which also requires a CHANGELOG entry.
   dataset holds neither. `materialise` can infer into a named graph other than `graph:inferred`. 14 more
   logic mutants (538 in all), all killed.
 
+### Fixed
+- The deposit workflow named the deposit by a glob that matched both the tarball and its unpacked folder once
+  unpacked, so its first run on 0.5.1 stopped after checking the tarball's SHA-256 (which passed). It now uses
+  the exact names `kglab-sources-X.Y.Z.tar.gz` and `kglab-sources-X.Y.Z/`.
+
 ## [0.5.1] - 2026-12-16
 
 The open deposit of the source data, the rated census and recall addendum, and the council's rules for the

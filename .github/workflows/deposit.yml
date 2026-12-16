@@ -65,16 +65,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.tag.outputs.tag }}
         run: |
+          name="kglab-sources-${TAG#v}"  # the asset, its checksum file and its one top folder share the name
           mkdir -p "$RUNNER_TEMP/deposit"
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/deposit" \
-            --pattern 'kglab-sources-*.tar.gz' --pattern 'kglab-sources-*.tar.gz.sha256'
+            --pattern "$name.tar.gz" --pattern "$name.tar.gz.sha256"
           cd "$RUNNER_TEMP/deposit"
-          sha256sum -c kglab-sources-*.tar.gz.sha256
-          tar -xzf kglab-sources-*.tar.gz
-          (cd kglab-sources-* && sha256sum -c SHA256SUMS --quiet)
+          sha256sum -c "$name.tar.gz.sha256"
+          tar -xzf "$name.tar.gz"
+          (cd "$name" && sha256sum -c SHA256SUMS --quiet)
+          echo "DEPOSIT=$RUNNER_TEMP/deposit/$name" >> "$GITHUB_ENV"
       - name: restore the raw cache from the deposit, normalise, and compare with the committed tables
         run: |
-          uv run kglab fetch --from-archive "$(ls -d "$RUNNER_TEMP"/deposit/kglab-sources-*/)" 2>&1 \
+          uv run kglab fetch --from-archive "$DEPOSIT" 2>&1 \
             | tee "$RUNNER_TEMP/check.log"
           uv run kglab normalise 2>&1 | tee -a "$RUNNER_TEMP/check.log"
           git diff --exit-code --stat data/normalised 2>&1 | tee -a "$RUNNER_TEMP/check.log"
