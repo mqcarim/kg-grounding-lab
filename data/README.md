@@ -38,6 +38,23 @@ the World Bank project documents is never committed or redistributed (DATA_SOURC
 Every normalised row names its `source_file` (a cache key). `manifests/raw.jsonl` gives that file's URL and
 licence, so the licence of any row can be looked up, not guessed.
 
+## Known data issues
+
+Found by the labellers of the recall addendum (D-019) and checked against the code; recorded, not patched, so
+the frozen resolver and its gold sets stay as evaluated.
+
+- **A name's country is the country of the projects that name it** (`kglab.er.records`). A publisher that
+  splits a regional operation into one record per country can name another country's agency in it, so a few
+  organisations carry a neighbour's country: in the addendum, Tajikistan's customs service under Kyrgyzstan
+  (a CAREC road corridor) and a Sikkim (India) tourism department under Bangladesh and Nepal (a South Asia
+  tourism project); a "Ministry of Water and Power" under Kyrgyzstan is probably Pakistan's. The resolver never merges names of two different countries, so such a
+  name stays apart from its namesake: one of the 7 matches the addendum found missed (Tajikistan's customs
+  service) is this.
+- **An IATI organisation reference can be shared by distinct bodies.** `UG-COA-008` is on both Uganda's
+  electricity transmission company and a Ugandan finance ministry, and `TZ-COA-49` on five Tanzanian water
+  bodies; they look like budget-vote codes. The resolver uses a shared reference to compare two names
+  (blocking) and as one model feature, never as a rule on its own; it merged none of these.
+
 ## Attribution the sources require
 
 Copy these with any reuse of the source data above (DATA_SOURCES.md section 5; the World Bank's terms set its
