@@ -1,0 +1,40 @@
+# Used by .github/workflows/scheduled.yml when a check fails: opens an issue with the check's output, or, if an
+# open issue with the same title exists, adds the new output to it as a comment. Needs `issues: write`.
+name: report a failed scheduled check
+description: Open or update a GitHub issue with the output of a failed check.
+inputs:
+  title:
+    description: The issue title; one fixed title per check, so a repeated failure updates the same issue.
+    required: true
+  log:
+    description: The file holding the check's output (its last 60,000 characters are quoted).
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: open or update the issue
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        TITLE: ${{ inputs.title }}
+        LOG: ${{ inputs.log }}
+        RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      run: |
+        body="$RUNNER_TEMP/issue-body.md"
+        {
+          echo "The scheduled check failed on $(date -u +%Y-%m-%d). Run: $RUN_URL"
+          echo
+          echo '````text'
+          if [ -s "$LOG" ]; then tail -c 60000 "$LOG"; else echo "(the check wrote no output; see the run)"; fi
+          echo
+          echo '````'
+          echo
+          echo 'What to do: docs/MAINTAINING.md, "Scheduled checks".'
+        } > "$body"
+        number="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 100 --json number,title \
+          --jq 'map(select(.title == env.TITLE)) | .[0].number // empty')"
+        if [ -n "$number" ]; then
+          gh issue comment "$number" --repo "$GITHUB_REPOSITORY" --body-file "$body"
+        else
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body-file "$body"
+        fi
