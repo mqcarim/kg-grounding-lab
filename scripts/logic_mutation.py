@@ -117,6 +117,8 @@ DOCS = "src/kglab/documents.py"
 T_DOCS = ("tests/test_documents.py", "tests/test_pipeline.py")
 OVERLAP = "src/kglab/overlap.py"
 T_OVERLAP = ("tests/test_overlap.py",)
+DOCTOR = "src/kglab/doctor.py"
+T_DOCTOR = ("tests/test_doctor.py",)
 
 MUTANTS = [
     # ---------------------------------------------------------------- the explorer: kglab site
@@ -929,6 +931,34 @@ MUTANTS = [
     Mutant(
         OVERLAP, "        at = header_end + 1 + size + 1", "        at = header_end + 1 + size", T_OVERLAP
     ),
+    # ---------------------------------------------------------------- kglab doctor: the leak-check guard
+    Mutant(
+        DOCTOR, "folder.is_dir() and any(p.is_file() for p in folder.iterdir())", "folder.is_dir()", T_DOCTOR
+    ),
+    Mutant(DOCTOR, "    if not corpus_present(corpus):", "    if False:", T_DOCTOR),
+    Mutant(DOCTOR, "    return root / out", '    return root / ".git" / "hooks"', T_DOCTOR),
+    Mutant(DOCTOR, "    if not path.is_file():", "    if False:", T_DOCTOR),
+    Mutant(DOCTOR, "if PRE_COMMIT_MARK not in text or args is None:", "if args is None:", T_DOCTOR),
+    Mutant(
+        DOCTOR,
+        '{f"--config={CONFIG}", f"--hook-type={hook_type}"} <=',
+        '{f"--hook-type={hook_type}"} <=',
+        T_DOCTOR,
+    ),
+    Mutant(
+        DOCTOR, '{f"--config={CONFIG}", f"--hook-type={hook_type}"} <=', '{f"--config={CONFIG}"} <=', T_DOCTOR
+    ),
+    Mutant(DOCTOR, "if not (interpreter and Path(interpreter).is_file()) and which", "if which", T_DOCTOR),
+    Mutant(DOCTOR, 'and which("pre-commit") is None:', "and False:", T_DOCTOR),
+    Mutant(DOCTOR, '    if which("gitleaks") is None:', "    if False:", T_DOCTOR),
+    Mutant(DOCTOR, '    if which("uv") is None:', "    if False:", T_DOCTOR),
+    Mutant(DOCTOR, "    if code != 0:", "    if False:", T_DOCTOR),
+    Mutant(DOCTOR, '["uv", "lock", "--check", "--offline"]', '["uv", "lock", "--check"]', T_DOCTOR),
+    Mutant(DOCTOR, "(gitleaks_problem(which), lock_problem(root, which, run))", "()", T_DOCTOR),
+    Mutant(
+        DOCTOR, "    return [p for t in HOOK_TYPES if", "    return [p for t in HOOK_TYPES[:1] if", T_DOCTOR
+    ),
+    Mutant(CLI, "    if found:\n        return 1\n", "", T_DOCTOR),
 ]
 
 

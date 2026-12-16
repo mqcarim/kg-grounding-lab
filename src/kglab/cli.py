@@ -21,6 +21,7 @@ import rdflib
 from kglab import (
     __version__,
     build,
+    doctor,
     documents,
     enrich,
     er,
@@ -263,6 +264,18 @@ def _overlap(args: argparse.Namespace) -> int:
         f"({len(tracked.binary)} binary files skipped); {len(found)} file-document overlap(s)"
     )
     return 1 if found else 0
+
+
+def _doctor(args: argparse.Namespace) -> int:
+    """The local setup: the leak-check hooks where the documents are, gitleaks, the lock file."""
+    found = doctor.problems(paths.REPO, args.corpus)
+    for problem in found:
+        print(f"FAIL {problem}")
+    if found:
+        return 1
+    held = "held" if doctor.corpus_present(args.corpus) else "not held here"
+    print(f"ok: hooks, gitleaks and uv.lock (local documents {held})")
+    return 0
 
 
 def _normalise(args: argparse.Namespace) -> int:
@@ -649,6 +662,9 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915 - one block per 
         help="read the staged blobs (what the next commit holds), not the working tree: the pre-commit hook",
     )
     o.set_defaults(func=_overlap)
+    dr = sub.add_parser("doctor", help="check the local setup: leak-check hooks, gitleaks, uv.lock")
+    dr.add_argument("--corpus", type=Path, default=RAW_DIR / "worldbank" / "documents" / "text")
+    dr.set_defaults(func=_doctor)
     a = sub.add_parser("all", help="tables -> graph -> SHACL -> store -> inferences, in one run")
     a.add_argument(
         "--offline", action="store_true", help="accepted for clarity: `all` never uses the network"

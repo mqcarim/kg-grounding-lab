@@ -32,6 +32,8 @@ organised. The why of each design choice is in [DECISIONS.md](DECISIONS.md); the
    the working tree before a push).
 5. **gitleaks v8.30.1** on `PATH` ([github.com/gitleaks/gitleaks](https://github.com/gitleaks/gitleaks)); the
    gitleaks hook calls it directly. CI checks the same version by SHA-256.
+6. **Check the setup:** run `uv run kglab doctor` after setup; it fails where the documents are and the hooks
+   are not.
 
 **Why the hooks matter.** `kglab overlap` is the leak check of DATA_SOURCES.md section 2a: it fails if any file
 git tracks or would track shares 12 words in a row with a cached World Bank project document. It needs the
