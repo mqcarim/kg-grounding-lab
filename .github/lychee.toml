@@ -1,0 +1,25 @@
+# lychee configuration for the monthly link check (.github/workflows/scheduled.yml), over README.md,
+# DATA_SOURCES.md and docs/*.md. Run locally with: lychee --config .github/lychee.toml README.md DATA_SOURCES.md docs/*.md
+#
+# Polite, as the fetcher is (DATA_SOURCES.md section 3): few requests at once, one request a second per host,
+# lychee's own User-Agent (never a browser's). A site that refuses automated checks (401, 403) fails the check;
+# it is never worked around. If a site refuses every automated client, add it to `exclude` below with a comment
+# saying so and the date, and check that link by hand.
+
+max_concurrency = 4
+host_concurrency = 1
+host_request_interval = "1s"
+timeout = 30
+max_retries = 3
+retry_wait_time = 10
+no_progress = true
+
+# 429 (too many requests) is a rate limit, not a broken link.
+accept = ["200..=204", "429"]
+
+# Never check the lab's own local servers (kglab serve, kglab preview) or any private address.
+exclude_all_private = true
+exclude = [
+  '^https?://localhost([:/]|$)',
+  '^https?://127\.0\.0\.1([:/]|$)',
+]
