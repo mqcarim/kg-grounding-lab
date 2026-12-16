@@ -8,6 +8,7 @@ from typing import Any
 import pytest
 
 from kglab.feasibility import templates as tp
+from kglab.namespaces import ER_GRAPH
 
 GOLD = "SELECT ?project (COUNT(?a) AS ?answer) WHERE { ?a kgl:partOf ?project } GROUP BY ?project"
 CANDIDATES = "SELECT ?project WHERE { ?a kgl:partOf ?project }"
@@ -118,6 +119,8 @@ def test_qualifier_joins_part_side_and_absence(tmp_path: Path) -> None:
         ),
         ({"gold": 'SELECT ?project WHERE { ?project kgl:partOf "P1" }'}, "literal"),
         ({"gold": "SELECT WHERE {"}, "does not parse"),
+        ({"gold": "SELECT ?project WHERE { GRAPH ?g { ?project kgl:partOf ?x } }"}, "GRAPH"),
+        ({"gold": f"SELECT ?project WHERE {{ ?project kgl:partOf <{ER_GRAPH}> }}"}, "may not name"),
         ({"id": "other-name"}, "is not the file name"),
     ],
 )

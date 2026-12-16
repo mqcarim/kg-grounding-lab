@@ -146,6 +146,8 @@ T_FZI = ("tests/test_feasibility_standins.py",)
 FZL = "src/kglab/feasibility/links.py"
 FZA = "src/kglab/feasibility/tags.py"
 T_FZL = ("tests/test_feasibility_links.py",)
+FZY = "src/kglab/feasibility/layered.py"
+T_FZY = ("tests/test_feasibility_layered.py",)
 T_GOLD = ("tests/test_gold_dataset.py",)
 DOCTOR = "src/kglab/doctor.py"
 T_DOCTOR = ("tests/test_doctor.py",)
@@ -1411,6 +1413,20 @@ MUTANTS = [
     Mutant(
         BUILD, "                role=role.removeprefix(role_prefix),", "                role=role,", T_BUILD
     ),
+    # ------------------------------------------------------------- one store for every scenario (guard)
+    Mutant(FZY, "    if lost := from_gold - from_all:", "    if lost := set():", T_FZY),
+    Mutant(FZY, "        if len(owners) != 1:", "        if not owners:", T_FZY),
+    Mutant(FZY, "for i in sorted(owned))", "for i in sorted(owned) if False)", T_FZY),
+    Mutant(FZY, "((item_graph(i), inferred_graph(i)) for i", "((item_graph(i),) for i", T_FZY),
+    Mutant(FZY, 'return Item("er", item.id) if item.layer == "anchor" else item', "return item", T_FZY),
+    Mutant(FZY, '        if gold_dataset.uses(sparql, "GRAPH"):', "        if False:", T_FZY),
+    Mutant(FZY, "            if t.predicate == _CORRESPONDS", "            if False", T_FZY),
+    Mutant(FZY, "        gold_dataset.refuse(sparql)\n", "", T_FZY),
+    Mutant(
+        GOLD, '    bare = _TERM.sub(" ", _IRI.sub(" ", _STRING.sub(" ", sparql)))', "    bare = sparql", T_FZY
+    ),
+    Mutant(FZT, '    if gold_dataset.uses(t.gold, "GRAPH"):', "    if False:", T_FZT),
+    Mutant(FZT, "        gold_dataset.refuse(t.gold)\n", "        pass\n", T_FZT),
     # ------------------------------------------------------------------------- (e)'s frame kinds (D-025)
     Mutant(
         FZK,

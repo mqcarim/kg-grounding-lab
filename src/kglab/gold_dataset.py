@@ -215,15 +215,26 @@ def _named_iris(sparql: str) -> set[str]:
     return named
 
 
-def query(store: ox.Store, sparql: str) -> Any:
-    """Run a read-only gold query. Refuses one that names an excluded graph, a remote service, a base IRI
-    (a relative IRI could resolve to an excluded graph) or an update keyword."""
+def uses(sparql: str, keyword: str) -> bool:
+    """True if the query uses a keyword outside its strings, IRIs, prefixed names and variables."""
+    bare = _TERM.sub(" ", _IRI.sub(" ", _STRING.sub(" ", sparql)))
+    return re.search(rf"(?i)\b{re.escape(keyword)}\b", bare) is not None
+
+
+def refuse(sparql: str) -> None:
+    """Refuse a gold query that names an excluded graph, a remote service, a base IRI (a relative IRI could
+    resolve to an excluded graph) or an update keyword."""
     if m := _FORBIDDEN.search(_TERM.sub(" ", _IRI.sub(" ", _STRING.sub(" ", sparql)))):
         msg = f"a gold query may not use {m.group(1).upper()}"
         raise GoldDatasetError(msg)
     if reached := sorted(i for i in _named_iris(sparql) if i in EXCLUDED):
         msg = f"a gold query may not name {reached}"
         raise GoldDatasetError(msg)
+
+
+def query(store: ox.Store, sparql: str) -> Any:
+    """Run a read-only gold query over every graph of the store, after :func:`refuse`."""
+    refuse(sparql)
     return store.query(sparql, use_default_graph_as_union=True)
 
 

@@ -105,6 +105,16 @@ equal by a test, which also requires a CHANGELOG entry.
   predicates read (inside paths, `EXISTS` and subqueries too). One reading is the tool's, awaiting
   confirmation: a single answer read through `resolvedTo` that lands on an unmerged organisation needs that
   organisation's pack B anchor. 23 more logic mutants (640), all killed.
+- **One store for every scenario (`kglab.feasibility.layered`).** The per-instance guard reruns a gold query on
+  the gold dataset with only the instance's required items stood in. Instead of materialising a store per item
+  set (about 2 s each), one store holds the gold dataset, each item's quads in a graph of its own and what the
+  rules infer from each item in another, and a query names the graphs it may read. The build fails unless
+  every inferred triple has exactly one owning item, no rule stops holding when an item is added, and the union
+  equals the materialised store of every item; a test holds it equal to `store_for` for every subset of a
+  fixture, and on the real data it was equal for subsets of 0, 1, 5, 40 and 300 items. It builds in about 5 s
+  and answers a bound query in under 0.1 ms with no items stood in. So a gold query may not use `GRAPH`, and
+  the template loader now refuses one that does, or that names an excluded graph. 11 more logic mutants (651),
+  all killed.
 - **(e)'s frame kinds (D-025).** `kglab.feasibility.frame_kinds` holds the chair's list: 25 pairs over 14
   kinds, by stratum, with strata read only from a document's type and date and its project's
   `instrument_code`. Components and policy actions are not kinds, because the open text slice holds them.

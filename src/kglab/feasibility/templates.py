@@ -5,7 +5,8 @@ count honestly: a frame whose placeholders are not its slots, a gold query that 
 (pyoxigraph substitutes projected variables only), a literal written into a triple pattern, a glossary slot
 (a publisher or a registry organisation) with no country beside it, no entity anchor at all, an ADB activity
 printed by its title (F1: ADB activities share titles), or a set or count over themes (F3: cross-taxonomy
-aggregates quantify over World Bank sectors only).
+aggregates quantify over World Bank sectors only). A gold query is refused, too, if it names an excluded
+graph or uses ``GRAPH``: the census runs it on one store whose graphs are its own layout.
 """
 
 from __future__ import annotations
@@ -17,7 +18,7 @@ from pathlib import Path
 
 from rdflib.plugins.sparql import prepareQuery
 
-from kglab import paths
+from kglab import gold_dataset, paths
 from kglab.feasibility.signature import literal_free
 from kglab.namespaces import PREFIXES
 
@@ -139,6 +140,12 @@ def _check(t: Template) -> None:  # noqa: PLR0912 - one check per rule, each wit
         raise _fail(p, f"a query does not parse: {exc}") from exc
     if missing := sorted(set(names) - projected):
         raise _fail(p, f"the gold query does not project the slots {missing}")
+    try:
+        gold_dataset.refuse(t.gold)
+    except gold_dataset.GoldDatasetError as exc:
+        raise _fail(p, str(exc)) from exc
+    if gold_dataset.uses(t.gold, "GRAPH"):
+        raise _fail(p, "the gold query uses GRAPH; an answer must not depend on which graph a triple sits in")
     if not literal_free(t.gold):
         raise _fail(
             p, "the gold query writes a literal into a triple pattern; slots are bound, never written"

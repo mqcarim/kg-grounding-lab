@@ -1,0 +1,149 @@
+"""One store for every scenario (FEASIBILITY.md section 6): equal to a materialised store per item set, and
+refusing what would make it differ."""
+
+from __future__ import annotations
+
+import itertools
+import shutil
+from pathlib import Path
+
+import pyoxigraph as ox
+import pytest
+
+from kglab import gold_dataset, materialise, paths
+from kglab.feasibility import layered
+from kglab.feasibility import standins as si
+from kglab.namespaces import ER_GRAPH, GRAPH, KGL, KGV, ORGANISATION, PROJECT
+
+ER = ox.NamedNode(str(ER_GRAPH))
+SOURCE = ox.NamedNode(str(GRAPH["source-test"]))
+PREF_LABEL = ox.NamedNode("http://www.w3.org/2004/02/skos/core#prefLabel")
+RDF_TYPE = ox.NamedNode("http://www.w3.org/1999/02/22-rdf-syntax-ns#type")
+ALL = "CONSTRUCT { ?s ?p ?o } WHERE { ?s ?p ?o }"
+
+
+def n(iri: object) -> ox.NamedNode:
+    return ox.NamedNode(str(iri))
+
+
+def kgl(term: str) -> ox.NamedNode:
+    return n(KGL[term])
+
+
+def _participation(project: str, mention: str, role: str = "lender") -> list[ox.Quad]:
+    part = n(f"https://example.org/part/{project}-{mention}")
+    return [
+        ox.Quad(n(PROJECT[project]), kgl("hasParticipation"), part, SOURCE),
+        ox.Quad(part, kgl("participationRole"), n(KGV[f"role-{role}"]), SOURCE),
+        ox.Quad(part, kgl("orgMention"), n(f"https://example.org/mention/{mention}"), SOURCE),
+    ]
+
+
+def _fixture() -> tuple[list[ox.Quad], si.StandIns]:
+    gold = [
+        *_participation("wb-P1", "a"),
+        *_participation("wb-P2", "b", "cofinancier"),
+        *_participation("iati-adb-1", "c"),
+        ox.Quad(n(KGV["role-lender"]), kgl("shortcutProperty"), kgl("financedBy"), SOURCE),
+        ox.Quad(n(KGV["role-cofinancier"]), kgl("shortcutProperty"), kgl("coFinancedBy"), SOURCE),
+    ]
+    one, two = n(ORGANISATION["er/r-1"]), n(ORGANISATION["er/r-2"])
+    found: dict[si.Item, list[ox.Quad]] = {
+        si.Item("er", "er/r-1"): [
+            ox.Quad(n("https://example.org/mention/a"), kgl("resolvedTo"), one, ER),
+            ox.Quad(one, RDF_TYPE, kgl("Organisation"), ER),
+            ox.Quad(one, PREF_LABEL, ox.Literal("Agency one"), ER),
+        ],
+        si.Item("er", "er/r-2"): [
+            ox.Quad(n("https://example.org/mention/b"), kgl("resolvedTo"), two, ER),
+            ox.Quad(n("https://example.org/mention/c"), kgl("resolvedTo"), two, ER),
+        ],
+        si.Item("enrich", "wb-sector-AB"): [],
+        **si.census_items({"c-1": (("iati-adb-1",), ("wb-P1", "wb-P2"))}),
+    }
+    stand = si.assemble_items(found, frozenset({"er/r-2"}))
+    store = ox.Store()
+    store.extend(gold)
+    materialise.materialise(store, into=gold_dataset.GOLD_INFERRED)
+    return list(store), stand
+
+
+def _triples(quads: object) -> set[tuple[object, object, object]]:
+    assert isinstance(quads, ox.QueryTriples | ox.Store)
+    return {(t.subject, t.predicate, t.object) for t in quads}
+
+
+def test_every_item_set_reads_what_its_own_materialised_store_holds() -> None:
+    gold, stand = _fixture()
+    store = layered.build(gold, stand)
+    items = sorted(stand.quads)
+    for k in range(len(items) + 1):
+        for subset in itertools.combinations(items, k):
+            assert _triples(store.query(ALL, subset)) == _triples(si.store_for(gold, stand, subset)), subset
+
+
+def test_what_an_item_implies_sits_in_its_own_inferred_graph() -> None:
+    gold, stand = _fixture()
+    store = layered.build(gold, stand)
+    by_graph = {
+        q.graph_name: (q.subject, q.predicate, q.object)
+        for q in store.store
+        if q.predicate in (kgl("financedBy"), kgl("coFinancedBy"), kgl("correspondsTo"))
+    }
+    assert set(by_graph) == {
+        layered.inferred_graph(si.Item("er", "er/r-1")),
+        layered.inferred_graph(si.Item("er", "er/r-2")),
+        layered.inferred_graph(si.Item("census", "c-1")),
+    }
+
+
+def test_an_anchor_reads_its_organisations_links_and_an_unknown_item_is_refused() -> None:
+    gold, stand = _fixture()
+    store = layered.build(gold, stand)
+    anchor = store.query(ALL, [si.Item("anchor", "er/r-1")])
+    assert _triples(anchor) == _triples(store.query(ALL, [si.Item("er", "er/r-1")]))
+    with pytest.raises(si.StandInError, match="no stand-in"):
+        store.graphs_for([si.Item("er", "er/r-9")])
+
+
+def test_a_gold_query_may_not_choose_its_graph_or_name_an_excluded_one() -> None:
+    gold, stand = _fixture()
+    store = layered.build(gold, stand)
+    with pytest.raises(gold_dataset.GoldDatasetError, match="GRAPH"):
+        store.query("SELECT ?s WHERE { GRAPH ?g { ?s ?p ?o } }", [])
+    with pytest.raises(gold_dataset.GoldDatasetError, match="may not name"):
+        store.query(f"SELECT ?s WHERE {{ ?s ?p <{ER_GRAPH}> }}", [])
+    assert list(store.query('SELECT ?s WHERE { ?s ?p "GRAPH" }', [])) == []  # a string is not the keyword
+
+
+def test_substitutions_bind_a_slot() -> None:
+    gold, stand = _fixture()
+    store = layered.build(gold, stand)
+    query = f"SELECT ?p ?o WHERE {{ ?p <{KGL.financedBy}> ?o }}"
+    bound = {ox.Variable("p"): n(PROJECT["iati-adb-1"])}
+    rows = list(store.query(query, [si.Item("er", "er/r-2")], bound))
+    assert [r["o"] for r in rows] == [n(ORGANISATION["er/r-2"])]
+    assert list(store.query(query, [], bound)) == []
+
+
+def _rules_with(tmp_path: Path, name: str, text: str) -> Path:
+    rules = tmp_path / "rules"
+    shutil.copytree(paths.RULES_DIR, rules)
+    (rules / f"{name}.rq").write_text(text, encoding="utf-8")
+    return rules
+
+
+def test_a_rule_that_joins_two_items_is_refused(tmp_path: Path) -> None:
+    gold, stand = _fixture()
+    rule = f"""CONSTRUCT {{ ?a <{KGL.sameAgencyAs}> ?b }}
+WHERE {{ ?m <{KGL.resolvedTo}> ?a . ?n <{KGL.resolvedTo}> ?b . FILTER (?a != ?b) }}"""
+    with pytest.raises(si.StandInError, match="2 owning items"):
+        layered.build(gold, stand, _rules_with(tmp_path, "zz-join", rule))
+
+
+def test_a_rule_that_stops_holding_when_an_item_is_added_is_refused(tmp_path: Path) -> None:
+    gold, stand = _fixture()
+    rule = f"""CONSTRUCT {{ ?m <{KGL.unresolved}> true }}
+WHERE {{ ?x <{KGL.orgMention}> ?m FILTER NOT EXISTS {{ ?m <{KGL.resolvedTo}> ?o }} }}"""
+    with pytest.raises(si.StandInError, match="not monotone"):
+        layered.build(gold, stand, _rules_with(tmp_path, "zz-negation", rule))

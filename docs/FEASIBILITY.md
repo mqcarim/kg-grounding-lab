@@ -60,9 +60,10 @@ gold = "SELECT ?project (COUNT(?a) AS ?answer) WHERE { ... } GROUP BY ?project"
 - **Slots** are bound with pyoxigraph's substitutions, never by editing the query text. pyoxigraph substitutes
   only projected variables, so **every gold query projects every slot** (grouping by them in an aggregate); the
   loader refuses one that does not, and the signature ignores that slot-only grouping.
-- **Validators at load:** the frame's placeholders are exactly the slots; a publisher or registry slot needs a
-  country slot beside it; a template with no entity anchor is refused; theme set or count templates are refused
-  (F3: cross-taxonomy aggregates quantify over World Bank sectors only).
+- **Validators at load:** the gold query names no excluded graph and does not use `GRAPH` (section 6); the
+  frame's placeholders are exactly the slots; a publisher or registry slot needs a country slot beside it; a
+  template with no entity anchor is refused; theme set or count templates are refused (F3: cross-taxonomy
+  aggregates quantify over World Bank sectors only).
 - **The second implementation** is a Python function in `kglab.feasibility.goldpy`, named by `python`. It reads
   the tables and the link files through one accessor (`Links`) and **no SPARQL**. It returns the answer and
   whatever the instance checks need (a tie, a currency, the population a set is drawn from).
@@ -147,7 +148,11 @@ gold query (`resolvedTo`, the role shortcuts, `org:subOrganizationOf`, `closeMat
 `correspondsTo`), found inside paths, `EXISTS` groups and subqueries too, imply a minimum tag set, which the
 recorded tags must contain; **per instance**, the SPARQL is rerun on the gold dataset with the stand-in layers
 cut down to the instance's required items (the bare gold dataset for `none` and `registry-exact`), and must give
-the same answer.
+the same answer. The guard reads one layered store (`kglab.feasibility.layered`): the gold dataset, each item's
+quads in a graph of its own and what the rules infer from each item in another, with the query's default graph
+set to the graphs it may read. It is exact only because no rule joins two items, and its build checks that: each
+inferred triple has one owning item, no inferred triple is lost when an item is added, and the union equals the
+materialised store of every item. So a gold query may not use `GRAPH`.
 
 | Lookup | Tag | Item |
 |---|---|---|
