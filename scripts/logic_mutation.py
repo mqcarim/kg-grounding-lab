@@ -647,6 +647,17 @@ MUTANTS = [
     Mutant(ER_PAGE, '{bound["recall"]:.0%}', '{head["recall"]:.0%}', T_ER_PAGE),
     Mutant(DIST, ' or fnmatch("/" + name, p)', "", ("tests/test_check_dist.py",)),
     Mutant(DIST, "if not any(fnmatch(n, g) for n in names)", "if False", ("tests/test_check_dist.py",)),
+    Mutant(DIST, '    "*/data/interim/*",  # the local chunk lists\n', "", ("tests/test_check_dist.py",)),
+    Mutant(
+        DIST,
+        '"*/documents/text/*",  # local-use document text (DATA_SOURCES.md section 2a)',
+        "",
+        ("tests/test_check_dist.py",),
+    ),
+    Mutant(DIST, '    "*/labels/*",  # labelling workspaces\n', "", ("tests/test_check_dist.py",)),
+    Mutant(DIST, '    "*/.100x/*",\n', "", ("tests/test_check_dist.py",)),
+    Mutant(DIST, '[i.removeprefix("/") for i in', "[i for i in", ("tests/test_check_dist.py",)),
+    Mutant(DIST, '    "data/enrich/baseline.jsonl",\n', "", ("tests/test_check_dist.py",)),
     Mutant(JS_TERMS, " || c === 0xfffe || c === 0xffff)", ")", T_PARITY),
     # semantic enrichment (D-014): frame, matcher, key, published links, spot-check, graph, CLI
     Mutant(ENRICH, "        if digest != pinned:", "        if False:", T_ENRICH),

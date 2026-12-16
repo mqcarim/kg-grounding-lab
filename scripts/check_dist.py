@@ -2,9 +2,10 @@
 
 The wheel must ship the ontology (shapes, vocabularies, rules) inside the package and the ``py.typed``
 marker, so an installed ``kglab`` validates data without a source checkout. The sdist is built from an
-explicit include list; this check guards that list: ``docs/`` may hold only the documents ``pyproject.toml``
+explicit include list; this check guards that list: the sdist must carry what the tests read (they are the
+lab's evidence and must pass from the unpacked tree), ``docs/`` may hold only the documents ``pyproject.toml``
 names (the folder can also hold private working files that must never be redistributed), and no distribution
-may hold secrets, caches or raw data.
+may hold secrets, caches, raw data, local chunk lists, labelling workspaces or document text.
 
 Usage: uv run python scripts/check_dist.py [DIST_DIR]    (default: dist/)
 """
@@ -31,7 +32,27 @@ WHEEL_REQUIRED = (
 )
 WHEEL_REQUIRED_GLOBS = ("kglab/ontology/rules/*.rq",)
 
-SDIST_REQUIRED = ("pyproject.toml", "LICENSE", "README.md", "ontology/kgl.ttl", "src/kglab/__init__.py")
+SDIST_REQUIRED = (
+    "pyproject.toml",
+    "LICENSE",
+    "README.md",
+    "ontology/kgl.ttl",
+    "src/kglab/__init__.py",
+    # what the tests read, so they pass from the unpacked sdist (they are the lab's evidence)
+    "tests/conftest.py",
+    "uv.lock",
+    "docs/ENRICHMENT_GUIDE.md",
+    "docs/LABELLING_GUIDE.md",
+    "data/build/build-report.json",
+    "data/normalised/tables.json",
+    "data/er/gold-v2/labels.jsonl",
+    "data/enrich/baseline.jsonl",
+    "data/documents/worldbank.jsonl",
+    "data/manifests/raw.jsonl",
+    "tools/labelling/label.html",
+    "site/src/index.html",
+    "site/vendor.json",
+)
 
 # Never in any distribution.
 FORBIDDEN = (
@@ -42,6 +63,10 @@ FORBIDDEN = (
     "*/data/raw/*",
     "*/data/cache/*",
     "*/data/store/*",
+    "*/data/interim/*",  # the local chunk lists
+    "*/documents/text/*",  # local-use document text (DATA_SOURCES.md section 2a)
+    "*/labels/*",  # labelling workspaces
+    "*/.100x/*",
     "*/__pycache__/*",
     "*.pyc",
     "*/.hypothesis/*",
@@ -50,9 +75,13 @@ FORBIDDEN = (
 
 def allowed_docs(pyproject: Path = REPO / "pyproject.toml") -> frozenset[str]:
     """The documents under ``docs/`` that the sdist include list names: the only ones it may contain."""
+    return frozenset(i for i in sdist_include(pyproject) if i.startswith("docs/"))
+
+
+def sdist_include(pyproject: Path = REPO / "pyproject.toml") -> list[str]:
+    """The sdist include list, each entry relative to the root (the list anchors them with a leading "/")."""
     config = tomllib.loads(pyproject.read_text(encoding="utf-8"))
-    include = config["tool"]["hatch"]["build"]["targets"]["sdist"]["include"]
-    return frozenset(i for i in include if i.startswith("docs/"))
+    return [i.removeprefix("/") for i in config["tool"]["hatch"]["build"]["targets"]["sdist"]["include"]]
 
 
 def _problems(names: list[str], required: tuple[str, ...], globs: tuple[str, ...], kind: str) -> list[str]:
