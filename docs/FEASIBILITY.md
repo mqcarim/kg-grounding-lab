@@ -1,0 +1,197 @@
+# The feasibility census: templates, instances and the tool (D-022)
+
+This file describes how `kglab feasibility` implements the rulings of D-022 (the council resolution in
+[reviews/2026-12-16-phase3-feasibility/](reviews/2026-12-16-phase3-feasibility/resolution.md)). Where this file
+and the resolution differ, the resolution governs, and the difference is a defect here. The first draft was
+reviewed by Fable 5.2 ([design-review.md](reviews/2026-12-16-feasibility-tool/design-review.md)); the findings
+that implement a ruling as written are folded in below, and the six questions the resolution left open were
+ruled on by a council ([D-024](DECISIONS.md), papers in
+[reviews/2026-12-16-feasibility-tool/](reviews/2026-12-16-feasibility-tool/)), which amends D-022 where marked.
+
+## 1. What the tool reads and writes
+
+It reads the committed tables, the organisation registry, the resolver's clusters, the frozen D-014 decisions,
+the census key, the document index, the gold dataset (`kglab.gold_dataset`) and the template pool in
+`eval/templates/`. It writes counts and ids to `data/feasibility/v1/`, **never an answer**, and `--check`
+recomputes everything and fails on any difference.
+
+| File | What it holds |
+|---|---|
+| `countries.json` | The dev-country draw (D-023). Written first, before any template existed. |
+| `gold-dataset.json` | The gold dataset's counts and hash. |
+| `design.json` | The seed, the rules as constants, the input hashes, the planned counts and (e)'s frame kinds. |
+| `families.jsonl` | Per family: id, category, signature, split, the templates in it, tags. |
+| `instances.jsonl` | Per instance: family, slot values (ids), split, tags, required items, checks, reserve rank. |
+| `anchors.json` | The dev and test countries, the concept split, the pack B anchors in draw order with their rows. |
+| `whitelist.json` | The enrichment decisions the instances cross (a closure), capped at 110. |
+| `table.json`, `TABLE.md` | Per category, split and scenario: families, instances, anchors, by source and by country; the ladder's status; per pack, what it unlocks per estimated owner minute. |
+
+## 2. A template
+
+One TOML file per template, `eval/templates/<category>/<id>.toml`:
+
+```toml
+id = "b-adb-activities-of-project"
+family = "b-adb-activities-of-project"   # the tool refuses two family names with one signature
+category = "b"                     # a to f
+part = ""                          # (d): d1 (within a source) or d2 (cross-taxonomy)
+side = ""                          # (d): "dac" or "worldbank" (C3 needs 3 test families on each side)
+absence = ""                       # (f): the kind of absence; part of the signature
+cq = ""                            # the competency question this template instantiates, if any
+reserve = false                    # a reserve template (the ladder may draw on it)
+frame = "How many activities does ADB report for its project {project}?"
+answer = "count"                   # value | set | count | sum | absent
+datatype = "integer"               # of a value; a sum also names its unit
+superlative = ""                   # "max" or "min" when the answer is the top of an ordering
+cap = 1                            # at most 10 for a set
+fact_sheet = true                  # can the vector arm's fact or glossary sheet support it
+python = "b_adb_activities_of_project"
+
+[[slots]]
+name = "project"
+type = "adb-project"               # an entity type, or a glossary type (publisher, year, status, role, currency)
+surface = "id"                     # id, title, name or code; an ADB activity is never printed by title
+
+[sparql]
+candidates = "SELECT ?project WHERE { ... }"   # every slot binding worth trying, over the gold dataset
+gold = "SELECT ?project (COUNT(?a) AS ?answer) WHERE { ... } GROUP BY ?project"
+```
+
+- **Slots** are bound with pyoxigraph's substitutions, never by editing the query text. pyoxigraph substitutes
+  only projected variables, so **every gold query projects every slot** (grouping by them in an aggregate); the
+  loader refuses one that does not, and the signature ignores that slot-only grouping.
+- **Validators at load:** the frame's placeholders are exactly the slots; a publisher or registry slot needs a
+  country slot beside it; a template with no entity anchor is refused; theme set or count templates are refused
+  (F3: cross-taxonomy aggregates quantify over World Bank sectors only).
+- **The second implementation** is a Python function in `kglab.feasibility.goldpy`, named by `python`. It reads
+  the tables and the link files through one accessor (`Links`) and **no SPARQL**. It returns the answer and
+  whatever the instance checks need (a tie, a currency, the population a set is drawn from).
+- **Answers are compared** after one normalisation: IRIs to `scheme:code` or local ids, numbers as decimals,
+  sets sorted. The checks record pass or fail, never a set size or a count.
+
+## 3. Signatures and families
+
+The tool parses the gold query with rdflib's SPARQL algebra and computes the signature from its own
+extraction, never rdflib's text: the category (and part, side or absence kind), the predicates and property paths
+with sequence paths expanded into triples, inverse marks kept and alternatives sorted, a marker for each NOT
+EXISTS, MINUS and OPTIONAL group, the constant IRIs in object position, the aggregates as a sorted tuple
+(DISTINCT and subquery depth kept), ORDER BY with LIMIT 1 as the superlative MAX or MIN of its direction (a
+longer LIMIT is `top:`, an OFFSET `rank:`), the slot types and the answer type. Predicates and constants are
+multisets, so two role shortcuts are not one.
+
+**Classes (D-024, Q1).** Only the shortcuts one rule builds from `kgl:shortcutProperty` are merged:
+`class:role` stands for the five role shortcuts and for the participation body they come from
+(`hasParticipation`, `participationRole` with a role constant, `orgMention`, `resolvedTo`), and `class:date`
+for the six date shortcuts and the milestone body. A body that is not complete (a name read through
+`mentionName`) keeps its predicates, with its constant written `const:role` or `const:milestone`. Sector, theme,
+`correspondsTo`, `hasClassification` and `classifiedAs` stay apart. A test holds the map equal to the ontology's
+mappings.
+
+**(e)** has no gold SPARQL yet. Its signature is the category, the document type, the frame kind and the slot
+types, and the frame kinds are a fixed list in `design.json`, committed before any (e) anchor is counted.
+
+Templates with one signature form one family; a pool that gives two templates one signature under two family
+names is refused. The normalisation is unit-tested before any template exists, because the family digest, and so
+the split, depends on it. Within each category families are ordered by the digest of
+`20261216|family|<signature>`; the first max(2, ceil(F/5)) are dev, the rest test.
+
+## 4. Instances and the checks
+
+For each template the candidates query gives slot bindings. A binding is an instance only if:
+1. each slot's printed surface names exactly one entity of its type (236 document titles repeat: a document slot
+   prints its id, or its project, type and date);
+2. the answer is not empty and is within the cap. (f) inverts this: both implementations must give nothing on
+   the bare gold dataset and on the S4 stand-ins, and the query must give nothing on the full build graph too,
+   read through a separate path that writes only a flag (D-024, Q6). "Document check pending" counts toward no
+   family and no status;
+3. a superlative has no tie; a sum keeps one currency and one measure;
+4. the answer is not the whole population it is drawn from;
+5. the SPARQL and Python answers are equal;
+6. its anchors are on one side of the split (section 5), matching the family's split; an organisation that spans
+   both sides never fills an organisation slot of an aggregate (F2: it appears only where the answer needs pack A
+   alone).
+
+The failing check is recorded for every rejected binding; the counts go in the table.
+
+## 5. The split of an entity (F2)
+
+- **Project or record:** dev if every study country it names is a dev country, else test. One that names both
+  sides (14 records: 13 GCF, 1 EBRD) anchors test questions only, scoped to a test country, and never appears in a
+  few-shot example.
+- **ADB activity:** follows its source project. **Census operation:** one unit, whole to one side.
+- **Document:** follows its project; usable only if all its projects are on one side. The tool asserts that
+  this always holds.
+- **Organisation:** dev if every project mentioning it is dev, test if every one is test; one that spans both
+  anchors test only, scoped to a test country.
+- **Publishers and registry organisations** are glossary entities: they fill a slot only beside a country slot.
+- **Concepts:** beside a country slot, they follow it. A concept that is the only anchor is dev if the first 8
+  hex digits of the SHA-256 of `20261216|concept|<scheme>:<code>`, read as an integer, are divisible by 5.
+
+## 6. Tags and required items: derived from what the Python side reads
+
+Every lookup the Python implementation makes through `Links` is recorded, with its layer and item. `Links`
+keeps no cache and its log is reset for each instance. Two guards stop a Python side that reads less than its
+SPARQL twin: **statically**, the link predicates in the gold query (`resolvedTo`, the role shortcuts, `closeMatch`,
+`broadMatch`, `correspondsTo`) imply a minimum tag set, which the recorded tags must contain; **per instance**, the
+SPARQL is rerun on the gold dataset with the stand-in layers cut down to the instance's required items (the bare
+gold dataset for `none` and `registry-exact`), and must give the same answer.
+
+| Lookup | Tag | Item |
+|---|---|---|
+| A mention resolved by an exact crosswalk or the registry | `registry-exact` | none (no owner verdict) |
+| A mention resolved inside a resolver merge group | `er-verified` | the merge group (pack A) |
+| A registry organisation whose cluster holds a non-registry record the lookup touches, in its country and role scope (D-024, Q4) | `registry-exact` and `er-verified` | that merge group (pack A) |
+| An organisation's mentions, for any aggregate over an organisation slot: set, count, sum or superlative (D-024, Q3 and Q5) | `er-verified` | the anchor (pack B) |
+| A D-014 decision, a link or a non-link | `enrich-verified` | the concept |
+| A project match | `census-verified` | the pair |
+
+An instance with no lookup is `none`. A single answer that is an unmerged organisation is the name the record
+prints, read through `orgMention` and `mentionName`, so it is `none` too, and its frame says "named on the record
+as" (D-024, Q3); a query that uses `resolvedTo` or a role shortcut is never `none`. A set or count over a DAC code reads every decision of the World Bank
+taxonomy for the projects in its scope, so its required items are that closure (F3); a reverse lookup (which
+sectors map to code X) reads all 62 sector decisions. A set of organisations as the answer needs every merge
+group its mentions touch. The enrichment stand-in is the D-014 links and non-links only, never the 13
+`skos:broader` triples of `graph:enrich`. For the census the
+unverified layers are stood in by the AI proposals (the resolver's clusters, the D-014 links, the AI-accepted
+pairs); the SPARQL side runs on the gold dataset plus those stand-in layers, materialised.
+
+**Scenarios** are item sets read from a file, because F6 freezes which packs *and items* came back. S0 to S4 are
+presets: S0 nothing verified; S1 pack A; S2 pack A and the enrichment whitelist; S3 packs A and B; S4 every
+pack. An instance is available under a scenario when every required item is in it.
+
+## 7. Draws
+
+Every draw orders by the SHA-256 of `20261216|<purpose>|<stable id>` (`kglab.feasibility.draw`).
+- **Instances:** within a family, candidates are ordered by `20261216|instance|<family>|<slot values>` and taken
+  in passes over the countries in code order, one per country per pass. Across a category, instances are dealt
+  **one per family per turn until the planned count** of EVAL_DESIGN section 2 (test 40, 60, 40, 60, 40, 40; dev
+  10, 14, 12, 14, 10, 10), so each family holds as few as the pool allows and never more than 8; everything after
+  is the reserve, in order. The planned counts are in `design.json`.
+- **Pack B,** in one pass: validity on the S4 stand-ins (every cluster treated as verified); eligibility; F2's two
+  strata and three rounds by `20261216|packB|<representative record>` (a record is the resolver's name record:
+  the frame is 147 clusters, 58 with several records and 89 with one, and the draw takes 17 and 13; D-024, Q2);
+  the 600-row cut from the end; organisation-slot instances whose anchor was not drawn are discarded; then the
+  instance draw and the reserve; then the whitelist closure and its cap. Every drawn anchor must still have an
+  instance after the cap; if not, it is reported, never redrawn.
+- **Whitelist:** the closure of section 6 over dev and test, reserves included; all 62 sector decisions once a
+  cross-taxonomy template survives; above 110, theme-crossing templates are dropped by highest family digest.
+
+## 8. The ladder (F5)
+
+Applied per category under each scenario: feasible (8 test families, 2 dev, the planned questions, disjoint);
+fill from reserves, then reserve templates tagged `none` or `registry-exact`; two thirds of the planned
+questions runs at the reachable number; below that, or under 8 test families, "not assessed". The status in the
+table is "reached with margin" at 12 or more test families, "reached, no margin" at 8 to 11, "short" below 8.
+A category with more than 60% of its test instances from one source is flagged "source-dominated"; (e) is
+flagged "source-dominated (by construction)", never exempted. (e)'s status is "anchors eligible, gold pending":
+never "reached", never margin, and "not evidenced" for C4 and C5; the ladder runs again when its gold exists
+(D-024, Q6).
+
+The table also reports what F2 and F5 ask for besides: (d)'s test families on the DAC side and on the World Bank
+side (C3 is assessed only with 3 or more on each); (d1) through the ladder alone; (b) with and without the
+`er-verified` families; that no few-shot example has a test signature; how many test answers touch a dev entity;
+the concept split against D-014's 65 and 158; the 600-row cut and what it costs (b); pack B's draw against its
+frame (17 of 30 against 58 of 147) with (b)'s results per stratum; the instances answered with an unmerged
+organisation's printed name and the slot instances lost to unmerged organisations; that pack A verifies a
+registry cluster's merge, not that no mention was missed; (f) by absence kind, with answerable twins; and one
+full-graph instance per competency question.

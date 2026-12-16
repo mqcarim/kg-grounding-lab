@@ -1247,6 +1247,10 @@ apply mechanically. A verdict that arrives later goes into a marked post-hoc `go
 descriptive tables only. If no ER or enrichment pack is returned, no table uses the word "verified". Sitting
 order: pack A (the 14 addendum pairs first), the enrichment whitelist, pack B, the census pack, the random 40.
 
+**Amended by D-024 (marked, 2026-12-16, before any template):** the signature's classes (F1), pack A in place
+of pack B for registry organisations' clusters (F1), (e)'s signature and its source flag (F1, F5), (f)'s
+full-graph check (F7.13), and an erratum to F2's strata counts (58 and 89, not 93 and 55).
+
 **What still needs the owner's own word.** (1) Sitting the packs (default at day 30: declined). (2) One line at
 the closing signature: "trigger rule ratified" or "widen" (default: the rule stands as "not ratified by the
 owner"; never widened). (3) Optionally, another expiry date.
@@ -1275,6 +1279,75 @@ draw are unaffected; this is reported, not adjusted, as F2 requires.
 **Disclosed again.** Rule 2 was written after the council saw that Uzbekistan holds 10 of the 17 operations;
 its effect is to keep the cross-source stratum in test. The digest was computed only after the rules and the
 tool were fixed; the chair had not computed it.
+
+## D-024 The feasibility tool's open questions: signature classes, pack B's frame, unmerged and registry organisations, (e) and (f). *Adopted 2026-12-16 by a council under the owner's delegation. It amends D-022 (marked there) and was pushed before any template, anchor or pack exists.*
+
+**Authority and papers.** The owner's delegation recorded in D-022 covers this entry. Fable 5.2 reviewed the
+tool's first design. The review's findings that implement a ruling as written were adopted, and the six
+questions the resolution left open went to two members (methodology: Opus 5.5; reviewer: Sonnet 5.5). Fable
+5.2 chaired. All are Claude-family models, so their agreement is not independent evidence. The papers are
+unedited in [docs/reviews/2026-12-16-feasibility-tool/](reviews/2026-12-16-feasibility-tool/), and the
+resolution's text governs. The tool's design is [docs/FEASIBILITY.md](FEASIBILITY.md).
+
+**The chair's counts.**
+- The resolver has 688 clusters, 115 of them with several records.
+- 573 single-record clusters carry 1,043 mentions.
+- 6 clusters hold a registry organisation. All 6 have several records, and their 18 non-registry mentions are
+  all co-financiers.
+
+**The rulings.**
+1. *Signature classes (Q1), an amendment to F1.*
+   - `class:role` stands for the five role shortcuts and for the participation body they are built from
+     (`hasParticipation`, `participationRole` with a role constant, `orgMention`, `resolvedTo`).
+   - `class:date` stands for the six date shortcuts and the milestone body.
+   - A body that is not complete keeps its predicates, with its constant written `const:role` or
+     `const:milestone`.
+   - Sector, theme, `correspondsTo`, `hasClassification` and `classifiedAs` stay apart, because they come from
+     separate rules and C3 counts their sides.
+   - A sequence path equals its expanded triples. ORDER BY with LIMIT 1 equals MAX or MIN in the same
+     direction.
+   - The reviewer dissented: they would also collapse the classification shortcuts.
+   - Implemented in `kglab.feasibility.signature`. A test holds the map equal to `kgl:shortcutProperty` in
+     `ontology/vocab/schemes.ttl`, so changing either is a decision.
+2. *Pack B's frame (Q2): a reading, with an erratum.*
+   - A record is the resolver's name record. The frame is 147 clusters: 58 with several records and 89 with
+     one.
+   - F2's "93 and 55" was the chair's miscount. The draw stays 17 and 13.
+   - The table reports 17 of 30 against 58 of 147 and gives results per stratum. Nothing is adjusted.
+3. *Unmerged organisations (Q3): a reading.*
+   - A single answer that is an unmerged organisation is the name the record prints, read through
+     `orgMention` and `mentionName`, and tagged `none`. The frame does not claim identity ("named on the
+     record as").
+   - A query that uses `resolvedTo` or a role shortcut is never tagged `none`.
+   - Any aggregate over an unmerged organisation slot needs pack B.
+   - The table reports both the instances answered with an unmerged name and the slot instances lost.
+4. *Registry organisations in clusters (Q4), an amendment to F1.*
+   - An instance whose lookups, within its country and role scope, touch a non-registry record of a registry
+     organisation's cluster is tagged `registry-exact` and `er-verified`, and needs that pack A group.
+   - Every other instance stays `registry-exact`.
+   - The tool derives this from the lookups, never from a typed country list.
+   - The table says that pack A verifies the merge, not that no mention was missed.
+   - The reviewer dissented, preferring the exact layer only.
+5. *Other aggregates (Q5): a reading.* A sum, superlative, set or count over an organisation slot needs pack B.
+6. *(e) and (f) (Q6), an amendment to F1, F5 and F7.13.*
+   - **(e):**
+     - The signature of an (e) template is its category, document type, frame kind and slot types.
+     - The frame kinds are a fixed list, committed in `design.json` before any (e) anchor is counted.
+     - Its status is "anchors eligible, gold pending". It is never "reached", never counts as margin, and shows
+       as "not evidenced" for C4 and C5.
+     - It is flagged "source-dominated (by construction)", not exempted. The reviewer dissented: they would
+       exempt it.
+   - **(f):**
+     - The absence kind is part of the signature.
+     - A query must give nothing on the bare gold dataset, on the S4 stand-ins, and on the full build graph.
+       The full graph is read through a separate path that writes only a flag.
+     - "Absent from the lab's corpus" is one kind, never split by source.
+     - "Document check pending" counts toward nothing.
+     - (f) is reported by absence kind, with answerable twins.
+
+**What this changes in D-022.** F1's "sorted predicates", its pack B requirement for registry organisations,
+and its signature for (e). F2's strata counts (an erratum). F5's exemption for (e), which is now a flag. F7.13's
+inverted check, which gains the full-graph run.
 
 ## Proposed for the owner's decision (Phase 3 pre-registration)
 

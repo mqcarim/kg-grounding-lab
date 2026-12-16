@@ -13,6 +13,7 @@ decisions to go to a council. These are the papers, unedited except that local f
 | [vote-kg-engineering.md](vote-kg-engineering.md) | Member: knowledge-graph and data engineering (Opus 5.5) |
 | [vote-reviewer.md](vote-reviewer.md) | Member: sceptical top-venue reviewer (Sonnet 5.5) |
 | [resolution.md](resolution.md) | The chair's resolution (Fable 5.2): rulings, owner asks, work plan, the Phase 2 gate |
+| [findings-to-commits.md](findings-to-commits.md) | Gate 19's evidence: every audit finding against its commit or deferral (Opus 5.5, read-only) |
 
 Every auditor, member and the chair is a Claude-family model; their agreement is not independent evidence.
 The owner approved the resolution in full on 2026-12-16 ([D-016](../../DECISIONS.md)). The audits were run on

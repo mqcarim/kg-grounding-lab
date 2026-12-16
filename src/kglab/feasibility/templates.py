@@ -1,0 +1,192 @@
+"""The template pool (``eval/templates/``): loading and the checks every template passes before it is counted.
+
+A template is one TOML file (docs/FEASIBILITY.md, section 2). Loading refuses a template the tool could not
+count honestly: a frame whose placeholders are not its slots, a gold query that does not project every slot
+(pyoxigraph substitutes projected variables only), a literal written into a triple pattern, a glossary slot
+(a publisher or a registry organisation) with no country beside it, no entity anchor at all, an ADB activity
+printed by its title (F1: ADB activities share titles), or a set or count over themes (F3: cross-taxonomy
+aggregates quantify over World Bank sectors only).
+"""
+
+from __future__ import annotations
+
+import re
+import tomllib
+from dataclasses import dataclass
+from pathlib import Path
+
+from rdflib.plugins.sparql import prepareQuery
+
+from kglab import paths
+from kglab.feasibility.signature import literal_free
+from kglab.namespaces import PREFIXES
+
+TEMPLATES_DIR = paths.REPO / "eval" / "templates"
+
+CATEGORIES = ("a", "b", "c", "d", "e", "f")
+ANSWERS = ("value", "set", "count", "sum", "absent")
+ENTITY_TYPES = frozenset(
+    {
+        "project",
+        "adb-project",
+        "adb-activity",
+        "organisation",
+        "document",
+        "concept:sector",
+        "concept:theme",
+        "concept:dac",
+        "concept:policy-marker",
+        "country",
+    }
+)
+GLOSSARY_NEEDING_COUNTRY = frozenset({"publisher", "registry-organisation"})
+GLOSSARY_TYPES = GLOSSARY_NEEDING_COUNTRY | {"year", "status", "role", "currency"}
+SURFACES = ("id", "title", "name", "code")
+MAX_SET = 10
+_PLACEHOLDER = re.compile(r"\{([a-z_][a-z0-9_]*)\}")
+
+
+class TemplateError(ValueError):
+    """A template the tool refuses to count, with the file and the reason."""
+
+
+@dataclass(frozen=True)
+class Slot:
+    name: str
+    type: str
+    surface: str
+
+
+@dataclass(frozen=True)
+class Template:
+    id: str
+    family: str
+    category: str
+    part: str
+    side: str
+    absence: str
+    cq: str
+    reserve: bool
+    frame: str
+    answer: str
+    datatype: str
+    unit: str
+    superlative: str
+    cap: int
+    fact_sheet: bool
+    python: str
+    slots: tuple[Slot, ...]
+    candidates: str
+    gold: str
+    path: Path
+
+    @property
+    def qualifier(self) -> str:
+        """What else separates families within a category: (d)'s part and side, (f)'s kind of absence."""
+        return "/".join(x for x in (self.part, self.side, self.absence) if x)
+
+
+def _fail(path: Path, reason: str) -> TemplateError:
+    return TemplateError(f"{path.name}: {reason}")
+
+
+def _projected(query: str) -> set[str]:
+    parsed = prepareQuery(query, initNs=PREFIXES)
+    return {str(v) for v in dict(parsed.algebra).get("PV", [])}
+
+
+def _check(t: Template) -> None:  # noqa: PLR0912 - one check per rule, each with its own message
+    p = t.path
+    if t.category not in CATEGORIES:
+        raise _fail(p, f"category {t.category!r} is not one of {CATEGORIES}")
+    if t.answer not in ANSWERS:
+        raise _fail(p, f"answer {t.answer!r} is not one of {ANSWERS}")
+    if (t.answer == "absent") != (t.category == "f"):
+        raise _fail(p, "only category (f) has the answer 'absent', and it always has")
+    if t.category == "f" and not t.absence:
+        raise _fail(p, "an (f) template names its kind of absence")
+    if t.category == "d" and t.part not in ("d1", "d2"):
+        raise _fail(p, "a (d) template names its part, d1 or d2")
+    if t.category == "d" and t.side not in ("dac", "worldbank"):
+        raise _fail(p, "a (d) template names its side, dac or worldbank")
+    if not 1 <= t.cap <= MAX_SET or (t.answer != "set" and t.cap != 1):
+        raise _fail(p, f"cap must be 1, or at most {MAX_SET} for a set")
+    names = [s.name for s in t.slots]
+    if len(set(names)) != len(names):
+        raise _fail(p, "two slots share a name")
+    if set(_PLACEHOLDER.findall(t.frame)) != set(names):
+        raise _fail(
+            p, f"the frame's placeholders {sorted(_PLACEHOLDER.findall(t.frame))} are not the slots {names}"
+        )
+    for s in t.slots:
+        if s.type not in ENTITY_TYPES | GLOSSARY_TYPES:
+            raise _fail(p, f"slot {s.name}: unknown type {s.type!r}")
+        if s.surface not in SURFACES:
+            raise _fail(p, f"slot {s.name}: unknown surface {s.surface!r}")
+        if s.type == "adb-activity" and s.surface == "title":
+            raise _fail(p, f"slot {s.name}: an ADB activity is never printed by its title (F1)")
+    types = {s.type for s in t.slots}
+    if not types & ENTITY_TYPES:
+        raise _fail(p, "no slot is an entity anchor")
+    if types & GLOSSARY_NEEDING_COUNTRY and "country" not in types:
+        raise _fail(p, "a publisher or registry slot needs a country slot beside it (F2)")
+    if t.answer in ("set", "count") and "concept:theme" in types and t.part == "d2":
+        raise _fail(p, "a cross-taxonomy set or count quantifies over sectors only (F3)")
+    try:
+        projected = _projected(t.gold)
+        _projected(t.candidates)
+    except Exception as exc:  # rdflib raises pyparsing's and its own errors
+        raise _fail(p, f"a query does not parse: {exc}") from exc
+    if missing := sorted(set(names) - projected):
+        raise _fail(p, f"the gold query does not project the slots {missing}")
+    if not literal_free(t.gold):
+        raise _fail(
+            p, "the gold query writes a literal into a triple pattern; slots are bound, never written"
+        )
+
+
+def load(path: Path) -> Template:
+    """One template, checked."""
+    try:
+        data = tomllib.loads(path.read_text(encoding="utf-8"))
+        sparql = data["sparql"]
+        t = Template(
+            id=str(data["id"]),
+            family=str(data["family"]),
+            category=str(data["category"]),
+            part=str(data.get("part", "")),
+            side=str(data.get("side", "")),
+            absence=str(data.get("absence", "")),
+            cq=str(data.get("cq", "")),
+            reserve=bool(data.get("reserve", False)),
+            frame=str(data["frame"]),
+            answer=str(data["answer"]),
+            datatype=str(data.get("datatype", "")),
+            unit=str(data.get("unit", "")),
+            superlative=str(data.get("superlative", "")),
+            cap=int(data.get("cap", 1)),
+            fact_sheet=bool(data["fact_sheet"]),
+            python=str(data["python"]),
+            slots=tuple(Slot(str(s["name"]), str(s["type"]), str(s["surface"])) for s in data["slots"]),
+            candidates=str(sparql["candidates"]),
+            gold=str(sparql["gold"]),
+            path=path,
+        )
+    except (KeyError, TypeError, ValueError, tomllib.TOMLDecodeError) as exc:
+        raise _fail(path, f"cannot be read: {exc!r}") from exc
+    if t.id != path.stem:
+        raise _fail(path, f"id {t.id!r} is not the file name")
+    if path.parent.name != t.category:
+        raise _fail(path, f"lives in {path.parent.name}/ but is category {t.category!r}")
+    _check(t)
+    return t
+
+
+def load_pool(directory: Path = TEMPLATES_DIR) -> list[Template]:
+    """Every template, sorted by id; refuses duplicate ids."""
+    pool = [load(p) for p in sorted(directory.glob("*/*.toml"))]
+    ids = [t.id for t in pool]
+    if dupes := sorted({i for i in ids if ids.count(i) > 1}):
+        msg = f"duplicate template ids: {dupes}"
+        raise TemplateError(msg)
+    return sorted(pool, key=lambda t: t.id)

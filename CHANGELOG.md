@@ -45,6 +45,31 @@ equal by a test, which also requires a CHANGELOG entry.
   (K's claim, asserted), 182 dev, 487 test and 21 spanning organisations. 10 more logic mutants (561), all
   killed.
 
+- **The feasibility tool's design and its open questions (D-024).**
+  - `docs/FEASIBILITY.md` describes the tool. Fable 5.2 reviewed the first design, and the six questions the
+    resolution left open went to a council (papers in `docs/reviews/2026-12-16-feasibility-tool/`).
+  - D-024 amends D-022 where marked: signature classes; pack A for registry organisations' clusters; (e)'s
+    signature and source flag; (f)'s full-graph check. It also records an erratum to pack B's strata: 58 and
+    89, not 93 and 55.
+- **A template's signature (D-022 F1, D-024 Q1).** `src/kglab/feasibility/signature.py` computes a family's
+  signature from rdflib's algebra by its own extraction:
+  - Sequence paths are expanded into triples. `class:role` and `class:date` stand for the shortcuts that
+    `kgl:shortcutProperty` builds, and for the rule bodies they come from. A test holds the map equal to
+    `ontology/vocab/schemes.ttl`.
+  - Predicates and constants are multisets. Aggregates keep their subquery depth.
+  - ORDER BY with LIMIT 1 is MAX or MIN; a longer LIMIT or an OFFSET is its own shape.
+- **The template loader (D-022 F1).** `src/kglab/feasibility/templates.py` reads
+  `eval/templates/<category>/<id>.toml` and refuses:
+  - a template whose frame and slots differ;
+  - a publisher or registry slot without a country slot;
+  - a template with no entity anchor;
+  - an ADB activity printed by title;
+  - a d2 theme set or count;
+  - a gold query that does not project every slot or writes a literal into a pattern;
+  - a file whose id or folder disagrees with it;
+  - a pool with two templates of one id.
+- 27 more logic mutants (588), all killed.
+
 ### Fixed
 - The deposit workflow named the deposit by a glob that matched both the tarball and its unpacked folder once
   unpacked, so its first run on 0.5.1 stopped after checking the tarball's SHA-256 (which passed). It now uses

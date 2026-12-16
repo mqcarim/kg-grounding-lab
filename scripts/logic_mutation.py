@@ -135,6 +135,10 @@ FZC = "src/kglab/feasibility/countries.py"
 FZS = "src/kglab/feasibility/split.py"
 T_FZS = ("tests/test_feasibility_split.py",)
 T_FZC = ("tests/test_feasibility_countries.py",)
+FZG = "src/kglab/feasibility/signature.py"
+FZT = "src/kglab/feasibility/templates.py"
+T_FZG = ("tests/test_feasibility_signature.py",)
+T_FZT = ("tests/test_feasibility_templates.py",)
 T_GOLD = ("tests/test_gold_dataset.py",)
 DOCTOR = "src/kglab/doctor.py"
 T_DOCTOR = ("tests/test_doctor.py",)
@@ -1304,6 +1308,48 @@ MUTANTS = [
         "if r.activity.parent_project",
         T_FZS,
     ),
+    # ---------------------------------------------------------------- a template's signature (F1, D-024 Q1)
+    Mutant(FZG, 'return [CLASSES.get(str(p), f"<{p}>")]', 'return [f"<{p}>"]', T_FZG),
+    Mutant(
+        FZG, "for cls, rule in ((ROLE, PARTICIPATION), (DATE, MILESTONE)):", "for cls, rule in ():", T_FZG
+    ),
+    Mutant(FZG, "            rest[:] = trial\n", "", T_FZG),
+    Mutant(FZG, "(objects is None or str(t[2]) in objects)", "True", T_FZG),
+    Mutant(
+        FZG,
+        "        if _take(trial, head[2], qualifier, constants) is None:\n            continue\n",
+        "",
+        T_FZG,
+    ),
+    Mutant(
+        FZG,
+        "nodes = [s, *(BNode() for _ in p.args[1:]), o]",
+        "nodes = [s, *(s for _ in p.args[1:]), o]",
+        T_FZG,
+    ),
+    Mutant(FZG, "CONSTANTS.get(str(o), f'<{o}>')", "f'<{o}>'", T_FZG),
+    Mutant(FZG, '    return order if length == 1 else f"top:{order}"', "    return order", T_FZG),
+    Mutant(FZG, "    if start:", "    if False:", T_FZG),
+    Mutant(
+        FZG, '"predicates": sorted(found.predicates)', '"predicates": sorted(set(found.predicates))', T_FZG
+    ),
+    Mutant(FZG, 'if name == "Aggregate_Sample":', "if False:", T_FZG),
+    Mutant(FZG, 'ctx + "not:"', "ctx", T_FZG),
+    Mutant(FZG, '    if name == "ToMultiSet":  # a subquery\n', "    if False:\n", T_FZG),
+    Mutant(FZG, "    return superlative if depth == 0 else", "    return superlative if True else", T_FZG),
+    Mutant(FZT, 'if (t.answer == "absent") != (t.category == "f"):', "if False:", T_FZT),
+    Mutant(FZT, 'if t.category == "f" and not t.absence:', "if False:", T_FZT),
+    Mutant(FZT, ' or (t.answer != "set" and t.cap != 1):', ":", T_FZT),
+    Mutant(FZT, 'if types & GLOSSARY_NEEDING_COUNTRY and "country" not in types:', "if False:", T_FZT),
+    Mutant(FZT, 'and "concept:theme" in types and t.part == "d2":', ":", T_FZT),
+    Mutant(FZT, 'if s.type == "adb-activity" and s.surface == "title":', "if False:", T_FZT),
+    Mutant(FZT, "if missing := sorted(set(names) - projected):", "if missing := []:", T_FZT),
+    Mutant(FZT, "    if not literal_free(t.gold):", "    if False:", T_FZT),
+    Mutant(FZT, "    if t.id != path.stem:", "    if False:", T_FZT),
+    Mutant(FZT, "    if path.parent.name != t.category:", "    if False:", T_FZT),
+    Mutant(FZT, "if dupes := sorted({i for i in ids if ids.count(i) > 1}):", "if dupes := []:", T_FZT),
+    Mutant(FZT, "    if not types & ENTITY_TYPES:", "    if False:", T_FZT),
+    Mutant(FZT, "    if set(_PLACEHOLDER.findall(t.frame)) != set(names):", "    if False:", T_FZT),
     # ---------------------------------------------------------------- the open deposit (D-016 item 7)
     Mutant(ARCHIVE, 'rb"(?:\\r?\\n[ \\t]*)?<contact-info', 'rb"<contact-info', T_ARCHIVE),
     Mutant(ARCHIVE, "    if after or cut != before:", "    if after:", T_ARCHIVE),
