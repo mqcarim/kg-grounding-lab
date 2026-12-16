@@ -839,6 +839,12 @@ redirects to it:
 
 The base IRI is one constant in the code (`kglab.namespaces`), so a later move is one line and a rebuild.
 
+*Clarified 2026-12-16, when the redirect was written (marked):* the shapes, `…/shapes` (terms `…/shapes#…`)
+and `…/shapes/<version>`, are not on the website, so the last row would answer 404 for them; they redirect to
+`ontology/shapes.ttl` through jsDelivr, at `main` or at the release's tag (303). The rules are proposed to w3id
+in [perma-id/w3id.org#7558](https://github.com/perma-id/w3id.org/pull/7558); until it is merged the IRIs do
+not resolve.
+
 **Resolved organisations (D2).** Resolver version 2 (D-013), frozen as it is, is applied in `graph:er`:
 - every mention that version 2 clusters gets `kgl:resolvedTo` its cluster's organisation, with
   `kgl:matchMethod` and `kgl:matchProbability` from `data/er/pairs.jsonl`: the strongest pair that joins the

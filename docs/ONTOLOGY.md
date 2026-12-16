@@ -21,8 +21,8 @@ will load them from the published code lists into their own graph. The fixture c
 **Namespaces.** Terms, concepts, shapes and instances live under `https://w3id.org/kg-grounding-lab/` (since
 0.5.0; before, under `https://mqcarim.github.io/kg-grounding-lab/`; D-017). w3id redirects `…/ont` to the
 Turtle file or [the ontology page](https://mqcarim.github.io/kg-grounding-lab/ont/), `…/ont/<version>` to that
-release's `ontology/kgl.ttl`, and `…/id/…` and `…/vocab/…` to the explorer's description of the resource. The
-base is one constant, `kglab.namespaces.BASE`:
+release's `ontology/kgl.ttl`, `…/shapes` to the SHACL shapes, and `…/id/…` and `…/vocab/…` to the
+explorer's description of the resource. The base is one constant, `kglab.namespaces.BASE`:
 
 | Prefix | Namespace | Holds |
 |---|---|---|
@@ -302,8 +302,9 @@ class's shape.
   - Before 1.0.0, breaking changes are released as minor versions and listed as **Breaking** in the
     [CHANGELOG](../CHANGELOG.md).
 - A test keeps the ontology, shapes, vocabulary and package versions equal and requires a CHANGELOG entry.
-- The namespace IRIs will resolve under the project's GitHub Pages path once the repository is public. A
-  w3id.org redirect would make them independent of hosting, and is noted as future work.
+- The namespace IRIs are w3id.org IRIs (D-017), independent of where the website is hosted. Their redirect
+  rules are proposed in [perma-id/w3id.org#7558](https://github.com/perma-id/w3id.org/pull/7558); until
+  that is merged they do not resolve.
 
 ## 8. Open questions for later phases
 

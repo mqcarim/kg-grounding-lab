@@ -27,6 +27,11 @@ equal by a test, which also requires a CHANGELOG entry.
   post-hoc reading of D-019 (one caught match was seen in the draw).
 - 21 logic mutants for the addendum's key and estimates and the census summary (509 in all), all killed.
 
+### Changed
+- **The w3id redirect is proposed** ([perma-id/w3id.org#7558](https://github.com/perma-id/w3id.org/pull/7558)),
+  with D-017's table and a marked clarification for the shapes (`…/shapes`, `…/shapes/<version>`), which the
+  website does not carry. ONTOLOGY.md no longer calls the redirect future work.
+
 ## [0.5.0] - 2026-12-16
 
 Closing Phase 2 after two independent audits (data and method; engineering and longevity), both "not yet".
