@@ -14,6 +14,19 @@ equal by a test, which also requires a CHANGELOG entry.
 
 ## [Unreleased]
 
+### Added
+- **The cross-source project census, rated (D-018).** Both AI rounds of all 2,794 pairs (112 audited
+  sessions), the key and its summary: 34 pairs accepted, forming 17 operations, 24 in review; the title filter
+  misses at most 71.5 matches at 95%. `census.summarise` now reports decisions by pair of publishers, the
+  operations of the accepted pairs and the miss bound. Pending the owner (D-020); below 40, so the widening
+  trigger fires unless the owner's confirmations reach it.
+- **The recall addendum, labelled (D-019, post hoc).** Both AI rounds of all 4,613 pairs (94 audited
+  sessions), `kglab addendum --key` and `src/kglab/er_addendum.py`: frame-wide recall 0.729 (clustered 95%
+  0.604 to 0.885; Jeffreys by stratum and sub-stratum; exact floor 0.620), 0.578 with the 7 split pairs
+  counted as matches. D-013's verdict stands. The exact bound is taken on *missed* matches, a marked
+  post-hoc reading of D-019 (one caught match was seen in the draw).
+- 21 logic mutants for the addendum's key and estimates and the census summary (509 in all), all killed.
+
 ## [0.5.0] - 2026-12-16
 
 Closing Phase 2 after two independent audits (data and method; engineering and longevity), both "not yet".

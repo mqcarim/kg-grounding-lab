@@ -219,14 +219,29 @@ flowchart LR
   merge the resolver proposes was labelled wrong (precision 1.000; at least 0.905 by the rule of three).
   **Recall among scored and similar-name pairs is 0.855.** Over the whole frame the point estimate is 0.728, up
   from 0.23 and above the 0.60 target, but its 67,534 never-scored pairs rest on 30 labels, so the
-  rule-of-three floor is 0.031 and the target is not established at 95% ([D-016](docs/DECISIONS.md)). An
-  addendum that labels 3,500 of those pairs and all 1,113 cannot-link pairs is designed in advance and will be
-  reported as post hoc ([D-019](docs/DECISIONS.md)). Counted against it, the 9 pairs the models disagreed on
+  rule-of-three floor is 0.031 and the target is not established at 95% ([D-016](docs/DECISIONS.md)). The
+  post-hoc addendum ([D-019](docs/DECISIONS.md)) had the same two models label 3,500 of those pairs and all
+  1,113 cannot-link pairs: one match among the 3,500, already merged, and 7 cannot-link matches the resolver
+  misses, mostly renamed ministries. Frame-wide recall is then 0.729 (0.604 to 0.885 by a bootstrap over
+  entities), and at least 0.620 at 95%, since no miss turned up among the 3,500; counted as matches, the 7
+  pairs the models split on would bring it to 0.578. Counted against it, the 9 pairs the models disagreed on
   would bring frame-wide recall to 0.58. Most of the 15 labelled misses are ministries renamed over the years (8 of them Ethiopia's finance ministry). Version 2,
   frozen as it is, is [applied](https://mqcarim.github.io/kg-grounding-lab/er/) in `graph:er`
   ([D-017](docs/DECISIONS.md)): each of the 2,080 mentions links to its cluster's organisation (a registry
   organisation, or one named after the cluster's most-mentioned record) with the method and probability of its
   strongest pair, and a name merged with no other is marked `er-unmerged-2`. The 15 known misses are not patched.
+
+## Cross-source project census
+
+How many projects do two of the five sources both describe? D-002 widens the scope if fewer than 40 such
+matches are confirmed, so the count was fixed in advance ([D-018](docs/DECISIONS.md)): 2,494 candidate pairs
+from three tiers (shared identifiers, named co-financiers, shared country, years and title words), plus 300
+pairs drawn at random from those the title filter drops, each rated by two AI models, blind, on the
+[project match guide](docs/PROJECT_MATCH_GUIDE.md) (kappa 0.77; every one of the 112 sessions audited,
+[`data/census/`](data/census/)). Both models call **34 pairs the same operation, forming 17 operations**, and
+split on 24; none of the 300 random pairs is a match, so the title filter misses at most 71.5 at 95%. These
+are the AI key's counts, not the census count: that is the number the owner confirms (D-020), and with 34 the
+widening trigger fires unless the 24 split pairs bring it to 40.
 
 ## Enrichment: World Bank sectors to DAC codes
 
@@ -352,7 +367,7 @@ Every pull request and every push to `main` runs these in CI ([`.github/workflow
 | Graph | `kglab all --offline` on Ubuntu and Windows: the full graph passes SHACL, and its N-Quads hash and counts match the committed build report |
 | Ontology | OWL 2 DL profile and the ROBOT quality report |
 | Shape mutation | Every SHACL constraint, deleted, weakened or inverted, is caught by a test case |
-| Logic mutation | 488 hand-written mutants of the validator, materialiser, store, command line, fetcher, raw cache, normalisers, privacy filter, organisation registry, graph builder, pipeline, SPARQL endpoint, entity resolution, its evaluator, recall addendum draw and applied clusters, the enrichment (published links, baseline scores, spot-check draw and page), the document fetcher, corpus run, chunker and leak check, the explorer's build, its SPARQL guard, term writer and digest, and the distribution check are all caught |
+| Logic mutation | 509 hand-written mutants of the validator, materialiser, store, command line, fetcher, raw cache, normalisers, privacy filter, organisation registry, graph builder, pipeline, SPARQL endpoint, entity resolution, its evaluator, recall addendum draw, key and estimates, the census summary, the applied clusters, the enrichment (published links, baseline scores, spot-check draw and page), the document fetcher, corpus run, chunker and leak check, the explorer's build, its SPARQL guard, term writer and digest, and the distribution check are all caught |
 | Package | The wheel carries the ontology and validates without a checkout; the source distribution holds nothing private |
 | Explorer | `kglab site`, then headless Chrome on a desktop and a phone profile, then Firefox and WebKit (iPhone): every answer matches the build's digest, a trace shows source, licence and SHA-256, updates and `SERVICE` are refused, IRIs resolve, the console stays clean |
 | Secrets | gitleaks over the full history |

@@ -996,6 +996,21 @@ they called the same, which is all that is known of them. What changed, and only
   that ran a program is discarded and its sheet rated again in a fresh session. The audit is recorded in
   `data/census/rounds/<round>/RUN.md`.
 
+**As rated** (2026-12-16; the AI key, pending the owner). Both rounds rated all 2,794 pairs under prompt
+version 2, one sheet per session: 112 sessions, every one passing the audit (`rounds/*/RUN.md`; twelve were
+stopped by the account's usage limit, six had already written their file and six were resumed in the same
+session). The models agree with kappa 0.77. `kglab census --key` writes `labels.jsonl` and `summary.json`:
+- *Candidates:* 34 accepted, 24 review, 2,436 rejected. By tier: title 33 / 20 / 2,047, co-financing
+  evidence 4 / 6 / 438, exact reference none drawn. By pair of publishers, accepted: ADB and EBRD 19, EBRD and
+  World Bank 6, ADB and World Bank 4, AfDB and World Bank 3, ADB and GCF 1, GCF and World Bank 1.
+- *Operations:* the 34 accepted pairs join 45 units into 17 operations (twelve of two units, two of three, two
+  of four, one of seven).
+- *Audit:* none of the 300 random pairs is accepted or in review, so over the 7,198 pairs of the block the
+  title filter drops, it misses at most 71.5 matches at 95% (exact one-sided bound).
+- *The trigger:* 34 accepted is below 40. The census count is what the owner confirms (D-020: the 34, the 24
+  in review and 30 near misses); unless those confirmations reach 40, the trigger fires and widening is
+  proposed, for the owner to decide in writing.
+
 ## D-019 Recall addendum to D-013: design. *Adopted 2026-12-16, under D-016 (council resolution D4). Post hoc: D-013's verdict stands as written. Fixed, committed and pushed before any pair is labelled.*
 
 **Why.** D-013's headline recall, 0.728, rests on strata where most true matches were seen, but 67,534
@@ -1051,6 +1066,31 @@ guide version 2, no program, no code, a look-up on the web allowed as the guide'
 Each session is audited as the census's are (D-018): its tool calls counted from its transcript, a session that
 ran a program discarded and its sheet labelled again. Answers go to `rounds/round-1/` (Sonnet) and
 `rounds/round-2/` (Opus); the first answer file freezes the draw. CI runs `kglab addendum --check`.
+
+**As labelled** (2026-12-16; post hoc, as this entry says; D-013's verdict stands). Both rounds labelled all 4,613
+pairs; every one of the 94 sessions passes the audit (`rounds/*/RUN.md`; one round 1 note repeats for two pairs
+that differ only in publisher, accepted and noted). The models agree on 4,606 pairs (kappa 0.73); the key
+(`labels.jsonl`) has 8 *same*, 4,598 *different* and 7 *unsure*. The 30 cannot-link pairs D-013 labelled get the
+same labels again. `kglab addendum --key` writes `evaluation.json`:
+
+- *What was found.* In the 3,500 drawn `unscored-other` pairs, one match, and the resolver had already joined it
+  (the IFC pair, its one same-cluster pair). In the 1,113 cannot-link pairs, 7 matches the resolver misses:
+  four renamed ministries (Ethiopia's finance ministry twice, Uzbekistan's investment ministry twice), one
+  spelling variant (Rwanda's EWSA), one identical name kept apart by a wrong country tag (Tajikistan's customs
+  service tagged KGZ through a regional project), and one Bangladeshi list written with a short form.
+- *Recall,* unsure pairs left out: **0.729** (true positives 241.3, misses 89.8, weighted); 0.730 with unsure
+  counted as different, **0.578 with unsure counted as same**.
+- *Intervals.* Clustered bootstrap over entities: 0.604 to 0.885. Jeffreys, `unscored-other` pooled: median
+  0.695, 0.577 to 0.800; by sub-stratum: median 0.615, 0.488 to 0.735 (each empty sub-stratum's prior adds about
+  N_h/2n_h phantom misses, so this is the more cautious of the two, as the module says).
+- *The exact bound.* No *missed* match among the 3,498 decided drawn pairs, so at 95% they hold at most 57.8;
+  recall is then at least **0.620**. *Post-hoc interpretation, marked:* the entry states the bound for "none of
+  the 3,500 pairs is a match"; one was, but caught, and X is the matches missed, so the bound stands.
+- *The verdict, post hoc.* The 0.60 target is met on the point estimate, on the exact bound and on the clustered
+  interval; it is not met by the Jeffreys interval by sub-stratum, nor if the 7 pairs the models split on are
+  all matches. The estimate is not below 0.60, so D-013's verdict sentence is unchanged (this entry's rule);
+  the README gives these numbers beside it. The 7 split pairs are the cheapest open question: the owner's
+  verdict on them settles whether recall is 0.73 or 0.58 (D-020 pack).
 
 ## D-020 What the owner verifies, and how. *Adopted 2026-12-16, under D-016 (council resolution D1, Asks 3 to 5). Fixed before any pack is built.*
 

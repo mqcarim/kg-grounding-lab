@@ -1,0 +1,230 @@
+{
+  "by_cell": {
+    "exact-name": {
+      "different": 0,
+      "frame": 225,
+      "labelled": 20,
+      "predicted_same": 20,
+      "same": 20,
+      "unsure": 0,
+      "zero_match_bound95": null
+    },
+    "rule": {
+      "different": 0,
+      "frame": 184,
+      "labelled": 60,
+      "predicted_same": 60,
+      "same": 59,
+      "unsure": 1,
+      "zero_match_bound95": null
+    },
+    "unscored-cannot-link": {
+      "different": 1101,
+      "frame": 1113,
+      "labelled": 1113,
+      "predicted_same": 0,
+      "same": 7,
+      "unsure": 5,
+      "zero_match_bound95": null
+    },
+    "unscored-other/drawn-by-D-013": {
+      "different": 30,
+      "frame": 30,
+      "labelled": 30,
+      "predicted_same": 0,
+      "same": 0,
+      "unsure": 0,
+      "zero_match_bound95": 2.8510155856591224
+    },
+    "unscored-other/other-country/j0.2..0.4": {
+      "different": 589,
+      "frame": 11420,
+      "labelled": 592,
+      "predicted_same": 1,
+      "same": 1,
+      "unsure": 2,
+      "zero_match_bound95": null
+    },
+    "unscored-other/other-country/j<0.2": {
+      "different": 2546,
+      "frame": 49100,
+      "labelled": 2546,
+      "predicted_same": 0,
+      "same": 0,
+      "unsure": 0,
+      "zero_match_bound95": 57.7391799327097
+    },
+    "unscored-other/other-country/j>=0.4": {
+      "different": 43,
+      "frame": 824,
+      "labelled": 43,
+      "predicted_same": 0,
+      "same": 0,
+      "unsure": 0,
+      "zero_match_bound95": 55.452524813027125
+    },
+    "unscored-other/same-country/j0.2..0.4": {
+      "different": 69,
+      "frame": 1327,
+      "labelled": 69,
+      "predicted_same": 0,
+      "same": 0,
+      "unsure": 0,
+      "zero_match_bound95": 56.38079379798388
+    },
+    "unscored-other/same-country/j<0.2": {
+      "different": 244,
+      "frame": 4709,
+      "labelled": 244,
+      "predicted_same": 0,
+      "same": 0,
+      "unsure": 0,
+      "zero_match_bound95": 57.46170985781798
+    },
+    "unscored-other/same-country/j>=0.4": {
+      "different": 6,
+      "frame": 124,
+      "labelled": 6,
+      "predicted_same": 0,
+      "same": 0,
+      "unsure": 0,
+      "zero_match_bound95": 48.73668335563825
+    },
+    "unscored-similar": {
+      "different": 53,
+      "frame": 195,
+      "labelled": 60,
+      "predicted_same": 0,
+      "same": 2,
+      "unsure": 5,
+      "zero_match_bound95": null
+    },
+    "w-5..0": {
+      "different": 49,
+      "frame": 470,
+      "labelled": 60,
+      "predicted_same": 1,
+      "same": 10,
+      "unsure": 1,
+      "zero_match_bound95": null
+    },
+    "w0..t": {
+      "different": 8,
+      "frame": 27,
+      "labelled": 27,
+      "predicted_same": 18,
+      "same": 19,
+      "unsure": 0,
+      "zero_match_bound95": null
+    },
+    "w<-5": {
+      "different": 79,
+      "frame": 1617,
+      "labelled": 80,
+      "predicted_same": 0,
+      "same": 0,
+      "unsure": 1,
+      "zero_match_bound95": 60.169663191575246
+    },
+    "wt..10": {
+      "different": 31,
+      "frame": 46,
+      "labelled": 46,
+      "predicted_same": 12,
+      "same": 15,
+      "unsure": 0,
+      "zero_match_bound95": null
+    }
+  },
+  "d013_labels_again": {
+    "agree": 30,
+    "differ": [],
+    "pairs": 30
+  },
+  "decision": "D-019",
+  "headline_without_exact_names": {
+    "below_target": false,
+    "clustered_ci95": {
+      "precision": [
+        1.0,
+        1.0
+      ],
+      "recall": [
+        0.6041604844760327,
+        0.8846442902495452
+      ]
+    },
+    "exact_bound": {
+      "labelled": 3498,
+      "matches_bound95": 57.78654732044034,
+      "matches_seen": 1,
+      "missed_seen": 0,
+      "pairs": 67504,
+      "recall_floor": 0.6204831706135373
+    },
+    "f1": 0.843103132982287,
+    "fn": 89.81741279279977,
+    "fp": 0.0,
+    "jeffreys": {
+      "stratum": {
+        "draws": 100000,
+        "recall_ci95": [
+          0.5772128657214473,
+          0.7998865048613081
+        ],
+        "recall_median": 0.6951159473674892
+      },
+      "substratum": {
+        "draws": 100000,
+        "recall_ci95": [
+          0.4880220104987065,
+          0.7354063568342031
+        ],
+        "recall_median": 0.6152534935485842
+      }
+    },
+    "precision": 1.0,
+    "recall": 0.7287625690919763,
+    "tp": 241.3220338983053,
+    "unsure_as_different": {
+      "f1": 0.839439872548132,
+      "fn": 88.0,
+      "fp": 3.066666666666667,
+      "precision": 0.9872817792058585,
+      "recall": 0.7301087108187226,
+      "tp": 238.0572072072071
+    },
+    "unsure_as_same": {
+      "f1": 0.7327604866886477,
+      "fn": 175.87691441441441,
+      "fp": 0.0,
+      "precision": 1.0,
+      "recall": 0.5782336164486478,
+      "tp": 241.12387387387378
+    }
+  },
+  "labels": {
+    "different": 4598,
+    "same": 8,
+    "unsure": 7
+  },
+  "pairs": 4613,
+  "post_hoc": true,
+  "rounds": {
+    "agree": 4606,
+    "differ": [
+      "p-0c842d7fd7a1",
+      "p-2f0dbb81e44d",
+      "p-519d50905fb1",
+      "p-6d6c81628e52",
+      "p-9ede9135d18e",
+      "p-ba8b3bc7dedc",
+      "p-de13ad24b41a"
+    ],
+    "kappa": 0.7301617809272348,
+    "pairs": 4613,
+    "round-1": "claude-sonnet-5-5",
+    "round-2": "claude-opus-5-5"
+  },
+  "sample_id": "er-gold-v2-addendum-20261216"
+}
