@@ -13,11 +13,12 @@ import pytest
 from kglab import gold_dataset, materialise
 from kglab.build import SOURCE_METHOD, MentionRow
 from kglab.feasibility import instances as fi
-from kglab.feasibility import layered, surfaces
+from kglab.feasibility import layered, surfaces, tags
 from kglab.feasibility import links as lk
 from kglab.feasibility import standins as si
 from kglab.feasibility import templates as tp
 from kglab.feasibility.answers import TwinAnswer
+from kglab.feasibility.instances import FullGraph, FullGraphFlag
 from kglab.feasibility.split import concept_side
 from kglab.namespaces import ER_GRAPH, GRAPH, KGL, KGV, ORGANISATION, PROJECT
 from kglab.organisations import Organisation, Registry
@@ -286,11 +287,11 @@ def test_an_absence_holds_on_bare_gold_on_the_stand_ins_and_on_the_full_graph(tm
     def none(links: lk.Links, slots: Mapping[str, str]) -> TwinAnswer:
         return cofinanciers(links, slots)
 
-    def empty(_query: str, _bound: object) -> bool:
-        return True
+    def empty(_query: str, _bound: object, _gold: frozenset[str]) -> FullGraphFlag:
+        return "nothing"
 
-    def not_empty(_query: str, _bound: object) -> bool:
-        return False
+    def not_empty(_query: str, _bound: object, _gold: frozenset[str]) -> FullGraphFlag:
+        return "different"
 
     for flag, expected in ((empty, None), (not_empty, "full-graph")):
         ctx = _context({"none": none}, flag)
@@ -335,7 +336,7 @@ def test_an_absence_must_hold_on_the_bare_gold_dataset_for_each_side(tmp_path: P
             frozenset(m.id for m in links.mentions(slots["project"]) if links.organisation(m) is None)
         )
 
-    ctx = _context({"silent": silent, "unresolved": unresolved}, lambda _q, _b: True)
+    ctx = _context({"silent": silent, "unresolved": unresolved}, flag("nothing"))
     # The query finds unresolved mentions on bare gold only; the twin says nothing anywhere.
     found = outcomes(template(tmp_path, "f-sparql", category="f", answer="absent", cap=1, python="silent",
                               gold=UNRESOLVED), ctx, "test")  # fmt: skip
@@ -397,16 +398,26 @@ def test_an_answer_touches_the_dev_side_through_any_entity_not_on_the_test_side_
 def test_a_test_instance_records_whether_it_touches_dev_and_a_cq_whether_the_full_graph_answers(
     tmp_path: Path,
 ) -> None:
-    ctx = _context({"cofinanciers": cofinanciers}, lambda _q, _b: False)  # the full graph gives rows
+    ctx = _context({"cofinanciers": cofinanciers}, flag("equal"))  # the full graph gives the gold answer
     plain = template(tmp_path, "b-cofinanciers")
     assert outcomes(plain, ctx, "test")["wb-P2"].touches_dev  # its co-financier spans both sides
     assert not outcomes(plain, ctx, "dev")["wb-P1"].touches_dev  # dev instances are not counted
-    assert not outcomes(plain, ctx, "test")["wb-P2"].full_graph  # no competency question
+    assert outcomes(plain, ctx, "test")["wb-P2"].full_graph == ""  # no competency question
     cq = template(tmp_path, "b-cq", cq="CQ02")
-    assert outcomes(cq, ctx, "test")["wb-P2"].full_graph
-    silent = _context({"cofinanciers": cofinanciers}, lambda _q, _b: True)  # the full graph gives nothing
-    assert not outcomes(cq, silent, "test")["wb-P2"].full_graph
-    assert not outcomes(cq, _context({"cofinanciers": cofinanciers}), "test")["wb-P2"].full_graph
+    assert outcomes(cq, ctx, "test")["wb-P2"].full_graph == "equal"
+    for found in ("nothing", "different"):  # R11: only "equal" makes a full-graph instance
+        assert (
+            outcomes(cq, _context({"cofinanciers": cofinanciers}, flag(found)), "test")["wb-P2"].full_graph
+            == found
+        )
+    assert outcomes(cq, _context({"cofinanciers": cofinanciers}), "test")["wb-P2"].full_graph == ""
+
+
+def flag(value: FullGraphFlag) -> FullGraph:
+    def path(_query: str, _bound: object, _gold: frozenset[str]) -> FullGraphFlag:
+        return value
+
+    return path
 
 
 IMPLEMENTERS = HEAD + "SELECT ?project ?answer WHERE { ?project kgl:implementedBy ?answer }"
@@ -441,3 +452,29 @@ def test_a_set_or_count_through_resolved_to_with_an_unmerged_member_needs_its_an
         assert found.failed is None, t.id
         assert found.items == ("anchor:er/r-3",)
         assert found.tags == ("er-verified",)
+
+
+def test_the_rerun_of_g7_gives_an_instances_answer_with_its_items_and_another_without(tmp_path: Path) -> None:
+    ctx = _context({"cofinanciers": cofinanciers})
+    t = template(tmp_path, "b-cofinanciers")
+    found = outcomes(t, ctx)["wb-P1"]
+    assert found.answer_digest == fi.answer_digest(frozenset({"er/r-2"}))
+    rerun = fi.rerunner(ctx)
+    every = frozenset(f"{i.layer}:{i.id}" for i in ctx.every)
+    assert rerun(t, found.slots, every) == found.answer_digest
+    assert rerun(t, found.slots, frozenset(found.items)) == found.answer_digest
+    assert (
+        rerun(t, found.slots, frozenset({"enrich:nothing-stands-in"})) != found.answer_digest
+    )  # no stand-in: ignored
+    assert (
+        rerun(t, found.slots, frozenset({"anchor:er/r-2"})) == found.answer_digest
+    )  # an anchor reads its er graph
+
+
+def test_negates_finds_not_exists_minus_and_optional() -> None:
+    head = "PREFIX kgl: <https://w3id.org/kg-grounding-lab/ontology#> SELECT ?p WHERE "
+    assert not tags.negates(head + "{ ?p kgl:a ?o }")
+    assert tags.negates(head + "{ ?p kgl:a ?o FILTER NOT EXISTS { ?p kgl:b ?x } }")
+    assert tags.negates(head + "{ ?p kgl:a ?o MINUS { ?p kgl:b ?x } }")
+    assert tags.negates(head + "{ ?p kgl:a ?o OPTIONAL { ?p kgl:b ?x } }")
+    assert not tags.negates(head + "{ ?p kgl:a ?o FILTER EXISTS { ?p kgl:b ?x } }")

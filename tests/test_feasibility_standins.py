@@ -142,3 +142,11 @@ def test_the_store_for_items_holds_only_their_links_and_what_the_rules_derive_fr
     assert lenders(anchor) == lenders(one)  # a pack B anchor stands in with its organisation's links
     graphs = {v(q.graph_name) for q in both.quads_for_pattern(MENTION_A, kgl("resolvedTo"), None, None)}
     assert graphs == {si.STANDIN_GRAPH["er"]}
+
+
+def test_an_item_parses_from_its_layer_and_id() -> None:
+    assert si.Item.parse("anchor:er/r-1") == si.Item("anchor", "er/r-1")
+    assert si.Item.parse("census:c-1:x") == si.Item("census", "c-1:x")  # the first colon splits
+    for bad in ("organisation:er/r-1", "er:", "er"):
+        with pytest.raises(ValueError, match="is not an item"):
+            si.Item.parse(bad)

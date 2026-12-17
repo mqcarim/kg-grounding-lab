@@ -22,8 +22,9 @@ The twin's log gives the instance's tags and required items (section 6).
 
 from __future__ import annotations
 
+import hashlib
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from typing import Literal
 
 import pyoxigraph as ox
@@ -52,7 +53,10 @@ AGGREGATE_ANSWERS = frozenset({"set", "count", "sum"})
 CONCEPT_SCHEMES = ("wb-sector", "wb-theme", "dac5", "dac3", "iati-policy-marker")
 
 Twin = Callable[[Links, Mapping[str, str]], TwinAnswer]
-FullGraph = Callable[[str, Mapping[ox.Variable, ox.NamedNode | ox.Literal]], bool]  # True: gives nothing
+FullGraphFlag = Literal["nothing", "equal", "different"]
+# (f)'s separate read of the full build graph: the query, its binding and the normalised gold answer in, one
+# flag out (D-026, R11); no answer comes back
+FullGraph = Callable[[str, Mapping[ox.Variable, ox.NamedNode | ox.Literal], frozenset[str]], FullGraphFlag]
 
 
 class InstanceError(ValueError):
@@ -144,7 +148,8 @@ class Outcome:
     tags: tuple[str, ...] = ()
     items: tuple[str, ...] = ()  # layer:id
     touches_dev: bool = False  # a test instance whose answer holds an entity on the dev side (F2's report)
-    full_graph: bool = False  # a competency question's instance that answers on the full build graph (F7.14)
+    full_graph: str = ""  # a competency question's instance: the full graph's flag (F7.14; D-026, R11)
+    answer_digest: str = field(default="", compare=False)  # in memory only, for R9's flag; never written
 
     @property
     def ok(self) -> bool:
@@ -248,9 +253,44 @@ def evaluate(  # noqa: PLR0911 - one return per failed check, in order
         return out("guard", need)
     if not side(template, slots, ctx.sides, family_side):
         return out("split", need)
-    if template.answer == "absent" and (ctx.full_graph is None or not ctx.full_graph(template.gold, bound)):
+    if template.answer == "absent" and (
+        ctx.full_graph is None or ctx.full_graph(template.gold, bound, gold) != "nothing"
+    ):
         return out("full-graph", need)
-    full = bool(template.cq) and ctx.full_graph is not None and not ctx.full_graph(template.gold, bound)
+    flag = ctx.full_graph(template.gold, bound, gold) if template.cq and ctx.full_graph is not None else ""
     return replace(
-        out(None, need), touches_dev=family_side == TEST and touches_dev(gold, ctx.sides), full_graph=full
+        out(None, need),
+        touches_dev=family_side == TEST and touches_dev(gold, ctx.sides),
+        full_graph=flag,
+        answer_digest=answer_digest(gold),
     )
+
+
+def answer_digest(answer: frozenset[str]) -> str:
+    """A normalised answer's SHA-256, to tell two answers apart without keeping either."""
+    return hashlib.sha256("\n".join(sorted(answer)).encode()).hexdigest()
+
+
+Rerun = Callable[[Template, tuple[tuple[str, str], ...], frozenset[str]], str]
+
+
+def rerunner(ctx: Context) -> Rerun:
+    """G7's rerun: a placed instance's answer digest with exactly a scenario's items stood in. The binding is
+    found again from the template's candidates (once per template); an item with no stand-in adds nothing."""
+    bindings: dict[str, dict[tuple[tuple[str, str], ...], dict[str, ox.NamedNode | ox.Literal]]] = {}
+
+    def rerun(template: Template, slots: tuple[tuple[str, str], ...], items: frozenset[str]) -> str:
+        if template.id not in bindings:
+            bindings[template.id] = {
+                tuple((s.name, answers.term(b[s.name])) for s in template.slots): b
+                for b in candidates(template, ctx)
+            }
+        bound = {ox.Variable(k): v for k, v in bindings[template.id][slots].items()}
+        known = frozenset(i for i in map(Item.parse, items) if _stands_in(i, ctx))
+        return answer_digest(ctx.sparql(template.gold, known, bound))
+
+    return rerun
+
+
+def _stands_in(item: Item, ctx: Context) -> bool:
+    return (Item("er", item.id) if item.layer == "anchor" else item) in ctx.layered.items

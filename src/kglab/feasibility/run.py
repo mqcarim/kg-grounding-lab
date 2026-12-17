@@ -3,17 +3,24 @@
 The caller loads the world, splits the families and runs every candidate binding through the checks
 (:mod:`kglab.feasibility.instances`); this module does the rest, in the order of FEASIBILITY.md section 7:
 
-1. **Pack B.** An anchor is eligible when a valid instance (on the S4 stand-ins) binds it in an organisation
-   slot. The draw, its rounds and its 600-row cut are :mod:`kglab.feasibility.packb`'s. Every instance that
-   needs an ``anchor`` item that was not drawn is then discarded: no pack can make it available.
-2. **The deal.** Each family's queue (by digest in passes over the countries), dealt per category and split
-   to the planned counts, at most 8 per family, the rest the reserve (:mod:`kglab.feasibility.allocate`). A
-   family of reserve templates is dealt on its own, all of it reserve, for the ladder's second rung. Two
-   templates of one family that bind the same slot values ask one question: the first template by id keeps it.
-3. **The whitelist.** The closure of the D-014 decisions the drawn and reserve instances need, capped at 110
-   (:mod:`kglab.feasibility.whitelist`). A dropped template keeps its instances: they need decisions off the
-   whitelist, so no scenario makes them available, and the table shows it.
-4. **The table** (:mod:`kglab.feasibility.table`) under the packs: pack A the merge groups, pack B the drawn
+1. **Pack B.** An anchor is eligible when a valid instance (on the S4 stand-ins) of (a) to (f) binds it in an
+   organisation slot. The draw, its rounds and its 600-row cut are :mod:`kglab.feasibility.packb`'s. Every
+   instance that needs an ``anchor`` item outside the drawn, uncut anchors is then discarded, whatever its
+   slot: no pack can make it available (D-026, R8). The table counts the discards by kind and cause, and a
+   sensitivity block deals them as unavailable instead.
+2. **One binding, one instance** (D-026, R9). Among the survivors, a binding that two templates of one family
+   give is kept by the template with the smallest SHA-256 of ``20261216|duplicate|<family>|<slot values>|
+   <template id>``; the others are unplaced, naming it.
+3. **The deal.** Each family's queue (by digest in passes over the countries), dealt per category and split
+   to the planned counts, at most 8 per family drawn and reserve together, the rest beyond the cap (R3;
+   :mod:`kglab.feasibility.allocate`). A family of reserve templates is dealt on its own, all of it reserve,
+   for the ladder's second rung. Category x is dealt the same way with no planned count, outside every ladder.
+4. **The whitelist.** The closure of the D-014 decisions the drawn and reserve instances of (a) to (f) need,
+   capped at 110 (:mod:`kglab.feasibility.whitelist`). A dropped template keeps its instances: they need
+   decisions off the whitelist, so no scenario makes them available, and the table shows it (R10).
+5. **The checks after the deal.** ``disjoint`` per category over the placed instances (reviewer G5), and G7's
+   rerun of every placed instance with NOT EXISTS, MINUS or OPTIONAL under each preset scenario.
+6. **The table** (:mod:`kglab.feasibility.table`) under the packs: pack A the merge groups, pack B the drawn
    anchors, the enrichment pack the whitelist, the census pack every pair it shows (D-026, R2).
 
 A family holds templates of one kind: all reserve or none (refused otherwise). A template crosses the
@@ -24,7 +31,7 @@ when it also answers a set or a count (F3's "cross-taxonomy set and count templa
 from __future__ import annotations
 
 import json
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
@@ -32,14 +39,18 @@ from typing import Any
 from kglab.feasibility import allocate, draw, instances, ladder, packb, table, tags
 from kglab.feasibility import whitelist as wl
 from kglab.feasibility.allocate import Family, Split
-from kglab.feasibility.instances import Outcome
-from kglab.feasibility.templates import CATEGORIES, Template
+from kglab.feasibility.instances import Outcome, Rerun
+from kglab.feasibility.templates import CATEGORIES, CROSS_SOURCE, GLOSSARY_TYPES, Template
 
 ORGANISATION_SLOT = "organisation"
+UNCAPPED = 10**9  # category x has no planned count: each family deals up to its cap
+UZBEKISTAN = "UZB"  # where most census pairs sit: x's block states its share
+Key = tuple[str, tuple[tuple[str, str], ...]]  # (template, slots)
 QUANTIFIERS = frozenset({"set", "count"})
 _ENRICH_PREDICATES = frozenset(
     p for preds, need in tags.LINK_PREDICATES if "enrich-verified" in need for p in preds
 )
+_LINK_PREDICATES = frozenset(p for preds, _ in tags.LINK_PREDICATES for p in preds)
 
 
 class RunError(ValueError):
@@ -51,10 +62,10 @@ class Facts:
     """What the world says about one valid instance, beyond its outcome."""
 
     country: str  # the study country (alpha-3) of its queue lane
-    source: str  # the publisher of its anchor, or "mixed"
+    sources: frozenset[str] = frozenset()  # its records' publishers (R11)
     touches_dev: bool = False
     printed_name: bool = False
-    full_graph: bool = False
+    full_graph: str = ""  # a competency question's instance: "nothing", "equal" or "different" (R11)
 
 
 @dataclass(frozen=True)
@@ -85,8 +96,7 @@ class World:
     fallback: frozenset[str]  # decisions labelled at a DAC category or group
     cqs: tuple[str, ...] = ()
     concept_split: Mapping[str, Mapping[str, int]] = field(default_factory=dict)
-    lost_to_unmerged: Mapping[str, int] = field(default_factory=dict)
-    answerable_twins: Mapping[str, int] = field(default_factory=dict)
+    answerable_twins: Mapping[str, int] | None = None  # (f): None until computed; the table says so
     planned: Mapping[Split, Mapping[str, int]] = field(default_factory=lambda: allocate.PLANNED)
 
 
@@ -97,14 +107,12 @@ class Census:
     reserve_families: frozenset[str]
     outcomes: dict[str, list[Outcome]]  # by template, every binding
     placed: list[Placed]  # drawn and reserve instances
-    discarded: dict[str, int]  # by category: instances that need an anchor that was not drawn
+    discarded: dict[str, int]  # by category: instances that need an anchor outside the drawn, uncut ones (R8)
     packb: packb.PackB
     whitelist: wl.Whitelist
     orphaned: tuple[str, ...]  # drawn anchors left with no instance available under S4
     table: dict[str, Any]
-    unplaced: dict[tuple[str, tuple[tuple[str, str], ...]], str] = field(
-        default_factory=dict
-    )  # why, by binding
+    unplaced: dict[Key, str] = field(default_factory=dict)  # why, by binding
 
 
 def rules() -> dict[str, Any]:
@@ -207,12 +215,196 @@ def _deal(
     return out
 
 
-def census(
+def _org_values(t: Template, o: Outcome) -> set[str]:
+    names = {s.name for s in t.slots if s.type == ORGANISATION_SLOT}
+    return {v for k, v in o.slots if k in names}
+
+
+def entity_anchors(t: Template, o: Outcome) -> frozenset[str]:
+    """The entities an instance's slots anchor, for ``disjoint`` (EVAL_DESIGN 2; D-026, reviewer G5): glossary
+    slots are exempt, and so is a concept beside a country slot, which follows the country (F2)."""
+    beside_country = any(s.type == "country" for s in t.slots)
+    values = dict(o.slots)
+    return frozenset(
+        f"{s.type}:{values[s.name]}"
+        for s in t.slots
+        if s.type not in GLOSSARY_TYPES and not (s.type.startswith("concept:") and beside_country)
+    )
+
+
+def duplicate_digest(family: str, slots: tuple[tuple[str, str], ...], template: str) -> str:
+    """R9's choice: the SHA-256 of ``20261216|duplicate|<family>|<slot values>|<template id>``."""
+    return draw.digest("duplicate", "|".join([family, *(v for _, v in slots), template]))
+
+
+@dataclass
+class _Choice:
+    kept: list[tuple[Template, Outcome]]
+    unplaced: dict[Key, str]
+    duplicates: dict[str, dict[str, int]]  # by category: bindings in several templates, and those that differ
+
+
+def _choose(found: Iterable[tuple[Template, Outcome]], family_of: Mapping[str, str]) -> _Choice:
+    """R9: one binding in one family is one instance; the template with the smallest duplicate digest keeps
+    it, chosen per binding. The others are unplaced, naming the winner; a binding whose answers or tag sets
+    differ across its templates is counted, never resolved."""
+    groups: dict[Key, list[tuple[Template, Outcome]]] = defaultdict(list)
+    for t, o in found:
+        groups[family_of[t.id], o.slots].append((t, o))
+    kept: list[tuple[Template, Outcome]] = []
+    unplaced: dict[Key, str] = {}
+    duplicates: dict[str, dict[str, int]] = defaultdict(lambda: {"bindings": 0, "differing": 0})
+    for (family, slots), members in groups.items():
+        winner = min(members, key=lambda m: duplicate_digest(family, slots, m[0].id))
+        kept.append(winner)
+        if len(members) == 1:
+            continue
+        category = winner[0].category
+        duplicates[category]["bindings"] += 1
+        answers_ = {o.answer_digest for _, o in members}
+        tag_sets = {o.tags for _, o in members}
+        duplicates[category]["differing"] += len(answers_) > 1 or len(tag_sets) > 1
+        for t, o in members:
+            if t is not winner[0]:
+                unplaced[t.id, o.slots] = f"the same question as {winner[0].id}"
+    return _Choice(kept, unplaced, {c: dict(v) for c, v in sorted(duplicates.items())})
+
+
+def _deal_all(
+    families: Sequence[Family],
+    split_of: Mapping[str, Split],
+    reserve: frozenset[str],
+    by_family: Mapping[str, list[tuple[Outcome, Facts]]],
+    planned: Mapping[Split, Mapping[str, int]],
+) -> list[Placed]:
+    """Every category's deal, per split: its main families to the planned count, then its reserve families
+    whole to the reserve. The cross-source families (x) have no planned count: each holds up to its cap."""
+    order = allocate.family_order(families)
+    out: list[Placed] = []
+    for c in (*CATEGORIES, CROSS_SOURCE):
+        for split in ("dev", "test"):
+            mine = [f.id for f in order if f.category == c and split_of[f.id] == split]
+            main = [f for f in mine if f not in reserve]
+            spare = [f for f in mine if f in reserve]
+            target = UNCAPPED if c == CROSS_SOURCE else planned[split][c]
+            out += _deal(c, split, main, by_family, target)
+            out += _deal(c, split, spare, by_family, 0)
+    return out
+
+
+def _by_family(
+    kept: Iterable[tuple[Template, Outcome]], family_of: Mapping[str, str], facts_of: Mapping[Key, Facts]
+) -> dict[str, list[tuple[Outcome, Facts]]]:
+    out: dict[str, list[tuple[Outcome, Facts]]] = defaultdict(list)
+    for t, o in kept:
+        out[family_of[t.id]].append((o, facts_of[t.id, o.slots]))
+    return out
+
+
+def _entries(
+    placed: Iterable[Placed], by_id: Mapping[str, Template], dropped: Iterable[str]
+) -> list[ladder.Entry]:
+    gone = frozenset(dropped)
+    return [
+        ladder.Entry(
+            id=p.id,
+            family=p.family,
+            category=p.category,
+            split=p.split,
+            items=frozenset(p.outcome.items),
+            tags=frozenset(p.outcome.tags),
+            sources=p.facts.sources,
+            country=p.facts.country,
+            rank=p.rank,
+            anchors=tuple(v for _, v in p.outcome.slots),
+            touches_dev=p.facts.touches_dev,
+            printed_name=p.facts.printed_name,
+            full_graph=p.facts.full_graph,
+            link_read=bool(tags.predicates(by_id[p.outcome.template].gold) & _LINK_PREDICATES),
+            dropped=p.outcome.template in gone,
+        )
+        for p in placed
+        if p.category != CROSS_SOURCE
+    ]
+
+
+def _disjoint(placed: Iterable[Placed], by_id: Mapping[str, Template]) -> tuple[dict[str, bool], list[str]]:
+    """Per category, whether no entity anchor of its placed instances also anchors a placed instance of the
+    other split, anywhere in the pool; and the entities that anchor both (D-026, reviewer G5)."""
+    every = list(placed)
+    anchors = {p.id: entity_anchors(by_id[p.outcome.template], p.outcome) for p in every}
+    seen: dict[Split, set[str]] = {"dev": set(), "test": set()}
+    for p in every:
+        seen[p.split] |= anchors[p.id]
+    both = seen["dev"] & seen["test"]
+    out = {
+        c: not any(anchors[p.id] & both for p in every if p.category == c)
+        for c in (*CATEGORIES, CROSS_SOURCE)
+    }
+    return out, sorted(both)
+
+
+def _rerun_negations(
+    placed: Iterable[Placed], by_id: Mapping[str, Template], items: Mapping[str, frozenset[str]], rerun: Rerun
+) -> None:
+    """G7: each placed instance whose gold query holds NOT EXISTS, MINUS or OPTIONAL, under every preset
+    scenario in which it is available, must give the answer it gave with every item stood in."""
+    negating: dict[str, bool] = {}
+    failed: list[str] = []
+    for p in placed:
+        t = by_id[p.outcome.template]
+        if t.id not in negating:
+            negating[t.id] = tags.negates(t.gold)
+        if not negating[t.id]:
+            continue
+        for s, scenario in items.items():
+            if (
+                set(p.outcome.items) <= scenario
+                and rerun(t, p.outcome.slots, scenario) != p.outcome.answer_digest
+            ):
+                failed.append(f"{t.id} at {', '.join(v for _, v in p.outcome.slots)} under {s}")
+    if failed:
+        msg = (
+            f"{len(failed)} instances with NOT EXISTS, MINUS or OPTIONAL answer otherwise under a scenario"
+            f" than with every item stood in (D-026, G7): {'; '.join(failed[:5])}"
+        )
+        raise RunError(msg)
+
+
+def _cross_block(placed: Iterable[Placed], families: Iterable[Family], split_of: Mapping[str, Split],
+                 s4: frozenset[str]) -> dict[str, Any]:  # fmt: skip
+    """Category x's own block (D-026, G-F4): outside every ladder, floor and deal of (a) to (f)."""
+    mine = [p for p in placed if p.category == CROSS_SOURCE]
+    fams = [f for f in families if f.category == CROSS_SOURCE]
+    if not fams:
+        return {}
+    available = [p for p in mine if set(p.outcome.items) <= s4]
+    lanes = Counter(p.facts.country for p in available)
+    return {
+        "families": {
+            "dev": sum(split_of[f.id] == "dev" for f in fams),
+            "test": sum(split_of[f.id] == "test" for f in fams),
+        },
+        "instances": {
+            "dev": sum(p.split == "dev" for p in mine),
+            "test": sum(p.split == "test" for p in mine),
+        },
+        "available_s4": len(available),
+        "anchors_s4": len({v for p in available for _, v in p.outcome.slots}),
+        "census_pairs_s4": len({i for p in available for i in _items(p.outcome, "census")}),
+        "by_lane_s4": dict(sorted(lanes.items())),
+        "uzbekistan_s4": lanes.get(UZBEKISTAN, 0),
+    }
+
+
+def census(  # noqa: PLR0913, PLR0915 - section 7, in its order
     pool: Sequence[Template],
     families: Sequence[Family],
     outcomes: Mapping[str, list[Outcome]],
     facts: Callable[[Template, Outcome], Facts],
     world: World,
+    *,
+    rerun: Rerun | None = None,
 ) -> Census:
     """Everything after the checks, in the order of FEASIBILITY.md section 7."""
     by_id = {t.id: t for t in pool}
@@ -222,92 +414,76 @@ def census(
 
     drawn_b = packb.draw(
         world.clusters,
-        eligible=eligible_anchors(pool, outcomes),
+        eligible=eligible_anchors([t for t in pool if t.category != CROSS_SOURCE], outcomes),
         dev_countries=world.dev_countries,
         test_countries=world.test_countries,
         rows=world.rows,
     )
     anchors = frozenset(a.organisation for a in drawn_b.anchors)
     cut = frozenset(a.organisation for a in drawn_b.cut)
-    by_family: dict[str, list[tuple[Outcome, Facts]]] = defaultdict(list)
-    seen: dict[tuple[str, tuple[tuple[str, str], ...]], str] = {}
-    unplaced: dict[tuple[str, tuple[tuple[str, str], ...]], str] = {}
-    discarded: dict[str, int] = defaultdict(int)
-    cut_cost: dict[str, int] = defaultdict(int)
-    for t in sorted(pool, key=lambda t: t.id):
-        for o in outcomes.get(t.id, ()):
-            if not o.ok:
-                continue
-            key = (family_of[t.id], o.slots)
-            if key in seen:  # two templates of one family with one binding ask one question
-                unplaced[t.id, o.slots] = f"the same question as {seen[key]}"
-                continue
-            seen[key] = t.id
-            needs = set(_items(o, "anchor"))
-            if not needs <= anchors:
-                discarded[t.category] += 1
-                cut_cost[t.category] += bool(needs & cut)
-                unplaced[t.id, o.slots] = "its anchor was cut" if needs & cut else "its anchor was not drawn"
-                continue
-            by_family[family_of[t.id]].append((o, facts(t, o)))
 
-    order = allocate.family_order(families)
-    placed: list[Placed] = []
-    for c in CATEGORIES:
-        for split in ("dev", "test"):
-            mine = [f.id for f in order if f.category == c and split_of[f.id] == split]
-            main = [f for f in mine if f not in reserve]
-            spare = [f for f in mine if f in reserve]
-            placed += _deal(c, split, main, by_family, world.planned[split][c])
-            placed += _deal(c, split, spare, by_family, 0)
+    valid = [(t, o) for t in sorted(pool, key=lambda t: t.id) for o in outcomes.get(t.id, ()) if o.ok]
+    facts_of = {(t.id, o.slots): facts(t, o) for t, o in valid}
+    unplaced: dict[Key, str] = {}
+    discards: dict[str, dict[str, dict[str, int]]] = defaultdict(
+        lambda: defaultdict(lambda: defaultdict(int))
+    )
+    outside: dict[str, dict[str, int]] = defaultdict(lambda: {"instances": 0, "survive": 0})
+    kept: list[tuple[Template, Outcome]] = []
+    for t, o in valid:  # R8, then R1's count
+        needs = set(_items(o, "anchor"))
+        if needs - {v for _, v in o.slots}:
+            outside[t.category]["instances"] += 1
+            outside[t.category]["survive"] += needs <= anchors
+        if needs <= anchors:
+            kept.append((t, o))
+            continue
+        missing = needs - anchors
+        kind = "organisation slot" if missing & _org_values(t, o) else "other"
+        why = "cut" if missing & cut else "not drawn"
+        discards[t.category][kind][why] += 1
+        unplaced[t.id, o.slots] = "its anchor was cut" if why == "cut" else "its anchor was not drawn"
+
+    chosen = _choose(kept, family_of)  # R9, after the discard
+    unplaced |= chosen.unplaced
+    by_family = _by_family(chosen.kept, family_of, facts_of)
+    placed = _deal_all(families, split_of, reserve, by_family, world.planned)
     dealt = {(p.outcome.template, p.outcome.slots) for p in placed}
-    for f, members in by_family.items():
-        for o, _ in members:
-            if (o.template, o.slots) not in dealt:
-                unplaced[o.template, o.slots] = f"beyond the cap of {allocate.FAMILY_CAP} in family {f}"
+    beyond: dict[str, int] = defaultdict(int)
+    for t, o in chosen.kept:
+        if (t.id, o.slots) not in dealt:
+            unplaced[t.id, o.slots] = f"beyond the cap of {allocate.FAMILY_CAP} in family {family_of[t.id]}"
+            beyond[t.category] += 1
 
     digests = {f.id: allocate.digest_of(f) for f in families}
     needed: dict[str, set[str]] = defaultdict(set)
     for p in placed:
-        needed[p.outcome.template].update(_items(p.outcome, "enrich"))
+        if p.category != CROSS_SOURCE:
+            needed[p.outcome.template].update(_items(p.outcome, "enrich"))
     crossings = [
         wl.Crossing(
-            t.id,
-            digests[family_of[t.id]],
-            frozenset(needed[t.id]),
-            crosses(t) and t.answer in QUANTIFIERS,
+            t.id, digests[family_of[t.id]], frozenset(needed[t.id]), crosses(t) and t.answer in QUANTIFIERS
         )
         for t in pool
         if t.id in needed
     ]
-    found = wl.whitelist(crossings, world.sectors, world.fallback)
+    try:
+        found = wl.whitelist(crossings, world.sectors, world.fallback)
+    except wl.WhitelistError as exc:
+        raise RunError(str(exc)) from exc
 
     packs = table.pack_items(
         groups=world.groups, anchors=anchors, whitelist=found.concepts, pairs=world.pairs
     )
-    s4 = table.scenarios(packs)["S4"]
-    available = {p.id for p in placed if set(p.outcome.items) <= s4}
-    covered = {a for p in placed if p.id in available for a in _items(p.outcome, "anchor")}
+    items = table.scenarios(packs)
+    s4 = items["S4"]
+    confirmatory = [p for p in placed if p.category != CROSS_SOURCE]
+    covered = {a for p in confirmatory if set(p.outcome.items) <= s4 for a in _items(p.outcome, "anchor")}
     orphaned = tuple(a.organisation for a in drawn_b.anchors if a.organisation not in covered)
+    disjoint, in_both = _disjoint(placed, by_id)
+    if rerun is not None:
+        _rerun_negations(placed, by_id, items, rerun)
 
-    entries = [
-        ladder.Entry(
-            id=p.id,
-            family=p.family,
-            category=p.category,
-            split=p.split,
-            items=frozenset(p.outcome.items),
-            tags=frozenset(p.outcome.tags),
-            source=p.facts.source,
-            country=p.facts.country,
-            rank=p.rank,
-            anchors=tuple(v for _, v in p.outcome.slots),
-            touches_dev=p.facts.touches_dev,
-            printed_name=p.facts.printed_name,
-            full_graph=p.facts.full_graph,
-        )
-        for p in placed
-    ]
     rows = {
         f.id: ladder.FamilyRow(
             f.id,
@@ -321,15 +497,33 @@ def census(
             by_id[f.templates[0]].cq,
         )
         for f in families
+        if f.category != CROSS_SOURCE
     }
+    # R8's sensitivity: the same pool had the discarded instances been dealt and left unavailable
+    every = _choose(valid, family_of)
+    alternative = _deal_all(
+        families, split_of, reserve, _by_family(every.kept, family_of, facts_of), world.planned
+    )
+    sensitivity = table.statuses(
+        _entries(alternative, by_id, found.dropped), rows, items, disjoint, world.planned
+    )
+    lost = {c: sum(v["organisation slot"].values()) for c, v in discards.items() if "organisation slot" in v}
     inputs = table.Inputs(
         packs=packs,
         packb=drawn_b,
         concept_split=world.concept_split,
-        lost_to_unmerged=world.lost_to_unmerged,
-        cut_cost=dict(cut_cost),
+        lost_to_unmerged=lost,
+        cut_cost={c: sum(k.get("cut", 0) for k in v.values()) for c, v in discards.items()},
         answerable_twins=world.answerable_twins,
         cqs=world.cqs,
+        discards={c: {k: dict(w) for k, w in v.items()} for c, v in discards.items()},
+        sensitivity=sensitivity,
+        duplicates=chosen.duplicates,
+        outside_slots={c: dict(v) for c, v in outside.items()},
+        beyond_cap=dict(beyond),
+        disjoint=disjoint,
+        in_both_splits=tuple(in_both),
+        cross=_cross_block(placed, families, split_of, s4),
     )
     return Census(
         families=list(families),
@@ -337,11 +531,11 @@ def census(
         reserve_families=reserve,
         outcomes={k: list(v) for k, v in outcomes.items()},
         placed=placed,
-        discarded=dict(discarded),
+        discarded={c: sum(sum(w.values()) for w in v.values()) for c, v in discards.items()},
         packb=drawn_b,
         whitelist=found,
         orphaned=orphaned,
-        table=table.build(entries, rows, inputs, planned=world.planned),
+        table=table.build(_entries(placed, by_id, found.dropped), rows, inputs, planned=world.planned),
         unplaced=unplaced,
     )
 

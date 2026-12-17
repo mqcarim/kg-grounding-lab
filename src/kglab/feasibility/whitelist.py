@@ -6,8 +6,10 @@
   sector decision is on the whitelist as soon as one such template has an instance.
 * **The 19 fallback links** (a label at the DAC category or group level: basis ``category`` or ``group``) are
   always on it, as D-020 says.
-* **The cap.** Above 110, theme-crossing templates are dropped, the one whose family digest is highest first
-  (ties by template id), and the closure is taken again, until it fits or no theme-crossing template is left.
+* **The cap.** Above 110, theme-crossing templates are dropped, the one whose family digest is highest first;
+  among templates of one family, the one with the highest SHA-256 of ``20261216|template|<template id>``
+  (D-026, W). The closure is taken again after each drop. A closure still above the cap when no
+  theme-crossing template is left is an error: concepts are never dropped (D-026, reviewer G4).
 """
 
 from __future__ import annotations
@@ -15,10 +17,16 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 
+from kglab.feasibility.draw import digest
+
 CAP = 110
 SECTOR_PREFIX = "wb-sector-"
 THEME_PREFIX = "wb-theme-"
 FALLBACK_BASES = frozenset({"category", "group"})
+
+
+class WhitelistError(ValueError):
+    """A closure above the cap with no theme-crossing template left to drop."""
 
 
 @dataclass(frozen=True)
@@ -62,7 +70,8 @@ def closure(crossings: Iterable[Crossing], sectors: Iterable[str], fallback: Ite
 def whitelist(
     crossings: Iterable[Crossing], sectors: Iterable[str], fallback: Iterable[str], cap: int = CAP
 ) -> Whitelist:
-    """The closure, cut to the cap by dropping theme-crossing templates, highest family digest first."""
+    """The closure, cut to the cap by dropping theme-crossing templates, highest family digest first and then
+    highest template digest; an error if it cannot be cut to the cap."""
     kept = sorted(crossings, key=lambda c: c.template)
     sectors, fallback = frozenset(sectors), frozenset(fallback)
     dropped: list[str] = []
@@ -70,8 +79,12 @@ def whitelist(
     while len(found) > cap:
         themed = [c for c in kept if c.crosses_themes]
         if not themed:
-            break
-        worst = max(themed, key=lambda c: (c.family_digest, c.template))
+            msg = (
+                f"the whitelist holds {len(found)} decisions, over the cap of {cap}, and no theme-crossing"
+                " template is left to drop (D-026, reviewer G4)"
+            )
+            raise WhitelistError(msg)
+        worst = max(themed, key=lambda c: (c.family_digest, digest("template", c.template)))
         kept.remove(worst)
         dropped.append(worst.template)
         found = closure(kept, sectors, fallback)

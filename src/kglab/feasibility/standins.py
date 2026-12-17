@@ -27,7 +27,7 @@ from collections import defaultdict
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING, Literal, cast, get_args
 
 import pyoxigraph as ox
 from rdflib.namespace import SKOS
@@ -40,6 +40,7 @@ if TYPE_CHECKING:
     from kglab.er.apply import Applied
 
 Layer = Literal["er", "anchor", "enrich", "census"]
+LAYERS = frozenset(get_args(Layer))
 ENRICH_GRAPH = str(GRAPH["enrich"])
 STANDIN_GRAPH = {"er": str(GRAPH["standin-er"]), "anchor": str(GRAPH["standin-er"]),
                  "enrich": str(GRAPH["standin-enrich"]), "census": str(GRAPH["standin-census"])}  # fmt: skip
@@ -57,6 +58,15 @@ class StandInError(ValueError):
 class Item:
     layer: Layer
     id: str  # er, anchor: an organisation's local id; enrich: a concept's local id; census: a pair id
+
+    @classmethod
+    def parse(cls, text: str) -> Item:
+        """An item from its ``layer:id`` form."""
+        layer, _, id_ = text.partition(":")
+        if layer not in LAYERS or not id_:
+            msg = f"{text!r} is not an item (layer:id)"
+            raise ValueError(msg)
+        return cls(cast("Layer", layer), id_)
 
 
 @dataclass

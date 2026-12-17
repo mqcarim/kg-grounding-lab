@@ -212,6 +212,29 @@ equal by a test, which also requires a CHANGELOG entry.
     object position over some 2,000 named graphs took 2.8 s a query, now 5 ms.
   - 22 more logic mutants (793).
 
+- **D-026 in the tool, second part: the census and the ladder.**
+  - *R8 and R1:* the anchor discard is counted by kind (organisation slot or other) and cause (not drawn or
+    cut), with a sensitivity block that deals the discarded instances as unavailable instead; the instances
+    needing an anchor for an organisation that fills no slot are counted with how many survive. Under G-org
+    the "slot instances lost to unmerged organisations" are R8's organisation-slot discards, now computed.
+  - *R9:* after the discard, the template with the smallest per-binding digest
+    (`20261216|duplicate|<family>|<slot values>|<template id>`) keeps a shared binding, not the first by id;
+    bindings whose templates answer or tag differently are counted, compared by digest in memory.
+  - *R6, R7, R11:* a family counts toward the floor when it is a main family with a selected instance after the
+    fill; the table keeps the drawn count beside it. A dev-short category's status says so ("feasible, dev
+    short"). An instance carries the set of its records' publishers, and a category is source-dominated when one
+    publisher is among the publishers of more than 60% of its test instances.
+  - *W and reviewer G4:* whitelist ties within a family go by template digest, and a closure that cannot be cut
+    to 110 stops the census.
+  - *R10, R11 full graph, R3, R4, G5, G7, G-F4:* the layered store refuses any predicate but the two matches
+    between the taxonomies; the full-graph path gives `nothing`, `equal` or `different`, and only `equal` makes
+    a full-graph instance; the table counts instances beyond the cap, dropped at the whitelist cap, and (f)
+    instances tagged `none` that read a link predicate; `disjoint` is computed over the placed instances;
+    placed instances with NOT EXISTS, MINUS or OPTIONAL are rerun under every preset scenario; category x is
+    dealt on its own and given its own block. (f)'s answerable twins print "not computed".
+  - FEASIBILITY.md states each ruling as implemented and carries the council's errata (section 9). 32 more
+    logic mutants (825), 17 stale ones repointed, all killed.
+
 ### Fixed
 - **CI's mutation job outgrew its 45 minutes** (771 logic mutants after the shapes). It is now a matrix: the
   shape mutants on one runner and the logic mutants on three, each taking every third mutant

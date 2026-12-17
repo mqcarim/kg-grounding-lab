@@ -38,6 +38,10 @@ Term = ox.NamedNode | ox.BlankNode | ox.Literal | ox.Triple
 GOLD = ox.NamedNode(str(GRAPH["standin/gold"]))
 _CORRESPONDS = ox.NamedNode(str(KGL.correspondsTo))
 _MATCHED = ox.NamedNode(str(KGL.matchedProject))
+TAXONOMY_LINKS = frozenset({"http://www.w3.org/2004/02/skos/core#closeMatch",
+                            "http://www.w3.org/2004/02/skos/core#broadMatch"})  # fmt: skip
+_WORLD_BANK_CONCEPTS = (str(KGV["wb-sector-"]), str(KGV["wb-theme-"]))
+_DAC_CONCEPTS = (str(KGV["dac3-"]), str(KGV["dac5-"]))
 
 
 def item_graph(item: Item) -> ox.NamedNode:
@@ -128,8 +132,8 @@ def _owners(standins: StandIns) -> tuple[dict[Term, set[Item]], dict[frozenset[T
 
 
 def build(gold_quads: list[ox.Quad], standins: StandIns, rules_dir: Path = paths.RULES_DIR) -> Layered:
-    """The layered store; fails if an inferred triple has no single owning item or the union differs from
-    the materialised store of every item."""
+    """The layered store; fails if an inferred triple has no single owning item, if the union differs from
+    the materialised store of every item, or if a predicate but the two matches links the taxonomies (R10)."""
     rule_set = materialise.rules(rules_dir)
     store = ox.Store()
     store.extend(ox.Quad(q.subject, q.predicate, q.object, GOLD) for q in gold_quads)
@@ -156,4 +160,29 @@ def build(gold_quads: list[ox.Quad], standins: StandIns, rules_dir: Path = paths
     if _triples(store) != _triples(every):
         msg = "the layered store does not hold the triples of the materialised store of every item"
         raise StandInError(msg)
+    refuse_other_taxonomy_links(store)
     return Layered(store, frozenset(standins.quads), every)
+
+
+def taxonomy_predicates(store: ox.Store) -> frozenset[str]:
+    """Every predicate that links a World Bank concept and a DAC concept, either way round, in any graph of
+    the store. R10 of D-026 reads a template as crossing the taxonomies when it reads ``skos:closeMatch`` or
+    ``skos:broadMatch``; that reading holds only if no other predicate links the two."""
+    wb = " || ".join(f'STRSTARTS(STR(?w), "{p}")' for p in _WORLD_BANK_CONCEPTS)
+    dac = " || ".join(f'STRSTARTS(STR(?d), "{p}")' for p in _DAC_CONCEPTS)
+    query = (
+        "SELECT DISTINCT ?p WHERE { { ?w ?p ?d } UNION { ?d ?p ?w }"
+        f" FILTER(isIRI(?w) && isIRI(?d) && ({wb}) && ({dac})) }}"
+    )
+    rows = store.query(query, use_default_graph_as_union=True)
+    assert isinstance(rows, ox.QuerySolutions)
+    return frozenset(str(r["p"].value) for r in rows)
+
+
+def refuse_other_taxonomy_links(store: ox.Store) -> None:
+    """R10's test, run on every census: no predicate but the two matches links the taxonomies."""
+    if other := sorted(taxonomy_predicates(store) - TAXONOMY_LINKS):
+        msg = (
+            f"a World Bank concept and a DAC concept are linked by {other}, not only by the two matches (R10)"
+        )
+        raise StandInError(msg)

@@ -3,29 +3,34 @@
 A scenario is a set of verified items (``layer:id``). An instance is available under it when every item it
 needs is in it. Per category:
 
-1. **Feasible:** at least 8 test and 2 dev families hold an available drawn instance, both splits reach their
-   planned counts, and the anchors are disjoint.
+1. **Feasible:** at least 8 test and 2 dev families are counted (R6 below), both splits reach their planned
+   counts from drawn instances alone, and the anchors are disjoint.
 2. **Filled:** with those families, the short split is filled from the category's reserve instances (available
    ones, in reserve order), then from its reserve families whose tags are only ``none`` or ``registry-exact``
    (in their own deal order), up to the planned count.
 3. **Reduced:** still short, but the test split holds two thirds of its planned count: the category runs at
    the number it reaches.
-4. **Not assessed:** fewer than 8 test families hold a drawn instance, or fewer than two thirds of the planned
-   test questions are reached, or the anchors are not disjoint.
+4. **Not assessed:** fewer than 8 test families are counted, or fewer than two thirds of the planned test
+   questions are reached, or the anchors are not disjoint.
 
-Readings, the tool's (R6 and R7 of FEASIBILITY.md section 8):
+Readings ruled by D-026:
 
-* **R6.** The floor of 8 test families, and the family status, are counted on the families that hold an
-  available drawn instance, before any fill, as F5's order says ("enough families, too few instances");
-  reserve families add instances only. A reserve family's tags are the union of its instances' tags.
-* **R7.** The dev split never decides a category's test: dev families under 2 or dev instances under the
-  planned count are reported as "dev short" beside the step the test split reaches, and dev is filled the same
-  way.
+* **R6.** A family counts toward the floor of 8 test families (2 dev), and toward the family status, when it
+  is a family of non-reserve templates and holds at least one instance in the selected set after the fill,
+  drawn or from its own reserve. A family of reserve templates never counts; it qualifies for the fill only
+  when the union of its placed instances' tags is within ``none`` and ``registry-exact``. The rung keeps both
+  numbers: the families holding an available drawn instance, and the families counted.
+* **R7.** The dev split never decides a category's test: dev families under 2, or dev instances under the
+  planned count after the same fill, make the status "<step>, dev short". "Feasible" is never printed alone
+  for such a category.
+* **R11.** An instance carries the set of its records' publishers. A category is "source-dominated" when one
+  publisher is among the publishers of more than 60% of its test instances; an instance with several
+  publishers counts once for each. ``mixed`` (several publishers) and ``none`` (no record) are shown, and
+  neither is a source for the test.
 
-The table's family status is D-022's: "reached with margin" at 12 or more test families, "reached, no
-margin" at 8 to 11, "short" below 8. A category with more than 60% of its test instances from one source is
-flagged "source-dominated"; (e) is flagged "source-dominated (by construction)" and its status is "anchors
-eligible, gold pending", never "reached" (D-024, Q6).
+The table's family status is D-022's: "reached with margin" at 12 or more counted test families, "reached, no
+margin" at 8 to 11, "short" below 8. (e) is flagged "source-dominated (by construction)" and its status is
+"anchors eligible, gold pending", never "reached" (D-024, Q6).
 """
 
 from __future__ import annotations
@@ -44,6 +49,8 @@ DEV_FAMILY_FLOOR = 2
 MARGIN_FAMILIES = 12
 DOMINANT_SHARE = 0.6
 FILL_TAGS = frozenset({"none", "registry-exact"})
+MIXED, NO_SOURCE = "mixed", "none"  # shown beside the publishers; neither is a source for the test (R11)
+DEV_SHORT = "dev short"
 DOCUMENT_CATEGORY = "e"  # World Bank only by construction: local documents exist for its projects only
 PENDING = "anchors eligible, gold pending"
 
@@ -62,13 +69,15 @@ class Entry:
     split: Split
     items: frozenset[str]  # "layer:id"
     tags: frozenset[str]
-    source: str  # the publisher of its anchor, or "mixed"
+    sources: frozenset[str]  # its records' publishers; empty when it stands on no record (R11)
     country: str  # the study country (alpha-3) its split is decided by
     rank: int | None  # None: drawn; else its place in the reserve, or in its reserve families' deal
     anchors: tuple[str, ...] = ()  # its slot entities (ids), for the table's anchor counts
     touches_dev: bool = False  # a test answer that holds a dev-country entity (F2 asks for the count)
     printed_name: bool = False  # its single answer is an unmerged organisation's printed name (D-024, Q3)
-    full_graph: bool = False  # (f): answerable on the full graph though absent from the gold dataset
+    full_graph: str = ""  # a competency question's instance: "nothing", "equal" or "different" (R11)
+    link_read: bool = False  # its gold query names a link predicate (R4's count, for (f))
+    dropped: bool = False  # its template was dropped at the whitelist cap (R10): available in no scenario
 
 
 @dataclass(frozen=True)
@@ -94,12 +103,12 @@ class Rung:
     dev_short: bool
     test: tuple[str, ...]  # the instances it runs on, drawn first, then fills
     dev: tuple[str, ...]
-    drawn_test_families: int  # holding an available drawn instance: the floor and the family status read this
-    test_families: int  # holding a selected instance, reserve families included
-    dev_families: int
+    drawn_test_families: int  # holding an available drawn instance, before any fill
+    test_families: int  # counted (R6): non-reserve families holding a selected instance; the floor reads this
+    dev_families: int  # counted the same way
     filled: int  # instances added from the reserve and reserve families, both splits
     planned_test: int
-    by_source: tuple[tuple[str, int], ...]  # test instances, by source
+    by_source: tuple[tuple[str, int], ...]  # test instances per publisher, and "mixed" and "none" (R11)
     by_country: tuple[tuple[str, int], ...]
     family_status: str
     flag: str  # "", "source-dominated" or "source-dominated (by construction)"
@@ -108,9 +117,10 @@ class Rung:
     def status(self) -> str:
         if self.category == DOCUMENT_CATEGORY:
             return PENDING
-        if self.step == "reduced":
-            return f"reduced: runs at {len(self.test)} of {self.planned_test}"
-        return self.step
+        step: str = self.step
+        if step == "reduced":
+            step = f"reduced: runs at {len(self.test)} of {self.planned_test}"
+        return f"{step}, {DEV_SHORT}" if self.dev_short else step
 
 
 def two_thirds(planned: int) -> int:
@@ -129,11 +139,24 @@ def available(entry: Entry, scenario: frozenset[str]) -> bool:
     return entry.items <= scenario
 
 
-def dominance(category: str, sources: Counter[str]) -> str:
+def sources(entries: Iterable[Entry]) -> Counter[str]:
+    """Instances per publisher (one with several counts once for each), with ``mixed`` and ``none`` (R11)."""
+    out: Counter[str] = Counter()
+    for e in entries:
+        out.update(e.sources)
+        if len(e.sources) > 1:
+            out[MIXED] += 1
+        elif not e.sources:
+            out[NO_SOURCE] += 1
+    return out
+
+
+def dominance(category: str, publishers: Counter[str], total: int) -> str:
+    """R11: one publisher among the publishers of more than 60% of the ``total`` test instances."""
     if category == DOCUMENT_CATEGORY:
         return "source-dominated (by construction)"
-    total = sum(sources.values())
-    if total and max(sources.values()) > DOMINANT_SHARE * total:
+    shares = [n for p, n in publishers.items() if p not in (MIXED, NO_SOURCE)]
+    if total and shares and max(shares) > DOMINANT_SHARE * total:
         return "source-dominated"
     return ""
 
@@ -178,6 +201,7 @@ def climb(  # noqa: PLR0913 - what F5 reads
 
     chosen: dict[Split, list[Entry]] = {}
     base_families: dict[Split, int] = {}
+    counted: dict[Split, int] = {}
     filled = 0
     for split in ("test", "dev"):
         of_split = [e for e in mine if e.split == split]
@@ -192,18 +216,18 @@ def climb(  # noqa: PLR0913 - what F5 reads
         got, b = _fill(got, _ranked(e for e in of_split if e.family in fillable), target, items)
         filled += a + b
         chosen[split] = got
+        counted[split] = len({e.family for e in got if not families[e.family].reserve})
 
     test, dev = chosen["test"], chosen["dev"]
     target_test, target_dev = planned["test"][category], planned["dev"][category]
     reasons: list[str] = []
     if not disjoint:
         reasons.append("anchors not disjoint")
-    if base_families["test"] < TEST_FAMILY_FLOOR:
-        held = base_families["test"]
-        reasons.append(f"{held} test families hold a drawn instance, under {TEST_FAMILY_FLOOR}")
+    if counted["test"] < TEST_FAMILY_FLOOR:
+        reasons.append(f"{counted['test']} test families counted, under {TEST_FAMILY_FLOOR}")
     if len(test) < two_thirds(target_test):
         reasons.append(f"{len(test)} test instances, under two thirds of {target_test}")
-    dev_short = base_families["dev"] < DEV_FAMILY_FLOOR or len(dev) < target_dev
+    dev_short = counted["dev"] < DEV_FAMILY_FLOOR or len(dev) < target_dev
     step: Step
     if reasons:
         step = "not assessed"
@@ -214,7 +238,7 @@ def climb(  # noqa: PLR0913 - what F5 reads
         step = "filled"
     else:
         step = "feasible"
-    sources = Counter(e.source for e in test)
+    publishers = sources(test)
     return Rung(
         category=category,
         step=step,
@@ -223,12 +247,12 @@ def climb(  # noqa: PLR0913 - what F5 reads
         test=tuple(e.id for e in test),
         dev=tuple(e.id for e in dev),
         drawn_test_families=base_families["test"],
-        test_families=len({e.family for e in test}),
-        dev_families=len({e.family for e in dev}),
+        test_families=counted["test"],
+        dev_families=counted["dev"],
         filled=filled,
         planned_test=target_test,
-        by_source=tuple(sorted(sources.items())),
+        by_source=tuple(sorted(publishers.items())),
         by_country=tuple(sorted(Counter(e.country for e in test).items())),
-        family_status=family_status(base_families["test"]),
-        flag=dominance(category, sources),
+        family_status=family_status(counted["test"]),
+        flag=dominance(category, publishers, len(test)),
     )

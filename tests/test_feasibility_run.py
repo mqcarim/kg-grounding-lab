@@ -11,6 +11,7 @@ import pytest
 from kglab.feasibility import allocate
 from kglab.feasibility import packb as pb
 from kglab.feasibility import run as rn
+from kglab.feasibility import whitelist as wl
 from kglab.feasibility.allocate import Split
 from kglab.feasibility.instances import Outcome
 from kglab.feasibility.templates import CATEGORIES, Slot, Template
@@ -56,7 +57,9 @@ WORLD = rn.World(
 
 
 def facts(t: Template, o: Outcome) -> rn.Facts:
-    return rn.Facts(country="RWA" if o.slots[0][1].endswith("dev") else "KEN", source="worldbank")
+    return rn.Facts(
+        country="RWA" if o.slots[0][1].endswith("dev") else "KEN", sources=frozenset({"worldbank"})
+    )
 
 
 def pool() -> tuple[list[Template], list[allocate.Family], dict[str, list[Outcome]]]:
@@ -110,10 +113,12 @@ def test_one_binding_in_two_templates_of_a_family_is_one_instance() -> None:
     found = census()
     proj = [p.outcome for p in found.placed if p.family == "f-proj"]
     assert sorted((o.template, o.slots[0][1]) for o in proj) == [
-        ("t-proj", "p1"),
         ("t-proj", "p2"),
+        ("t-proj2", "p1"),  # R9: t-proj2's duplicate digest for p1 (0209...) is below t-proj's (2fb1...)
         ("t-proj2", "p3"),
     ]
+    assert found.unplaced["t-proj", (("x", "p1"),)] == "the same question as t-proj2"
+    assert found.table["reports"]["duplicate_bindings"] == {"b": {"bindings": 1, "differing": 0}}
 
 
 def test_reserve_families_are_dealt_whole_to_the_reserve() -> None:
@@ -171,11 +176,152 @@ def test_the_files() -> None:
     assert len(rows) == 10  # every binding the checks saw
     failed = [r for r in rows if r["failed"]]
     assert [(r["template"], r["failed"]) for r in failed] == [("t-org", "surface")]
-    twin = next(r for r in rows if r["template"] == "t-proj2" and r["slots"] == {"x": "p1"})
-    assert twin["unplaced"] == "the same question as t-proj"
+    twin = next(r for r in rows if r["template"] == "t-proj" and r["slots"] == {"x": "p1"})
+    assert twin["unplaced"] == "the same question as t-proj2"
     anchors = json.loads(out["anchors.json"])
     assert anchors["pack_b"]["orphaned"] == ["er/r-b"]
     assert anchors["dev_countries"] == ["RWA"]
     assert json.loads(out["whitelist.json"])["count"] == 3
     assert json.loads(out["table.json"]) == json.loads(json.dumps(found.table))
     assert all(text.endswith("\n") and "\r" not in text for text in out.values())
+
+
+def test_r8_splits_discards_by_slot_and_by_cause_and_r1_counts_anchors_outside_the_slots() -> None:
+    templates, families, outcomes = pool()
+    outcomes["t-proj"].append(ok("t-proj", "p7", "anchor:er/r-q"))  # an organisation filling no slot
+    outcomes["t-proj"].append(ok("t-proj", "p8", "anchor:er/r-a"))  # drawn: it survives R8
+    found = rn.census(
+        templates, families, outcomes, facts, replace(WORLD, rows={"er/r-a": 10, "er/r-b": 595})
+    )
+    rep = found.table["reports"]
+    assert rep["anchor_discards"] == {
+        "b": {"organisation slot": {"cut": 1, "not drawn": 1}, "other": {"cut": 1, "not drawn": 1}}
+    }
+    assert found.discarded == {"b": 4}
+    assert rep["pack_b"]["cut_cost"] == {"b": 2}
+    assert rep["slot_instances_lost_to_unmerged"] == {
+        "b": 2
+    }  # under G-org and R8: the organisation-slot discards
+    assert rep["anchors_outside_slots"] == {"b": {"instances": 2, "survive": 0}}  # r-a was cut in this world
+    glossary = [*templates, tmpl("t-reg", "f-reg", slot="registry-organisation")]
+    families_g = allocate.families(glossary, lambda t: f"sig-{t.family}")
+    outcomes_g = {
+        **outcomes,
+        "t-reg": [ok("t-reg", "er/r-q", "anchor:er/r-q")],
+    }  # only organisation slots count
+    found = rn.census(
+        glossary, families_g, outcomes_g, facts, replace(WORLD, rows={"er/r-a": 10, "er/r-b": 595})
+    )
+    assert found.table["reports"]["anchor_discards"]["b"]["other"] == {"cut": 1, "not drawn": 2}
+    kept = rn.census(templates, families, outcomes, facts, WORLD).table["reports"]["anchors_outside_slots"]
+    assert kept == {"b": {"instances": 2, "survive": 1}}
+
+
+def test_r9_chooses_after_the_discard_so_a_discarded_template_never_takes_a_binding() -> None:
+    templates, families, outcomes = pool()
+    outcomes["t-proj2"] = [ok("t-proj2", "p1", "anchor:er/r-z"), ok("t-proj2", "p3")]  # p1: never drawn
+    found = rn.census(templates, families, outcomes, facts, WORLD)
+    assert ("t-proj", "p1") in {(p.outcome.template, p.outcome.slots[0][1]) for p in found.placed}
+    assert found.unplaced["t-proj2", (("x", "p1"),)] == "its anchor was not drawn"
+    assert found.table["reports"]["duplicate_bindings"] == {}
+
+
+def test_r9_flags_a_binding_whose_templates_answer_differently() -> None:
+    templates, families, outcomes = pool()
+    outcomes["t-proj2"][0] = replace(outcomes["t-proj2"][0], answer_digest="other")
+    found = rn.census(templates, families, outcomes, facts, WORLD)
+    assert found.table["reports"]["duplicate_bindings"] == {"b": {"bindings": 1, "differing": 1}}
+    outcomes["t-proj2"][0] = replace(outcomes["t-proj2"][0], answer_digest="", tags=("registry-exact",))
+    found = rn.census(templates, families, outcomes, facts, WORLD)
+    assert found.table["reports"]["duplicate_bindings"] == {"b": {"bindings": 1, "differing": 1}}
+
+
+def test_r8_sensitivity_deals_the_discarded_instances_and_leaves_them_unavailable() -> None:
+    templates, families, outcomes = pool()
+    found = rn.census(templates, families, outcomes, facts, WORLD)
+    sensitivity = found.table["reports"]["anchor_discard_sensitivity"]
+    assert set(sensitivity) == set(CATEGORIES)
+    assert sensitivity["a"] == dict.fromkeys(("S0", "S1", "S2", "S3", "S4"), "not assessed, dev short")
+    assert set(sensitivity["b"].values()) <= {"not assessed", "not assessed, dev short"}
+
+
+def test_disjoint_is_computed_over_the_placed_instances_and_exempts_glossary_slots() -> None:
+    templates = [tmpl("t-d", "f-d"), tmpl("t-t", "f-t"), tmpl("t-u", "f-u"), tmpl("t-y", "f-y", slot="year")]
+    families = allocate.families(templates, lambda t: f"sig-{t.family}")
+    split = allocate.split_families(families)
+    dev = next(f for f in split if split[f] == "dev")
+    test = next(f for f in split if split[f] == "test" and f != "f-y")
+    tid = {f.id: f.templates[0] for f in families}
+    outcomes = {
+        tid[dev]: [ok(tid[dev], "p1")],
+        tid[test]: [ok(tid[test], "p1")],  # p1 anchors both splits
+        "t-y": [ok("t-y", "2020")],  # a glossary slot: exempt
+    }
+    found = rn.census(templates, families, outcomes, facts, WORLD)
+    assert found.table["reports"]["disjoint"]["b"] is False
+    assert found.table["reports"]["entities_in_both_splits"] == ["project:p1"]
+    assert "anchors not disjoint" in found.table["categories"]["b"]["S4"]["reasons"]
+    assert rn.entity_anchors(tmpl("t", "f", slot="year"), ok("t", "2020")) == frozenset()
+
+
+def test_g7_reruns_negating_instances_under_every_scenario_where_they_are_available() -> None:
+    negating = "SELECT ?answer WHERE { ?p ?q ?answer FILTER NOT EXISTS { ?answer ?r ?s } }"
+    templates = [tmpl("t-n", "f-n", gold=negating), tmpl("t-p", "f-p")]
+    families = allocate.families(templates, lambda t: f"sig-{t.family}")
+    outcomes = {"t-n": [ok("t-n", "p1", "er:g1")], "t-p": [ok("t-p", "p2")]}  # g1: pack A, so not under S0
+    asked: list[tuple[str, frozenset[str]]] = []
+
+    def same(t: Template, slots: tuple[tuple[str, str], ...], items: frozenset[str]) -> str:
+        asked.append((t.id, items))
+        return ""
+
+    rn.census(templates, families, outcomes, facts, WORLD, rerun=same)
+    assert [t for t, _ in asked] == ["t-n"] * 4  # every preset it is available under; never t-p
+
+    def differs(t: Template, slots: tuple[tuple[str, str], ...], items: frozenset[str]) -> str:
+        return "other" if "er:g1" in items else ""
+
+    with pytest.raises(rn.RunError, match=r"t-n at p1 under S1"):
+        rn.census(templates, families, outcomes, facts, WORLD, rerun=differs)
+
+
+def test_cross_source_templates_are_dealt_on_their_own_outside_every_ladder() -> None:
+    templates, families, outcomes = pool()
+    x = [tmpl(f"t-x{k}", f"f-x{k}", category="x", slot="organisation") for k in range(3)]
+    templates += x
+    families = allocate.families(templates, lambda t: f"sig-{t.family}")
+    for k, t in enumerate(x):
+        outcomes[t.id] = [ok(t.id, f"er/r-x{k}-{v}", "census:c-1") for v in range(10)]
+    outcomes["t-x0"][0] = ok(
+        "t-x0", "er/r-c", "anchor:er/r-c", "census:c-1"
+    )  # a pack B cluster no other binds
+    found = rn.census(templates, families, outcomes, facts, WORLD)
+    assert "er/r-c" not in {a.organisation for a in found.packb.anchors}  # x never makes an anchor eligible
+    placed = [p for p in found.placed if p.category == "x"]
+    assert len(placed) == 24  # 3 families, each at its cap of 8: no planned count
+    assert {p.rank for p in placed} == {None}
+    block = found.table["reports"]["cross_source"]
+    assert block["families"] == {"dev": 2, "test": 1}
+    assert block["available_s4"] == 24
+    assert block["census_pairs_s4"] == 1
+    assert block["uzbekistan_s4"] == 0
+    assert all(c in CATEGORIES for c in found.table["categories"])
+    assert found.table["reports"]["beyond_the_cap"] == {"x": 5}  # 2, 2 and 1: R8 discarded x0's er/r-c
+    assert found.table["reports"]["anchor_discards"]["x"] == {"organisation slot": {"not drawn": 1}}
+
+
+def test_a_whitelist_that_cannot_be_cut_to_the_cap_stops_the_census(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(wl.whitelist, "__defaults__", (1,))  # the census calls it with the default cap
+    with pytest.raises(rn.RunError, match="no theme-crossing template is left"):
+        census()
+
+
+def test_a_concept_beside_a_country_slot_anchors_nothing_for_disjoint() -> None:
+    two = replace(
+        tmpl("t", "f", slot="concept:sector"),
+        slots=(Slot("x", "concept:sector", "id"), Slot("c", "country", "id")),
+    )
+    found = Outcome("t", (("x", "wb-sector-AB"), ("c", "country-KEN")), None)
+    assert rn.entity_anchors(two, found) == {"country:country-KEN"}
+    alone = tmpl("t", "f", slot="concept:sector")
+    assert rn.entity_anchors(alone, ok("t", "wb-sector-AB")) == {"concept:sector:wb-sector-AB"}

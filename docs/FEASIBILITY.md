@@ -8,9 +8,8 @@ that implement a ruling as written are folded in below, and the six questions th
 ruled on by a council ([D-024](DECISIONS.md), papers in
 [reviews/2026-12-16-feasibility-tool/](reviews/2026-12-16-feasibility-tool/)), which amends D-022 where marked.
 The tool's own readings (R1 to R11, W) went to a second council ([D-026](DECISIONS.md), papers in
-[reviews/2026-12-17-tool-readings/](reviews/2026-12-17-tool-readings/)). Its rulings are being implemented; a
-section below that still names a reading "awaiting confirmation" or "the tool's" is superseded by D-026 where
-the two differ.
+[reviews/2026-12-17-tool-readings/](reviews/2026-12-17-tool-readings/)), whose rulings are implemented as
+written below and marked with their numbers. Its errata to the earlier papers are in section 9.
 
 **Writing the pool (D-026, G6).** Until `eval/templates/POOL.json`, the pool-complete marker, lists every
 template id with its file's SHA-256 (`kglab feasibility --complete-pool`), the census counts no template:
@@ -133,9 +132,10 @@ For each template the candidates query gives slot bindings. A binding is an inst
 1. each slot's printed surface names exactly one entity of its type (236 document titles repeat: a document slot
    prints its id, or its project, type and date);
 2. the answer is not empty and is within the cap. (f) inverts this: both implementations must give nothing on
-   the bare gold dataset and on the S4 stand-ins, and the query must give nothing on the full build graph too,
-   read through a separate path that writes only a flag (D-024, Q6). "Document check pending" counts toward no
-   family and no status;
+   the bare gold dataset and on the S4 stand-ins, and the query must give nothing on the full build graph too
+   (D-024, Q6). The full graph is read through a separate path that takes the normalised gold answer in and
+   gives one of three flags out, `nothing`, `equal` or `different`, never an answer (D-026, R11). "Document
+   check pending" counts toward no family and no status;
 3. a superlative has no tie; a sum keeps one currency and one measure;
 4. the answer is not the whole population it is drawn from;
 5. the SPARQL and Python answers are equal;
@@ -146,7 +146,7 @@ For each template the candidates query gives slot bindings. A binding is an inst
 The failing check is recorded for every rejected binding; the counts go in the table. `kglab.feasibility.instances`
 runs them in this order, on S4 (every item stood in), with the guards of section 6 between checks 5 and 6 and
 (f)'s full-graph flag last: `surface`, `answer`, `tie-currency`, `population`, `agree`, `guard`, `split`,
-`full-graph`. Three readings of the tool's:
+`full-graph`. Three readings, confirmed by D-026 (R5 and R4):
 - **Check 1's universe.** A printed surface is compared, with case and spacing folded, against every entity of
   the slot type's universe, a name against every `prefLabel` and `altLabel`; an entity that prints no value or
   several fails. Projects and ADB activities share one universe (`kgl:Project`), because a printed title cannot
@@ -156,7 +156,10 @@ runs them in this order, on S4 (every item stood in), with the guards of section
   both: test only, beside a test country.
 - **The static guard and an absence.** The static guard applies to a non-empty answer only: an empty answer
   depends on no lookup (a project with no co-financier has no mention to read), and the inverted check 2 and the
-  per-instance rerun still hold it.
+  per-instance rerun still hold it. The exemption touches (f) only, because check 2 rejects every other empty
+  answer. Every accessor logs a lookup on a miss, which a test holds for each, and the table counts the (f)
+  instances tagged `none` whose gold query names a link predicate. G7 (section 7) reruns the negating ones
+  under every scenario.
 
 ## 5. The split of an entity (F2)
 
@@ -230,10 +233,10 @@ Every draw orders by the SHA-256 of `20261216|<purpose>|<stable id>` (`kglab.fea
   in passes over the countries in code order, one per country per pass. Across a category, instances are dealt
   **one per family per turn until the planned count** of EVAL_DESIGN section 2 (test 40, 60, 40, 60, 40, 40; dev
   10, 14, 12, 14, 10, 10), so each family holds as few as the pool allows and never more than 8; everything after
-  is the reserve, in order. The planned counts are in `design.json`. Reading R3, the tool's
-  (`kglab.feasibility.allocate`): dealing goes on past the planned count in the same way to give the reserve,
-  and the cap of 8 holds over a family's drawn and reserve instances together, because the ladder fills from
-  the reserve.
+  is the reserve, in order. The planned counts are in `design.json`. **R3** (D-026, an amendment to F2):
+  dealing goes on past the planned count in the same way to give the reserve, and the cap of 8 holds over a
+  family's drawn and reserve instances together, because the ladder fills from the reserve. Instances past the
+  eighth are listed "beyond the cap" in `instances.jsonl`, counted in the table, and never offered.
 - **Pack B,** in one pass: validity on the S4 stand-ins (every cluster treated as verified); eligibility; F2's two
   strata and three rounds by `20261216|packB|<representative record>` (a record is the resolver's name record:
   the frame is 147 clusters, 58 with several records and 89 with one, and the draw takes 17 and 13; D-024, Q2);
@@ -242,25 +245,57 @@ Every draw orders by the SHA-256 of `20261216|<purpose>|<stable id>` (`kglab.fea
   instance after the cap; if not, it is reported, never redrawn.
 - **Whitelist:** the closure of section 6 over dev and test, reserves included; all 62 sector decisions once a
   cross-taxonomy template survives; above 110, theme-crossing templates are dropped by highest family digest
-  (ties by template id, the tool's reading, because a family can hold several templates), and the closure is
-  taken again after each drop. The 19 fallback links are always on it (D-020).
+  and among templates of one family, the one with the highest SHA-256 of `20261216|template|<template id>`
+  (**W**, D-026: no order follows a name the maintainer chose); the closure is taken again after each drop. The
+  19 fallback links are always on it (D-020). A closure still above 110 when no theme-crossing template is left
+  stops `--census` with an error: concepts are never dropped (D-026, reviewer G4).
 
-Three more readings are the tool's (`kglab.feasibility.run`), for the council:
-- **R8.** "Organisation-slot instances whose anchor was not drawn are discarded" is applied to every instance
-  that needs an `anchor` item outside the drawn (and uncut) anchors, whatever its slot: no pack can make such an
-  instance available. The table counts what the cut alone costs.
-- **R9.** Two templates of one family that bind the same slot values ask one question (the instance id is the
-  family and the slot values): the template first by id keeps it, and the other is listed as unplaced.
+The rulings of D-026 on the census (`kglab.feasibility.run`, `kglab.feasibility.world`):
+- **R8** (an amendment to D-024 Q3 and to "organisation-slot instances" above). Every instance that needs an
+  `anchor` item outside the drawn and uncut anchors is discarded before the deal, whatever its slot: no pack can
+  make it available. The table counts the discards per category, split by kind (the missing anchor fills an
+  organisation slot, or not) and by cause (not drawn, or cut), and adds a sensitivity block: each category's
+  status under each scenario had those instances been dealt and left unavailable. Under G-org an unmerged
+  organisation is lost only through its anchor, so the table's "slot instances lost to unmerged organisations"
+  are R8's organisation-slot discards.
+- **R1.** The table counts, per category, the instances that need an anchor for an organisation that fills no
+  slot, and how many of them survive R8; such an instance survives only when its organisation was also drawn as
+  a slot anchor.
+- **R9.** One binding in one family is one instance (F2's draw key cannot tell two templates apart). After the R8
+  discard, the template with the smallest SHA-256 of `20261216|duplicate|<family>|<slot values>|<template id>`
+  keeps the binding, chosen per binding, so no template wins everywhere; the others are unplaced, naming the
+  winner. The table counts the bindings given by several templates, and those whose answers or tag sets differ
+  (the answers are compared by digest in memory, never written). Template ids are frozen at the pool-complete
+  commit.
 - **R11** (`kglab.feasibility.world`). An instance's country, the lane of its family's queue, is its country
   slot's value; without one, the first in code order of the study countries of the records its slot entities
   stand on (a project's record, an ADB project's activities, a document's projects, an organisation's
-  mentioning records); `none` when they name no record. Its source is those records' publisher, `mixed` for
-  several. A test instance *touches a dev entity* when its answer holds a dev-country entity, a dev country,
-  or an entity that spans both sides; a competency question's instance is its *full-graph instance* when its
-  gold query answers on the full build graph.
+  mentioning records); `none` when they name no record. The table's column is headed "lane", not coverage. An
+  instance carries the set of those records' publishers (section 8 says how a category is source-dominated). A
+  test instance *touches a dev entity* when its answer holds a dev-country entity, a dev country, or an entity
+  that spans both sides. A competency question's instance is its *full-graph instance* when the full build graph
+  gives its gold answer (flag `equal`); the table counts `different` per competency question too.
 - **R10.** A template crosses the taxonomies when its gold query reads `skos:closeMatch` or `skos:broadMatch`;
   F3's "cross-taxonomy set and count templates" are those that also answer a set or a count. A dropped template
-  keeps its instances, which need decisions off the whitelist and so are available in no scenario.
+  keeps its instances and their places; they are available in no scenario and the table counts them as "dropped
+  at the whitelist cap". The layered store refuses any other predicate that links a World Bank concept and a DAC
+  concept, either way round, so the reading holds on every run.
+- **Disjoint** (reviewer G5). Computed over the placed instances: a category's anchors are disjoint when none of
+  its instances' slot entities also fills a slot of a placed instance of the other split. Glossary slots are
+  exempt, and so is a concept beside a country slot, which follows the country (F2). The ladder reads the result,
+  and the table lists any entity in both splits.
+- **G7.** After the deal, each placed instance whose gold query holds NOT EXISTS, MINUS or OPTIONAL is run again
+  under every preset scenario in which it is available; an answer that differs from the one it gave with every
+  item stood in stops `--census` and names the template. The limit stays on record: a verdict can still add a
+  link that no stand-in holds.
+- **Category x** (G-F4). A template whose gold query names `kgl:correspondsTo` or `kgl:matchedProject` is
+  category `x`, in `eval/templates/x/`; the loader refuses those predicates in (a) to (f) and requires one in x.
+  Its families are split and its instances queued by the usual rules, at most 8 a family, with no planned count,
+  no ladder and no status; it takes no part in pack B's eligibility, the whitelist, a category's families or
+  deal, or what a pack unlocks. The table gives it a block of its own under S4: families, instances, anchors,
+  census pairs, by lane, and Uzbekistan's share.
+- **Not computed.** (f)'s answerable twins wait for the (f) dossier (D-026, "Not ruled here"); until they are
+  computed the table prints "not computed", never "none".
 
 ## 8. The ladder (F5)
 
@@ -274,21 +309,27 @@ never "reached", never margin, and "not evidenced" for C4 and C5; the ladder run
 (D-024, Q6). (e)'s eligibility rates are reported by stratum, and every (e) claim is over "documents with a
 detectable section of the kind" (D-025).
 
-Two readings are the tool's (`kglab.feasibility.ladder`), for the council to confirm before the freeze:
-- **R6.** The floor of 8 test families, and the family status, count the families that hold an available drawn
-  instance before any fill, as F5's order says ("enough families, too few instances"): a reserve family adds
-  instances, never a family to the floor. A reserve family qualifies for the fill when the union of its
-  instances' tags is `none` or `registry-exact`, so one tagged instance bars the family.
-- **R7.** The dev split never decides a category's confirmatory test: dev families under 2, or dev instances
-  under the planned count after the same fill, are reported as "dev short" beside the step the test split
-  reaches.
+The rulings of D-026 on the ladder (`kglab.feasibility.ladder`):
+- **R6.** A test family counts toward the floor of 8 and toward the family status when it is a family of
+  non-reserve templates and holds at least one instance in the selected test set after the fill, drawn or from
+  its own reserve; the same rule gives the dev count of 2. A family of reserve templates never counts, and
+  qualifies for the fill only when the union of its placed instances' tags is within `none` and
+  `registry-exact`. The table prints both numbers, the families counted and (in brackets) those holding an
+  available drawn instance. The step is "filled" whenever any instance was filled.
+- **R7.** The test split alone decides the step. Dev families under 2, or dev instances under the planned count
+  after the same fill, make the status "<step>, dev short"; "feasible" is never printed alone for such a
+  category, and (e), whose status is fixed, carries the flag beside it.
+- **R11, source.** A category is "source-dominated" when one publisher is among the publishers of more than 60%
+  of its test instances; an instance with several publishers counts once for each. `mixed` (several publishers)
+  and `none` (no record) are shown beside the publishers, and neither is a source for the test.
 
 The ladder refuses entries the draw cannot have made (more drawn instances than planned, or a family the pool
 lacks).
 
 **The table** (`kglab.feasibility.table`). Pack A's items are the merge groups, pack B's the drawn anchors
-(after the cut), the enrichment pack's the whitelist, the census pack's the AI-accepted pairs; S0 to S4 are
-unions of them. What a pack unlocks is counted twice over every valid instance, drawn or reserve: *alone* (over
+(after the cut), the enrichment pack's the whitelist, the census pack's every pair it shows: the AI-accepted
+pairs, the review pairs and the near misses (D-026, R2; it verifies the pairs shown, not that no match was
+missed). S0 to S4 are unions of them. What a pack unlocks is counted twice over every valid instance, drawn or reserve: *alone* (over
 S0) and *last* (over S4 without it), with the alone count per estimated owner minute at the estimates of Asks 3
 to 5 of the Phase 2 close (packs A and B and the enrichment pack 45 to 60 minutes each, the census 30 to 45).
 
@@ -300,3 +341,15 @@ frame (17 of 30 against 58 of 147) with (b)'s results per stratum; the instances
 organisation's printed name and the slot instances lost to unmerged organisations; that pack A verifies a
 registry cluster's merge, not that no mention was missed; (f) by absence kind, with answerable twins; and one
 full-graph instance per competency question.
+
+## 9. Errata (D-026, reviewer G8)
+
+The council papers stay unedited; these corrections to them hold here:
+- R8's dossier said the discarded instances had "the same availability" as the dealt ones. They do not: a
+  dealt instance can be made available by a pack, a discarded one by none.
+- R1's "30 of 147" understates the cost of anchors for organisations that fill no slot: under G-org every
+  resolver lookup that lands on an unmerged organisation needs its anchor.
+- R9's "they ask one question" is wrong: two role templates of one `class:role` family ask two questions about
+  one project. One binding is still one instance, because F2's draw key cannot tell the templates apart.
+- The reviewer's "never eligible" (R1) is too strong: such an instance survives when its organisation was also
+  drawn as a slot anchor, as the maintainer's checks show.

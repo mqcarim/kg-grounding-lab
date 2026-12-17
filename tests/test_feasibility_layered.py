@@ -147,3 +147,27 @@ def test_a_rule_that_stops_holding_when_an_item_is_added_is_refused(tmp_path: Pa
 WHERE {{ ?x <{KGL.orgMention}> ?m FILTER NOT EXISTS {{ ?m <{KGL.resolvedTo}> ?o }} }}"""
     with pytest.raises(si.StandInError, match="not monotone"):
         layered.build(gold, stand, _rules_with(tmp_path, "zz-negation", rule))
+
+
+def test_only_the_two_matches_may_link_a_world_bank_concept_and_a_dac_concept() -> None:
+    """D-026 R10: a template crosses the taxonomies when it reads closeMatch or broadMatch, so no other
+    predicate may link them; the census runs this over the gold dataset with every stand-in."""
+    store = ox.Store()
+    g = ox.NamedNode("https://example.org/g")
+    wb, dac = ox.NamedNode(str(KGV["wb-sector-AB"])), ox.NamedNode(str(KGV["dac3-311"]))
+    close = ox.NamedNode("http://www.w3.org/2004/02/skos/core#closeMatch")
+    store.add(ox.Quad(wb, close, dac, g))
+    store.add(ox.Quad(wb, ox.NamedNode(str(KGL.label)), ox.Literal("dac3-311"), g))  # a literal: no link
+    assert layered.taxonomy_predicates(store) == {str(close.value)}
+    layered.refuse_other_taxonomy_links(store)
+    store.add(ox.Quad(dac, ox.NamedNode("http://www.w3.org/2004/02/skos/core#related"), wb, g))  # reversed
+    with pytest.raises(si.StandInError, match="skos/core#related"):
+        layered.refuse_other_taxonomy_links(store)
+
+
+def test_the_layered_store_refuses_another_predicate_between_the_taxonomies() -> None:
+    gold, stand = _fixture()
+    related = ox.NamedNode("http://www.w3.org/2004/02/skos/core#related")
+    wb, dac = ox.NamedNode(str(KGV["wb-sector-AB"])), ox.NamedNode(str(KGV["dac3-311"]))
+    with pytest.raises(si.StandInError, match="R10"):
+        layered.build([*gold, ox.Quad(wb, related, dac, ox.DefaultGraph())], stand)

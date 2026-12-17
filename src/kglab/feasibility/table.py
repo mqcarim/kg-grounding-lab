@@ -51,6 +51,10 @@ CENSUS_NOTE = (
 )
 
 
+NOT_COMPUTED = "not computed"
+OUTSIDE_SLOTS_NOTE = "such an instance survives only when its organisation was also drawn as a slot anchor"
+
+
 class TableError(ValueError):
     """A pack item outside its layer, or a scenario the presets do not name."""
 
@@ -112,8 +116,20 @@ class Inputs:
     concept_split: Mapping[str, Mapping[str, int]] = field(default_factory=dict)  # F2 side -> D-014 side -> n
     lost_to_unmerged: Mapping[str, int] = field(default_factory=dict)  # category -> slot instances lost
     cut_cost: Mapping[str, int] = field(default_factory=dict)  # category -> instances lost to pack B's cut
-    answerable_twins: Mapping[str, int] = field(default_factory=dict)  # (f) absence kind -> answerable twins
+    answerable_twins: Mapping[str, int] | None = (
+        None  # (f) absence kind -> answerable twins; None: not computed
+    )
     cqs: tuple[str, ...] = ()  # every competency question
+    discards: Mapping[str, Mapping[str, Mapping[str, int]]] = field(default_factory=dict)  # R8: kind, why
+    sensitivity: Mapping[str, Mapping[str, str]] = field(
+        default_factory=dict
+    )  # R8: status had they been dealt
+    duplicates: Mapping[str, Mapping[str, int]] = field(default_factory=dict)  # R9: bindings, differing
+    outside_slots: Mapping[str, Mapping[str, int]] = field(default_factory=dict)  # R1: instances, survive
+    beyond_cap: Mapping[str, int] = field(default_factory=dict)  # R3
+    disjoint: Mapping[str, bool] = field(default_factory=dict)  # reviewer G5; a category absent is disjoint
+    in_both_splits: tuple[str, ...] = ()  # the entities that anchor both splits
+    cross: Mapping[str, Any] = field(default_factory=dict)  # category x's block (G-F4)
 
 
 def _row(rung: ladder.Rung, by_id: Mapping[str, Entry]) -> dict[str, Any]:
@@ -136,6 +152,26 @@ def _tags(entries: Iterable[Entry]) -> dict[str, set[str]]:
     return out
 
 
+def statuses(
+    entries: Iterable[Entry],
+    families: Mapping[str, FamilyRow],
+    items: Mapping[str, frozenset[str]],
+    disjoint: Mapping[str, bool],
+    planned: Mapping[Split, Mapping[str, int]] = PLANNED,
+) -> dict[str, dict[str, str]]:
+    """Each category's ladder status under each scenario (R8's sensitivity block reads this)."""
+    every = list(entries)
+    return {
+        c: {
+            s: ladder.climb(
+                c, every, families, items[s], disjoint=disjoint.get(c, True), planned=planned
+            ).status
+            for s in SCENARIOS
+        }
+        for c in CATEGORIES
+    }
+
+
 def build(
     entries: Iterable[Entry],
     families: Mapping[str, FamilyRow],
@@ -149,8 +185,9 @@ def build(
         msg = "two instances share an id"
         raise TableError(msg)
     items = scenarios(inputs.packs)
+    joint = {c: inputs.disjoint.get(c, True) for c in CATEGORIES}
     rungs = {
-        (c, s): ladder.climb(c, every, families, items[s], planned=planned)
+        (c, s): ladder.climb(c, every, families, items[s], disjoint=joint[c], planned=planned)
         for c in CATEGORIES
         for s in SCENARIOS
     }
@@ -168,9 +205,9 @@ def build(
             "c3_assessed": held["dac"] >= C3_SIDE_FLOOR and held["worldbank"] >= C3_SIDE_FLOOR,
         }
         d1_entries = [e for e in every if e.category == "d" and families[e.family].part == "d1"]
-        d1[s] = ladder.climb("d", d1_entries, families, items[s], planned=planned).status
+        d1[s] = ladder.climb("d", d1_entries, families, items[s], disjoint=joint["d"], planned=planned).status
         plain = [e for e in every if e.category == "b" and "er-verified" not in tags[e.family]]
-        rung = ladder.climb("b", plain, families, items[s], planned=planned)
+        rung = ladder.climb("b", plain, families, items[s], disjoint=joint["b"], planned=planned)
         b_plain[s] = {
             "status": rung.status,
             "test": len(rung.test),
@@ -183,7 +220,12 @@ def build(
     touching = {c: sum(e.touches_dev for e in s4[c] if e.split == "test") for c in CATEGORIES}
     printed = {c: sum(e.printed_name for e in s4[c]) for c in CATEGORIES}
     absence = Counter(families[e.family].absence for e in s4["f"] if e.split == "test")
-    full_graph = Counter(families[e.family].cq for e in every if e.full_graph and families[e.family].cq)
+    full_graph = {
+        flag: Counter(families[e.family].cq for e in every if e.full_graph == flag and families[e.family].cq)
+        for flag in ("equal", "different")
+    }
+    f_none_links = Counter(e.split for e in every if e.category == "f" and e.tags == {"none"} and e.link_read)
+    dropped = Counter(e.category for e in every if e.dropped)
 
     pack_b: dict[str, Any] = {}
     if inputs.packb is not None:
@@ -219,8 +261,24 @@ def build(
         "pack_a": PACK_A_NOTE,
         "census_pack": CENSUS_NOTE,
         "f_by_absence": dict(sorted(absence.items())),
-        "f_answerable_twins": dict(sorted(inputs.answerable_twins.items())),
-        "full_graph_per_cq": {q: full_graph[q] for q in inputs.cqs},
+        "f_answerable_twins": (
+            NOT_COMPUTED if inputs.answerable_twins is None else dict(sorted(inputs.answerable_twins.items()))
+        ),
+        "full_graph_per_cq": {q: full_graph["equal"][q] for q in inputs.cqs},
+        "full_graph_different_per_cq": {q: full_graph["different"][q] for q in inputs.cqs},
+        "anchor_discards": {
+            c: {k: dict(sorted(w.items())) for k, w in sorted(v.items())}
+            for c, v in sorted(inputs.discards.items())
+        },
+        "anchor_discard_sensitivity": {c: dict(v) for c, v in sorted(inputs.sensitivity.items())},
+        "anchors_outside_slots": {c: dict(v) for c, v in sorted(inputs.outside_slots.items())},
+        "duplicate_bindings": {c: dict(v) for c, v in sorted(inputs.duplicates.items())},
+        "beyond_the_cap": dict(sorted(inputs.beyond_cap.items())),
+        "dropped_at_the_whitelist_cap": dict(sorted(dropped.items())),
+        "f_none_reading_a_link_predicate": dict(sorted(f_none_links.items())),
+        "disjoint": {c: joint[c] for c in CATEGORIES},
+        "entities_in_both_splits": list(inputs.in_both_splits),
+        "cross_source": dict(inputs.cross),
     }
     return {
         "scenarios": {s: {"packs": list(SCENARIOS[s]), "items": len(items[s])} for s in SCENARIOS},
@@ -240,7 +298,7 @@ def _cell(counts: Mapping[str, int]) -> str:
 
 def _ladder_rows(categories: Mapping[str, Mapping[str, Any]]) -> list[str]:
     out = [
-        "| Category | Scenario | Ladder (F5) | Test families (drawn) | Family status | Test | Dev"
+        "| Category | Scenario | Ladder (F5) | Test families counted (drawn) | Family status | Test | Dev"
         " | Anchors (test, dev) | Flags |",
         "|---|---|---|---|---|---|---|---|---|",
     ]
@@ -248,8 +306,8 @@ def _ladder_rows(categories: Mapping[str, Mapping[str, Any]]) -> list[str]:
         for s in SCENARIOS:
             r = categories[c][s]
             flags = [r["flag"]] if r["flag"] else []
-            if r["dev_short"]:
-                flags.append("dev short")
+            if r["dev_short"] and ladder.DEV_SHORT not in r["status"]:  # (e): its status is fixed (D-024 Q6)
+                flags.append(ladder.DEV_SHORT)
             flags += r["reasons"]
             out.append(
                 f"| ({c}) | {s} | {r['status']} | {r['test_families']} ({r['drawn_test_families']})"
@@ -320,12 +378,71 @@ def _report_lines(rep: Mapping[str, Any]) -> list[str]:
     )
     out.append(f"- {rep['pack_a']}")
     out.append(f"- {rep['census_pack']}")
-    twins = _cell(rep["f_answerable_twins"])
+    twins = rep["f_answerable_twins"]
+    twins = twins if isinstance(twins, str) else _cell(twins)
     out.append(
         f"- (f) test instances by absence kind, under S4: {_cell(rep['f_by_absence'])};"
         f" answerable twins: {twins}."
     )
-    out.append(f"- Full-graph instances per competency question: {_cell(rep['full_graph_per_cq'])}.")
+    out.append(
+        f"- (f) instances tagged `none` whose gold query names a link predicate (R4):"
+        f" {_cell(rep['f_none_reading_a_link_predicate'])}."
+    )
+    out.append(
+        "- Full-graph instances per competency question (the full graph gives the gold answer):"
+        f" {_cell(rep['full_graph_per_cq'])}; the full graph gives a different answer:"
+        f" {_cell(rep['full_graph_different_per_cq'])}."
+    )
+    out += _d026_lines(rep)
+    return out
+
+
+def _d026_lines(rep: Mapping[str, Any]) -> list[str]:
+    """The reports D-026 adds: R1, R3, R8 and its sensitivity, R9, R10 and ``disjoint``."""
+    out = []
+    discards = "; ".join(
+        f"({c}) " + ", ".join(f"{kind} {_cell(why)}" for kind, why in kinds.items())
+        for c, kinds in rep["anchor_discards"].items()
+    )
+    out.append(
+        f"- Instances discarded before the deal, their anchor not drawn or cut (R8): {discards or 'none'}."
+    )
+    outside = "; ".join(
+        f"({c}) {v['instances']}, {v['survive']} surviving R8"
+        for c, v in rep["anchors_outside_slots"].items()
+    )
+    out.append(
+        f"- Instances that need an anchor for an organisation filling no slot (R1): {outside or 'none'};"
+        f" {OUTSIDE_SLOTS_NOTE}."
+    )
+    dup = "; ".join(
+        f"({c}) {v['bindings']}, {v['differing']} with differing answers or tags"
+        for c, v in rep["duplicate_bindings"].items()
+    )
+    out.append(f"- Bindings given by two templates of one family (R9): {dup or 'none'}.")
+    out.append(f"- Instances beyond a family's cap of 8, never offered (R3): {_cell(rep['beyond_the_cap'])}.")
+    out.append(
+        "- Instances dropped at the whitelist cap, available in no scenario (R10):"
+        f" {_cell(rep['dropped_at_the_whitelist_cap'])}."
+    )
+    joint = [c for c, v in rep["disjoint"].items() if not v]
+    both = rep["entities_in_both_splits"]
+    out.append(
+        "- Anchors disjoint between dev and test: "
+        + (
+            "in every category."
+            if not joint
+            else f"not in {', '.join(f'({c})' for c in joint)}: {', '.join(both)}."
+        )
+    )
+    if x := rep["cross_source"]:
+        out.append(
+            f"- Cross-source questions (x), outside every ladder (G-F4): {x['families']['test']} test and"
+            f" {x['families']['dev']} dev families; {x['instances']['test']} test and"
+            f" {x['instances']['dev']} dev instances; under S4 {x['available_s4']} available, on"
+            f" {x['anchors_s4']} anchors and {x['census_pairs_s4']} census pairs; by lane"
+            f" {_cell(x['by_lane_s4'])}; Uzbekistan holds {x['uzbekistan_s4']} of {x['available_s4']}."
+        )
     return out
 
 
@@ -352,4 +469,18 @@ def markdown(table: Mapping[str, Any]) -> str:
         out.append(f"| ({c}) | {_cell(r['by_source'])} | {_cell(r['by_country'])} |")
     out += ["", "## What each pack unlocks", "", *_pack_rows(table["packs"])]
     out += ["", "## Further reports (D-022 F2 and F5)", "", *_report_lines(table["reports"])]
+    if sensitivity := table["reports"]["anchor_discard_sensitivity"]:
+        out += [
+            "",
+            "## R8's sensitivity (D-026)",
+            "",
+            "Each category's status had the instances R8 discards been dealt and left unavailable.",
+            "",
+            "| Category | " + " | ".join(SCENARIOS) + " |",
+            "|---|" + "---|" * len(SCENARIOS),
+            *(
+                f"| ({c}) | " + " | ".join(by_s[s] for s in SCENARIOS) + " |"
+                for c, by_s in sensitivity.items()
+            ),
+        ]
     return "\n".join(out) + "\n"

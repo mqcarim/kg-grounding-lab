@@ -772,7 +772,7 @@ def _feasibility_authoring(pool: list[Any], only: list[str]) -> int:
 
 def _feasibility_census(pool: list[Any]) -> dict[str, str]:
     """The census's files, from the build and the committed data."""
-    from kglab.feasibility import allocate, run, signature, world  # noqa: PLC0415
+    from kglab.feasibility import allocate, instances, run, signature, world  # noqa: PLC0415
 
     try:
         families = allocate.families(pool, _signature_of)
@@ -783,7 +783,17 @@ def _feasibility_census(pool: list[Any]) -> dict[str, str]:
     except FileNotFoundError as exc:
         raise InputError(f"{exc}; run `kglab all` first") from exc
     outcomes = run.evaluate_pool(pool, families, loaded.context)
-    found = run.census(pool, families, outcomes, lambda t, o: world.facts(t, o, loaded.maps), loaded.world)
+    try:
+        found = run.census(
+            pool,
+            families,
+            outcomes,
+            lambda t, o: world.facts(t, o, loaded.maps),
+            loaded.world,
+            rerun=instances.rerunner(loaded.context),
+        )
+    except run.RunError as exc:
+        raise InputError(str(exc)) from exc
     print(
         f"census: {len(pool)} templates in {len(families)} families; {len(found.placed)} instances drawn or"
         f" in reserve; pack B {len(found.packb.anchors)} anchors ({found.packb.rows} rows,"

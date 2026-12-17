@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from kglab.feasibility import whitelist as wl
 
 SECTORS = [f"wb-sector-{c}" for c in ("AA", "AB", "AC")]
@@ -42,13 +44,14 @@ def test_above_the_cap_theme_crossing_templates_go_highest_family_digest_first()
     assert not found.over_cap
 
 
-def test_a_tie_in_digest_drops_the_later_template_and_a_cap_that_cannot_be_met_is_reported() -> None:
+def test_a_tie_in_family_digest_drops_the_highest_template_digest_and_a_cap_never_met_is_an_error() -> None:
+    """D-026 W: t1's digest (c065...) is above t2's (762f...), so t1 goes first, whatever the id order."""
     crossings = [crossing("t1", "aa", "wb-theme-1"), crossing("t2", "aa", "wb-theme-2")]
-    assert wl.whitelist(crossings, SECTORS, [], cap=1).dropped == ("t2",)
-    stuck = wl.whitelist([crossing("t1", "aa", "wb-sector-AA", quantifier=True)], SECTORS, FALLBACK, cap=2)
-    assert stuck.dropped == ()
-    assert len(stuck.concepts) == 4
-    assert stuck.over_cap is False  # the default cap is 110; this cap was the caller's
+    assert wl.whitelist(crossings, SECTORS, [], cap=1).dropped == ("t1",)
+    with pytest.raises(wl.WhitelistError, match="over the cap of 2"):
+        wl.whitelist([crossing("t1", "aa", "wb-sector-AA", quantifier=True)], SECTORS, FALLBACK, cap=2)
+    with pytest.raises(wl.WhitelistError):  # a theme-crossing template dropped, and still over the cap
+        wl.whitelist([crossing("t1", "aa", "wb-theme-1"), crossing("t2", "bb", *SECTORS)], SECTORS, [], cap=2)
     assert wl.CAP == 110
 
 

@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from kglab.feasibility.draw import digest, ordered
-from kglab.feasibility.templates import CATEGORIES, Template
+from kglab.feasibility.templates import CATEGORIES, CROSS_SOURCE, Template
 
 Split = Literal["dev", "test"]
 PLANNED: dict[Split, dict[str, int]] = {
@@ -72,11 +72,15 @@ def families(pool: Iterable[Template], signature_of: Callable[[Template], str]) 
 
 
 def family_order(found: Iterable[Family]) -> list[Family]:
-    """Families in draw order: by category, then by the digest of their signature."""
+    """Families in draw order: by category, cross-source (x) last, then by the digest of their signature."""
     by_category: dict[str, list[Family]] = defaultdict(list)
     for f in found:
         by_category[f.category].append(f)
-    return [f for c in CATEGORIES for f in ordered("family", by_category[c], lambda f: f.signature)]
+    return [
+        f
+        for c in (*CATEGORIES, CROSS_SOURCE)
+        for f in ordered("family", by_category[c], lambda f: f.signature)
+    ]
 
 
 def dev_count(families_in_category: int) -> int:
@@ -87,7 +91,7 @@ def split_families(found: Iterable[Family]) -> dict[str, Split]:
     """Each family's split: within its category, the first max(2, ceil(F/5)) in draw order are dev."""
     order = family_order(found)
     out: dict[str, Split] = {}
-    for c in CATEGORIES:
+    for c in (*CATEGORIES, CROSS_SOURCE):
         mine = [f for f in order if f.category == c]
         dev = dev_count(len(mine))
         for i, f in enumerate(mine):

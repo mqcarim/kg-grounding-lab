@@ -22,7 +22,7 @@ from __future__ import annotations
 import hashlib
 import json
 from collections import defaultdict
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -30,7 +30,18 @@ import pyoxigraph as ox
 
 from kglab import build, census, documents, feasibility, gold_dataset, organisations, paths, tables
 from kglab.config import load_scope
-from kglab.feasibility import countries, goldpy, layered, links, packb, run, split, standins
+from kglab.feasibility import (
+    answers,
+    countries,
+    goldpy,
+    instances,
+    layered,
+    links,
+    packb,
+    run,
+    split,
+    standins,
+)
 from kglab.feasibility import tags as tagging
 from kglab.feasibility import whitelist as wl
 from kglab.feasibility.instances import Context, Outcome, Sides
@@ -74,10 +85,9 @@ def facts(template: Template, outcome: Outcome, maps: Maps) -> run.Facts:
     else:
         lanes = sorted(frozenset().union(*(maps.record_countries[r] for r in records)))
         lane = lanes[0] if lanes else NO_COUNTRY
-    sources = {maps.record_source[r] for r in records}
-    source = sources.pop() if len(sources) == 1 else ("mixed" if sources else "none")
+    publishers = frozenset(maps.record_source[r] for r in records)
     printed = template.answer == "value" and _MENTION_NAME in tagging.predicates(template.gold)
-    return run.Facts(lane, source, outcome.touches_dev, printed, outcome.full_graph)
+    return run.Facts(lane, publishers, outcome.touches_dev, printed, outcome.full_graph)
 
 
 def competency_questions(directory: Path = CQ_DIR) -> tuple[str, ...]:
@@ -85,17 +95,22 @@ def competency_questions(directory: Path = CQ_DIR) -> tuple[str, ...]:
     return tuple(sorted(p.stem.split("-", 1)[0].upper() for p in directory.glob("cq*.rq")))
 
 
-def full_graph_path(
-    store: ox.Store,
-) -> Callable[[str, Mapping[ox.Variable, ox.NamedNode | ox.Literal]], bool]:
-    """(f)'s separate read of the full build graph: True when the query gives nothing there."""
+def full_graph_path(store: ox.Store) -> instances.FullGraph:
+    """(f)'s separate read of the full build graph (D-026, R11): the normalised gold answer goes in, and one
+    flag comes out: ``nothing`` when the query gives nothing there, ``equal`` when it gives the gold answer
+    after the usual normalisation, ``different`` otherwise. No answer comes back."""
 
-    def gives_nothing(query: str, bound: Mapping[ox.Variable, ox.NamedNode | ox.Literal]) -> bool:
+    def flag(
+        query: str, bound: Mapping[ox.Variable, ox.NamedNode | ox.Literal], gold: frozenset[str]
+    ) -> instances.FullGraphFlag:
         rows = store.query(query, use_default_graph_as_union=True, substitutions=dict(bound))
         assert isinstance(rows, ox.QuerySolutions)
-        return next(iter(rows), None) is None
+        found = answers.of_rows(rows)
+        if not found:
+            return "nothing"
+        return "equal" if found == gold else "different"
 
-    return gives_nothing
+    return flag
 
 
 @dataclass(frozen=True)

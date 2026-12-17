@@ -166,6 +166,23 @@ def negated_predicates(gold: str) -> frozenset[str]:
     return frozenset(found)
 
 
+NEGATIONS = frozenset({"Builtin_NOTEXISTS", "Minus", "LeftJoin"})  # NOT EXISTS, MINUS, OPTIONAL
+
+
+def negates(gold: str) -> bool:
+    """Whether the query holds NOT EXISTS, MINUS or OPTIONAL: an answer that a stand-in outside the instance's
+    own items could change (D-026, reviewer G7)."""
+
+    def walk(node: Any) -> bool:
+        if isinstance(node, CompValue):
+            return node.name in NEGATIONS or any(walk(v) for v in node.values())
+        if isinstance(node, list | tuple):
+            return any(walk(v) for v in node)
+        return False
+
+    return walk(prepareQuery(gold, initNs=PREFIXES).algebra)
+
+
 def minimum(gold: str) -> list[frozenset[Tag]]:
     """The tag alternatives the query's link predicates imply: the derived tags must meet each."""
     named = predicates(gold)

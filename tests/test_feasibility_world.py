@@ -40,43 +40,43 @@ def tmpl(*slots: tuple[str, str], answer: str = "set", gold: str = PLAIN) -> Tem
 
 
 def facts(
-    t: Template, *values: str, touches: bool = False, full: bool = False
-) -> tuple[str, str, bool, bool, bool]:
+    t: Template, *values: str, touches: bool = False, full: str = ""
+) -> tuple[str, frozenset[str], bool, bool, str]:
     slots = tuple((s.name, v) for s, v in zip(t.slots, values, strict=True))
     f = fw.facts(t, Outcome(t.id, slots, None, touches_dev=touches, full_graph=full), MAPS)
-    return f.country, f.source, f.printed_name, f.touches_dev, f.full_graph
+    return f.country, f.sources, f.printed_name, f.touches_dev, f.full_graph
 
 
 @pytest.mark.parametrize(
-    ("slots", "values", "lane", "source"),
+    ("slots", "values", "lane", "sources"),
     [
-        ([("p", "project")], ["wb-P1"], "KEN", "worldbank"),
-        ([("p", "project")], ["iati-A1"], "KEN", "adb"),  # several countries: the first in code order
+        ([("p", "project")], ["wb-P1"], "KEN", {"worldbank"}),
+        ([("p", "project")], ["iati-A1"], "KEN", {"adb"}),  # several countries: the first in code order
         (
             [("p", "project"), ("c", "country")],
             ["iati-A1", "country-UGA"],
             "UGA",
-            "adb",
+            {"adb"},
         ),  # a country slot decides
-        ([("a", "adb-project")], ["adb-123"], "KEN", "adb"),
-        ([("d", "document")], ["wds-1"], "KEN", "worldbank"),
-        ([("o", "organisation")], ["er/r-1"], "KEN", "mixed"),
-        ([("o", "organisation")], ["er/r-2"], "none", "adb"),  # its record names no study country
-        ([("k", "concept:sector")], ["wb-sector-AB"], "none", "none"),
-        ([("o", "organisation")], ["er/r-unknown"], "none", "none"),
+        ([("a", "adb-project")], ["adb-123"], "KEN", {"adb"}),
+        ([("d", "document")], ["wds-1"], "KEN", {"worldbank"}),
+        ([("o", "organisation")], ["er/r-1"], "KEN", {"adb", "worldbank"}),  # R11: every publisher
+        ([("o", "organisation")], ["er/r-2"], "none", {"adb"}),  # its record names no study country
+        ([("k", "concept:sector")], ["wb-sector-AB"], "none", set()),
+        ([("o", "organisation")], ["er/r-unknown"], "none", set()),
     ],
 )
-def test_an_instances_lane_and_source_come_from_the_records_its_slots_stand_on(
-    slots: list[tuple[str, str]], values: list[str], lane: str, source: str
+def test_an_instances_lane_and_publishers_come_from_the_records_its_slots_stand_on(
+    slots: list[tuple[str, str]], values: list[str], lane: str, sources: set[str]
 ) -> None:
-    assert facts(tmpl(*slots), *values)[:2] == (lane, source)
+    assert facts(tmpl(*slots), *values)[:2] == (lane, frozenset(sources))
 
 
 def test_the_flags_are_the_outcomes_and_a_printed_name_is_a_value_read_through_mention_name() -> None:
     assert facts(tmpl(("p", "project"), answer="value", gold=NAME), "wb-P1")[2]
     assert not facts(tmpl(("p", "project"), answer="set", gold=NAME), "wb-P1")[2]
     assert not facts(tmpl(("p", "project"), answer="value"), "wb-P1")[2]
-    assert facts(tmpl(("p", "project")), "wb-P1", touches=True, full=True)[3:] == (True, True)
+    assert facts(tmpl(("p", "project")), "wb-P1", touches=True, full="equal")[3:] == (True, "equal")
 
 
 def test_the_competency_questions_are_read_from_their_query_files(tmp_path: Path) -> None:
@@ -86,7 +86,7 @@ def test_the_competency_questions_are_read_from_their_query_files(tmp_path: Path
     assert len(fw.competency_questions()) == 17
 
 
-def test_the_full_graph_path_says_whether_a_bound_query_gives_nothing() -> None:
+def test_the_full_graph_path_says_nothing_equal_or_different_and_never_the_answer() -> None:
     store = ox.Store()
     p = ox.NamedNode("https://example.org/p")
     store.add(
@@ -94,10 +94,16 @@ def test_the_full_graph_path_says_whether_a_bound_query_gives_nothing() -> None:
             p, ox.NamedNode("https://example.org/q"), ox.Literal("x"), ox.NamedNode("https://example.org/g")
         )
     )
-    empty = fw.full_graph_path(store)
-    query = "SELECT ?s ?o WHERE { ?s <https://example.org/q> ?o }"  # a slot is projected, as in gold
-    assert not empty(query, {ox.Variable("s"): p})  # found in a named graph: the union is read
-    assert empty(query, {ox.Variable("s"): ox.NamedNode("https://example.org/other")})
+    path = fw.full_graph_path(store)
+    query = (
+        "SELECT ?s ?answer WHERE { ?s <https://example.org/q> ?answer }"  # a slot is projected, as in gold
+    )
+    bound = {ox.Variable("s"): p}
+    assert path(query, bound, frozenset({"x"})) == "equal"  # found in a named graph: the union is read
+    assert path(query, bound, frozenset({"y"})) == "different"
+    assert (
+        path(query, {ox.Variable("s"): ox.NamedNode("https://example.org/other")}, frozenset()) == "nothing"
+    )
 
 
 def test_the_concept_split_crosses_f2s_digest_with_d014s_own_split() -> None:

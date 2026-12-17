@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter
+from dataclasses import replace
 from typing import Any
 
 import pytest
@@ -12,6 +13,7 @@ from kglab.feasibility.allocate import Split
 from kglab.feasibility.ladder import Entry, FamilyRow
 
 PLANNED: dict[Split, dict[str, int]] = {"test": {"b": 16, "e": 12}, "dev": {"b": 4, "e": 4}}
+ADB = frozenset({"adb"})
 
 
 def world(  # noqa: PLR0913 - a fixture's knobs
@@ -43,7 +45,7 @@ def world(  # noqa: PLR0913 - a fixture's knobs
                         split=split,
                         items=frozenset({item}) if item and drawn else frozenset(),
                         tags=frozenset({"er-verified"} if item and drawn else {"none"}),
-                        source=sources[(f + k) % len(sources)],
+                        sources=frozenset({sources[(f + k) % len(sources)]}),
                         country="KEN" if k % 2 else "NPL",
                         rank=None if drawn else rank,
                     )
@@ -54,7 +56,7 @@ def world(  # noqa: PLR0913 - a fixture's knobs
 
 
 def reserve_family(fam: str, n: int, tags: set[str], start: int) -> list[Entry]:
-    return [Entry(f"{fam}|{k}", fam, "b", "test", frozenset(), frozenset(tags), "adb", "KEN", start + k)
+    return [Entry(f"{fam}|{k}", fam, "b", "test", frozenset(), frozenset(tags), ADB, "KEN", start + k)
             for k in range(n)]  # fmt: skip
 
 
@@ -79,7 +81,7 @@ def test_filled_from_the_reserve_in_reserve_order() -> None:
     entries, families = world(test_families=8, per_family=1, reserve_per_family=1)
     entries += [  # a second reserve instance per family, ranked after every first one
         Entry(
-            f"{e.family}|9", e.family, "b", e.split, e.items, e.tags, e.source, e.country, 50 + (e.rank or 0)
+            f"{e.family}|9", e.family, "b", e.split, e.items, e.tags, e.sources, e.country, 50 + (e.rank or 0)
         )
         for e in entries
         if e.rank is not None
@@ -101,15 +103,15 @@ def test_reserve_families_fill_only_when_their_tags_need_nothing() -> None:
     entries += reserve_family("r-ok", 3, {"none", "registry-exact"}, start=100)
     entries += reserve_family("r-er", 3, {"none"}, start=50)  # ahead of r-ok in rank order
     entries.append(
-        Entry("r-er|9", "r-er", "b", "test", frozenset(), frozenset({"er-verified"}), "adb", "KEN", 99)
+        Entry("r-er|9", "r-er", "b", "test", frozenset(), frozenset({"er-verified"}), ADB, "KEN", 99)
     )
     rung = climb(entries, families)
     assert rung.test[8:] == ("r-ok|0", "r-ok|1", "r-ok|2")  # one er-verified instance bars the whole family
     assert rung.step == "reduced"  # 11 of 16: two thirds is 11
-    assert rung.status == "reduced: runs at 11 of 16"
+    assert rung.status == "reduced: runs at 11 of 16, dev short"  # 2 dev instances of 4 planned
     assert rung.reasons == ("11 of 16 test instances",)
-    assert rung.test_families == 9  # the reserve family is counted where it adds instances
-    assert rung.drawn_test_families == 8  # but never in the floor
+    assert rung.test_families == 8  # a reserve family adds instances, never a counted family (R6)
+    assert rung.drawn_test_families == 8
 
 
 def test_a_reserve_family_never_lifts_the_floor() -> None:
@@ -120,9 +122,9 @@ def test_a_reserve_family_never_lifts_the_floor() -> None:
         entries += reserve_family(f"r{r}", 2, {"none"}, start=10 * r)
     rung = climb(entries, families)
     assert len(rung.test) == 13
-    assert rung.test_families == 10
+    assert rung.test_families == 7
     assert rung.step == "not assessed"
-    assert rung.reasons == ("7 test families hold a drawn instance, under 8",)
+    assert rung.reasons == ("7 test families counted, under 8",)
     assert rung.family_status == "short"
 
 
@@ -133,7 +135,7 @@ def test_two_thirds_is_the_line_between_reduced_and_not_assessed() -> None:
     entries, families = world(test_families=8, per_family=1, reserve_per_family=0)
     planned: dict[Split, dict[str, int]] = {"test": {"b": 12}, "dev": {"b": 2}}
     assert ladder.climb("b", entries, families, set(), planned=planned).step == "reduced"  # 8: two thirds
-    extra = Entry("bdev-0|5", "bdev-0", "b", "dev", frozenset(), frozenset(), "adb", "KEN", None)
+    extra = Entry("bdev-0|5", "bdev-0", "b", "dev", frozenset(), frozenset(), ADB, "KEN", None)
     with pytest.raises(ladder.LadderError, match="dev: more drawn"):
         ladder.climb("b", [*entries, extra], families, set(), planned=planned)
     entries, families = world(test_families=9, per_family=1, reserve_per_family=0)
@@ -157,7 +159,7 @@ def test_reserves_unavailable_under_the_scenario_are_skipped() -> None:
     first = min((e for e in entries if e.rank is not None and e.split == "test"), key=lambda e: e.rank or 0)
     entries = [
         Entry(
-            e.id, e.family, e.category, e.split, frozenset({"anchor:x"}), e.tags, e.source, e.country, e.rank
+            e.id, e.family, e.category, e.split, frozenset({"anchor:x"}), e.tags, e.sources, e.country, e.rank
         )
         if e is first
         else e
@@ -175,9 +177,11 @@ def test_dev_short_is_reported_and_never_decides_the_step() -> None:
     rung = climb(entries, families)
     assert rung.dev_short
     assert rung.step == "feasible"
+    assert rung.status == "feasible, dev short"  # never "feasible" alone
     assert rung.dev_families == 1
     entries, families = world(test_families=8, per_family=2, reserve_per_family=0, dev_families=2)
     assert not climb(entries, families).dev_short
+    assert climb(entries, families).status == "feasible"
     fewer = [e for e in entries if e.id != "bdev-1|1"]  # two families, three of four instances
     assert climb(fewer, families).dev_short
 
@@ -197,10 +201,13 @@ def test_family_status_bands() -> None:
 
 
 def test_source_dominated_above_sixty_percent() -> None:
-    assert ladder.dominance("b", Counter({"adb": 6, "worldbank": 4})) == ""
-    assert ladder.dominance("b", Counter({"adb": 7, "worldbank": 3})) == "source-dominated"
-    assert ladder.dominance("b", Counter()) == ""
-    assert ladder.dominance("e", Counter({"worldbank": 1, "adb": 9})) == "source-dominated (by construction)"
+    assert ladder.dominance("b", Counter({"adb": 6, "worldbank": 4}), 10) == ""
+    assert ladder.dominance("b", Counter({"adb": 7, "worldbank": 3}), 10) == "source-dominated"
+    assert ladder.dominance("b", Counter(), 0) == ""
+    assert ladder.dominance("b", Counter({"mixed": 10, "none": 10}), 10) == ""  # neither is a source
+    assert (
+        ladder.dominance("e", Counter({"worldbank": 1, "adb": 9}), 10) == "source-dominated (by construction)"
+    )
     entries, families = world(test_families=8, per_family=2, reserve_per_family=0, sources=("adb",))
     assert climb(entries, families).flag == "source-dominated"
     entries, families = world(test_families=8, per_family=2, reserve_per_family=0)
@@ -237,3 +244,27 @@ def test_more_drawn_than_planned_or_an_unknown_family_is_refused() -> None:
         ladder.climb("b", entries, families, set(), planned={"test": {"b": 15}, "dev": {"b": 4}})
     with pytest.raises(ladder.LadderError, match="families the pool lacks"):
         climb(entries, {k: v for k, v in families.items() if k != "btest-3"})
+
+
+def test_a_family_whose_drawn_instance_is_unavailable_counts_when_its_own_reserve_fills() -> None:
+    """R6 part 1: the family is counted on what is selected after the fill, drawn or its own reserve."""
+    entries, families = world(test_families=8, per_family=1, reserve_per_family=2, item="er:org-1")
+    rung = climb(entries, families)  # every drawn instance needs er:org-1; the reserves need nothing
+    assert rung.drawn_test_families == 0
+    assert rung.test_families == 8
+    assert len(rung.test) == 16
+    assert rung.step == "filled"
+    assert rung.family_status == "reached, no margin"
+
+
+def test_a_publisher_among_the_publishers_of_most_test_instances_dominates() -> None:
+    """R11: an instance with two publishers counts once for each, and ``mixed`` once."""
+    entries, families = world(test_families=8, per_family=2, reserve_per_family=0)
+    both = frozenset({"adb", "worldbank"})
+    entries = [replace(e, sources=both) if e.split == "test" and e.id.endswith("|1") else e for e in entries]
+    rung = climb(entries, families)
+    assert dict(rung.by_source) == {"adb": 12, "worldbank": 12, "mixed": 8}
+    assert rung.flag == "source-dominated"  # adb is among the publishers of 12 of 16
+    bare = [replace(e, sources=frozenset()) for e in entries]
+    assert dict(climb(bare, families).by_source) == {"none": 16}
+    assert climb(bare, families).flag == ""

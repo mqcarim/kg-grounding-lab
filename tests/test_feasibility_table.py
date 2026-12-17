@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from typing import Any
 
 import pytest
@@ -55,13 +56,13 @@ def world() -> tuple[list[Entry], dict[str, FamilyRow]]:
                         split=split,  # type: ignore[arg-type]
                         items=items,
                         tags=frozenset({"er-verified"} if c == "b" and k == 0 else {"none"}),
-                        source="adb" if k % 2 else "worldbank",
+                        sources=frozenset({"adb" if k % 2 else "worldbank"}),
                         country="KEN",
                         rank=None,
                         anchors=(f"ent-{c}-{k % 3}",),
                         touches_dev=c == "c" and split == "test" and k < 2,
                         printed_name=c == "a" and k == 3,
-                        full_graph=c == "a" and k == 0,
+                        full_graph="equal" if c == "a" and k == 0 else "",
                     )
                 )
     return entries, families
@@ -86,7 +87,9 @@ def test_each_scenario_is_its_packs_items() -> None:
 
 def test_a_pack_unlocks_alone_what_needs_only_it_and_last_what_needs_it_with_others() -> None:
     def entry(i: str, *items: str) -> Entry:
-        return Entry(i, f"fam-{i}", "b", "test", frozenset(items), frozenset(), "adb", "KEN", None)
+        return Entry(
+            i, f"fam-{i}", "b", "test", frozenset(items), frozenset(), frozenset({"adb"}), "KEN", None
+        )
 
     entries = [entry("x"), entry("a", "er:g1"), entry("ab", "er:g1", "anchor:o1"), entry("c", "census:c-1")]
     got = tb.unlocks(entries, PACKS)
@@ -118,14 +121,22 @@ def test_the_further_reports() -> None:
     assert rep["d_sides"]["S0"] == {"dac": 2, "worldbank": 3, "c3_assessed": False}  # the d1 families only
     assert rep["d_sides"]["S2"] == {"dac": 4, "worldbank": 4, "c3_assessed": True}
     assert rep["d1_alone"]["S4"] == "not assessed"  # five d1 families
-    assert rep["b_without_er_verified"]["S4"] == {"status": "not assessed", "test": 7, "test_families": 7}
+    assert rep["b_without_er_verified"]["S4"] == {
+        "status": "not assessed, dev short",
+        "test": 7,
+        "test_families": 7,
+    }
     assert rep["dev_families_sharing_a_test_signature"] == []
     assert rep["test_instances_touching_a_dev_entity"]["c"] == 2
     assert rep["printed_names"]["a"] == 1  # family 3, which only the test split has
     assert rep["f_by_absence"] == {"no-record": 4, "no-value": 4}
     assert rep["full_graph_per_cq"] == {"CQ1": 2, "CQ2": 0}
+    assert rep["full_graph_different_per_cq"] == {"CQ1": 0, "CQ2": 0}
     assert rep["pack_b"] == {}
     assert rep["pack_a"] == tb.PACK_A_NOTE
+    assert rep["f_answerable_twins"] == "not computed"  # reviewer G2: never "none" until computed
+    assert rep["disjoint"] == dict.fromkeys(CATEGORIES, True)
+    assert rep["cross_source"] == {}
 
 
 def test_pack_b_against_its_frame_and_what_its_cut_costs() -> None:
@@ -162,7 +173,79 @@ def test_the_json_is_stable_and_the_page_shows_its_numbers() -> None:
     assert page == tb.markdown(table)
     assert "| (b) | S0 | not assessed | 6 (6) | short | 6 of 8 | 2 | 3, 2 |" in page
     assert "| (e) | S4 | anchors eligible, gold pending |" in page
+    e = next(line for line in page.splitlines() if line.startswith("| (e) | S0 |"))
+    assert "dev short" not in e
+    entries, families = world()
+    no_e_dev = [x for x in entries if not (x.category == "e" and x.split == "dev")]
+    short = tb.markdown(tb.build(no_e_dev, families, tb.Inputs(packs=PACKS), planned=PLANNED))
+    e = next(line for line in short.splitlines() if line.startswith("| (e) | S0 |"))
+    assert "| anchors eligible, gold pending |" in e
+    assert e.count("dev short") == 1  # (e)'s status is fixed, so the flag says it (R7)
+    empty = tb.markdown(tb.build([], families, tb.Inputs(packs=PACKS), planned=PLANNED))
+    rows = [line for line in empty.splitlines() if line.startswith("| (") and "| S0 |" in line]
+    assert len(rows) == len(CATEGORIES)
+    assert all(line.count("dev short") == 1 for line in rows)  # once: in the status, or in (e)'s flags
     assert "- (d) test families under S2: DAC side 4, World Bank side 4; C3 assessed." in page
     assert "| A | 1 | 45 to 60 | 1, 1 | 1, 1 | 0.02 to 0.02 |" in page
     assert "test: link 9, non-link 4" in page
     assert page.endswith("\n") and "\r" not in page
+
+
+def test_d026_reports_count_what_the_rulings_ask_and_the_page_shows_them() -> None:
+    entries, families = world()
+    entries = [
+        replace(e, link_read=True, tags=frozenset({"registry-exact"}) if e.id.endswith("-0|0") else e.tags)
+        if e.category == "f"
+        else replace(e, dropped=e.category == "d", full_graph="different" if e.full_graph else "")
+        for e in entries
+    ]
+    inputs = tb.Inputs(
+        packs=PACKS,
+        cqs=("CQ1", "CQ2"),
+        answerable_twins={"no-record": 3},
+        discards={"b": {"organisation slot": {"not drawn": 2, "cut": 1}, "other": {"not drawn": 1}}},
+        sensitivity={"b": dict.fromkeys(tb.SCENARIOS, "reduced: runs at 6 of 8, dev short")},
+        duplicates={"a": {"bindings": 2, "differing": 1}},
+        outside_slots={"b": {"instances": 4, "survive": 1}},
+        beyond_cap={"c": 5},
+        disjoint={"c": False},
+        in_both_splits=("project:wb-P9",),
+        cross={
+            "families": {"dev": 2, "test": 9},
+            "instances": {"dev": 4, "test": 30},
+            "available_s4": 28,
+            "anchors_s4": 27,
+            "census_pairs_s4": 25,
+            "by_lane_s4": {"KEN": 3, "UZB": 25},
+            "uzbekistan_s4": 25,
+        },
+    )
+    table = tb.build(entries, families, inputs, planned=PLANNED)
+    rep = table["reports"]
+    assert rep["f_none_reading_a_link_predicate"] == {"dev": 1, "test": 7}  # one per split is registry-exact
+    assert sum(rep["dropped_at_the_whitelist_cap"].values()) == rep["dropped_at_the_whitelist_cap"]["d"] > 0
+    assert rep["full_graph_per_cq"] == {"CQ1": 0, "CQ2": 0}  # "different" is never a full-graph instance
+    assert rep["full_graph_different_per_cq"] == {"CQ1": 2, "CQ2": 0}
+    assert rep["f_answerable_twins"] == {"no-record": 3}
+    assert table["categories"]["c"]["S4"]["status"].startswith("not assessed")
+    assert "anchors not disjoint" in table["categories"]["c"]["S4"]["reasons"]
+    page = tb.markdown(table)
+    for line in (
+        "- Instances discarded before the deal, their anchor not drawn or cut (R8): (b) organisation slot"
+        " cut 1, not drawn 2, other not drawn 1.",
+        "- Instances that need an anchor for an organisation filling no slot (R1): (b) 4, 1 surviving R8;"
+        " such an instance survives only when its organisation was also drawn as a slot anchor.",
+        "- Bindings given by two templates of one family (R9): (a) 2, 1 with differing answers or tags.",
+        "- Instances beyond a family's cap of 8, never offered (R3): c 5.",
+        "- Anchors disjoint between dev and test: not in (c): project:wb-P9.",
+        "Uzbekistan holds 25 of 28.",
+        "| (b) | " + " | ".join(["reduced: runs at 6 of 8, dev short"] * 5) + " |",
+    ):
+        assert line in page
+
+
+def test_statuses_is_the_ladder_per_category_and_scenario() -> None:
+    entries, families = world()
+    got = tb.statuses(entries, families, tb.scenarios(PACKS), {"c": False}, planned=PLANNED)
+    table = tb.build(entries, families, tb.Inputs(packs=PACKS, disjoint={"c": False}), planned=PLANNED)
+    assert got == {c: {s: table["categories"][c][s]["status"] for s in tb.SCENARIOS} for c in CATEGORIES}
