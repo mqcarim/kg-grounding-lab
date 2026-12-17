@@ -276,6 +276,9 @@ equal by a test, which also requires a CHANGELOG entry.
   3 more logic mutants (834), all killed.
 
 ### Fixed
+- **The namespace IRIs resolve.** perma-id/w3id.org#7558 was merged on 2026-12-17: `…/ont` and `…/shapes`,
+  `/id/...` and `/vocab/...` redirect as D-017 planned, each checked to answer 200. D-017 (marked) and
+  ONTOLOGY.md no longer say the IRIs do not resolve.
 - **Resolver clusters had no side in the split.** `split.organisation_records` keyed an organisation by its
   IRI's last segment (`r-...`), while answers and slots spell it `er/r-...`. Check 6 could not place a
   cluster in an organisation slot, and an answer holding one was read as test-only, so a cluster that spans

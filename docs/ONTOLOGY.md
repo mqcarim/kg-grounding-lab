@@ -310,8 +310,8 @@ class's shape.
     [CHANGELOG](../CHANGELOG.md).
 - A test keeps the ontology, shapes, vocabulary and package versions equal and requires a CHANGELOG entry.
 - The namespace IRIs are w3id.org IRIs (D-017), independent of where the website is hosted. Their redirect
-  rules are proposed in [perma-id/w3id.org#7558](https://github.com/perma-id/w3id.org/pull/7558); until
-  that is merged they do not resolve.
+  rules are in [perma-id/w3id.org#7558](https://github.com/perma-id/w3id.org/pull/7558), merged on 2026-12-17;
+  the IRIs resolve.
 
 ## 8. Open questions for later phases
 
