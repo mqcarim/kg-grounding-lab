@@ -138,6 +138,14 @@ COFINANCIERS = HEAD + "SELECT ?project ?answer WHERE { ?project kgl:coFinancedBy
 PROJECTS = HEAD + "SELECT ?project WHERE { ?project a kgl:Project }"
 
 
+F_FIELDS = """document_patterns = ['co-financ']
+answerable = "none"
+answerable_reason = "a fixture"
+neighbour = "none"
+neighbour_reason = "a fixture"
+"""
+
+
 def template(tmp_path: Path, name: str, **changes: object) -> tp.Template:
     data: dict[str, object] = {
         "category": "b",
@@ -157,7 +165,7 @@ def template(tmp_path: Path, name: str, **changes: object) -> tp.Template:
         f'''id = "{name}"
 family = "{name}"
 category = "{data["category"]}"
-absence = "{"no-cofinancier" if data["category"] == "f" else ""}"
+absence = "{"absent-from-corpus" if data["category"] == "f" else ""}"
 cq = "{data.get("cq", "")}"
 frame = "{data["frame"]}"
 answer = "{data["answer"]}"
@@ -165,6 +173,7 @@ superlative = "{data["superlative"]}"
 cap = {data["cap"]}
 fact_sheet = true
 python = "{data["python"]}"
+{F_FIELDS if data["category"] == "f" else ""}
 
 [[slots]]
 name = "project"

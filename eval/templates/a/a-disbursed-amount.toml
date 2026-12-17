@@ -1,0 +1,28 @@
+id = "a-disbursed-amount"
+family = "a-disbursed-amount"
+category = "a"
+frame = "How much was disbursed to project {project}, in {currency}, as its publisher reports?"
+answer = "value"
+datatype = "decimal"
+fact_sheet = true
+python = "a_disbursed_amount"
+
+[[slots]]
+name = "project"
+type = "project"
+surface = "id"
+
+[[slots]]
+name = "currency"
+type = "currency"
+surface = "code"
+
+[sparql]
+candidates = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+SELECT ?project ?currency WHERE { ?project kgl:hasFinancing ?f . ?f kgl:flowType kgv:flow-disbursement ; kgl:currency ?currency . }"""
+gold = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+SELECT ?project ?currency ?answer WHERE {
+  ?project kgl:hasFinancing ?f . ?f kgl:flowType kgv:flow-disbursement ; kgl:currency ?currency ; kgl:amount ?answer .
+}"""

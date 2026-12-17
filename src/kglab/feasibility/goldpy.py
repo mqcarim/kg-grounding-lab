@@ -56,7 +56,7 @@ def _date(kind: str) -> Twin:
     return read
 
 
-for _kind in ("approval", "closing", "start-planned", "end-actual"):
+for _kind in ("approval", "closing", "start-planned", "start-actual", "end-actual"):
     twin(f"a_date_{_kind.replace('-', '_')}")(_date(_kind))
 
 
@@ -730,27 +730,25 @@ def d_country_dac_wb_projects(links: Links, slots: Mapping[str, str]) -> TwinAns
     return TwinAnswer(frozenset(found))
 
 
-# ---------------------------------------------------------------------------------------------- (f)
-# Each (f) twin reads what the question asks for and finds nothing; where an (a) twin reads the same field,
-# the (f) template names it (its answerable twin, FEASIBILITY.md section 7).
+# ------------------------------------------------------------------------------------- (f)'s twins
+# An (f) template and its answerable twin of (a) to (d) share a gold query, slots and frame, so they share a
+# Python twin too: it reads what the question asks for, and on an (f) anchor finds nothing (D-027, A2.7). The
+# date twins are above (a_date_start_planned, a_date_start_actual, a_date_end_actual, a_date_approval).
 
 
-@twin("f_disbursement")
-def f_disbursement(links: Links, slots: Mapping[str, str]) -> TwinAnswer:
+@twin("a_disbursed_amount")
+def a_disbursed_amount(links: Links, slots: Mapping[str, str]) -> TwinAnswer:
     r = _facts(links).record(slots["project"])
-    return TwinAnswer(frozenset(decimal(a.amount) for a in r.financings if a.flow == "flow-disbursement"))
+    amounts = {
+        decimal(f.amount)
+        for f in r.financings
+        if f.flow == "flow-disbursement" and f.currency == slots["currency"]
+    }
+    return TwinAnswer(frozenset(amounts))
 
 
-twin("f_actual_start")(_date("start-actual"))
-
-
-@twin("f_wb_accountable")
-def f_wb_accountable(links: Links, slots: Mapping[str, str]) -> TwinAnswer:
-    return TwinAnswer(_organisations(links, [_facts(links).record(slots["project"])], "accountable"))
-
-
-@twin("f_dac_reported")
-def f_dac_reported(links: Links, slots: Mapping[str, str]) -> TwinAnswer:
+@twin("a_dac_code")
+def a_dac_code(links: Links, slots: Mapping[str, str]) -> TwinAnswer:
     f = _facts(links)
     return TwinAnswer(frozenset(c for c in f.sectors(f.record(slots["project"])) if c.startswith("dac5-")))
 

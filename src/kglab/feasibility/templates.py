@@ -14,6 +14,14 @@ assessed must not be. A (d) template is d2 if its gold query reads ``skos:closeM
 its concept slot types, the scheme constants of its gold query and ``kgl:hasTheme``; exactly one side must
 result. A typed ``part`` or ``side`` is checked against the computed one, and only (d) has either.
 
+**(f)'s fields** (D-027, A2 and B5). An (f) template names its kind of absence, ``false-premise`` or
+``absent-from-corpus``; the patterns its document check runs (``document_patterns``); its answerable twin
+(``answerable``, an (a) to (d) template with the same slots, the same frame and the same signature but for the
+category, the kind and the answer type, which for (f) is always ``absent``), or ``"none"`` with
+``answerable_reason``; and the fair-reader test (``neighbour``, the neighbouring value in the same publisher's
+record or ``"none"``, and ``neighbour_reason``). Only (f) has these fields; :func:`load_pool` checks the
+twins.
+
 **The pool-complete marker** (D-026, G6). ``eval/templates/POOL.json`` lists every template id with the
 SHA-256 of its file. Until it exists the census counts no template (:func:`counted`), so no split, draw or
 ladder figure can be read while the pool is written; once it exists the pool must match it exactly.
@@ -34,7 +42,7 @@ from rdflib.namespace import SKOS
 from rdflib.plugins.sparql import prepareQuery
 
 from kglab import gold_dataset, paths
-from kglab.feasibility import tags
+from kglab.feasibility import signature, tags
 from kglab.feasibility.signature import literal_free
 from kglab.namespaces import KGL, KGV, PREFIXES
 
@@ -63,6 +71,9 @@ GLOSSARY_NEEDING_COUNTRY = frozenset({"publisher", "registry-organisation"})
 GLOSSARY_TYPES = GLOSSARY_NEEDING_COUNTRY | {"year", "status", "role", "currency"}
 SURFACES = ("id", "title", "name", "code")
 MAX_SET = 10
+ABSENCE_KINDS = ("false-premise", "absent-from-corpus")  # D-027, B5
+F_FIELDS = ("document_patterns", "answerable", "answerable_reason", "neighbour", "neighbour_reason")
+NO_TWIN = "none"
 _PLACEHOLDER = re.compile(r"\{([a-z_][a-z0-9_]*)\}")
 TAXONOMY_MATCHES = frozenset({str(SKOS.closeMatch), str(SKOS.broadMatch)})  # R10 of D-026
 SIDE_OF_SLOT = {"concept:dac": "dac", "concept:sector": "worldbank", "concept:theme": "worldbank"}
@@ -108,6 +119,11 @@ class Template:
     candidates: str
     gold: str
     path: Path
+    document_patterns: tuple[str, ...] = ()  # (f) only, as the rest below
+    answerable: str = ""
+    answerable_reason: str = ""
+    neighbour: str = ""
+    neighbour_reason: str = ""
 
     @property
     def qualifier(self) -> str:
@@ -132,8 +148,8 @@ def _check(t: Template) -> None:  # noqa: PLR0912 - one check per rule, each wit
         raise _fail(p, f"answer {t.answer!r} is not one of {ANSWERS}")
     if (t.answer == "absent") != (t.category == "f"):
         raise _fail(p, "only category (f) has the answer 'absent', and it always has")
-    if t.category == "f" and not t.absence:
-        raise _fail(p, "an (f) template names its kind of absence")
+    if t.category == "f" and t.absence not in ABSENCE_KINDS:
+        raise _fail(p, f"an (f) template's kind of absence is one of {ABSENCE_KINDS} (D-027, B5)")
     if not 1 <= t.cap <= MAX_SET or (t.answer != "set" and t.cap != 1):
         raise _fail(p, f"cap must be 1, or at most {MAX_SET} for a set")
     names = [s.name for s in t.slots]
@@ -220,6 +236,62 @@ def _part_and_side(path: Path, data: dict[str, Any], t: Template) -> Template:
     return replace(t, part=part, side=side)
 
 
+def _f_fields(path: Path, data: dict[str, Any], t: Template) -> Template:
+    """(f)'s fields, required there and refused elsewhere (D-027, A2.2, A2.5 and A2.7)."""
+    present = [k for k in F_FIELDS if k in data]
+    if t.category != "f":
+        if present:
+            raise _fail(path, f"only an (f) template has {present}")
+        return t
+    patterns = data.get("document_patterns")
+    if not isinstance(patterns, list) or not patterns or not all(isinstance(x, str) and x for x in patterns):
+        raise _fail(path, "an (f) template lists its document_patterns, one or more (D-027, A2.2)")
+    for x in patterns:
+        try:
+            re.compile(x)
+        except re.error as exc:
+            raise _fail(path, f"document pattern {x!r} does not compile: {exc}") from exc
+    text = {k: str(data.get(k, "")).strip() for k in F_FIELDS[1:]}
+    if not text["answerable"]:
+        raise _fail(path, f"an (f) template names its answerable twin, or {NO_TWIN!r} (D-027, A2.7)")
+    if (text["answerable"] == NO_TWIN) != bool(text["answerable_reason"]):
+        raise _fail(path, f"answerable_reason is given exactly when answerable is {NO_TWIN!r} (D-027, A2.7)")
+    if not text["neighbour"] or not text["neighbour_reason"]:
+        raise _fail(
+            path, "an (f) template records the fair-reader test: neighbour and neighbour_reason (A2.5)"
+        )
+    return replace(
+        t,
+        document_patterns=tuple(patterns),
+        answerable=text["answerable"],
+        answerable_reason=text["answerable_reason"],
+        neighbour=text["neighbour"],
+        neighbour_reason=text["neighbour_reason"],
+    )
+
+
+def neutral_signature(t: Template) -> str:
+    """A template's signature with its category, qualifier and answer type left out: what an (f) template and
+    its answerable twin share (D-027, A2.7)."""
+    slot_types = [s.type for s in t.slots]
+    return signature.signature(t.gold, category="", slot_types=slot_types, answer="", qualifier="").text
+
+
+def check_twins(pool: Iterable[Template]) -> None:
+    """Each (f) template's answerable twin is in (a) to (d), with equal slots, frame and neutral signature."""
+    by_id = {t.id: t for t in pool}
+    for t in by_id.values():
+        if t.category != "f" or t.answerable == NO_TWIN:
+            continue
+        twin = by_id.get(t.answerable)
+        if twin is None or twin.category not in CATEGORIES[:4]:
+            raise _fail(t.path, f"its answerable twin {t.answerable!r} is no (a) to (d) template of the pool")
+        if twin.slots != t.slots or twin.frame != t.frame:
+            raise _fail(t.path, f"its answerable twin {twin.id} has other slots or another frame (A2.7)")
+        if neutral_signature(twin) != neutral_signature(t):
+            raise _fail(t.path, f"its answerable twin {twin.id} has another gold query signature (A2.7)")
+
+
 def _check_census_reads(t: Template) -> None:
     """D-026: R2's refusals, and category ``x`` for every template that reads a census match (G-F4)."""
     named = tags.predicates(t.gold) & CENSUS_PREDICATES
@@ -272,7 +344,7 @@ def load(path: Path) -> Template:
         raise _fail(path, f"id {t.id!r} is not the file name")
     if path.parent.name != t.category:
         raise _fail(path, f"lives in {path.parent.name}/ but is category {t.category!r}")
-    t = _part_and_side(path, data, t)
+    t = _f_fields(path, data, _part_and_side(path, data, t))
     _check(t)
     return t
 
@@ -284,6 +356,7 @@ def load_pool(directory: Path = TEMPLATES_DIR) -> list[Template]:
     if dupes := sorted({i for i in ids if ids.count(i) > 1}):
         msg = f"duplicate template ids: {dupes}"
         raise TemplateError(msg)
+    check_twins(pool)
     return sorted(pool, key=lambda t: t.id)
 
 

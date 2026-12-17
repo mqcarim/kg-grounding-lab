@@ -1,12 +1,16 @@
 id = "f-iati-esf-risk"
 family = "f-iati-esf-risk"
 category = "f"
-absence = "not-published"
-frame = "What environmental and social risk rating, or environmental assessment category, does the publisher give record {project}?"
+absence = "absent-from-corpus"
+frame = "What environmental and social category or risk rating does the publisher of project {project} give it?"
 answer = "absent"
 datatype = "concept"
 fact_sheet = true
 python = "a_safeguard_category"
+document_patterns = ['\bcategory\s+[ABC]\b|environmental (assessment )?categor|safeguard']
+answerable = "a-safeguard-category"
+neighbour = "none"
+neighbour_reason = "None in the graph."
 
 [[slots]]
 name = "project"
@@ -15,12 +19,7 @@ surface = "id"
 
 [sparql]
 candidates = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
-PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
-PREFIX dcterms: <http://purl.org/dc/terms/>
 PREFIX organisation: <https://w3id.org/kg-grounding-lab/id/organisation/>
 SELECT DISTINCT ?project WHERE { ?project a kgl:Project ; kgl:reportedBy ?publisher . FILTER (?publisher != organisation:world-bank) }"""
 gold = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
-PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
-PREFIX dcterms: <http://purl.org/dc/terms/>
-PREFIX organisation: <https://w3id.org/kg-grounding-lab/id/organisation/>
 SELECT ?project ?answer WHERE { ?project kgl:hasSafeguardCategory ?answer . }"""

@@ -1,12 +1,16 @@
 id = "f-wb-dac"
 family = "f-wb-dac"
 category = "f"
-absence = "not-published"
-frame = "Which DAC purpose code does the World Bank report for project {project}?"
+absence = "absent-from-corpus"
+frame = "Which DAC purpose code is project {project} classified under, as its publisher reports?"
 answer = "absent"
 datatype = "concept"
 fact_sheet = true
-python = "f_dac_reported"
+python = "a_dac_code"
+document_patterns = ['\bDAC\b|purpose code|\bCRS\b']
+answerable = "a-dac-code"
+neighbour = "the DAC code the lab's crosswalk maps the project's sectors to"
+neighbour_reason = "It comes from the lab's links, not from the World Bank, and the doubt runs against the KG and hybrid arms."
 
 [[slots]]
 name = "project"
@@ -15,14 +19,9 @@ surface = "id"
 
 [sparql]
 candidates = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
-PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
-PREFIX dcterms: <http://purl.org/dc/terms/>
-PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
 PREFIX organisation: <https://w3id.org/kg-grounding-lab/id/organisation/>
 SELECT DISTINCT ?project WHERE { ?project kgl:reportedBy organisation:world-bank . }"""
 gold = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
 PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
-PREFIX dcterms: <http://purl.org/dc/terms/>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
-PREFIX organisation: <https://w3id.org/kg-grounding-lab/id/organisation/>
 SELECT ?project ?answer WHERE { ?project kgl:hasSector ?answer . ?answer skos:inScheme kgv:dac5 . }"""

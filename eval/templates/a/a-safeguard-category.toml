@@ -1,7 +1,7 @@
 id = "a-safeguard-category"
 family = "a-safeguard-category"
 category = "a"
-frame = "What environmental and social category or risk rating does the World Bank give project {project}?"
+frame = "What environmental and social category or risk rating does the publisher of project {project} give it?"
 answer = "value"
 datatype = "concept"
 fact_sheet = true

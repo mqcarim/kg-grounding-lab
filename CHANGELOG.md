@@ -286,6 +286,21 @@ equal by a test, which also requires a CHANGELOG entry.
   a query names, through any prefix, in paths, VALUES, filters and EXISTS. The census table counts d1
   families per side for C3's condition and prints the d2 count beside them. FEASIBILITY.md section 2 and the
   table's report are amended (marked). 15 more logic mutants (862), all killed.
+- **(f)'s kinds, patterns and answerable twins (D-027, A2 and B5).** An (f) template is now `false-premise`
+  (`f-active-actual-end`) or `absent-from-corpus` (the rest); `not-published` goes. The loader requires, for (f)
+  only, `document_patterns`, `answerable` (or `"none"` with `answerable_reason`) and the fair-reader fields
+  `neighbour` and `neighbour_reason`, and checks each twin: in (a) to (d), equal slots and frame, equal signature
+  but for category, kind and answer type. `f-wb-accountable` is deleted (A2.5). Three (a) twins are added:
+  `a-actual-start-date` (in `a-project-date`), `a-disbursed-amount` (with a currency slot, as
+  `a-commitment-amount` has, so `f-wb-disbursement` takes one too) and `a-dac-code` (records with one DAC
+  purpose code). Every (f) frame is its twin's, publisher-neutral; `a-approval-date` and `a-safeguard-category`
+  are reworded so, and `f-active-actual-end` no longer says the project is still being implemented. The twins
+  share their Python functions (`a_date_start_actual`, `a_disbursed_amount`, `a_dac_code`); the `f_*` twins go.
+  `eval/templates/f/patterns-first.json` holds the first pattern lists, from `scripts/pool_document_counts.py`
+  as committed in add9ccb, and `f-active-actual-end`'s from the field (closing, closed, completed, completion
+  report); a test holds each template's list to contain its first list. 97 templates: (a) 17 families, (f) 7
+  templates in 5. The authoring runner shows all ten touched templates done, with no agree or guard failure. 13
+  more logic mutants (876), all killed; one on the replaced kind check is rewritten.
 - **The study-country check is its own (D-027, B1).** A country slot outside the 13 study countries now fails
   `study-country`, run just before `split`, rather than the split itself: it reads the fixed list, never the
   draw. The authoring runner counts such a binding as failed, not passing, and the census record names it

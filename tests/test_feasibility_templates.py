@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -15,7 +16,20 @@ GOLD = "SELECT ?project (COUNT(?a) AS ?answer) WHERE { ?a kgl:partOf ?project } 
 CANDIDATES = "SELECT ?project WHERE { ?a kgl:partOf ?project }"
 
 
+F_FIELDS: dict[str, Any] = {  # a valid (f) template's own fields (D-027, A2)
+    "absence": "absent-from-corpus",
+    "answer": "absent",
+    "document_patterns": ["disburs"],
+    "answerable": "none",
+    "answerable_reason": "a fixture",
+    "neighbour": "none",
+    "neighbour_reason": "a fixture",
+}
+
+
 def _toml(value: Any) -> str:
+    if isinstance(value, list):
+        return "[" + ", ".join(f"'{x}'" for x in value) + "]"
     if isinstance(value, bool):
         return "true" if value else "false"
     if isinstance(value, int):
@@ -36,7 +50,10 @@ def write(root: Path, category: str = "b", **changes: Any) -> Path:
     }
     slots = changes.pop("slots", [{"name": "project", "type": "adb-project", "surface": "id"}])
     sparql = {"candidates": changes.pop("candidates", CANDIDATES), "gold": changes.pop("gold", GOLD)}
+    if category == "f":
+        fields.update(F_FIELDS)
     fields.update(changes)
+    fields = {k: v for k, v in fields.items() if v is not None}  # None leaves a field out
     lines = [f"{k} = {_toml(v)}" for k, v in fields.items()]
     for s in slots:
         lines += ["", "[[slots]]", *(f"{k} = {_toml(v)}" for k, v in s.items())]
@@ -86,7 +103,7 @@ def test_a_d_templates_part_and_side_are_computed(
 
 
 def test_qualifier_joins_part_side_and_absence(tmp_path: Path) -> None:
-    t = tp.load(write(tmp_path, "f", id="f-x", answer="absent", absence="absent-from-corpus"))
+    t = tp.load(write(tmp_path, "f", id="f-x"))
     assert t.qualifier == "absent-from-corpus"
 
 
@@ -159,7 +176,17 @@ def test_a_template_the_tool_cannot_count_is_refused(
 @pytest.mark.parametrize(
     ("category", "changes", "reason"),
     [
-        ("f", {"id": "f-x", "answer": "absent"}, "kind of absence"),
+        ("f", {"id": "f-x", "absence": "not-published"}, "kind of absence is one of"),
+        ("f", {"id": "f-x", "absence": None}, "kind of absence is one of"),
+        ("b", {"neighbour": "the commitment"}, "only an \\(f\\) template has"),
+        ("f", {"id": "f-x", "document_patterns": []}, "document_patterns, one or more"),
+        ("f", {"id": "f-x", "document_patterns": None}, "document_patterns, one or more"),
+        ("f", {"id": "f-x", "document_patterns": ["(disburs"]}, "does not compile"),
+        ("f", {"id": "f-x", "answerable": ""}, "names its answerable twin"),
+        ("f", {"id": "f-x", "answerable_reason": ""}, "answerable_reason is given exactly"),
+        ("f", {"id": "f-x", "answerable": "a-x"}, "answerable_reason is given exactly"),
+        ("f", {"id": "f-x", "neighbour": ""}, "fair-reader test"),
+        ("f", {"id": "f-x", "neighbour_reason": None}, "fair-reader test"),
         ("d", {"id": "d-x", "slots": DAC_SLOT, "part": "d2"}, "its part is d1"),
         ("d", {"id": "d-x", "slots": DAC_SLOT, "gold": CROSS, "part": "d1"}, "its part is d2"),
         ("d", {"id": "d-x", "slots": DAC_SLOT, "side": "worldbank"}, "its side is dac"),
@@ -227,7 +254,7 @@ def test_a_census_match_read_where_its_absence_decides_is_refused(tmp_path: Path
 def test_an_absent_answer_over_a_census_match_is_refused(tmp_path: Path) -> None:
     with pytest.raises(tp.TemplateError, match="absence of a census match"):
         tp.load(
-            write(tmp_path, "f", id="f-matches", gold=MATCHES, answer="absent", absence="no-match",
+            write(tmp_path, "f", id="f-matches", gold=MATCHES,
                   frame="Which records correspond to project {project}?")
         )  # fmt: skip
 
@@ -253,3 +280,45 @@ def test_the_committed_pool_holds_six_d1_families_on_each_side_and_six_d2() -> N
         ("d1", "worldbank"): 6,
         ("d2", "cross"): 6,
     }
+
+
+def _pair(tmp_path: Path, **twin: Any) -> None:
+    """An (f) template naming its answerable twin, and the twin, with any of the twin's fields changed."""
+    write(tmp_path, "f", id="f-x", answerable="a-x", answerable_reason=None, candidates=CANDIDATES)
+    fields = {"id": "a-x", "answer": "value", "gold": GOLD, "cap": 1} | twin
+    write(tmp_path, str(fields.pop("category", "a")), **fields)
+
+
+def test_an_f_template_and_its_answerable_twin_share_slots_frame_and_signature(tmp_path: Path) -> None:
+    """D-027, A2.7: they differ in category, kind and answer type only (the twin answers, (f) abstains)."""
+    _pair(tmp_path)
+    write(tmp_path, "f", id="f-y")  # answerable "none", with its reason: no twin to check
+    f = next(t for t in tp.load_pool(tmp_path) if t.id == "f-x")
+    assert (f.answerable, f.neighbour, f.document_patterns) == ("a-x", "none", ("disburs",))
+
+
+@pytest.mark.parametrize(
+    ("twin", "reason"),
+    [
+        ({"frame": "How many activities are there in {project}?"}, "another frame"),
+        ({"slots": [{"name": "project", "type": "project", "surface": "id"}]}, "other slots"),
+        ({"gold": GOLD.replace("COUNT(?a)", "COUNT(DISTINCT ?a)")}, "another gold query signature"),
+        ({"category": "e", "id": "a-x"}, "no \\(a\\) to \\(d\\) template"),
+        ({"id": "a-y"}, "no \\(a\\) to \\(d\\) template"),
+    ],
+)
+def test_a_twin_that_differs_or_is_missing_is_refused(
+    tmp_path: Path, twin: dict[str, Any], reason: str
+) -> None:
+    _pair(tmp_path, **twin)
+    with pytest.raises(tp.TemplateError, match=reason):
+        tp.load_pool(tmp_path)
+
+
+def test_each_f_template_holds_its_committed_first_pattern_list() -> None:
+    """D-027, A2.2: patterns may only grow; the first lists are committed before the first document check."""
+    first = json.loads((tp.TEMPLATES_DIR / "f" / "patterns-first.json").read_text(encoding="utf-8"))
+    pool = {t.id: t for t in tp.load_pool() if t.category == "f"}
+    assert set(first["first_lists"]) == set(pool)
+    for tid, patterns in first["first_lists"].items():
+        assert set(patterns) <= set(pool[tid].document_patterns), tid

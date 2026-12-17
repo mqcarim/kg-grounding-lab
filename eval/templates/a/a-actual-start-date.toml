@@ -1,0 +1,19 @@
+id = "a-actual-start-date"
+family = "a-project-date"
+category = "a"
+frame = "When did project {project} actually start, as its publisher reports?"
+answer = "value"
+datatype = "date"
+fact_sheet = true
+python = "a_date_start_actual"
+
+[[slots]]
+name = "project"
+type = "project"
+surface = "id"
+
+[sparql]
+candidates = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+SELECT ?project WHERE { ?project a kgl:Project ; kgl:actualStartDate ?d . }"""
+gold = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+SELECT ?project ?answer WHERE { ?project kgl:actualStartDate ?answer . }"""

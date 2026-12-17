@@ -1,7 +1,7 @@
 id = "a-approval-date"
 family = "a-project-date"
 category = "a"
-frame = "When was project {project} approved by the World Bank's Board?"
+frame = "When was project {project} approved by its publisher's board?"
 answer = "value"
 datatype = "date"
 fact_sheet = true

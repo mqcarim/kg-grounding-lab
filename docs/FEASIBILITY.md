@@ -54,7 +54,7 @@ family = "b-adb-activities-of-project"   # the tool refuses two family names wit
 category = "b"                     # a to f
 part = ""                          # (d) only, optional: computed; if typed, must equal "d1" or "d2" as computed
 side = ""                          # (d) only, optional: computed "dac", "worldbank" or "cross" (D-027, B3)
-absence = ""                       # (f): the kind of absence; part of the signature
+absence = ""                       # (f): "false-premise" or "absent-from-corpus"; part of the signature
 cq = ""                            # the competency question this template instantiates, if any
 reserve = false                    # a reserve template (the ladder may draw on it)
 frame = "How many activities does ADB report for its project {project}?"
@@ -73,6 +73,15 @@ surface = "id"                     # id, title, name or code; an ADB activity is
 [sparql]
 candidates = "SELECT ?project WHERE { ... }"   # every slot binding worth trying, over the gold dataset
 gold = "SELECT ?project (COUNT(?a) AS ?answer) WHERE { ... } GROUP BY ?project"
+```
+
+An (f) template also carries, and only (f) may carry (D-027, A2 and B5):
+
+```toml
+document_patterns = ['...']        # what its document check runs; a superset of its list in patterns-first.json
+answerable = "a-planned-start-date"   # its answerable twin in (a) to (d), or "none" with answerable_reason
+neighbour = "the approval date"    # the fair-reader test: the neighbouring value in the same record, or "none"
+neighbour_reason = "..."           # why a fair reader would not give it as the answer
 ```
 
 - **Slots** are bound with pyoxigraph's substitutions, never by editing the query text. pyoxigraph substitutes
@@ -95,6 +104,19 @@ gold = "SELECT ?project (COUNT(?a) AS ?answer) WHERE { ... } GROUP BY ?project"
   must result, or the template is refused. A typed `part` or `side` that differs from the computed one is
   refused, and only (d) may have either. *(Amended 2026-12-17 by D-027, B3: before, the side was typed by hand
   as the taxonomy of the answer, and d2 templates carried one side.)*
+- **(f)'s kinds, patterns and twins** (D-027, A2 and B5). `false-premise`: the frame presupposes a fact the gold
+  dataset contradicts, and the candidates query holds the condition that shows it (`f-active-actual-end`: in
+  implementation, no actual end). `absent-from-corpus`: every other (f) template; the frame presupposes nothing
+  the record contradicts, and no source in the lab's corpus states the field. The kind carries no publisher.
+  `document_patterns` are matched without regard to case, a space matching any run of white space or none;
+  each list holds its first list in `eval/templates/f/patterns-first.json` (the patterns of
+  `scripts/pool_document_counts.py` as committed, and `f-active-actual-end`'s list written from the field), may
+  only grow before the marker, and is frozen by it. `answerable` names the template of (a) to (d) with the same
+  slots, the same frame and the same gold query: the loader checks the slots, the frame and the signature but for
+  category, kind and answer type (an (f) answer is always `absent`). The two share a Python twin. Every (f) frame
+  is its twin's, word for word, true of any publisher, and names neither the lab nor its corpus. The loader
+  requires `neighbour` and `neighbour_reason` (the fair-reader test of A2.5: a template fails when the same
+  publisher's record holds a value a fair reader could give as the answer).
 - **The second implementation** is a Python function in `kglab.feasibility.goldpy`, named by `python`. It reads
   the records through `kglab.feasibility.facts`, its own reading of the tables and the document index (not the
   builder's; a test holds the few mappings it restates equal to the builder's), and the link files through one
@@ -310,8 +332,8 @@ The rulings of D-026 on the census (`kglab.feasibility.run`, `kglab.feasibility.
   no ladder and no status; it takes no part in pack B's eligibility, the whitelist, a category's families or
   deal, or what a pack unlocks. The table gives it a block of its own under S4: families, instances, anchors,
   census pairs, by lane, and Uzbekistan's share.
-- **Not computed.** (f)'s answerable twins wait for the (f) dossier (D-026, "Not ruled here"); until they are
-  computed the table prints "not computed", never "none".
+- **Not computed.** (f)'s answerable twins are named and checked by the loader (D-027, A2.7); until the table
+  prints them per (f) family it prints "not computed", never "none".
 
 ## 8. The ladder (F5)
 

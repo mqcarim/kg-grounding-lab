@@ -1,0 +1,23 @@
+id = "a-dac-code"
+family = "a-dac-code"
+category = "a"
+frame = "Which DAC purpose code is project {project} classified under, as its publisher reports?"
+answer = "value"
+datatype = "concept"
+fact_sheet = true
+python = "a_dac_code"
+
+[[slots]]
+name = "project"
+type = "project"
+surface = "id"
+
+[sparql]
+candidates = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+SELECT ?project WHERE { ?project kgl:hasSector ?s . ?s skos:inScheme kgv:dac5 . } GROUP BY ?project HAVING (COUNT(DISTINCT ?s) = 1)"""
+gold = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+SELECT ?project ?answer WHERE { ?project kgl:hasSector ?answer . ?answer skos:inScheme kgv:dac5 . }"""
