@@ -10,6 +10,7 @@ from typing import Any
 import pytest
 
 from kglab import overlap, paths
+from kglab.feasibility import frame_kinds
 from kglab.feasibility import templates as tp
 from kglab.namespaces import ER_GRAPH
 
@@ -343,6 +344,61 @@ def test_each_f_template_holds_its_committed_first_pattern_list() -> None:
     assert set(first["first_lists"]) == set(pool)
     for tid, patterns in first["first_lists"].items():
         assert set(patterns) <= set(pool[tid].document_patterns), tid
+
+
+# Plain wordings of each (f) template's field, written for the test (never read from the corpus): the
+# committed patterns must find every one (D-027, A2.2, widened before the marker after the method audit).
+PLAIN_WORDINGS = {
+    "f-active-actual-end": [
+        "The project ended in June 2019.",
+        "End date: 2019-06-30",
+        "The project concluded in 2018.",
+        "Actual end: 2019",
+        "Completion was in 2017.",
+        "The grant was terminated in 2016.",
+        "It closed in 2019.",
+    ],
+    "f-wb-actual-start": [
+        "The project started in March 2015.",
+        "Implementation began on 1 July 2016.",
+        "Start date: 2015-03-01",
+        "Works commenced in May.",
+        "Implementation started in 2014.",
+        "The loan became effective in 2015.",
+    ],
+    "f-wb-planned-start": [
+        "It is scheduled to start in 2016.",
+        "Expected start date: 2016-01-01",
+        "It is planned to begin in 2017.",
+        "The start date is 2016.",
+        "Expected effectiveness: May 2016.",
+    ],
+    "f-wb-disbursement": [
+        "It disbursed EUR 5.2 million.",
+        "It disbursed 5.2 million.",
+        "USD 12.5 million was disbursed.",
+        "Total disbursement: 4,300,000",
+    ],
+    "f-iati-esf-risk": [
+        "Environmental and social risk rating: Moderate",
+        "E&S risk classification: High",
+        "Category: B",
+        "A Category B project.",
+        "E and S categorisation: A",
+        "Environmental category: B",
+    ],
+    "f-wb-dac": ["Sector code 14030", "OECD purpose 14030", "DAC code 14030", "CRS purpose code 14030"],
+    "f-iati-board-approval": ["The Board approved the grant on 3 May 2016.", "Approval date: 2016-05-03"],
+}
+
+
+def test_each_f_templates_patterns_find_the_plain_wordings_of_its_field() -> None:
+    pool = {t.id: t for t in tp.load_pool() if t.category == "f"}
+    assert set(PLAIN_WORDINGS) == set(pool)
+    for tid, sentences in PLAIN_WORDINGS.items():
+        found = [frame_kinds.compiled(p) for p in pool[tid].document_patterns]
+        missed = [s for s in sentences if not any(rx.search(s) for rx in found)]
+        assert not missed, (tid, missed)
 
 
 # --------------------------------------------------------------------------------------------------- (e)

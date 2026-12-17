@@ -313,6 +313,17 @@ equal by a test, which also requires a CHANGELOG entry.
   full-graph instances over the 14 competency questions a template carries, naming the three; the empty pool's
   table is regenerated for that line. RESEARCH_NOTES marks (d)'s label post hoc. 3 more logic mutants (998),
   all killed.
+- **(f)'s document patterns find the plain wordings of each field (D-027, A2.2).** The method audit found the
+  committed lists, equal to their first lists, missed the plainest statements of the asked value ("The project
+  ended in June 2019", "Start date: 2015-03-01", "disbursed EUR 5.2 million", "Category: B", "Sector code
+  14030"). A2.2 lets patterns grow before the marker (a wide pattern costs only anchors), so six templates gain
+  one pattern each: an end (`ended`, end date, `conclu…`, `terminat…`, completion), a start (start date or
+  started on or in, began, `commenc…`), a planned start (scheduled, expected or planned to start or begin),
+  any `disburs…`, a risk category or rating (`category: A–C`, risk rating or classification, environmental and
+  social or E&S rating), and a sector code or OECD. Each list still holds its first list. A test runs every
+  (f) template's patterns over plain wordings written for it, never read from the corpus. `document-check.json`
+  is recomputed locally and `design.json` follows the template hashes; the authoring run shows all 122
+  templates done with no `agree` or `guard` failure, every non-(f) line as before.
 - **(e) replacements are computed; a document prints its reference; C3's sides follow R6 (D-027, A1.1, A1.6,
   B3.4).** The census now applies `e-replacements.jsonl` line by line: a line rejects a drawn (e) instance of
   its kind and document, which leaves the deal (unplaced, "replaced at gold-writing") and is never offered

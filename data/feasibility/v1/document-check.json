@@ -1538,7 +1538,7 @@
           "da1547304ee67ef8"
         ]
       ],
-      "patterns_sha256": "a5de1a2f75edb0adda7e2f2dcb6985dfa9ced5e48bc943399d2b36902af57a33"
+      "patterns_sha256": "3afebb0ae091b04370ec00232f09c120498a119dc639267810ed503280717a4e"
     },
     "f-iati-board-approval": {
       "hits": [
@@ -1573,23 +1573,34 @@
           "0ee31e1268fc5529"
         ]
       ],
-      "patterns_sha256": "8ebea8bc9709884730fe36a5ff20768d268777836ee617290c0fda43e449b673"
+      "patterns_sha256": "c8ad9274988fee5143d49404462a25e7d04fb8824f942c747a56f3f17d4d0e8f"
     },
     "f-wb-actual-start": {
       "hits": [],
-      "patterns_sha256": "06db273771cce2dcbf8d05909539ecfb69d2bd463271ed9017764b0c39fef082"
+      "patterns_sha256": "7c8bbfcc6f3c54bb30f54fffe0197d96a6c50565337f79faf0224214299b363f"
     },
     "f-wb-dac": {
       "hits": [],
-      "patterns_sha256": "a8030125eaf2476a625c47be20ad1b192c02cd5c23d3bf93391ba3e00a7ab452"
+      "patterns_sha256": "4f99b3e9f8e5c544756c98f9f16de08e620634ff0eb5f2b41c74144f88a7ebd7"
     },
     "f-wb-disbursement": {
-      "hits": [],
-      "patterns_sha256": "4bc7066da7ba19db6f1ff4393201624611fbcb822b2eac718df208bf3f70ae4f"
+      "hits": [
+        [
+          "wb-P120108",
+          "wds-27710318",
+          "d551f956ac4b146b"
+        ],
+        [
+          "wb-P120108",
+          "wds-27710318",
+          "dbc3bdb2d228bc6e"
+        ]
+      ],
+      "patterns_sha256": "a905fe511ca938ee11f4c4e29fb9e010f5b9b90b5ebcd2ce0176b41b49632245"
     },
     "f-wb-planned-start": {
       "hits": [],
-      "patterns_sha256": "f8a61e506b2093e5c828b7dbcccfed392700b36dad143f0800ff123b937d671f"
+      "patterns_sha256": "09a22b0c7eedbedb529b9303a9a84b6c47c0b7fa0a5057beb16a883e848572b3"
     }
   }
 }
