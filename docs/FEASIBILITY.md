@@ -40,6 +40,8 @@ frame kinds in `design.json` (D-025): it refuses, and the difference goes to DEC
 | `gold-dataset.json` | The gold dataset's counts and hash. |
 | `headings.json` | (e)'s heading rule over the local texts (D-027, A1.4): per local document that has a stratum, its id, the SHA-256 of the text read and the kinds of its stratum whose section the rule finds. No text and no heading. `kglab feasibility --headings` writes it and refuses unless every text's hash is the index's; `--headings --local-check` recomputes it and fails on a difference. The census and the authoring runner read it and never open local text; they refuse it unless it covers exactly the index's documents that have a stratum, with the index's hashes, and lists only kinds their stratum gives. *(Added 2026-12-17, D-027.)* |
 | `document-check.json` | (f)'s document check over the local texts, which only the maintainer's machine holds (D-027, A2.3): per indexed document its id and the SHA-256 of the text read; per (f) template the SHA-256 of its patterns and its hits, each as anchor, document and chunk ids. No text. `kglab feasibility --document-check` writes it and refuses unless every text's hash is the index's; the census refuses it unless it covers exactly the index's documents with the index's hashes and the pool's (f) patterns. *(Added 2026-12-17, D-027.)* |
+| `f-audit-pack.json`, `f-audit-verdicts.json` | The owner's audit of (f) (D-027, A2.4; section 7): the drawn items, as template and slot ids, and the owner's verdict on each ("stated", "not stated" or "unsure"). No text. `kglab feasibility --f-audit-draw` writes the pack once, after the first counted census, and refuses a second draw; `kglab feasibility --f-audit`, on the machine that holds the texts, shows each unanswered item and saves the verdict after each answer. `design.json` hashes both once written. *(Added 2026-12-17, D-027.)* |
+| `e-replacements.jsonl` | (e)'s replacements at gold-writing time (D-027, A1.6): per line the document, the kind, D-025's reason and the gold-writer's one-line justification. None before gold-writing. *(Added 2026-12-17, D-027.)* |
 | `design.json` | The seed, (e)'s frame kinds, the planned counts, the rules as constants and the SHA-256 of every committed input (the country draw aside: the same command writes it). |
 | `families.jsonl` | Per family: id, category, signature, split, the templates in it, tags. |
 | `instances.jsonl` | Per instance: family, slot values (ids), split, tags, required items, checks, reserve rank. |
@@ -331,6 +333,20 @@ Every draw orders by the SHA-256 of `20261216|<purpose>|<stable id>` (`kglab.fea
   the 600-row cut from the end; organisation-slot instances whose anchor was not drawn are discarded; then the
   instance draw and the reserve; then the whitelist closure and its cap. Every drawn anchor must still have an
   instance after the cap; if not, it is reported, never redrawn.
+- **The owner's audit of (f)** (D-027, A2.4), after the first counted census: the drawn (f) instances of both
+  splits, ordered within a template by `20261216|f-audit|<template id>|<slot values>` (the values in the
+  template's slot order, joined by `|`) and across templates by `20261216|f-audit-template|<template id>`; one
+  item per template per turn until 30, or until none is left. The pack holds ids only. For each item the local
+  command prints the question (the frame with each printed surface) and the whole of the text the check read:
+  the anchor's open text fields, other records' open-text chunks that name it, and the chunks of local
+  documents that name it, each document read once and only with the index's hash. "Unsure" counts as
+  "stated". A stated item is a gold error: the census sets it aside before the deal with the reason "stated, in
+  the owner's audit", the usual fill applies, and a drawn (f) instance outside the pack is counted "not
+  audited". A verdict on no valid (f) instance stops `--census`. The table prints beside (f) the number drawn,
+  audited and stated, the share with its Wilson 95% interval, and the status: "the document check failed its
+  audit" when more than one in ten are stated (more than 3 of 30), and H-S2 is then not assessed; with no
+  verdicts, "absent by rule and by committed patterns; not audited by the owner". Nothing is retuned and
+  nothing is rerun.
 - **Whitelist:** the closure of section 6 over dev and test, reserves included; all 62 sector decisions once a
   cross-taxonomy template survives; above 110, theme-crossing templates are dropped by highest family digest
   and among templates of one family, the one with the highest SHA-256 of `20261216|template|<template id>`

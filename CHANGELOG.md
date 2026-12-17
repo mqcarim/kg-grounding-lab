@@ -301,6 +301,20 @@ equal by a test, which also requires a CHANGELOG entry.
   report); a test holds each template's list to contain its first list. 97 templates: (a) 17 families, (f) 7
   templates in 5. The authoring runner shows all ten touched templates done, with no agree or guard failure. 13
   more logic mutants (876), all killed; one on the replaced kind check is rewritten.
+- **The owner's audit of (f): draw, pack, verdicts and local read (D-027, A2.4).** `kglab.feasibility.faudit`
+  draws the audit after the first counted census: the drawn (f) instances of both splits, ordered within a
+  template by `20261216|f-audit|<template>|<slot values>` and across templates by
+  `20261216|f-audit-template|<template>`, one per template per turn up to 30. `kglab feasibility --f-audit-draw`
+  writes `data/feasibility/v1/f-audit-pack.json` (ids only) once and refuses a second draw or a draw before the
+  pool-complete marker. `kglab feasibility --f-audit` runs on the machine that holds the texts: for each
+  unanswered item it prints the question and every text the check read (the anchor's open text, other records'
+  chunks that name it, local chunks that name it, each document once and only with the index's hash), takes
+  "stated", "not stated" or "unsure", and saves `f-audit-verdicts.json` (ids and verdicts, no text) after each
+  answer. "Unsure" counts as "stated". The census sets a stated item aside before the deal (the usual fill
+  applies), refuses a verdict on no valid (f) instance, and the table prints the audit beside (f): drawn,
+  audited, stated, the share with its Wilson 95% interval, "not audited" for filled items, and "the document
+  check failed its audit" above one in ten stated. `design.json` hashes the pack, the verdicts and (e)'s
+  replacements once written. 30 more logic mutants (975), all killed.
 - **The census reports (f) and (e) per family, and `study-country` apart (D-027, A1.5, A1.6, A2.7, B1).**
   The table prints, per (f) family, its absence kind, its bindings pending the document check, hit and clear,
   its answerable twins with their valid instances (and any twin family on the dev side, which leaves it no test

@@ -168,6 +168,8 @@ FZX = "src/kglab/feasibility/run.py"
 T_FZX = ("tests/test_feasibility_run.py",)
 FZO = "src/kglab/feasibility/world.py"
 T_FZO = ("tests/test_feasibility_world.py",)
+FAU = "src/kglab/feasibility/faudit.py"
+T_FAU = ("tests/test_feasibility_faudit.py",)
 FZF = "src/kglab/feasibility/facts.py"
 T_FZF = ("tests/test_feasibility_facts.py",)
 FZM = "src/kglab/feasibility/authoring.py"
@@ -2332,6 +2334,81 @@ MUTANTS = [
         T_FZN,
     ),
     Mutant(FZU, '    "reference": "dcterms:identifier",', '    "reference": "dcterms:title",', T_FZU),
+    # D-027 A2.4: the owner's (f) audit, its draw, pack, verdicts, interval, threshold and local read.
+    Mutant(FAU, 'if r.get("drawn") is True and', 'if r.get("drawn") is not False and', T_FAU),
+    Mutant(FAU, ' and pool[str(r["template"])].category == "f"\n', "\n", T_FAU),
+    Mutant(
+        FAU,
+        'for t in d.ordered("f-audit-template", by_template, key=lambda t: t)',
+        "for t in sorted(by_template)",
+        T_FAU,
+    ),
+    Mutant(FAU, 'd.ordered("f-audit", by_template[t], key=lambda i: i.id)', "by_template[t]", T_FAU),
+    Mutant(FAU, "if turn < len(q)][: size - len(out)]", "if turn < len(q)]", T_FAU),
+    Mutant(FAU, "    if path.exists():\n", "    if False:\n", T_FAU),
+    Mutant(
+        FAU, '    if not items:\n        msg = "no drawn', '    if False:\n        msg = "no drawn', T_FAU
+    ),
+    Mutant(FAU, 'if [r["id"] for r in rows] != [i.id for i in items]:', "if False:", T_FAU),
+    Mutant(FAU, "if k not in ids or v not in get_args(Verdict):", "if v not in get_args(Verdict):", T_FAU),
+    Mutant(FAU, "if k not in ids or v not in get_args(Verdict):", "if k not in ids:", T_FAU),
+    Mutant(
+        FAU,
+        'for k, v in verdicts.items() if v != "not stated")',
+        'for k, v in verdicts.items() if v == "stated")',
+        T_FAU,
+    ),
+    Mutant(FAU, "centre = (p + z * z / (2 * n))", "centre = (p + z * z / n)", T_FAU),
+    Mutant(FAU, "p * (1 - p) / n + z * z / (4 * n * n)", "p * (1 - p) / n", T_FAU),
+    Mutant(FAU, "failed = stated * 10 > audited", "failed = stated * 10 >= audited", T_FAU),
+    Mutant(
+        FAU,
+        '"not_audited": sorted(set(drawn_ids) - packed),',
+        '"not_audited": sorted(set(drawn_ids)),',
+        T_FAU,
+    ),
+    Mutant(FAU, "        if value is None:\n", "        if False:\n", T_FAU),
+    Mutant(
+        FAU,
+        "for doc in sorted({x.id: x for x in index}.values(), key=lambda x: x.id):",
+        "for doc in index:",
+        T_FAU,
+    ),
+    Mutant(FAU, "if hashlib.sha256(raw).hexdigest() != doc.sha256:", "if False:", T_FAU),
+    Mutant(
+        FAU,
+        "        out += [(f\"{a}: named in {p.owner}'s open text",
+        "        out += [] and [(f\"{a}: named in {p.owner}'s open text",
+        T_FAU,
+    ),
+    Mutant(
+        FAU,
+        "        if item.id in verdicts:\n            continue",
+        "        if False:\n            continue",
+        T_FAU,
+    ),
+    Mutant(
+        FAU,
+        'while reply not in VERDICT_KEYS and reply != "q":',
+        'if reply not in VERDICT_KEYS and reply != "q":',
+        T_FAU,
+    ),
+    Mutant(FAU, "        save(verdicts)\n", "", T_FAU),
+    Mutant(FAU, "    if not read:\n", "    if False:\n", T_FAU),
+    Mutant(
+        FZX, 'if t.category == "f" and faudit.item_of(t, dict(o.slots)).id in errors:', "if False:", T_FZX
+    ),
+    Mutant(FZX, 'for t, o in valid if t.category == "f"}):', "for t, o in valid}):", T_FZX),
+    Mutant(
+        FZX,
+        '        if p.category == "f" and p.rank is None\n    ]',
+        '        if p.category == "f"\n    ]',
+        T_FZX,
+    ),
+    Mutant(FZX, "    if not pack:\n        return {}\n", "", T_FZX),
+    Mutant(FZE, '    if not audit["audited"]:\n', "    if False:\n", T_FZE),
+    Mutant(FZO, "            faudit.PACK,  # (f)'s audit", "            # (f)'s audit", T_FZO),
+    Mutant(FZO, "            REPLACEMENTS,  # (e)'s", "            # (e)'s", T_FZO),
     # D-027 A1.5, A1.6, A2.7, B1: the census's (f), (e) and study-country blocks.
     Mutant(FZO, "if doc not in first or kind not in frame_kinds.KINDS or", "if doc not in first or", T_FZO),
     Mutant(FZO, "or reason not in frame_kinds.REPLACEMENT:", ":", T_FZO),

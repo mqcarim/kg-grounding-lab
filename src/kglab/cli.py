@@ -638,7 +638,7 @@ def _gold_dataset(args: argparse.Namespace) -> int:
     return 0
 
 
-def _feasibility(args: argparse.Namespace) -> int:  # noqa: PLR0912 - one branch per mode
+def _feasibility(args: argparse.Namespace) -> int:  # noqa: PLR0911, PLR0912 - one branch per mode
     """D-022's feasibility census: the dev-country draw and design.json, and with ``--census`` (after
     ``kglab all``) every template's instances, pack B, the whitelist and the table."""
     from kglab import feasibility  # noqa: PLC0415 (only this command needs it)
@@ -675,6 +675,10 @@ def _feasibility(args: argparse.Namespace) -> int:  # noqa: PLR0912 - one branch
         pool = templates.counted(written)
     except templates.TemplateError as exc:
         raise InputError(str(exc)) from exc
+    if args.f_audit_draw:
+        return _feasibility_audit_draw(pool)
+    if args.f_audit:
+        return _feasibility_audit(pool, tabs)
     if written and not pool:
         print(
             f"{len(written)} templates written; no pool-complete marker, so the census counts none"
@@ -825,6 +829,73 @@ def _feasibility_headings(*, check: bool) -> int:
         raise InputError(str(exc)) from exc
     summary = f"{len(results['documents'])} documents with a stratum read, each with the index's SHA-256"
     return _local_results(headings.RESULTS, headings.text(results), summary + " (D-027, A1.4)", check=check)
+
+
+def _feasibility_audit_draw(pool: list[Any]) -> int:
+    """D-027, A2.4: draw the owner's (f) audit from the committed census's drawn (f) instances, once."""
+    from kglab import feasibility  # noqa: PLC0415
+    from kglab.feasibility import faudit  # noqa: PLC0415
+
+    if not pool:
+        raise InputError("no pool-complete marker: the (f) audit is drawn after the first counted census")
+    rows = [
+        json.loads(line)
+        for line in (feasibility.FEASIBILITY_DIR / "instances.jsonl").read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    items = faudit.draw(faudit.drawn(rows, {t.id: t for t in pool}))
+    try:
+        faudit.write_pack(items)
+    except faudit.AuditError as exc:
+        raise InputError(str(exc)) from exc
+    print(f"wrote {faudit.PACK.name}: {len(items)} items, ids only (D-027, A2.4)")
+    return 0
+
+
+def _feasibility_audit(pool: list[Any], tabs: tables.Tables) -> int:
+    """D-027, A2.4: the owner's read of the (f) audit, on the machine where the texts are. Each item shows
+    the question and every text the check read; the verdicts, ids only, go to f-audit-verdicts.json after
+    each answer. Nothing printed here is committed."""
+    from kglab.feasibility import doccheck, facts, faudit, world  # noqa: PLC0415
+
+    try:
+        items = faudit.read_pack()
+        verdicts = faudit.read_verdicts(items)
+    except faudit.AuditError as exc:
+        raise InputError(str(exc)) from exc
+    if not items:
+        raise InputError(f"{faudit.PACK.name} is missing: run `kglab feasibility --f-audit-draw` first")
+    by_id = {t.id: t for t in pool}
+    loaded = world.load(pool)
+    check = loaded.context.document_check
+    assert check is not None
+    index = tuple(documents.read_index())
+    printed = doccheck.unlisted(facts.of(tabs, index))
+    wanted = {a for i in items for a in doccheck.anchors(by_id[i.template], dict(i.slots))}
+    cache = _document_cache()
+    try:
+        local = faudit.local_naming(
+            index,
+            lambda d: cache.get(d.text_key) if d.text_key in cache else None,
+            {a: printed[a] for a in wanted if a in printed},
+        )
+    except (faudit.AuditError, CacheCorruptError) as exc:
+        raise InputError(str(exc)) from exc
+
+    def view(item: faudit.Item) -> str:
+        t, slots = by_id[item.template], dict(item.slots)
+        asked = faudit.question(t, slots, loaded.context.surfaces)
+        return faudit.show(item, asked, faudit.texts(t, slots, check, local))
+
+    def answer(prompt: str) -> str:
+        try:
+            return input(prompt + "\n> ")
+        except EOFError:
+            return "q"
+
+    left = faudit.sit(items, verdicts, view, answer, faudit.write_verdicts)
+    print(f"{len(items) - left} of {len(items)} answered; {faudit.VERDICTS.name} holds ids and verdicts only")
+    return 0
 
 
 def _feasibility_census(pool: list[Any]) -> dict[str, str]:
@@ -1179,6 +1250,16 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915 - one block per 
         "--headings",
         action="store_true",
         help="(e)'s heading rule over the local texts, written to headings.json (D-027, A1.4)",
+    )
+    how6.add_argument(
+        "--f-audit-draw",
+        action="store_true",
+        help="draw the owner's (f) audit from the counted census, once: f-audit-pack.json (D-027, A2.4)",
+    )
+    how6.add_argument(
+        "--f-audit",
+        action="store_true",
+        help="the owner reads the (f) audit's items locally and answers each (D-027, A2.4)",
     )
     how6.add_argument(
         "--complete-pool",

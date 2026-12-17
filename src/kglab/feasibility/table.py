@@ -119,6 +119,7 @@ class Inputs:
     late_failures: Mapping[str, Mapping[str, int]] = field(default_factory=dict)  # D-027, B1
     e_families: Mapping[str, Mapping[str, Any]] = field(default_factory=dict)  # D-027, A1.5 and A1.6
     e_replacements: Mapping[str, Mapping[str, int]] = field(default_factory=dict)
+    f_audit: Mapping[str, Any] = field(default_factory=dict)  # D-027, A2.4; empty until the pack is drawn
     cqs: tuple[str, ...] = ()  # every competency question
     discards: Mapping[str, Mapping[str, Mapping[str, int]]] = field(default_factory=dict)  # R8: kind, why
     sensitivity: Mapping[str, Mapping[str, str]] = field(
@@ -266,6 +267,7 @@ def build(
         "study_country_apart_from_split": {k: dict(v) for k, v in sorted(inputs.late_failures.items())},
         "e_families": {k: dict(v) for k, v in sorted(inputs.e_families.items())},
         "e_replacements": {k: dict(v) for k, v in sorted(inputs.e_replacements.items())},
+        "f_audit": dict(inputs.f_audit),
         "full_graph_per_cq": {q: full_graph["equal"][q] for q in inputs.cqs},
         "full_graph_different_per_cq": {q: full_graph["different"][q] for q in inputs.cqs},
         "anchor_discards": {
@@ -383,6 +385,7 @@ def _report_lines(rep: Mapping[str, Any]) -> list[str]:
     out.append(f"- {rep['census_pack']}")
     out.append(f"- (f) test instances by absence kind, under S4: {_cell(rep['f_by_absence'])}.")
     out += _f_lines(rep["f_families"])
+    out.append(_audit_line(rep["f_audit"]))
     late = "; ".join(
         f"({c}) {v['study-country']}, wrong side {v['split']}"
         for c, v in rep["study_country_apart_from_split"].items()
@@ -420,6 +423,24 @@ def _f_lines(found: Mapping[str, Mapping[str, Any]]) -> list[str]:
             f" {', '.join(v['publishers']['twin']) or 'none'}."
         )
     return out or ["- (f) families: none."]
+
+
+def _audit_line(audit: Mapping[str, Any]) -> str:
+    """The owner's audit of (f) (D-027, A2.4): its status, and its counts once returned."""
+    head = "- The owner's audit of (f) (D-027, A2.4):"
+    if not audit:
+        return f"{head} not drawn; it is drawn after the first counted census."
+    filled = len(audit["not_audited"])
+    if not audit["audited"]:
+        return (
+            f"{head} {audit['drawn']} items drawn; {audit['status']}; drawn instances not audited {filled}."
+        )
+    low, high = audit["wilson95"]
+    return (
+        f"{head} {audit['status']}: {audit['audited']} of {audit['drawn']} audited, {audit['stated']} stated"
+        f" (share {audit['share']:.1%}, Wilson 95% {low:.1%} to {high:.1%}); drawn instances not audited"
+        f" {filled}."
+    )
 
 
 def _e_lines(found: Mapping[str, Mapping[str, Any]], replaced: Mapping[str, Mapping[str, int]]) -> list[str]:

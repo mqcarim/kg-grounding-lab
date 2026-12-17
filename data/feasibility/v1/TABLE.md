@@ -78,6 +78,7 @@ Counts and ids only: no answer is written (D-022). The rules are in
 - The census pack's items are every pair it shows: the AI-accepted pairs, the review pairs and the near misses (D-026, R2). It verifies the pairs shown, not that no match was missed.
 - (f) test instances by absence kind, under S4: none.
 - (f) families: none.
+- The owner's audit of (f) (D-027, A2.4): not drawn; it is drawn after the first counted census.
 - Bindings failing `study-country`, apart from the wrong side (D-027, B1): (a) 0, wrong side 0; (b) 0, wrong side 0; (c) 0, wrong side 0; (d) 0, wrong side 0; (e) 0, wrong side 0; (f) 0, wrong side 0.
 - (e) families: none.
 - (e) replacements by kind: none; by stratum: none.

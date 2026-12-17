@@ -36,7 +36,7 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
-from kglab.feasibility import allocate, draw, instances, ladder, packb, table, tags
+from kglab.feasibility import allocate, draw, faudit, instances, ladder, packb, table, tags
 from kglab.feasibility import whitelist as wl
 from kglab.feasibility.allocate import Family, Split
 from kglab.feasibility.instances import Outcome, Rerun
@@ -108,6 +108,8 @@ class World:
     cqs: tuple[str, ...] = ()
     concept_split: Mapping[str, Mapping[str, int]] = field(default_factory=dict)
     replacements: Sequence[Replacement] = ()  # (e)'s, written at gold-writing time (D-027, A1.6)
+    audit_pack: Sequence[faudit.Item] = ()  # (f)'s, drawn after the first counted census (D-027, A2.4)
+    audit_verdicts: Mapping[str, faudit.Verdict] = field(default_factory=dict)
     planned: Mapping[Split, Mapping[str, int]] = field(default_factory=lambda: allocate.PLANNED)
 
 
@@ -446,7 +448,14 @@ def census(  # noqa: PLR0913, PLR0915 - section 7, in its order
     )
     outside: dict[str, dict[str, int]] = defaultdict(lambda: {"instances": 0, "survive": 0})
     kept: list[tuple[Template, Outcome]] = []
-    for t, o in valid:  # R8, then R1's count
+    errors = faudit.gold_errors(world.audit_verdicts)
+    if stray := sorted(errors - {faudit.item_of(t, dict(o.slots)).id for t, o in valid if t.category == "f"}):
+        msg = f"(f) audit verdicts on no valid (f) instance: {stray[:5]} (D-027, A2.4)"
+        raise RunError(msg)
+    for t, o in valid:  # a stated (f) item leaves (f) (D-027, A2.4), then R8, then R1's count
+        if t.category == "f" and faudit.item_of(t, dict(o.slots)).id in errors:
+            unplaced[t.id, o.slots] = "stated, in the owner's audit (D-027, A2.4)"
+            continue
         needs = set(_items(o, "anchor"))
         if needs - {v for _, v in o.slots}:
             outside[t.category]["instances"] += 1
@@ -541,6 +550,7 @@ def census(  # noqa: PLR0913, PLR0915 - section 7, in its order
         late_failures=late_failures(pool, outcomes),
         e_families=e_families(pool, families, outcomes, placed, world.replacements),
         e_replacements=e_replacements(world.replacements),
+        f_audit=f_audit(placed, by_id, world.audit_pack, world.audit_verdicts),
         cqs=world.cqs,
         discards={c: {k: dict(w) for k, w in v.items()} for c, v in discards.items()},
         sensitivity=sensitivity,
@@ -644,6 +654,21 @@ def e_families(
             "thin": family_rejected > reserve,
         }
     return out
+
+
+def f_audit(
+    placed: Sequence[Placed], by_id: Mapping[str, Template], pack: Sequence[faudit.Item],
+    verdicts: Mapping[str, faudit.Verdict],
+) -> dict[str, Any]:  # fmt: skip
+    """The owner's audit beside every (f) result (D-027, A2.4); empty until the pack is drawn."""
+    if not pack:
+        return {}
+    drawn = [
+        faudit.item_of(by_id[p.outcome.template], dict(p.outcome.slots)).id
+        for p in placed
+        if p.category == "f" and p.rank is None
+    ]
+    return faudit.report(pack, verdicts, drawn)
 
 
 def _documents(placed: Iterable[Placed]) -> frozenset[str]:

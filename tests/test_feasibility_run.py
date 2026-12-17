@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from kglab.feasibility import allocate
+from kglab.feasibility import faudit as fa
 from kglab.feasibility import packb as pb
 from kglab.feasibility import run as rn
 from kglab.feasibility import whitelist as wl
@@ -408,3 +409,42 @@ def test_a_replacement_of_an_anchor_never_offered_stops_the_census() -> None:
         stray = rn.Replacement(doc, kind, "pad/investment", "slice-answerable", "stated in the abstract")
         with pytest.raises(rn.RunError, match="never offered"):
             rn.census(templates, families, outcomes, facts, replace(WORLD, replacements=(stray,)))
+
+
+def test_a_stated_f_item_leaves_f_before_the_deal_and_the_audit_is_reported() -> None:
+    """D-027, A2.4: a stated (or unsure) item is a gold error; the usual fill applies, and a filled item is
+    "not audited"."""
+    templates, _families, outcomes = pool()
+    f = replace(tmpl("t-f", "f-f", category="f", answer="absent"), cap=1, answerable="t-proj")
+    templates.append(replace(f, absence="absent-from-corpus"))
+    families = allocate.families(templates, lambda t: f"sig-{t.family}")
+    outcomes["t-f"] = [ok("t-f", "f1"), ok("t-f", "f2"), ok("t-f", "f3")]
+    before = rn.census(templates, families, outcomes, facts, WORLD)
+    first = [p for p in before.placed if p.category == "f" and p.rank is None]
+    assert len(first) == 1
+    gone = fa.Item("t-f", first[0].outcome.slots)
+    world = replace(WORLD, audit_pack=(gone,), audit_verdicts={gone.id: "unsure"})
+    after = rn.census(templates, families, outcomes, facts, world)
+    filled = [p for p in after.placed if p.category == "f" and p.rank is None]
+    assert len(filled) == 1
+    assert filled[0].outcome.slots != gone.slots
+    assert all(p.outcome.slots != gone.slots for p in after.placed if p.category == "f")
+    assert after.unplaced["t-f", gone.slots] == "stated, in the owner's audit (D-027, A2.4)"
+    audit = after.table["reports"]["f_audit"]
+    assert (audit["drawn"], audit["audited"], audit["stated"], audit["status"]) == (1, 1, 1, fa.FAILED)
+    assert audit["not_audited"] == [fa.Item("t-f", filled[0].outcome.slots).id]
+    assert before.table["reports"]["f_audit"] == {}  # no pack, nothing reported
+    unread = replace(WORLD, audit_pack=(gone,))
+    assert rn.census(templates, families, outcomes, facts, unread).table["reports"]["f_audit"]["status"] == (
+        fa.NOT_AUDITED
+    )
+    strays: list[dict[str, fa.Verdict]] = [{"t-f|f9": "stated"}, {"t-proj|p1": "stated"}]
+    for verdicts in strays:
+        stray = replace(WORLD, audit_pack=(gone,), audit_verdicts=verdicts)
+        with pytest.raises(rn.RunError, match="on no valid"):
+            rn.census(templates, families, outcomes, facts, stray)
+    kept = rn.census(
+        templates, families, outcomes, facts, replace(world, audit_verdicts={gone.id: "not stated"})
+    )
+    assert [p.outcome.slots for p in kept.placed if p.category == "f" and p.rank is None] == [gone.slots]
+    assert kept.table["reports"]["f_audit"]["status"] == "audited"

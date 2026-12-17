@@ -34,6 +34,7 @@ from kglab.feasibility import (
     answers,
     countries,
     doccheck,
+    faudit,
     frame_kinds,
     goldpy,
     headings,
@@ -145,6 +146,9 @@ def input_files(pool: Iterable[Template]) -> list[Path]:
             documents.INDEX,
             doccheck.RESULTS,  # (f)'s document check over the local texts (D-027, A2.3)
             headings.RESULTS,  # (e)'s heading rule over the local texts (D-027, A1.4)
+            REPLACEMENTS,  # (e)'s replacements at gold-writing (D-027, A1.6), once written
+            faudit.PACK,  # (f)'s audit and the owner's verdicts (D-027, A2.4), once drawn
+            faudit.VERDICTS,
             gold_dataset.SUMMARY_FILE,
             *CQ_DIR.glob("cq*.rq"),
             *(t.path for t in pool),
@@ -251,6 +255,8 @@ def load(pool: Sequence[Template]) -> Loaded:
         cqs=competency_questions(),
         concept_split=concept_split(_jsonl(standins.Sources().enrich_dir / "concepts.jsonl")),
         replacements=replacements(index, frame_kinds.instrument_codes(NORMALISED_WB)),
+        audit_pack=(pack := faudit.read_pack()),
+        audit_verdicts=faudit.read_verdicts(pack),
     )
     return Loaded(context, world, maps, dev2, test2, hashes(input_files(pool)))
 

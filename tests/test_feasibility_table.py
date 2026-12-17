@@ -231,6 +231,15 @@ def test_d026_reports_count_what_the_rulings_ask_and_the_page_shows_them() -> No
             }
         },
         e_replacements={"by_kind": {"design-lessons": 7}, "by_stratum": {"pad/investment": 7}},
+        f_audit={
+            "drawn": 31,
+            "audited": 30,
+            "stated": 4,
+            "not_audited": ["f-x|p1", "f-x|p2"],
+            "share": 0.1333,
+            "wilson95": [0.0531, 0.2968],
+            "status": "the document check failed its audit",
+        },
         discards={"b": {"organisation slot": {"not drawn": 2, "cut": 1}, "other": {"not drawn": 1}}},
         sensitivity={"b": dict.fromkeys(tb.SCENARIOS, "reduced: runs at 6 of 8, dev short")},
         duplicates={"a": {"bindings": 2, "differing": 1}},
@@ -274,8 +283,18 @@ def test_d026_reports_count_what_the_rulings_ask_and_the_page_shows_them() -> No
         "- Bindings failing `study-country`, apart from the wrong side (D-027, B1): (b) 3, wrong side 5.",
         "- (e) family e-pad-design-lessons: 30 anchors eligible, 2 drawn, reserve 6, replaced 7; thin.",
         "- (e) replacements by kind: design-lessons 7; by stratum: pad/investment 7.",
+        "- The owner's audit of (f) (D-027, A2.4): the document check failed its audit: 30 of 31 audited, 4"
+        " stated (share 13.3%, Wilson 95% 5.3% to 29.7%); drawn instances not audited 2.",
     ):
         assert line in page
+    assert (
+        "- The owner's audit of (f) (D-027, A2.4): not drawn; it is drawn after the first counted census."
+        in (tb.markdown(tb.build(entries, families, replace(inputs, f_audit={}), planned=PLANNED)))
+    )
+    waiting = {"drawn": 31, "audited": 0, "stated": 0, "not_audited": ["f-x|p1"], "status": "not audited"}
+    assert "(D-027, A2.4): 31 items drawn; not audited; drawn instances not audited 1." in (
+        tb.markdown(tb.build(entries, families, replace(inputs, f_audit=waiting), planned=PLANNED))
+    )
 
 
 def test_statuses_is_the_ladder_per_category_and_scenario() -> None:
