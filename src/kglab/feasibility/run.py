@@ -3,6 +3,8 @@
 The caller loads the world, splits the families and runs every candidate binding through the checks
 (:mod:`kglab.feasibility.instances`); this module does the rest, in the order of FEASIBILITY.md section 7:
 
+0. **The owner's (f) audit** (D-027, A2.4), once returned: a stated item, and each R9 sibling, gets the item
+   ``audit:stated``, which no scenario holds (:func:`mark_stated`). It stays dealt and is never available.
 1. **Pack B.** An anchor is eligible when a valid instance (on the S4 stand-ins) of (a) to (f) binds it in an
    organisation slot. The draw, its rounds and its 600-row cut are :mod:`kglab.feasibility.packb`'s. Every
    instance that needs an ``anchor`` item outside the drawn, uncut anchors is then discarded, whatever its
@@ -15,6 +17,8 @@ The caller loads the world, splits the families and runs every candidate binding
    to the planned counts, at most 8 per family drawn and reserve together, the rest beyond the cap (R3;
    :mod:`kglab.feasibility.allocate`). A family of reserve templates is dealt on its own, all of it reserve,
    for the ladder's second rung. Category x is dealt the same way with no planned count, outside every ladder.
+   Then (e)'s replacements at gold-writing (D-027, A1.6), line by line in the file's order: a rejected anchor
+   leaves the deal and its family's queue moves on (:func:`apply_replacements`).
 4. **The whitelist.** The closure of the D-014 decisions the drawn and reserve instances of (a) to (f) need,
    capped at 110 (:mod:`kglab.feasibility.whitelist`). A dropped template keeps its instances: they need
    decisions off the whitelist, so no scenario makes them available, and the table shows it (R10).
@@ -626,8 +630,9 @@ def e_families(
     pool: Sequence[Template], families: Sequence[Family], outcomes: Mapping[str, list[Outcome]],
     placed: Sequence[Placed], replacements: Sequence[Replacement],
 ) -> dict[str, dict[str, Any]]:  # fmt: skip
-    """Per (e) family (D-027, A1.5 and A1.6): its anchors eligible, drawn and in reserve, its replacements,
-    and whether it is thin (more anchors rejected than its reserve can replace)."""
+    """Per (e) family (D-027, A1.5 and A1.6): its anchors eligible, drawn and in reserve as first dealt, its
+    replacements, and whether it is thin: more of its anchors replaced than its reserve held, so it keeps
+    fewer drawn than it was dealt."""
     by_id = {t.id: t for t in pool}
     out: dict[str, dict[str, Any]] = {}
     for f in families:
@@ -662,17 +667,21 @@ def apply_replacements(
 ) -> tuple[list[Placed], dict[Key, str]]:
     """D-027, A1.6, line by line in the file's order. A line rejects a drawn (e) instance of its kind and
     document: it leaves the deal, never offered again, and the family's next instance in its own queue (its
-    reserve instance of lowest rank) is drawn in its place. Nothing is dealt anew, so the cap still covers
-    every anchor the family is ever offered; a family with none left is thin, and with no instance it counts
-    toward no floor. A line for an anchor never offered, one still in reserve (an order skipped) or one
-    rejected before stops the census. Returns the placed instances, and the rejected ones with their
-    reason."""
+    reserve instance of lowest rank) is drawn in its place. A line may also reject the family's next reserve
+    instance itself, as when the ladder's fill took it for a family that ran out: it leaves the deal and the
+    fill moves on. Nothing is dealt anew, so the cap still covers every anchor the family is ever offered; a
+    family with fewer drawn than it was dealt is thin, and with no instance it counts toward no floor. A line
+    for an anchor never offered, a reserve one behind its family's next (an order skipped) or one rejected
+    before stops the census. Returns the placed instances, and the rejected ones with their reason."""
     out: list[Placed | None] = list(placed)
     where = {
         (by_id[p.outcome.template].kind, _document_of(by_id[p.outcome.template], p.outcome)): i
         for i, p in enumerate(placed)
         if p.category == "e"
     }
+    if len(where) != sum(p.category == "e" for p in placed):  # A1.2's strata keep a document to one type
+        msg = "(e) two placed instances share a kind and a document; a line could not tell them apart"
+        raise RunError(msg)
     rejected: dict[Key, str] = {}
     for r in replacements:
         i = where.get((r.kind, r.document))
@@ -683,16 +692,16 @@ def apply_replacements(
         if p is None:
             msg = f"(e) {r.document}, {r.kind} is rejected twice (D-027, A1.6)"
             raise RunError(msg)
-        if p.rank is not None:
+        spare = [(q.rank, j) for j, q in enumerate(out) if q and q.family == p.family and q.rank is not None]
+        if p.rank is not None and min(spare)[1] != i:
             msg = (
-                f"(e) {r.document}, {r.kind} is in reserve, not drawn: a replacement is the family's next"
-                " instance, and no order is skipped (D-027, A1.6)"
+                f"(e) {r.document}, {r.kind} is in reserve behind its family's next instance: a replacement"
+                " takes the family's queue in order, and no order is skipped (D-027, A1.6)"
             )
             raise RunError(msg)
         out[i] = None
         rejected[p.outcome.template, p.outcome.slots] = f"replaced at gold-writing: {r.reason} (D-027, A1.6)"
-        spare = [(q.rank, j) for j, q in enumerate(out) if q and q.family == p.family and q.rank is not None]
-        if spare:
+        if p.rank is None and spare:  # a drawn anchor: its family's next is drawn in its place
             nxt = min(spare)[1]
             out[nxt] = replace(cast(Placed, out[nxt]), rank=None)
     return [p for p in out if p is not None], rejected
@@ -806,6 +815,8 @@ def instances_jsonl(c: Census, family_of: Mapping[str, str]) -> str:
                 }
             elif o.ok:
                 row["unplaced"] = c.unplaced[o.template, o.slots]
+            if faudit.STATED_ITEM in o.items:  # dealt, never available: it has left (f) (D-027, A2.4)
+                row["stated_in_audit"] = True
             rows.append(row)
     return "".join(json.dumps(r, sort_keys=True, ensure_ascii=False) + "\n" for r in rows)
 

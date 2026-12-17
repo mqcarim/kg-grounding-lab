@@ -291,6 +291,9 @@ def replacements(
     or a document whose index rows (one per project) give different strata is refused."""
     if not path.is_file():
         return ()
+    if b"\r" in path.read_bytes():  # written by hand: its hash goes in design.json
+        msg = f"{path.name} holds a carriage return; renormalise it to LF (git add --renormalize)"
+        raise ValueError(msg)
     strata: dict[str, set[str]] = defaultdict(set)
     for r in index:
         strata[r.id].add(frame_kinds.stratum(r.doc_type, r.date, codes.get(r.project)) or "none")

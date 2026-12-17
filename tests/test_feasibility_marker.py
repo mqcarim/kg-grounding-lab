@@ -216,10 +216,12 @@ def test_a_marker_that_is_not_a_whole_version_1_marker_is_refused(
 def test_a_malformed_log_is_refused_cleanly(tmp_path: Path) -> None:
     folder = tree(tmp_path)
     mk.write(mk.text([], tmp_path), folder)
-    for body in ("{\n", "[1]\n"):
-        (folder / mk.LOG).write_text(body, encoding="utf-8")
+    for body in (b"{\n", b"[1]\n", b"\xff\n"):
+        (folder / mk.LOG).write_bytes(body)
         with pytest.raises(mk.MarkerError):
             mk.counted([], folder, tmp_path)
+    with pytest.raises(mk.MarkerError, match="not UTF-8"):
+        mk.counted([], folder, tmp_path)
 
 
 def test_a_template_may_differ_only_by_a_logged_drop_or_fix(tmp_path: Path) -> None:
@@ -241,6 +243,8 @@ def test_a_template_may_differ_only_by_a_logged_drop_or_fix(tmp_path: Path) -> N
     assert mk.counted([fixed], folder, tmp_path) == [fixed]
     with pytest.raises(mk.MarkerError, match="b-other"):
         mk.counted([fixed, other], folder, tmp_path)  # dropped, yet still in the pool
+    assert mk.dropped(folder, tmp_path) == {"b-other"}  # a defect fix is no drop
+    assert mk.dropped(tmp_path / "elsewhere", tmp_path) == frozenset()  # no marker, nothing dropped
 
 
 def test_log_change_computes_the_hash_and_refuses_what_the_rules_refuse(tmp_path: Path) -> None:
@@ -274,6 +278,41 @@ def test_log_change_computes_the_hash_and_refuses_what_the_rules_refuse(tmp_path
     with pytest.raises(mk.MarkerError, match="cite an entry"):
         mk.log_change("data/feasibility/v1/design.json", "D-099", [], directory=folder, root=tmp_path)
     assert len((folder / mk.LOG).read_text(encoding="utf-8").splitlines()) == 3  # refused lines never written
+
+
+def test_a_drop_stays_a_drop_and_only_a_hashed_file_is_taken_away(tmp_path: Path) -> None:
+    """G6: a dropped template never returns, by log_change or by a line written by hand; a null line takes
+    away only a file the marker or an earlier line hashed; a log left without its last newline stays whole."""
+    folder = tree(tmp_path)
+    first = tp.load(write(folder))
+    other = tp.load(write(folder, id="b-other", family="b-other"))
+    mk.write(mk.text([first, other], tmp_path), folder)
+    assert [p.name for p in folder.iterdir() if p.name.startswith("POOL")] == [mk.MARKER]  # no temporary left
+    kept = other.path.read_bytes()
+    other.path.unlink()
+    mk.log_change("b-other", "D-028", [first], change="drop", directory=folder, root=tmp_path)
+    other.path.write_bytes(kept)
+    with pytest.raises(mk.MarkerError, match="never returns"):
+        mk.log_change(
+            "b-other", "D-028", [first, other], change="defect fix", directory=folder, root=tmp_path
+        )
+    log = folder / mk.LOG
+    dropped = log.read_bytes()
+    back = line(
+        template="b-other", change="defect fix", sha256=hashlib.sha256(kept).hexdigest(), decision="D-028"
+    )
+    log.write_bytes(dropped + back.encode())
+    with pytest.raises(mk.MarkerError, match="never returns"):
+        mk.counted([first, other], folder, tmp_path)
+    log.write_bytes(dropped)
+    with pytest.raises(mk.MarkerError, match="nothing hashed it"):
+        mk.log_change("src/kglab/feasibility/c.py", "D-028", [first], directory=folder, root=tmp_path)
+    (tmp_path / "src/kglab/feasibility/b.py").unlink()
+    log.write_bytes(dropped.rstrip(b"\n"))  # a hand edit that lost the last newline
+    row = mk.log_change("src/kglab/feasibility/b.py", "D-028", [first], directory=folder, root=tmp_path)
+    assert row["sha256"] is None
+    assert [json.loads(x)["sha256"] for x in log.read_text(encoding="utf-8").splitlines()] == [None, None]
+    assert mk.counted([first], folder, tmp_path) == [first]
 
 
 def test_the_marker_refuses_to_hash_a_file_that_does_not_exist(tmp_path: Path) -> None:
@@ -377,3 +416,94 @@ def test_log_change_refuses_before_the_marker(
     args = ["feasibility", "--log-change", "data/feasibility/v1/design.json", "--decision", "D-027, A2.4"]
     assert cli.main(args) == 2
     assert "before the marker nothing is logged" in capsys.readouterr().err
+
+
+def test_complete_pool_writes_the_marker_once_every_rule_holds(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    monkeypatch.setattr(tp, "TEMPLATES_DIR", tmp_path)
+    monkeypatch.setattr(cli, "_feasibility_headings", lambda **_k: 0)
+    monkeypatch.setattr(cli, "_feasibility_document_check", lambda *_a, **_k: 0)
+    designed: list[list[str]] = []
+    texts: list[list[str]] = []
+
+    def design(written: list[tp.Template]) -> tuple[None, None, str]:
+        designed.append([t.id for t in written])
+        return None, None, "design\n"
+
+    def text(pool: list[tp.Template]) -> str:
+        texts.append([t.id for t in pool])
+        return '{"complete": true}\n'
+
+    monkeypatch.setattr(cli, "_feasibility_design", design)
+    monkeypatch.setattr(world, "load", lambda _pool: SimpleNamespace(context=None, gold=GOLD))
+    monkeypatch.setattr(authoring, "run", lambda *_a: (["a-x  done, passing 9"], True))
+    monkeypatch.setattr(documents, "read_index", list)
+    monkeypatch.setattr(frame_kinds, "instrument_codes", lambda path: {"P1": path.name})
+    seen: list[mk.Ready] = []
+
+    def refusal(_pool: object, ready: mk.Ready) -> None:
+        seen.append(ready)
+
+    monkeypatch.setattr(mk, "refusal", refusal)
+    monkeypatch.setattr(mk, "text", text)
+    assert cli.main(["feasibility", "--complete-pool"]) == 0
+    out = capsys.readouterr().out
+    assert "a-x  done, passing 9" in out
+    assert "pool complete: " in out
+    assert (tmp_path / mk.MARKER).read_bytes() == b'{"complete": true}\n'
+    assert (seen[0].authoring_done, seen[0].gold, seen[0].design, seen[0].index) == (
+        True,
+        GOLD,
+        "design\n",
+        (),
+    )
+    written = [t.id for t in tp.load_pool()]
+    assert texts == designed == [written]  # the whole written pool, hashed and designed
+    assert seen[0].e_dropped == tp.e_dropped()  # the committed drop list, never a stand-in
+    assert seen[0].codes == {"P1": "worldbank.jsonl"}  # the normalised World Bank records' codes
+    assert cli.main(["feasibility", "--complete-pool"]) == 2  # once
+    assert "written once" in capsys.readouterr().err
+
+
+def test_log_change_passes_the_name_decision_and_change(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    monkeypatch.setattr(tp, "TEMPLATES_DIR", tmp_path)
+    calls: list[tuple[object, ...]] = []
+
+    def log_change(name: str, decision: str, pool: list[tp.Template], *, change: str) -> dict[str, object]:
+        calls.append((name, decision, change))
+        assert [t.id for t in pool] == [t.id for t in tp.load_pool()]  # the written pool
+        return {"template": name, "change": change, "sha256": None, "decision": decision}
+
+    monkeypatch.setattr(mk, "log_change", log_change)
+    args = ["feasibility", "--log-change", "b-x", "--decision", "D-027, A2.4", "--change", "drop"]
+    assert cli.main(args) == 0
+    assert calls == [("b-x", "D-027, A2.4", "drop")]
+    assert 'logged in POOL-log.jsonl: {"change": "drop", "decision": "D-027, A2.4"' in capsys.readouterr().out
+    assert cli.main(["feasibility", "--log-change", "data/feasibility/v1/design.json"]) == 0
+    assert calls[-1] == ("data/feasibility/v1/design.json", "", "")  # the marker module refuses a bare one
+
+
+def test_a_refused_input_is_an_error_line_never_a_traceback(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from kglab.feasibility import ladder, run  # noqa: PLC0415
+
+    def refused(*_a: object, **_k: object) -> None:
+        raise ValueError("a replacement refused")
+
+    monkeypatch.setattr(world, "load", refused)
+    assert cli.main(["feasibility", "--authoring", "--only", "a-actual-end-date"]) == 2
+    assert "a replacement refused" in capsys.readouterr().err
+    monkeypatch.setattr(world, "load", lambda _pool: SimpleNamespace(context=None, maps=None, world=None))
+    monkeypatch.setattr(run, "evaluate_pool", lambda *_a: {})
+
+    def ladder_refuses(*_a: object, **_k: object) -> None:
+        raise ladder.LadderError("more drawn instances than planned")
+
+    monkeypatch.setattr(run, "census", ladder_refuses)
+    monkeypatch.setattr("kglab.feasibility.instances.rerunner", lambda _c: None)
+    with pytest.raises(cli.InputError, match="more drawn instances than planned"):
+        cli._feasibility_census([])

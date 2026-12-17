@@ -113,7 +113,9 @@ def write(body: str, directory: Path | None = None) -> Path:
         msg = f"{there} already exist: the marker is written once; a change after it is a logged one (G6)"
         raise MarkerError(msg)
     target = folder / MARKER
-    target.write_bytes(body.encode())
+    temporary = folder / (MARKER + ".tmp")  # a write stopped midway leaves no half a marker
+    temporary.write_bytes(body.encode())
+    temporary.replace(target)
     return target
 
 
@@ -171,7 +173,11 @@ def _log(directory: Path, root: Path, listed: Mapping[str, object]) -> list[dict
         return []
     known = decisions(root)
     rows = []
-    for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+    try:
+        body = path.read_text(encoding="utf-8")
+    except UnicodeDecodeError as exc:
+        raise MarkerError(f"{LOG} is not UTF-8: {exc}") from exc
+    for n, line in enumerate(body.splitlines(), 1):
         if not line.strip():
             continue
         try:
@@ -189,11 +195,33 @@ def expected(directory: Path, root: Path = paths.REPO) -> tuple[dict[str, str | 
     want_t: dict[str, str | None] = dict(marker["templates"])
     want_f: dict[str, str | None] = dict(marker["files"])
     for r in _log(directory, root, marker["templates"]):
-        if "template" in r:
-            want_t[str(r["template"])] = r["sha256"]
-        else:
-            want_f[str(r["file"])] = r["sha256"]
+        _apply(want_t, want_f, r)
     return want_t, want_f
+
+
+def _apply(want_t: dict[str, str | None], want_f: dict[str, str | None], row: Mapping[str, Any]) -> None:
+    """One line on the hashes so far. A dropped template stays dropped, and a file is taken away (null) only
+    if the marker or a line before hashed it."""
+    if "template" in row:
+        name = str(row["template"])
+        if want_t[name] is None:
+            msg = f"{row}: {name} was dropped, and a dropped template never returns (D-026, G6)"
+            raise MarkerError(msg)
+        want_t[name] = row["sha256"]
+        return
+    name = str(row["file"])
+    if row["sha256"] is None and want_f.get(name) is None:
+        msg = f"{row}: {name} is not there and nothing hashed it, so there is nothing to take away (M1)"
+        raise MarkerError(msg)
+    want_f[name] = row["sha256"]
+
+
+def dropped(directory: Path | None = None, root: Path = paths.REPO) -> frozenset[str]:
+    """The templates the log drops (none before the marker): each id begins with its category."""
+    folder = directory or templates.TEMPLATES_DIR
+    if not (folder / MARKER).is_file():
+        return frozenset()
+    return frozenset(k for k, v in expected(folder, root)[0].items() if v is None)
 
 
 def _differing(want: Mapping[str, str | None], have: Mapping[str, str | None]) -> list[str]:
@@ -242,8 +270,12 @@ def log_change(  # noqa: PLR0913 - the line, and where it goes
     else:
         row = {"file": name, "sha256": file_sha256(root, name), "decision": decision}
     check_line(row, marker["templates"], decisions(root))
-    with (folder / LOG).open("a", encoding="utf-8", newline="\n") as f:
-        f.write(json.dumps(row, sort_keys=True, ensure_ascii=False) + "\n")
+    want_t, want_f = expected(folder, root)  # the log so far holds, and this line follows it
+    _apply(want_t, want_f, row)
+    log = folder / LOG
+    torn = log.is_file() and not log.read_bytes().endswith(b"\n") and log.stat().st_size > 0
+    with log.open("a", encoding="utf-8", newline="\n") as f:
+        f.write(("\n" if torn else "") + json.dumps(row, sort_keys=True, ensure_ascii=False) + "\n")
     return row
 
 

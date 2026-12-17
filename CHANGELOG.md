@@ -313,6 +313,27 @@ equal by a test, which also requires a CHANGELOG entry.
   full-graph instances over the 14 competency questions a template carries, naming the three; the empty pool's
   table is regenerated for that line. RESEARCH_NOTES marks (d)'s label post hoc. 3 more logic mutants (998),
   all killed.
+- **Fixes after the re-audits of the build (D-027, A1.6, A2.2, A2.4, M1; D-026, G6).** Both audits were run
+  again on the fixed build. (e): a replacement line may now reject its family's next reserve instance (the
+  ladder's fill may have taken it for a thin family): it leaves the deal and nothing is promoted; one further
+  back is still refused. "Thin" has one meaning (fewer drawn than dealt), and the table prints drawn and
+  reserve "as first dealt"; two placed (e) instances of one kind on one document stop the census. (f): the
+  patterns of five templates gain each field's bare stems (start, begin, commence, launch, effective; end,
+  finish, cancel, ran until; categorised, Category FI or I-n, classified; board, endorsed), with the audit's
+  sentences in the test. The audit: a stale item never answered leaves the count expected, the failure is
+  reported as soon as it is certain, an item whose question cannot be printed is offered only "unsure", and a
+  stated item's row says `stated_in_audit`. The log: a dropped template never returns, a null line takes away
+  only a hashed file, a line after a torn last line goes on its own line, and a log that is not UTF-8 is one
+  error line; the marker and the pack are written through a temporary file. The hand-written replacement file,
+  the pack and the verdicts are refused if they hold a carriage return. A template id now begins with its
+  category (all 122 did), so the tests pinned to the pool excuse exactly the templates the log drops, and the
+  duplicate-id check, now unreachable, goes. `--authoring`, `--f-audit` and the census give one error line
+  where they gave a traceback. Each mutation copy drops `POOL.json` and its log, so a mutant of a frozen module
+  is judged by its tests, not by the marker. `--complete-pool`'s success path and `--log-change` are tested
+  through the CLI. FEASIBILITY section 1 has the steps after the marker in order, with the first counted
+  census's protocol; DECISIONS D-027 lists every change of both rounds; the four reports are committed in
+  `docs/reviews/2026-12-17-build-audits/`. 22 more logic mutants (1,075; the stale ones are rewritten), all
+  killed.
 - **(f)'s document patterns find the plain wordings of each field (D-027, A2.2).** The method audit found the
   committed lists, equal to their first lists, missed the plainest statements of the asked value ("The project
   ended in June 2019", "Start date: 2015-03-01", "disbursed EUR 5.2 million", "Category: B", "Sector code

@@ -758,6 +758,8 @@ def _feasibility_authoring(pool: list[Any], only: list[str]) -> int:
         loaded = world.load(pool)
     except FileNotFoundError as exc:
         raise InputError(f"{exc}; run `kglab all` first") from exc
+    except ValueError as exc:  # a results file or a replacement refused
+        raise InputError(str(exc)) from exc
     lines, done = authoring.run(pool, found, loaded.context, only)
     for text in lines:
         print(text, flush=True)
@@ -934,7 +936,12 @@ def _feasibility_audit(pool: list[Any], tabs: tables.Tables) -> int:
     if stale:
         print(f"{len(stale)} items stale (their template left the pool), not asked: {sorted(stale)}")
     asked = [i for i in items if i.id not in stale]
-    loaded = world.load(pool)
+    try:
+        loaded = world.load(pool)
+    except FileNotFoundError as exc:
+        raise InputError(f"{exc}; run `kglab all` first") from exc
+    except ValueError as exc:  # a results file or a replacement refused
+        raise InputError(str(exc)) from exc
     check = loaded.context.document_check
     assert check is not None
     index = tuple(documents.read_index())
@@ -961,10 +968,7 @@ def _feasibility_audit(pool: list[Any], tabs: tables.Tables) -> int:
         except EOFError:
             return "q"
 
-    try:
-        left = faudit.sit(asked, verdicts, view, answer, faudit.write_verdicts)
-    except faudit.AuditError as exc:
-        raise InputError(f"{exc}; the verdicts given so far are saved") from exc
+    left = faudit.sit(asked, verdicts, view, answer, faudit.write_verdicts)
     print(f"{len(asked) - left} of {len(asked)} answered; {faudit.VERDICTS.name} holds ids and verdicts only")
     return 0
 
@@ -993,7 +997,7 @@ def _feasibility_census(pool: list[Any]) -> dict[str, str]:
             loaded.world,
             rerun=instances.rerunner(loaded.context),
         )
-    except run.RunError as exc:
+    except ValueError as exc:  # a line refused (RunError), the ladder's or the table's refusal
         raise InputError(str(exc)) from exc
     print(
         f"census: {len(pool)} templates in {len(families)} families; {len(found.placed)} instances drawn or"

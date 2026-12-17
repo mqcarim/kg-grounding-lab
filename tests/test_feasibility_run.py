@@ -420,9 +420,8 @@ def test_the_census_reports_f_and_e_by_family_and_study_country_apart() -> None:
         "by_stratum": {"pad/investment": 2},
     }
     for lines, why in (
-        ((then,), "in reserve, not drawn"),  # an order skipped
         ((first, first), "rejected twice"),
-        ((line("wds-1", "design-lessons"),), "in reserve, not drawn"),  # f-e has no drawn instance
+        ((line("wds-9"),), "never offered"),
     ):
         with pytest.raises(rn.RunError, match=why):
             rn.census(templates, families, outcomes, facts, replace(WORLD, replacements=lines))
@@ -442,6 +441,43 @@ def test_a_replacement_of_an_anchor_never_offered_stops_the_census() -> None:
         stray = rn.Replacement(doc, kind, "pad/investment", "slice-answerable", "stated in the abstract")
         with pytest.raises(rn.RunError, match="never offered"):
             rn.census(templates, families, outcomes, facts, replace(WORLD, replacements=(stray,)))
+
+
+def test_a_replacement_takes_its_familys_queue_in_order() -> None:
+    """D-027, A1.6: the family's next instance in reserve may be rejected (it leaves the queue, and nothing is
+    promoted); one behind it may not, so no order is skipped."""
+    templates, _families, outcomes = pool()
+    e = replace(tmpl("t-e", "f-e", category="e", slot="document", answer="narrative", gold=""), cap=1)
+    other = replace(tmpl("t-e2", "f-e2", category="e", slot="document", answer="narrative", gold=""), cap=1)
+    templates += [replace(e, doc_type="pad", kind="design-lessons"), replace(other, kind="appraisal-risks")]
+    families = allocate.families(templates, lambda t: f"sig-{t.family}")
+    outcomes["t-e"] = [ok("t-e", "wds-1"), ok("t-e", "wds-2")]
+    outcomes["t-e2"] = [ok("t-e2", "wds-1"), ok("t-e2", "wds-2")]
+    found = rn.census(templates, families, outcomes, facts, WORLD)
+    e2 = {p.rank is None: dict(p.outcome.slots)["x"] for p in found.placed if p.family == "f-e2"}
+    assert len(e2) == 2  # one drawn, one in reserve
+
+    def run(*lines: rn.Replacement) -> rn.Census:
+        return rn.census(templates, families, outcomes, facts, replace(WORLD, replacements=lines))
+
+    def line(doc: str, kind: str = "appraisal-risks") -> rn.Replacement:
+        return rn.Replacement(doc, kind, "pad/investment", "section not found", "no section")
+
+    alone = run(line(e2[False]))
+    assert [(dict(p.outcome.slots)["x"], p.rank) for p in alone.placed if p.family == "f-e2"] == [
+        (e2[True], None)
+    ]  # the drawn one stays drawn; the rejected one leaves the queue
+    assert alone.unplaced["t-e2", (("x", e2[False]),)].startswith("replaced at gold-writing")
+    queue = sorted((p.rank, dict(p.outcome.slots)["x"]) for p in found.placed if p.family == "f-e")
+    assert len(queue) == 2 and all(r is not None for r, _ in queue)  # f-e is all reserve
+    fill = run(line(queue[0][1], "design-lessons"))
+    assert [(p.rank, dict(p.outcome.slots)["x"]) for p in fill.placed if p.family == "f-e"] == [queue[1]]
+    with pytest.raises(rn.RunError, match="behind its family's next instance"):
+        run(line(queue[1][1], "design-lessons"))
+    assert (
+        len(run(line(queue[0][1], "design-lessons"), line(queue[1][1], "design-lessons")).placed)
+        == len(found.placed) - 2
+    )  # in order, both may go
 
 
 def test_a_stated_f_item_stays_dealt_unavailable_with_its_siblings_and_the_audit_is_reported() -> None:
@@ -467,6 +503,10 @@ def test_a_stated_f_item_stays_dealt_unavailable_with_its_siblings_and_the_audit
     dealt = {p.outcome.slots: p.outcome.items for p in after.placed if p.category == "f"}
     assert dealt[gone.slots] == (fa.STATED_ITEM,)
     assert all(items == () for slots, items in dealt.items() if slots != gone.slots)
+    rows = [json.loads(r) for r in rn.files(after, dev=(), test=())["instances.jsonl"].splitlines()]
+    flagged = {(r["template"], r["slots"]["x"]) for r in rows if r.get("stated_in_audit")}
+    assert flagged == {(t, dict(gone.slots)["x"]) for t in ("t-f", "t-f2")}
+    assert all(r["stated_in_audit"] is True for r in rows if "stated_in_audit" in r)
     marked = {(t, o.slots) for t in ("t-f", "t-f2") for o in after.outcomes[t] if fa.STATED_ITEM in o.items}
     assert marked == {("t-f", gone.slots), ("t-f2", gone.slots)}  # the sibling too
     assert not any(fa.STATED_ITEM in o.items for os in before.outcomes.values() for o in os)
@@ -495,7 +535,8 @@ def test_a_stated_f_item_stays_dealt_unavailable_with_its_siblings_and_the_audit
 
 def test_a_pack_item_with_no_valid_instance_is_stale_not_an_error() -> None:
     """D-027, A2.4: a pack item whose instance is gone (a template dropped by a logged change) is reported
-    stale; its verdict still counts, and a pack of two with one verdict is incomplete."""
+    stale; its verdict still counts, one never answered leaves the count, and an item left unanswered keeps
+    the audit incomplete."""
     templates, _families, outcomes = pool()
     f = replace(tmpl("t-f", "f-f", category="f", answer="absent"), cap=1, answerable="t-proj")
     templates.append(replace(f, absence="absent-from-corpus"))
@@ -503,10 +544,11 @@ def test_a_pack_item_with_no_valid_instance_is_stale_not_an_error() -> None:
     outcomes["t-f"] = [ok("t-f", "f1"), ok("t-f", "f2")]
     gone = fa.Item("t-f", (("x", "f9"),))
     other = fa.Item("t-proj", (("x", "p1"),))
-    world = replace(WORLD, audit_pack=(gone, other), audit_verdicts={gone.id: "stated"})
+    asked = fa.Item("t-f", (("x", "f1"),))
+    world = replace(WORLD, audit_pack=(gone, other, asked), audit_verdicts={gone.id: "not stated"})
     audit = rn.census(templates, families, outcomes, facts, world).table["reports"]["f_audit"]
     assert audit["stale"] == sorted([gone.id, other.id])
-    assert (audit["audited"], audit["stated"]) == (1, 1)
+    assert (audit["drawn"], audit["expected"], audit["audited"], audit["stated"]) == (3, 2, 1, 0)
     assert audit["status"] == "audit incomplete: 1 of 2 answered"
     assert "share" not in audit
 
@@ -542,3 +584,19 @@ def test_a_replacement_draws_the_familys_next_reserve_instance_by_its_own_queue(
     assert rejected == {
         ("t-e", (("x", "wds-1"),)): "replaced at gold-writing: section not found (D-027, A1.6)"
     }
+
+
+def test_two_e_instances_of_one_kind_on_one_document_stop_the_census() -> None:
+    """D-027, A1.6 with A1.2: a replacement line names a document and a kind, so two placed instances
+    that share both could not be told apart. A1.2 keeps a document to one type; the census refuses if not."""
+    templates, _families, outcomes = pool()
+    e = replace(tmpl("t-e", "f-e", category="e", slot="document", answer="narrative", gold=""), cap=1)
+    templates += [
+        replace(e, doc_type="pad", kind="appraisal-risks"),
+        replace(e, id="t-e2", family="f-e2", doc_type="icr", kind="appraisal-risks"),
+    ]
+    families = allocate.families(templates, lambda t: f"sig-{t.family}")
+    outcomes["t-e"] = [ok("t-e", "wds-1")]
+    outcomes["t-e2"] = [ok("t-e2", "wds-1")]
+    with pytest.raises(rn.RunError, match="share a kind and a document"):
+        rn.census(templates, families, outcomes, facts, WORLD)

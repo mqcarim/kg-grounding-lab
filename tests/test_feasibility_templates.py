@@ -11,6 +11,7 @@ import pytest
 
 from kglab import overlap, paths
 from kglab.feasibility import frame_kinds
+from kglab.feasibility import marker as mk
 from kglab.feasibility import templates as tp
 from kglab.namespaces import ER_GRAPH
 
@@ -185,6 +186,7 @@ def test_qualifier_joins_part_side_and_absence(tmp_path: Path) -> None:
         ({"gold": "SELECT ?project WHERE { GRAPH ?g { ?project kgl:partOf ?x } }"}, "GRAPH"),
         ({"gold": f"SELECT ?project WHERE {{ ?project kgl:partOf <{ER_GRAPH}> }}"}, "may not name"),
         ({"id": "other-name"}, "is not the file name"),
+        ({"id": "x-activities", "family": "x-activities"}, "does not begin with its category, b-"),
     ],
 )
 def test_a_template_the_tool_cannot_count_is_refused(
@@ -224,7 +226,7 @@ def test_a_template_the_tool_cannot_count_is_refused(
         ("d", {"id": "d-x", "slots": DAC_SLOT, "gold": THEMES}, "one side, not dac, worldbank"),
         ("d", {"id": "d-x", "gold": "SELECT WHERE {"}, "does not parse"),
         ("b", {"part": "d1"}, "only a \\(d\\) template"),
-        ("c", {"side": "dac"}, "only a \\(d\\) template"),
+        ("c", {"id": "c-x", "side": "dac"}, "only a \\(d\\) template"),
         ("d", {"id": "d-x", "gold": CROSS, "slots": THEME_SLOT}, "sectors only"),
     ],
 )
@@ -246,10 +248,11 @@ def test_a_template_in_the_wrong_folder_or_unreadable_is_refused(tmp_path: Path)
         tp.load(broken)
 
 
-def test_the_pool_refuses_duplicate_ids(tmp_path: Path) -> None:
+def test_the_pool_refuses_an_id_in_another_categorys_folder(tmp_path: Path) -> None:
+    """The one way two files could share an id is refused: an id begins with its folder's category."""
     write(tmp_path)
     write(tmp_path, "c", answer="count")  # same id in another folder
-    with pytest.raises(tp.TemplateError, match="duplicate template ids"):
+    with pytest.raises(tp.TemplateError, match="does not begin with its category, c-"):
         tp.load_pool(tmp_path)
 
 
@@ -291,11 +294,13 @@ def test_an_absent_answer_over_a_census_match_is_refused(tmp_path: Path) -> None
 def test_the_committed_pool_holds_six_d1_families_on_each_side_and_six_d2() -> None:
     """D-027, B3, as the ruling counted the files: computed, so C3's condition rests on no typed label."""
     d = {(t.family, t.part, t.side) for t in tp.load_pool() if t.category == "d"}
-    assert Counter((part, side) for _, part, side in d) == {
-        ("d1", "dac"): 6,
-        ("d1", "worldbank"): 6,
-        ("d2", "cross"): 6,
-    }
+    found = Counter((part, side) for _, part, side in d)
+    gone = sum(t.startswith("d-") for t in mk.dropped())  # a drop the log records, after the marker (G6)
+    assert set(found) <= {("d1", "dac"), ("d1", "worldbank"), ("d2", "cross")}
+    assert all(n <= 6 for n in found.values())
+    assert sum(found.values()) >= 18 - gone
+    if not gone:
+        assert found == {("d1", "dac"): 6, ("d1", "worldbank"): 6, ("d2", "cross"): 6}
 
 
 PROJECT_SLOT = [{"name": "project", "type": "project", "surface": "id"}]
@@ -303,7 +308,8 @@ PROJECT_SLOT = [{"name": "project", "type": "project", "surface": "id"}]
 
 def _pair(tmp_path: Path, **twin: Any) -> None:
     """An (f) template naming its answerable twin, and the twin, with any of the twin's fields changed."""
-    write(tmp_path, "f", id="f-x", answerable="a-x", answerable_reason=None, candidates=CANDIDATES)
+    named = twin.pop("named", "a-x")
+    write(tmp_path, "f", id="f-x", answerable=named, answerable_reason=None, candidates=CANDIDATES)
     fields = {"id": "a-x", "answer": "value", "gold": GOLD, "cap": 1, "slots": PROJECT_SLOT} | twin
     write(tmp_path, str(fields.pop("category", "a")), **fields)
 
@@ -323,7 +329,8 @@ def test_an_f_template_and_its_answerable_twin_share_slots_frame_and_signature(t
         ({"slots": [{"name": "project", "type": "adb-project", "surface": "id"}]}, "other slots"),
         ({"gold": GOLD.replace("COUNT(?a)", "COUNT(DISTINCT ?a)")}, "another gold query signature"),
         (
-            {"category": "e", "id": "a-x", "slots": E_SLOT, "gold": None, "answer": "narrative", "cap": 1},
+            {"named": "e-x", "category": "e", "id": "e-x", "family": "e-x", "slots": E_SLOT, "gold": None}
+            | {"answer": "narrative", "cap": 1},
             "no \\(a\\) to \\(d\\) template",
         ),
         ({"id": "a-y"}, "no \\(a\\) to \\(d\\) template"),
@@ -341,13 +348,14 @@ def test_each_f_template_holds_its_committed_first_pattern_list() -> None:
     """D-027, A2.2: patterns may only grow; the first lists are committed before the first document check."""
     first = json.loads((tp.TEMPLATES_DIR / "f" / "patterns-first.json").read_text(encoding="utf-8"))
     pool = {t.id: t for t in tp.load_pool() if t.category == "f"}
-    assert set(first["first_lists"]) == set(pool)
+    assert set(first["first_lists"]) - mk.dropped() == set(pool)  # a template leaves only by a logged drop
     for tid, patterns in first["first_lists"].items():
         assert set(patterns) <= set(pool[tid].document_patterns), tid
 
 
 # Plain wordings of each (f) template's field, written for the test (never read from the corpus): the
-# committed patterns must find every one (D-027, A2.2, widened before the marker after the method audit).
+# committed patterns must find every one (D-027, A2.2, widened before the marker after the method audit and
+# again, to the fields' bare stems, after its re-audit).
 PLAIN_WORDINGS = {
     "f-active-actual-end": [
         "The project ended in June 2019.",
@@ -357,6 +365,11 @@ PLAIN_WORDINGS = {
         "Completion was in 2017.",
         "The grant was terminated in 2016.",
         "It closed in 2019.",
+        "The project finished in June 2019.",
+        "End: 2019-06-30",
+        "It ran until June 2019.",
+        "It came to an end in 2019.",
+        "The project was cancelled in 2018.",
     ],
     "f-wb-actual-start": [
         "The project started in March 2015.",
@@ -365,6 +378,13 @@ PLAIN_WORDINGS = {
         "Works commenced in May.",
         "Implementation started in 2014.",
         "The loan became effective in 2015.",
+        "The project started March 2015.",
+        "Started: 2015",
+        "Project start: 2015-03-01",
+        "Actual start 2015-03-01",
+        "The operation was launched in 2015.",
+        "The loan was declared effective on 3 May 2015.",
+        "Effectiveness: 3 May 2015",
     ],
     "f-wb-planned-start": [
         "It is scheduled to start in 2016.",
@@ -372,6 +392,11 @@ PLAIN_WORDINGS = {
         "It is planned to begin in 2017.",
         "The start date is 2016.",
         "Expected effectiveness: May 2016.",
+        "The project will start in January 2017.",
+        "Works will begin in 2017.",
+        "It is to commence in 2017.",
+        "It is due to start in 2016.",
+        "Envisaged start: 2016",
     ],
     "f-wb-disbursement": [
         "It disbursed EUR 5.2 million.",
@@ -386,16 +411,30 @@ PLAIN_WORDINGS = {
         "A Category B project.",
         "E and S categorisation: A",
         "Environmental category: B",
+        "Categorised B (2014 ESP).",
+        "The project is categorized A.",
+        "Category FI",
+        "Category I-2",
+        "Environmental classification: B",
+        "The project is classified as high risk.",
     ],
     "f-wb-dac": ["Sector code 14030", "OECD purpose 14030", "DAC code 14030", "CRS purpose code 14030"],
-    "f-iati-board-approval": ["The Board approved the grant on 3 May 2016.", "Approval date: 2016-05-03"],
+    "f-iati-board-approval": [
+        "The Board approved the grant on 3 May 2016.",
+        "Approval date: 2016-05-03",
+        "Board date: 12 June 2018",
+        "The Board endorsed the proposal in March 2018.",
+        "Authorised by the Board on 1 May 2018.",
+    ],
 }
 
 
 def test_each_f_templates_patterns_find_the_plain_wordings_of_its_field() -> None:
     pool = {t.id: t for t in tp.load_pool() if t.category == "f"}
-    assert set(PLAIN_WORDINGS) == set(pool)
+    assert set(PLAIN_WORDINGS) - mk.dropped() == set(pool)
     for tid, sentences in PLAIN_WORDINGS.items():
+        if tid not in pool:
+            continue
         found = [frame_kinds.compiled(p) for p in pool[tid].document_patterns]
         missed = [s for s in sentences if not any(rx.search(s) for rx in found)]
         assert not missed, (tid, missed)
@@ -485,7 +524,11 @@ def test_the_leak_check_reads_every_b_and_e_template_and_the_drop_list() -> None
     names = [p.relative_to(paths.REPO).as_posix() for p in files]
     assert len(names) > 25
     assert all(n in read for n in names)
-    tp.check_e_pairs(tp.load_pool(), tp.e_dropped())
+    pool, listed = tp.load_pool(), tp.e_dropped()
+    gone = sum(t.startswith("e-") for t in mk.dropped())
+    written = {(t.doc_type, t.kind) for t in pool if t.category == "e"}
+    assert not written & set(listed)
+    assert len(tp.E_PAIRS - written - set(listed)) == gone  # a pair leaves after the marker by a logged drop
 
 
 @pytest.mark.parametrize("cq", ["CQ05", "CQ06", "CQ12"])

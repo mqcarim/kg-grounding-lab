@@ -1538,7 +1538,7 @@
           "da1547304ee67ef8"
         ]
       ],
-      "patterns_sha256": "3afebb0ae091b04370ec00232f09c120498a119dc639267810ed503280717a4e"
+      "patterns_sha256": "c6dd58b2705bff5b3749d3baca11182cfc69c20b6e9ed71156e299796f4ec572"
     },
     "f-iati-board-approval": {
       "hits": [
@@ -1563,7 +1563,7 @@
           "da1547304ee67ef8"
         ]
       ],
-      "patterns_sha256": "91ecbb5d507eda7e311acc77bf097123dfab07b113f10ed443a7bc52742f3d74"
+      "patterns_sha256": "566fac184bea3cdaec206a8c70978bbd04056803258ec6c9136de0de4ccd8f6b"
     },
     "f-iati-esf-risk": {
       "hits": [
@@ -1573,11 +1573,17 @@
           "0ee31e1268fc5529"
         ]
       ],
-      "patterns_sha256": "c8ad9274988fee5143d49404462a25e7d04fb8824f942c747a56f3f17d4d0e8f"
+      "patterns_sha256": "f4cd86534662e7b665eafd62b15e266f2b8f72f703dd6719cc22664c163fd4a3"
     },
     "f-wb-actual-start": {
-      "hits": [],
-      "patterns_sha256": "7c8bbfcc6f3c54bb30f54fffe0197d96a6c50565337f79faf0224214299b363f"
+      "hits": [
+        [
+          "wb-P120108",
+          "wds-27710318",
+          "333a7b5f21869ee8"
+        ]
+      ],
+      "patterns_sha256": "ff687f7272a77439c80a439207976c37809e0fd2805e49678e8955e925d50161"
     },
     "f-wb-dac": {
       "hits": [],
@@ -1599,8 +1605,14 @@
       "patterns_sha256": "a905fe511ca938ee11f4c4e29fb9e010f5b9b90b5ebcd2ce0176b41b49632245"
     },
     "f-wb-planned-start": {
-      "hits": [],
-      "patterns_sha256": "09a22b0c7eedbedb529b9303a9a84b6c47c0b7fa0a5057beb16a883e848572b3"
+      "hits": [
+        [
+          "wb-P120108",
+          "wds-27710318",
+          "333a7b5f21869ee8"
+        ]
+      ],
+      "patterns_sha256": "6f7e30791a82c426f87c8aba0f239e975610e63b019406fb010d7e2a445595f6"
     }
   }
 }

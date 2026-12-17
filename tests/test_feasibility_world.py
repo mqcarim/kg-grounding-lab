@@ -186,31 +186,36 @@ def test_e_replacements_are_read_with_their_stratum_and_checked_against_the_rule
     index = [DocumentRecord("wds-1", "P1", "pad", "", "2010-01-01", "", "", "", "k", "0" * 64, 1, 0, "")]
     assert fw.replacements(index, {"P1": "IPF"}, path) == ()
     row = {"document": "wds-1", "kind": "design-lessons", "reason": "section not found", "justification": "x"}
-    path.write_text(json.dumps(row) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(row) + "\n", encoding="utf-8", newline="\n")
     assert fw.replacements(index, {"P1": "IPF"}, path) == (
         rn.Replacement("wds-1", "design-lessons", "pad/investment", "section not found", "x"),
     )
     for bad in ({"document": "wds-2"}, {"kind": "components"}, {"reason": "too long"}):
-        path.write_text(json.dumps(row | bad) + "\n", encoding="utf-8")
+        path.write_text(json.dumps(row | bad) + "\n", encoding="utf-8", newline="\n")
         with pytest.raises(ValueError, match="not a document, kind and reason"):
             fw.replacements(index, {"P1": "IPF"}, path)
     for gap in ({"justification": ""}, {"justification": "  "}, {"justification": None}):
-        path.write_text(json.dumps(row | gap) + "\n", encoding="utf-8")
+        path.write_text(json.dumps(row | gap) + "\n", encoding="utf-8", newline="\n")
         with pytest.raises(ValueError, match="no one-line justification"):
             fw.replacements(index, {"P1": "IPF"}, path)
     path.write_text(
-        json.dumps({k: v for k, v in row.items() if k != "justification"}) + "\n", encoding="utf-8"
+        json.dumps({k: v for k, v in row.items() if k != "justification"}) + "\n",
+        encoding="utf-8",
+        newline="\n",
     )
     with pytest.raises(ValueError, match="no one-line justification"):
         fw.replacements(index, {"P1": "IPF"}, path)
     other = row | {"kind": "appraisal-risks"}
-    path.write_text("".join(json.dumps(r) + "\n" for r in (row, other)), encoding="utf-8")
+    path.write_text("".join(json.dumps(r) + "\n" for r in (row, other)), encoding="utf-8", newline="\n")
     assert len(fw.replacements(index, {"P1": "IPF"}, path)) == 2  # one document, two kinds
-    path.write_text("".join(json.dumps(r) + "\n" for r in (row, other, row)), encoding="utf-8")
+    path.write_text("".join(json.dumps(r) + "\n" for r in (row, other, row)), encoding="utf-8", newline="\n")
     with pytest.raises(ValueError, match="replaced twice"):
         fw.replacements(index, {"P1": "IPF"}, path)
     shared = [*index, replace(index[0], project="P2")]  # one document of two projects
-    path.write_text(json.dumps(row) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(row) + "\n", encoding="utf-8", newline="\n")
     assert fw.replacements(shared, {"P1": "IPF", "P2": "IPF"}, path)[0].stratum == "pad/investment"
     with pytest.raises(ValueError, match="different strata"):
         fw.replacements(shared, {"P1": "IPF", "P2": "DPF"}, path)
+    path.write_bytes((json.dumps(row) + "\r\n").encode())  # a hand-written line saved with CRLF
+    with pytest.raises(ValueError, match="carriage return"):
+        fw.replacements(index, {"P1": "IPF"}, path)

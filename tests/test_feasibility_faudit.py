@@ -78,7 +78,11 @@ def test_the_pack_is_ids_only_and_drawn_once(tmp_path: Path) -> None:
     }
     with pytest.raises(fa.AuditError, match="drawn once"):
         fa.write_pack(items, path)
-    path.write_text(path.read_text(encoding="utf-8").replace('"f-y|wb-P2|EUR"', '"f-y|wb-P9|EUR"'))
+    body = path.read_bytes()
+    path.write_bytes(body.replace(b"\n", b"\r\n"))  # saved by an editor with CRLF
+    with pytest.raises(fa.AuditError, match="carriage return"):
+        fa.read_pack(path)
+    path.write_bytes(body.replace(b'"f-y|wb-P2|EUR"', b'"f-y|wb-P9|EUR"'))
     with pytest.raises(fa.AuditError, match="not its template and slot values"):
         fa.read_pack(path)
     assert fa.read_pack(tmp_path / "none.json") == []
@@ -156,6 +160,9 @@ def test_verdicts_are_written_whole_through_a_temporary_file(tmp_path: Path) -> 
         "verdicts": {"f-x|a": "not stated", "f-x|b": "stated"},
     }
     assert path.read_bytes().index(b"f-x|a") < path.read_bytes().index(b"f-x|b")  # sorted
+    path.write_bytes(path.read_bytes().replace(b"\n", b"\r\n"))
+    with pytest.raises(fa.AuditError, match="carriage return"):
+        fa.read_verdicts([fa.Item("f-x", (("x", "a"),)), fa.Item("f-x", (("x", "b"),))], path)
 
 
 def test_the_wilson_interval() -> None:
@@ -190,6 +197,7 @@ def test_the_report_before_verdicts_and_the_filled_items_not_audited() -> None:
     filled = item("f-x", "p3").id
     assert fa.report(items, {}, [items[1].id, filled]) == {
         "drawn": 2,
+        "expected": 2,
         "audited": 0,
         "stated": 0,
         "not_audited": [filled],
@@ -199,19 +207,65 @@ def test_the_report_before_verdicts_and_the_filled_items_not_audited() -> None:
 
 
 def test_a_partial_audit_is_incomplete_never_scored() -> None:
+    """A stale item answered before it went stale still counts; one never answered leaves the count."""
     items = [item("f-x", f"p{i}") for i in range(30)]
-    verdicts: dict[str, fa.Verdict] = {i.id: "stated" for i in items[:29]}
-    found = fa.report(items, verdicts, [], stale=[items[3].id])
+    verdicts: dict[str, fa.Verdict] = {
+        i.id: ("stated" if n < 3 else "not stated") for n, i in enumerate(items[:29])
+    }
+    found = fa.report(items, verdicts, [], stale=[items[1].id, "f-x|other"])
     assert found == {
         "drawn": 30,
+        "expected": 30,
         "audited": 29,
-        "stated": 29,
+        "stated": 3,
         "not_audited": [],
-        "stale": [items[3].id],
+        "stale": [items[1].id],  # an id outside the pack is no stale item of it
         "status": "audit incomplete: 29 of 30 answered",
     }
+    gone = fa.report(items, verdicts, [], stale=[items[29].id])
+    assert (gone["expected"], gone["audited"], gone["stated"], gone["share"]) == (29, 29, 3, round(3 / 29, 4))
+    assert gone["status"] == fa.FAILED  # 3 of 29 is more than a tenth
     verdicts[items[29].id] = "not stated"
-    assert fa.report(items, verdicts, [])["status"] == fa.FAILED
+    assert fa.report(items, verdicts, [])["status"] == "audited"  # 3 of 30 is not
+
+
+@pytest.mark.parametrize(("stated", "answered", "status"), [(3, 10, "incomplete"), (4, 10, "failed")])
+def test_a_failure_certain_before_every_answer_is_in_is_reported_failed_never_scored(
+    stated: int, answered: int, status: str
+) -> None:
+    """More than a tenth of those expected already stated: no answer left can save the audit."""
+    items = [item("f-x", f"p{i}") for i in range(30)]
+    verdicts: dict[str, fa.Verdict] = {
+        i.id: ("stated" if n < stated else "not stated") for n, i in enumerate(items[:answered])
+    }
+    found = fa.report(items, verdicts, [])
+    assert "share" not in found and "wilson95" not in found
+    assert found["status"] == (
+        fa.FAILED if status == "failed" else f"audit incomplete: {answered} of 30 answered"
+    )
+
+
+def test_an_unshowable_item_is_offered_only_unsure_and_never_stops_the_sitting() -> None:
+    items = [item("f-x", "p1"), item("f-x", "p2"), item("f-x", "p3")]
+    pages: list[str] = []
+    replies = iter(["s", "n", "u", "n"])
+
+    def view(i: fa.Item) -> str:
+        if i is items[1]:
+            raise fa.AuditError("f-x: p2 has no single printed id")
+        return f"page {i.id}"
+
+    def answer(page: str) -> str:
+        pages.append(page)
+        return next(replies)
+
+    saved: list[dict[str, fa.Verdict]] = []
+    verdicts: dict[str, fa.Verdict] = {}
+    assert fa.sit(items, verdicts, view, answer, lambda v: saved.append(dict(v))) == 0
+    assert verdicts == {items[0].id: "stated", items[1].id: "unsure", items[2].id: "not stated"}
+    assert "no single printed id: no arm could read it. [u]nsure (it leaves (f)), [q]uit" in pages[1]
+    assert pages[2] == "Answer u or q: "  # "n" refused for it
+    assert len(saved) == 3
 
 
 # ------------------------------------------------------------------------------------- the owner's local read
@@ -359,7 +413,7 @@ def test_the_sitting_shows_every_text_skips_stale_items_and_saves_each_answer(
     monkeypatch.setattr("kglab.feasibility.facts.of", lambda *_a: None)
     monkeypatch.setattr(cli, "_document_cache", dict)
     monkeypatch.setattr(fa, "local_naming", local_naming)
-    replies = iter(["s"])
+    replies = iter(["s", "n", "u"])
     pages: list[str] = []
 
     def answer(prompt: str) -> str:
@@ -368,18 +422,18 @@ def test_the_sitting_shows_every_text_skips_stale_items_and_saves_each_answer(
 
     monkeypatch.setattr(builtins, "input", answer)
     fa.write_pack([item("f-x", "wb-P1"), item("f-gone", "wb-P5"), item("f-x", "wb-P9")])
-    assert cli.main(["feasibility", "--f-audit"]) == 2  # wb-P9 has no printed surface
+    assert cli.main(["feasibility", "--f-audit"]) == 0  # wb-P9 has no printed surface: only "unsure"
     out = capsys.readouterr()
     assert "1 items stale" in out.out
     assert "f-gone|wb-P5|USD" in out.out
-    assert len(pages) == 1
+    assert len(pages) == 3
     assert "Its abstract." in pages[0]
     assert "A local chunk naming P1." in pages[0]
-    assert "no single printed" in out.err
-    assert "the verdicts given so far are saved" in out.err
+    assert "no single printed" in pages[1]
+    assert pages[2] == "Answer u or q: \n> "
+    assert "2 of 2 answered" in out.out
     assert named == [{"wb-P1": "P1", "wb-P9": "P9"}]  # the anchors of the items asked, never the stale one
-    assert fa.read_verdicts(fa.read_pack()) == {"f-x|wb-P1|USD": "stated"}
-    fa.PACK.unlink()
-    fa.write_pack([item("f-x", "wb-P1"), item("f-gone", "wb-P5")])
+    assert fa.read_verdicts(fa.read_pack()) == {"f-x|wb-P1|USD": "stated", "f-x|wb-P9|USD": "unsure"}
     assert cli.main(["feasibility", "--f-audit"]) == 0  # answered items are never asked again
-    assert "1 of 1 answered" in capsys.readouterr().out
+    assert "2 of 2 answered" in capsys.readouterr().out
+    assert len(pages) == 3

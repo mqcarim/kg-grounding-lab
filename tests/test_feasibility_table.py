@@ -8,6 +8,7 @@ from typing import Any
 
 import pytest
 
+from kglab.feasibility import faudit as fa
 from kglab.feasibility import ladder
 from kglab.feasibility import table as tb
 from kglab.feasibility.allocate import Split
@@ -249,6 +250,7 @@ def test_d026_reports_count_what_the_rulings_ask_and_the_page_shows_them() -> No
         e_replacements={"by_kind": {"design-lessons": 7}, "by_stratum": {"pad/investment": 7}},
         f_audit={
             "drawn": 30,
+            "expected": 30,
             "audited": 30,
             "stated": 4,
             "not_audited": ["f-x|p1", "f-x|p2"],
@@ -301,7 +303,8 @@ def test_d026_reports_count_what_the_rulings_ask_and_the_page_shows_them() -> No
         " twin a-x with 12 instances; twin family dev, so no test items: a-x; publishers worldbank,"
         " the twin's worldbank.",
         "- Bindings failing `study-country`, apart from the wrong side (D-027, B1): (b) 3, wrong side 5.",
-        "- (e) family e-pad-design-lessons: 30 anchors eligible, 2 drawn, reserve 6, replaced 7; thin.",
+        "- (e) family e-pad-design-lessons: 30 anchors eligible; as first dealt 2 drawn, reserve 6;"
+        " replaced 7; thin.",
         "- (e) replacements by kind: design-lessons 7; by stratum: pad/investment 7.",
         "- The owner's audit of (f) (D-027, A2.4): the document check failed its audit: 30 of 30 audited, 4"
         " stated (share 13.3%, Wilson 95% 5.3% to 29.7%); placed (f) instances outside the pack, not audited,"
@@ -327,7 +330,13 @@ def test_d026_reports_count_what_the_rulings_ask_and_the_page_shows_them() -> No
     assert "**(f)" not in calm
     assert "failed its audit |" not in calm
     assert "| (f) | S4 |" in calm
-    waiting: dict[str, Any] = {"drawn": 31, "audited": 0, "stated": 0, "not_audited": ["f-x|p1"]}
+    waiting: dict[str, Any] = {
+        "drawn": 31,
+        "expected": 31,
+        "audited": 0,
+        "stated": 0,
+        "not_audited": ["f-x|p1"],
+    }
     waiting |= {"stale": [], "status": "not audited"}
     assert (
         "(D-027, A2.4): 31 items drawn; not audited; placed (f) instances outside the pack, not audited, 1;"
@@ -337,6 +346,19 @@ def test_d026_reports_count_what_the_rulings_ask_and_the_page_shows_them() -> No
     found = page_with(partial)
     assert "(D-027, A2.4): audit incomplete: 5 of 31 answered, 4 stated so far, not scored; placed" in found
     assert "**(f)" not in found
+    sure = page_with(partial | {"expected": 30, "stale": ["f-x|p9"], "status": fa.FAILED})
+    assert (
+        "(D-027, A2.4): the document check failed its audit: 4 stated in 5 of 30 answered (1 stale before an"
+        " answer, never asked), more than a tenth of 30 whatever the rest say; not scored; placed" in sure
+    )
+    assert "**(f): the document check failed its audit" in sure
+    scored = page_with(
+        partial | {"expected": 30, "audited": 30, "stated": 0, "share": 0.0, "wilson95": [0.0, 0.1135]}
+    )
+    assert (
+        "audit incomplete: 5 of 31 answered: 30 of 31 audited (1 stale before an answer, never asked), 0"
+        in scored
+    )
 
 
 def test_statuses_is_the_ladder_per_category_and_scenario() -> None:

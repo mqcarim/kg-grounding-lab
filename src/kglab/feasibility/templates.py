@@ -418,6 +418,8 @@ def load(path: Path) -> Template:
         raise _fail(path, f"id {t.id!r} is not the file name")
     if path.parent.name != t.category:
         raise _fail(path, f"lives in {path.parent.name}/ but is category {t.category!r}")
+    if not t.id.startswith(f"{t.category}-"):  # so a template the marker's log drops still names its category
+        raise _fail(path, f"id {t.id!r} does not begin with its category, {t.category}-")
     t = _e_fields(path, data, t)
     t = _f_fields(path, data, _part_and_side(path, data, t))
     _check(t)
@@ -425,12 +427,9 @@ def load(path: Path) -> Template:
 
 
 def load_pool(directory: Path = TEMPLATES_DIR) -> list[Template]:
-    """Every template, sorted by id; refuses duplicate ids."""
+    """Every template, sorted by id. No two share an id: each id is its file's name and begins with its
+    folder's category."""
     pool = [load(p) for p in sorted(directory.glob("*/*.toml"))]
-    ids = [t.id for t in pool]
-    if dupes := sorted({i for i in ids if ids.count(i) > 1}):
-        msg = f"duplicate template ids: {dupes}"
-        raise TemplateError(msg)
     check_twins(pool)
     pairs = [(t.doc_type, t.kind) for t in pool if t.category == "e"]
     if shared := sorted({p for p in pairs if pairs.count(p) > 1}):

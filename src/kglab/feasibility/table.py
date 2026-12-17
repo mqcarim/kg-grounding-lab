@@ -447,22 +447,31 @@ def _audit_line(audit: Mapping[str, Any]) -> str:
         f"placed (f) instances outside the pack, not audited, {len(audit['not_audited'])}; stale items"
         f" {len(audit['stale'])}."
     )
+    gone = audit["drawn"] - audit["expected"]
+    left = f" ({gone} stale before an answer, never asked)" if gone else ""
     if "wilson95" in audit:
         low, high = audit["wilson95"]
         return (
-            f"{head} {audit['status']}: {audit['audited']} of {audit['drawn']} audited, {audit['stated']}"
-            f" stated (share {audit['share']:.1%}, Wilson 95% {low:.1%} to {high:.1%}); {tail}"
+            f"{head} {audit['status']}: {audit['audited']} of {audit['drawn']} audited{left},"
+            f" {audit['stated']} stated (share {audit['share']:.1%}, Wilson 95% {low:.1%} to {high:.1%});"
+            f" {tail}"
+        )
+    if audit["status"] == FAILED:  # certain before every answer is in: never scored
+        return (
+            f"{head} {FAILED}: {audit['stated']} stated in {audit['audited']} of {audit['expected']}"
+            f" answered{left}, more than a tenth of {audit['expected']} whatever the rest say; not scored;"
+            f" {tail}"
         )
     if audit["audited"]:  # incomplete: never scored
-        return f"{head} {audit['status']}, {audit['stated']} stated so far, not scored; {tail}"
+        return f"{head} {audit['status']}{left}, {audit['stated']} stated so far, not scored; {tail}"
     return f"{head} {audit['drawn']} items drawn; {audit['status']}; {tail}"
 
 
 def _e_lines(found: Mapping[str, Mapping[str, Any]], replaced: Mapping[str, Mapping[str, int]]) -> list[str]:
     """Per (e) family (D-027, A1.5 and A1.6): anchors eligible, drawn and in reserve; replacements; thin."""
     out = [
-        f"- (e) family {fid}: {v['eligible']} anchors eligible, {v['drawn']} drawn, reserve {v['reserve']},"
-        f" replaced {v['replaced']}" + ("; thin." if v["thin"] else ".")
+        f"- (e) family {fid}: {v['eligible']} anchors eligible; as first dealt {v['drawn']} drawn, reserve"
+        f" {v['reserve']}; replaced {v['replaced']}" + ("; thin." if v["thin"] else ".")
         for fid, v in found.items()
     ] or ["- (e) families: none."]
     by_kind, by_stratum = replaced.get("by_kind", {}), replaced.get("by_stratum", {})

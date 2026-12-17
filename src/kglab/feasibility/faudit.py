@@ -33,7 +33,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal, cast, get_args
@@ -135,15 +135,21 @@ def write_pack(items: Sequence[Item], path: Path | None = None) -> None:
         msg = "no drawn (f) instance: the audit is drawn after the first counted census (D-027, A2.4)"
         raise AuditError(msg)
     _unique([i.id for i in items], "the draw")
-    path.write_bytes((json.dumps(pack(items), indent=2, ensure_ascii=False) + "\n").encode())
+    temporary = path.with_name(path.name + ".tmp")  # a draw stopped mid-write leaves no half a pack
+    temporary.write_bytes((json.dumps(pack(items), indent=2, ensure_ascii=False) + "\n").encode())
+    temporary.replace(path)
 
 
 def _json(path: Path, key: str) -> Any:
     try:
-        found = json.loads(path.read_text(encoding="utf-8"))
+        body = path.read_bytes().decode("utf-8")  # as written: read_text would turn CRLF into LF
+        found = json.loads(body)
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
         msg = f"{path.name}: not JSON ({exc})"
         raise AuditError(msg) from exc
+    if "\r" in body:  # the census hashes it into design.json
+        msg = f"{path.name} holds a carriage return; renormalise it to LF (git add --renormalize)"
+        raise AuditError(msg)
     if not isinstance(found, dict) or key not in found:
         msg = f"{path.name}: no {key!r}"
         raise AuditError(msg)
@@ -235,24 +241,31 @@ def report(
     placed_ids: Iterable[str],
     stale: Iterable[str] = (),
 ) -> dict[str, Any]:
-    """What the table prints beside every (f) result. The audit is scored only once every item of the pack
-    has its verdict: until then it is "incomplete", and with no verdict at all it is the ruling's default.
-    A placed (f) instance outside the pack is "not audited" (one the fill takes in is among them); a pack
-    item that is no longer an instance is "stale"."""
+    """What the table prints beside every (f) result. A pack item that is no longer an instance is "stale":
+    with no verdict it can never be answered, so it leaves the count expected (one answered before it went
+    stale still counts). The audit is scored once every expected item has its verdict; until then it is
+    "incomplete", unless the items stated already pass a tenth of those expected, when it has failed whatever
+    the rest say. With no verdict at all it is the ruling's default. A placed (f) instance outside the pack is
+    "not audited" (one the fill takes in is among them)."""
+    packed = {i.id for i in items}
     audited = len(verdicts)
     stated = len(gold_errors(verdicts))
-    packed = {i.id for i in items}
+    stale_ids = sorted(set(stale) & packed)
+    expected = len(items) - len(set(stale_ids) - set(verdicts))
     out: dict[str, Any] = {
         "drawn": len(items),
+        "expected": expected,
         "audited": audited,
         "stated": stated,
         "not_audited": sorted(set(placed_ids) - packed),
-        "stale": sorted(stale),
+        "stale": stale_ids,
     }
     if not audited:
         return out | {"status": NOT_AUDITED}
-    if audited < len(items):
-        return out | {"status": f"audit incomplete: {audited} of {len(items)} answered"}
+    if audited < expected:
+        if stated * 10 > expected:  # certain: even if every item left is not stated
+            return out | {"status": FAILED}
+        return out | {"status": f"audit incomplete: {audited} of {expected} answered"}
     low, high = wilson(stated, audited)
     failed = stated * 10 > audited
     return out | {
@@ -336,14 +349,21 @@ def sit(
     answer: Callable[[str], str],
     save: Callable[[Mapping[str, Verdict]], None],
 ) -> int:
-    """Ask for each unanswered item in pack order, saving after every answer; "q" stops. Returns the number
-    still unanswered."""
+    """Ask for each unanswered item in pack order, saving after every answer; "q" stops. An item whose
+    question cannot be printed is offered only "unsure", so one such item never stops a sitting. Returns the
+    number still unanswered."""
     for item in items:
         if item.id in verdicts:
             continue
-        reply = answer(view(item)).strip().lower()
-        while reply not in VERDICT_KEYS and reply != "q":
-            reply = answer("Answer s, n, u or q: ").strip().lower()
+        keys: Collection[str] = VERDICT_KEYS
+        try:
+            page = view(item)
+        except AuditError as exc:  # no arm could read the question, so it cannot stay in (f)
+            page = f"== {item.id}\n{exc}: no arm could read it. [u]nsure (it leaves (f)), [q]uit"
+            keys = ("u",)
+        reply = answer(page).strip().lower()
+        while reply not in keys and reply != "q":
+            reply = answer(f"Answer {', '.join(keys)} or q: ").strip().lower()
         if reply == "q":
             break
         verdicts[item.id] = VERDICT_KEYS[reply]

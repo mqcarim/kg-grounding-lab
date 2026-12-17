@@ -2128,7 +2128,7 @@ MUTANTS = [
     Mutant(FZT, "    if not literal_free(t.gold):", "    if False:", T_FZT),
     Mutant(FZT, "    if t.id != path.stem:", "    if False:", T_FZT),
     Mutant(FZT, "    if path.parent.name != t.category:", "    if False:", T_FZT),
-    Mutant(FZT, "if dupes := sorted({i for i in ids if ids.count(i) > 1}):", "if dupes := []:", T_FZT),
+    Mutant(FZT, '    if not t.id.startswith(f"{t.category}-"):', "    if False:", T_FZT),
     Mutant(FZT, "    if not types & ENTITY_TYPES:", "    if False:", T_FZT),
     Mutant(FZT, "    if set(_PLACEHOLDER.findall(t.frame)) != set(names):", "    if False:", T_FZT),
     # ---------------------------------------------------------------- the open deposit (D-016 item 7)
@@ -2388,8 +2388,34 @@ MUTANTS = [
     Mutant(FMK, " or change not in CHANGES or (change", " or (change", T_FMK),
     Mutant(FMK, ' or (change == "drop") != (sha is None):', ":", T_FMK),
     Mutant(FMK, "        check_line(row, listed, known)\n", "", T_FMK),
-    Mutant(FMK, '            want_t[str(r["template"])] = r["sha256"]', "            pass", T_FMK),
-    Mutant(FMK, '            want_f[str(r["file"])] = r["sha256"]', "            pass", T_FMK),
+    Mutant(FMK, '        want_t[name] = row["sha256"]\n', "", T_FMK),
+    Mutant(FMK, '    want_f[name] = row["sha256"]\n', "", T_FMK),
+    # The log's holes, closed after the second engineering audit.
+    Mutant(FMK, "        if want_t[name] is None:", "        if False:", T_FMK),
+    Mutant(FMK, '    if row["sha256"] is None and want_f.get(name) is None:', "    if False:", T_FMK),
+    Mutant(FMK, "    _apply(want_t, want_f, row)\n", "", T_FMK),
+    Mutant(FMK, '(("\\n" if torn else "") + json.dumps(', "(json.dumps(", T_FMK),
+    Mutant(
+        FMK,
+        '    except UnicodeDecodeError as exc:\n        raise MarkerError(f"{LOG} is not UTF-8',
+        '    except KeyError as exc:\n        raise MarkerError(f"{LOG} is not UTF-8',
+        T_FMK,
+    ),
+    Mutant(FMK, "[0].items() if v is None)", "[0].items() if v is not None)", T_FMK),
+    Mutant(
+        CLI,
+        "    except ValueError as exc:  # a line refused (RunError), the ladder's or the table's refusal",
+        "    except KeyError as exc:  # a line refused (RunError), the ladder's or the table's refusal",
+        T_FMK,
+    ),
+    Mutant(
+        CLI,
+        "    except ValueError as exc:  # a results file or a replacement refused\n"
+        "        raise InputError(str(exc)) from exc\n    lines, done",
+        "    except KeyError as exc:  # a results file or a replacement refused\n"
+        "        raise InputError(str(exc)) from exc\n    lines, done",
+        T_FMK,
+    ),
     Mutant(FMK, "f\"{k}: now {have.get(k) or 'absent'}\"", 'f"{k}"', T_FMK),
     Mutant(
         FMK,
@@ -2504,8 +2530,8 @@ MUTANTS = [
     ),
     Mutant(
         FAU,
-        'while reply not in VERDICT_KEYS and reply != "q":',
-        'if reply not in VERDICT_KEYS and reply != "q":',
+        'while reply not in keys and reply != "q":',
+        'if reply not in keys and reply != "q":',
         T_FAU,
     ),
     Mutant(FAU, "        save(verdicts)\n", "", T_FAU),
@@ -2521,8 +2547,35 @@ MUTANTS = [
     Mutant(FAU, " or [n for n, _ in i.slots] != [s.name for s in t.slots]:", ":", T_FAU),
     Mutant(FAU, "    if not isinstance(found, dict):\n", "    if False:\n", T_FAU),
     Mutant(FAU, "    if not 0 <= k <= n or n == 0:", "    if n == 0:", T_FAU),
-    Mutant(FAU, "    if audited < len(items):", "    if False:", T_FAU),
-    Mutant(FAU, '        "stale": sorted(stale),', '        "stale": [],', T_FAU),
+    Mutant(FAU, "    if audited < expected:", "    if False:", T_FAU),
+    Mutant(FAU, '        "stale": stale_ids,', '        "stale": [],', T_FAU),
+    # The second audits: a stale item never answered, a certain failure, an item no arm could read, CRLF.
+    Mutant(
+        FAU,
+        "    expected = len(items) - len(set(stale_ids) - set(verdicts))",
+        "    expected = len(items)",
+        T_FAU,
+    ),
+    Mutant(FAU, "    stale_ids = sorted(set(stale) & packed)", "    stale_ids = sorted(set(stale))", T_FAU),
+    Mutant(FAU, "        if stated * 10 > expected:  # certain", "        if False:  # certain", T_FAU),
+    Mutant(
+        FAU,
+        "        if stated * 10 > expected:  # certain",
+        "        if stated * 10 >= expected:  # certain",
+        T_FAU,
+    ),
+    Mutant(FAU, '            keys = ("u",)', "            keys = VERDICT_KEYS", T_FAU),
+    Mutant(FAU, '    if "\\r" in body:', "    if False:", T_FAU),
+    Mutant(FAU, 'body = path.read_bytes().decode("utf-8")', 'body = path.read_text(encoding="utf-8")', T_FAU),
+    Mutant(FZO, '    if b"\\r" in path.read_bytes():', "    if False:", T_FZO),
+    Mutant(FZX, '                row["stated_in_audit"] = True', "                pass", T_FZX),
+    Mutant(
+        FZE,
+        '    left = f" ({gone} stale before an answer, never asked)" if gone else ""',
+        '    left = ""',
+        T_FZE,
+    ),
+    Mutant(FZE, '    if audit["status"] == FAILED:  # certain', "    if False:  # certain", T_FZE),
     Mutant(FZX, "    outcomes = mark_stated(by_id, family_of, outcomes, world.audit_verdicts)\n", "", T_FZX),
     Mutant(FZX, "            replace(o, items=(*o.items, faudit.STATED_ITEM))\n", "            (o)\n", T_FZX),
     Mutant(
@@ -2635,13 +2688,18 @@ MUTANTS = [
     ),
     Mutant(
         FZX,
-        "        if p.rank is not None:\n            msg = (",
-        "        if False:\n            msg = (",
+        "        if p.rank is not None and min(spare)[1] != i:",
+        "        if False:",
         T_FZX,
     ),
     Mutant(
         FZX, "if q and q.family == p.family and q.rank is not None]", "if q and q.rank is not None]", T_FZX
     ),
+    Mutant(
+        FZX, "        if p.rank is not None and min(spare)[1] != i:", "        if p.rank is not None:", T_FZX
+    ),
+    Mutant(FZX, "        if p.rank is None and spare:", "        if spare:", T_FZX),
+    Mutant(FZX, '    if len(where) != sum(p.category == "e" for p in placed):', "    if False:", T_FZX),
     Mutant(FZX, "            nxt = min(spare)[1]", "            nxt = max(spare)[1]", T_FZX),
     Mutant(
         FZX, "            out[nxt] = replace(cast(Placed, out[nxt]), rank=None)", "            pass", T_FZX
@@ -2672,6 +2730,11 @@ def _prepare(dest: Path) -> None:
         else:
             (dest / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, dest / name)
+    # The pool-complete marker hashes every module of the feasibility package: in a copy it would refuse any
+    # mutant of one, and the tests that read the counted pool would "kill" it whatever they check. A copy is
+    # the pool before its marker (the committed census is checked only where the graph is built, never here).
+    for name in ("POOL.json", "POOL-log.jsonl"):
+        (dest / "eval" / "templates" / name).unlink(missing_ok=True)
 
 
 def _pytest(root: Path, tests: tuple[str, ...]) -> tuple[int, str]:
