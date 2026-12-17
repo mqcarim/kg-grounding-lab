@@ -169,6 +169,8 @@ T_FZX = ("tests/test_feasibility_run.py",)
 FZO = "src/kglab/feasibility/world.py"
 T_FZO = ("tests/test_feasibility_world.py",)
 FAU = "src/kglab/feasibility/faudit.py"
+FMK = "src/kglab/feasibility/marker.py"
+T_FMK = ("tests/test_feasibility_marker.py",)
 T_FAU = ("tests/test_feasibility_faudit.py",)
 FZF = "src/kglab/feasibility/facts.py"
 T_FZF = ("tests/test_feasibility_facts.py",)
@@ -2180,13 +2182,6 @@ MUTANTS = [
     Mutant(FZT, "    if tags.negated_predicates(t.gold) & CENSUS_PREDICATES:", "    if False:", T_FZT),
     Mutant(FZT, "    if named and t.category != CROSS_SOURCE:", "    if False:", T_FZT),
     Mutant(FZT, "    if not named and t.category == CROSS_SOURCE:", "    if False:", T_FZT),
-    Mutant(
-        FZT,
-        "    if not marker.is_file():\n        return []",
-        "    if not marker.is_file():\n        return pool",
-        T_FZT,
-    ),
-    Mutant(FZT, "    if listed != found:", "    if False:", T_FZT),
     # (d)'s part and side are computed (D-027, B3)
     Mutant(FZT, 'return "d2" if tags.predicates(gold) & TAXONOMY_MATCHES else "d1"', 'return "d1"', T_FZT),
     Mutant(FZT, '    str(KGV["dac5"]): "dac",\n', "", T_FZT),
@@ -2334,6 +2329,68 @@ MUTANTS = [
         T_FZN,
     ),
     Mutant(FZU, '    "reference": "dcterms:identifier",', '    "reference": "dcterms:title",', T_FZU),
+    # D-026 G6, D-027 M1 and M2: the pool-complete marker, its hashed files, its log and its refusals.
+    Mutant(FMK, "        headings.RESULTS,\n", "", T_FMK),
+    Mutant(FMK, "        documents.INDEX,\n", "", T_FMK),
+    Mutant(FMK, '{*named, "src/kglab/gold_dataset.py", *(', "{*named, *(", T_FMK),
+    Mutant(
+        FMK,
+        'code = sorted((root / "src" / "kglab" / "feasibility").glob("*.py"))',
+        "code: list[Path] = []",
+        T_FMK,
+    ),
+    Mutant(
+        FMK, "if missing := sorted(n for n, h in files.items() if h is None):", "if missing := []:", T_FMK
+    ),
+    Mutant(
+        FMK, 'named = ("template" in r) != ("file" in r)', 'named = "template" in r or "file" in r', T_FMK
+    ),
+    Mutant(FMK, ' or "sha256" not in r or ', " or ", T_FMK),
+    Mutant(FMK, ' or not DECISION.match(str(r.get("decision", ""))):', ":", T_FMK),
+    Mutant(FMK, '            want_t[str(r["template"])] = r["sha256"]', "            pass", T_FMK),
+    Mutant(FMK, '            want_f[str(r["file"])] = r["sha256"]', "            pass", T_FMK),
+    Mutant(
+        FMK,
+        "    if not (directory / MARKER).is_file():\n        return []",
+        "    if not (directory / MARKER).is_file():\n        return pool",
+        T_FMK,
+    ),
+    Mutant(FMK, "    if changed := _differing(want_t, have_t):", "    if changed := []:", T_FMK),
+    Mutant(FMK, "    names = set(want_f) | set(frozen_files(root))", "    names = set(want_f)", T_FMK),
+    Mutant(
+        FMK,
+        "    if changed := _differing({n: want_f.get(n) for n in names}, have_f):",
+        "    if changed := []:",
+        T_FMK,
+    ),
+    Mutant(FMK, "    if not ready.authoring_done:", "    if False:", T_FMK),
+    Mutant(FMK, "        check_e_pairs(pool, ready.e_dropped)", "        pass", T_FMK),
+    Mutant(
+        FMK,
+        "        doccheck.load(ready.index, pool, root / doccheck.RESULTS.relative_to(paths.REPO))\n",
+        "",
+        T_FMK,
+    ),
+    Mutant(
+        FMK,
+        "        headings.load(ready.index, ready.codes, root / headings.RESULTS.relative_to(paths.REPO))\n",
+        "",
+        T_FMK,
+    ),
+    Mutant(
+        FMK,
+        ' or gold.read_text(encoding="utf-8") != gold_dataset.summary_text(dict(ready.gold)):',
+        ":",
+        T_FMK,
+    ),
+    Mutant(FMK, "    if not gold.is_file() or ", "    if ", T_FMK),
+    Mutant(FMK, ' or design.read_text(encoding="utf-8") != ready.design:', ":", T_FMK),
+    Mutant(
+        FMK,
+        '    fields = ("document_patterns", "answerable", "neighbour", "neighbour_reason")',
+        '    fields = ("document_patterns", "answerable", "neighbour")',
+        T_FMK,
+    ),
     # D-027 A2.4: the owner's (f) audit, its draw, pack, verdicts, interval, threshold and local read.
     Mutant(FAU, 'if r.get("drawn") is True and', 'if r.get("drawn") is not False and', T_FAU),
     Mutant(FAU, ' and pool[str(r["template"])].category == "f"\n', "\n", T_FAU),

@@ -30,9 +30,8 @@ category, document type, kind and slot types (D-024), and two files may not shar
 for want of an eligible anchor is listed in ``e/dropped.json`` (:data:`E_DROPPED`), and the marker needs a
 file or a listed drop for every pair.
 
-**The pool-complete marker** (D-026, G6). ``eval/templates/POOL.json`` lists every template id with the
-SHA-256 of its file. Until it exists the census counts no template (:func:`counted`), so no split, draw or
-ladder figure can be read while the pool is written; once it exists the pool must match it exactly.
+**The pool-complete marker** (D-026, G6; D-027, M1 and M2) is :mod:`kglab.feasibility.marker`'s: it hashes
+every template file (:func:`file_hashes`) and the files the census rests on.
 """
 
 from __future__ import annotations
@@ -56,7 +55,6 @@ from kglab.feasibility.signature import literal_free
 from kglab.namespaces import KGL, KGV, PREFIXES
 
 TEMPLATES_DIR = paths.REPO / "eval" / "templates"
-POOL_MARKER = "POOL.json"
 
 CATEGORIES = ("a", "b", "c", "d", "e", "f")
 CROSS_SOURCE = "x"  # D-026 G-F4: cross-source questions, outside every ladder and confirmatory test
@@ -467,27 +465,3 @@ def check_e_pairs(pool: Iterable[Template], dropped: Mapping[tuple[str, str], st
 def file_hashes(pool: list[Template]) -> dict[str, str]:
     """Each template id with the SHA-256 of its file's bytes."""
     return {t.id: hashlib.sha256(t.path.read_bytes()).hexdigest() for t in sorted(pool, key=lambda t: t.id)}
-
-
-def marker_text(pool: list[Template]) -> str:
-    """The pool-complete marker for this pool (D-026, G6)."""
-    return json.dumps({"complete": True, "templates": file_hashes(pool)}, indent=2, sort_keys=True) + "\n"
-
-
-def counted(pool: list[Template], directory: Path = TEMPLATES_DIR) -> list[Template]:
-    """The templates the census counts: none before the pool-complete marker exists (D-026, G6); after it,
-    the whole pool, which must match the marker's ids and file hashes."""
-    marker = directory / POOL_MARKER
-    if not marker.is_file():
-        return []
-    listed = json.loads(marker.read_text(encoding="utf-8")).get("templates", {})
-    found = file_hashes(pool)
-    if listed != found:
-        changed = sorted(
-            set(listed) ^ set(found) | {i for i in set(listed) & set(found) if listed[i] != found[i]}
-        )
-        msg = (
-            f"the pool differs from {POOL_MARKER} in {changed}; a change after it is a logged one (D-026, G6)"
-        )
-        raise TemplateError(msg)
-    return pool

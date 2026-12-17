@@ -287,19 +287,6 @@ def test_an_absent_answer_over_a_census_match_is_refused(tmp_path: Path) -> None
         )  # fmt: skip
 
 
-def test_the_census_counts_no_template_before_the_pool_complete_marker(tmp_path: Path) -> None:
-    """D-026 G6: the marker lists every template's file hash; the pool must match it."""
-    pool = [tp.load(write(tmp_path))]
-    assert tp.counted(pool, tmp_path) == []
-    (tmp_path / tp.POOL_MARKER).write_text(tp.marker_text(pool), encoding="utf-8")
-    assert tp.counted(pool, tmp_path) == pool
-    write(tmp_path, frame="How many activities does ADB list for its project {project}?")
-    with pytest.raises(tp.TemplateError, match=r"differs from POOL\.json"):
-        tp.counted([tp.load(tmp_path / "b" / "b-activities.toml")], tmp_path)
-    with pytest.raises(tp.TemplateError, match=r"differs from POOL\.json"):
-        tp.counted([], tmp_path)
-
-
 def test_the_committed_pool_holds_six_d1_families_on_each_side_and_six_d2() -> None:
     """D-027, B3, as the ruling counted the files: computed, so C3's condition rests on no typed label."""
     d = {(t.family, t.part, t.side) for t in tp.load_pool() if t.category == "d"}

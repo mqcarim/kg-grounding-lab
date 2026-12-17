@@ -1,6 +1,6 @@
 """The authoring runner (D-026, G6): what the maintainer may see of the real pool while writing it.
 
-Until the pool-complete marker exists (:func:`kglab.feasibility.templates.counted`), this is the only run of
+Until the pool-complete marker exists (:func:`kglab.feasibility.marker.counted`), this is the only run of
 the templates against the data. Per template it reports exactly :data:`FIELDS`:
 
 * ``passing``: the bindings that pass every check but the split;

@@ -642,7 +642,7 @@ def _feasibility(args: argparse.Namespace) -> int:  # noqa: PLR0911, PLR0912 - o
     """D-022's feasibility census: the dev-country draw and design.json, and with ``--census`` (after
     ``kglab all``) every template's instances, pack B, the whitelist and the table."""
     from kglab import feasibility  # noqa: PLC0415 (only this command needs it)
-    from kglab.feasibility import countries, frame_kinds, run, templates, world  # noqa: PLC0415
+    from kglab.feasibility import countries, marker, templates  # noqa: PLC0415
 
     try:
         tabs = tables.read_tables()
@@ -657,14 +657,7 @@ def _feasibility(args: argparse.Namespace) -> int:  # noqa: PLR0911, PLR0912 - o
     except templates.TemplateError as exc:
         raise InputError(str(exc)) from exc
     if args.complete_pool:
-        try:
-            templates.check_e_pairs(written, templates.e_dropped())  # D-027, A1.5
-        except templates.TemplateError as exc:
-            raise InputError(str(exc)) from exc
-        marker = templates.TEMPLATES_DIR / templates.POOL_MARKER
-        marker.write_text(templates.marker_text(written), encoding="utf-8", newline="\n")
-        print(f"pool complete: {len(written)} templates listed in {marker.name} (D-026, G6)")
-        return 0
+        return _feasibility_complete_pool(written)
     if args.authoring:
         return _feasibility_authoring(written, args.only or [])
     if args.document_check:
@@ -672,8 +665,8 @@ def _feasibility(args: argparse.Namespace) -> int:  # noqa: PLR0911, PLR0912 - o
     if args.headings:
         return _feasibility_headings(check=args.local_check)
     try:
-        pool = templates.counted(written)
-    except templates.TemplateError as exc:
+        pool = marker.counted(written)
+    except marker.MarkerError as exc:
         raise InputError(str(exc)) from exc
     if args.f_audit_draw:
         return _feasibility_audit_draw(pool)
@@ -687,14 +680,7 @@ def _feasibility(args: argparse.Namespace) -> int:  # noqa: PLR0911, PLR0912 - o
     folder = feasibility.FEASIBILITY_DIR
     target = folder / countries.OUTPUT
     text = countries.text(result)
-    design_target = folder / frame_kinds.DESIGN
-    kinds = frame_kinds.design(
-        {
-            "documents_index": paths.REPO / "data" / "documents" / "worldbank.jsonl",
-            "normalised_worldbank": paths.REPO / "data" / "normalised" / "worldbank.jsonl",
-        }
-    )
-    design = run.design_text(kinds, world.hashes(world.input_files(pool)))
+    design_target, kinds, design = _feasibility_design(written)
     for c in result["combinations"]:
         if not c["fails"]:
             print(f"qualifies  {c['countries']}  {c['wholly_inside']:4d} records  {c['sha256'][:16]}")
@@ -829,6 +815,57 @@ def _feasibility_headings(*, check: bool) -> int:
         raise InputError(str(exc)) from exc
     summary = f"{len(results['documents'])} documents with a stratum read, each with the index's SHA-256"
     return _local_results(headings.RESULTS, headings.text(results), summary + " (D-027, A1.4)", check=check)
+
+
+def _feasibility_design(written: list[Any]) -> tuple[Path, dict[str, Any], str]:
+    """design.json: the seed, (e)'s frame kinds, the planned counts and rules, and the hash of every committed
+    input, the written templates among them, so the first counted census leaves it as the marker found it."""
+    from kglab import feasibility  # noqa: PLC0415
+    from kglab.feasibility import frame_kinds, run, world  # noqa: PLC0415
+
+    kinds = frame_kinds.design(
+        {
+            "documents_index": paths.REPO / "data" / "documents" / "worldbank.jsonl",
+            "normalised_worldbank": paths.REPO / "data" / "normalised" / "worldbank.jsonl",
+        }
+    )
+    target = feasibility.FEASIBILITY_DIR / frame_kinds.DESIGN
+    return target, kinds, run.design_text(kinds, world.hashes(world.input_files(written)))
+
+
+def _feasibility_complete_pool(written: list[Any]) -> int:
+    """D-026 G6 and D-027 M2: write the pool-complete marker, or refuse with the first rule the pool breaks.
+    The authoring run's lines are printed, as the marker commit's message carries them (M7)."""
+    from kglab.feasibility import allocate, authoring, frame_kinds, marker, signature, templates, world  # noqa: PLC0415
+
+    try:
+        families = allocate.families(written, _signature_of)
+        loaded = world.load(written)  # assembles the gold dataset, which refuses an unused DAC concept (B4)
+    except (allocate.AllocationError, signature.SignatureError, ValueError) as exc:
+        raise InputError(str(exc)) from exc
+    except FileNotFoundError as exc:
+        raise InputError(f"{exc}; run `kglab all` first") from exc
+    lines, done = authoring.run(written, families, loaded.context, [])
+    for line in lines:
+        print(line, flush=True)
+    ready = marker.Ready(
+        authoring_done=done,
+        e_dropped=templates.e_dropped(),
+        index=tuple(documents.read_index()),
+        codes=frame_kinds.instrument_codes(paths.REPO / "data" / "normalised" / "worldbank.jsonl"),
+        gold=loaded.gold,
+        design=_feasibility_design(written)[2],
+    )
+    if why := marker.refusal(written, ready):
+        raise InputError(f"the pool is not complete: {why} (D-027, M2)")
+    try:
+        body = marker.text(written)
+    except marker.MarkerError as exc:
+        raise InputError(str(exc)) from exc
+    target = templates.TEMPLATES_DIR / marker.MARKER
+    target.write_text(body, encoding="utf-8", newline="\n")
+    print(f"pool complete: {len(written)} templates and the files of D-027 M1 hashed in {target.name}")
+    return 0
 
 
 def _feasibility_audit_draw(pool: list[Any]) -> int:

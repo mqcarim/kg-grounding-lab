@@ -23,8 +23,9 @@ import hashlib
 import json
 from collections import defaultdict
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 import pyoxigraph as ox
 
@@ -128,6 +129,9 @@ class Loaded:
     dev: tuple[str, ...]  # alpha-2, as countries.json holds them
     test: tuple[str, ...]
     inputs: dict[str, str]  # every file read, with its SHA-256
+    gold: dict[str, Any] = field(
+        default_factory=dict
+    )  # the gold dataset's summary, as gold-dataset.json holds it
 
 
 def input_files(pool: Iterable[Template]) -> list[Path]:
@@ -258,7 +262,7 @@ def load(pool: Sequence[Template]) -> Loaded:
         audit_pack=(pack := faudit.read_pack()),
         audit_verdicts=faudit.read_verdicts(pack),
     )
-    return Loaded(context, world, maps, dev2, test2, hashes(input_files(pool)))
+    return Loaded(context, world, maps, dev2, test2, hashes(input_files(pool)), gold.summary)
 
 
 def document_check(

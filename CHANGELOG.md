@@ -301,6 +301,20 @@ equal by a test, which also requires a CHANGELOG entry.
   report); a test holds each template's list to contain its first list. 97 templates: (a) 17 families, (f) 7
   templates in 5. The authoring runner shows all ten touched templates done, with no agree or guard failure. 13
   more logic mutants (876), all killed; one on the replaced kind check is rewritten.
+- **What the pool-complete marker holds, and when `--complete-pool` refuses (D-027, M1, M2).** The marker
+  moves to `kglab.feasibility.marker`. Besides each template's hash, `POOL.json` now hashes `headings.json`,
+  `document-check.json`, the document index, `gold-dataset.json`, `design.json`, each file of
+  `src/kglab/feasibility/` and `src/kglab/gold_dataset.py`. After the marker every run checks the pool and these
+  files against it (a module added to the package is a difference too). A file or template may differ only
+  through a line of `eval/templates/POOL-log.jsonl` naming it, its new SHA-256 (null for one taken away) and the
+  DECISIONS entry that allows the change; a line that lacks any of them is refused. `--complete-pool` runs the
+  authoring run and prints its lines, then refuses unless every template is done with no `agree` or `guard`
+  failure, (e) has a file or a listed drop for each pair, both results files exist and agree with the index,
+  the build's gold dataset (B4's refusal included) is the committed `gold-dataset.json`, `design.json` is
+  current, and every (f) file has its patterns, `answerable`, `neighbour` and `neighbour_reason`; it never
+  refuses for a family count. `design.json` now hashes the written templates too, so the first counted census
+  leaves it unchanged; it is rewritten with them (122 more input hashes, nothing else). 22 more logic mutants
+  (995; the two on the old marker check go), all killed.
 - **The owner's audit of (f): draw, pack, verdicts and local read (D-027, A2.4).** `kglab.feasibility.faudit`
   draws the audit after the first counted census: the drawn (f) instances of both splits, ordered within a
   template by `20261216|f-audit|<template>|<slot values>` and across templates by

@@ -24,6 +24,22 @@ and nothing of pack B, the whitelist, a scenario or the ladder; a test holds its
 pushed, every census run is committed with its table, only drops and logged defect fixes are allowed, and
 nothing is added before `feasibility-v1`.
 
+**What the marker holds and when it is written (D-027, M1 and M2; `kglab.feasibility.marker`).** Besides each
+template's hash it holds the SHA-256 of `headings.json`, `document-check.json`, the document index,
+`gold-dataset.json`, `design.json`, each file of `src/kglab/feasibility/` and `src/kglab/gold_dataset.py`.
+`design.json` hashes the written templates as well as the census's other inputs, so the first counted census
+leaves it as the marker found it. Every run after the marker checks the pool and these files against it, and a
+module added to the package is a difference too. A file or template may differ only through a line of
+`eval/templates/POOL-log.jsonl` that names it, gives its new SHA-256 (null for one taken away) and cites the
+DECISIONS entry that allows the change; the last line for a file holds. A change that a decision provides for,
+such as the (f) audit's pack (D-027, A2.4), is logged the same way. `--complete-pool` runs the authoring run,
+prints its lines (the marker commit's message carries them, M7), and refuses unless every template is done with
+no `agree` or `guard` failure; (e) has a file or a listed drop for each of its 25 pairs; both results files
+exist and agree with the index; the build's gold dataset, which refuses a DAC concept no record uses (B4), is
+the committed `gold-dataset.json`; `design.json` is what `--write` would write; and every (f) file has its
+patterns, `answerable`, `neighbour` and `neighbour_reason`. It never refuses for a family count.
+*(Added 2026-12-17, D-027.)*
+
 ## 1. What the tool reads and writes
 
 It reads the committed tables, the organisation registry, the resolver's clusters, the frozen D-014 decisions,

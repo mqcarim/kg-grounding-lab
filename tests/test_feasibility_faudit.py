@@ -12,7 +12,7 @@ import pytest
 from kglab import chunks, cli
 from kglab.feasibility import draw as d
 from kglab.feasibility import faudit as fa
-from kglab.feasibility import templates as tp
+from kglab.feasibility import marker
 from kglab.feasibility.doccheck import DocumentCheck, Piece
 from kglab.feasibility.surfaces import Surfaces
 from tests.test_feasibility_doccheck import RAW, row, template
@@ -213,7 +213,7 @@ def test_sitting_asks_each_unanswered_item_saves_after_each_and_stops_on_q() -> 
 def test_the_commands_refuse_before_the_counted_census_and_without_a_pack(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    monkeypatch.setattr(tp, "counted", lambda _written: [])
+    monkeypatch.setattr(marker, "counted", lambda _written: [])
     assert cli.main(["feasibility", "--f-audit-draw"]) == 2
     assert "drawn after the first counted census" in capsys.readouterr().err
     monkeypatch.setattr(fa, "read_pack", lambda: [])
