@@ -1,0 +1,21 @@
+id = "a-actual-end-date"
+family = "a-project-date"
+category = "a"
+frame = "When did project {project} actually end, as its publisher reports?"
+answer = "value"
+datatype = "date"
+fact_sheet = true
+python = "a_date_end_actual"
+
+[[slots]]
+name = "project"
+type = "project"
+surface = "id"
+
+[sparql]
+candidates = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+SELECT ?project WHERE { ?project a kgl:Project ; kgl:actualEndDate ?d . }"""
+gold = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+SELECT ?project ?answer WHERE { ?project kgl:actualEndDate ?answer . }"""

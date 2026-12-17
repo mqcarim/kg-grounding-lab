@@ -751,7 +751,7 @@
         0.0,
         0.0
       ],
-      "items": 34,
+      "items": 88,
       "last": {
         "families": 0,
         "instances": 0
@@ -809,6 +809,7 @@
         "test_families": 0
       }
     },
+    "census_pack": "The census pack's items are every pair it shows: the AI-accepted pairs, the review pairs and the near misses (D-026, R2). It verifies the pairs shown, not that no match was missed.",
     "concept_split": {
       "dev": {
         "d014-dev": 12,
@@ -934,7 +935,7 @@
       ]
     },
     "S4": {
-      "items": 167,
+      "items": 221,
       "packs": [
         "A",
         "B",

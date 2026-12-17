@@ -1,9 +1,9 @@
 """The census table: ``table.json`` and ``TABLE.md`` (D-022's outputs and F5; FEASIBILITY.md 1 and 8).
 
 * **Packs.** Pack A verifies the merge groups (layer ``er``), pack B the drawn anchors (``anchor``), the
-  enrichment pack the whitelist (``enrich``), the census pack the AI-accepted pairs (``census``). The owner
-  minutes are the estimates of Asks 3 to 5 of the Phase 2 close (pack A and pack B 45 to 60 each, the
-  enrichment pack 45 to 60, the census 30 to 45).
+  enrichment pack the whitelist (``enrich``), the census pack every pair it shows (``census``; D-026).
+  The owner minutes are the estimates of Asks 3 to 5 of the Phase 2 close (pack A and pack B 45 to 60
+  each, the enrichment pack 45 to 60, the census 30 to 45).
 * **Scenarios** are the presets of D-022: S0 nothing; S1 pack A; S2 pack A and the enrichment whitelist; S3
   packs A and B; S4 every pack.
 * **Per category and scenario**, the ladder's rung (``kglab.feasibility.ladder``) and the anchors its
@@ -44,6 +44,10 @@ SCENARIOS: dict[str, tuple[str, ...]] = {
 C3_SIDE_FLOOR = 3  # C3 is assessed only with 3 test families on each side of (d) (F5)
 PACK_A_NOTE = (
     "Pack A verifies that a registry cluster's merge is right, not that no mention of it was missed."
+)
+CENSUS_NOTE = (
+    "The census pack's items are every pair it shows: the AI-accepted pairs, the review pairs and the near"
+    " misses (D-026, R2). It verifies the pairs shown, not that no match was missed."
 )
 
 
@@ -213,6 +217,7 @@ def build(
         "printed_names": printed,
         "slot_instances_lost_to_unmerged": dict(sorted(inputs.lost_to_unmerged.items())),
         "pack_a": PACK_A_NOTE,
+        "census_pack": CENSUS_NOTE,
         "f_by_absence": dict(sorted(absence.items())),
         "f_answerable_twins": dict(sorted(inputs.answerable_twins.items())),
         "full_graph_per_cq": {q: full_graph[q] for q in inputs.cqs},
@@ -314,6 +319,7 @@ def _report_lines(rep: Mapping[str, Any]) -> list[str]:
         f"- Slot instances lost to unmerged organisations: {_cell(rep['slot_instances_lost_to_unmerged'])}."
     )
     out.append(f"- {rep['pack_a']}")
+    out.append(f"- {rep['census_pack']}")
     twins = _cell(rep["f_answerable_twins"])
     out.append(
         f"- (f) test instances by absence kind, under S4: {_cell(rep['f_by_absence'])};"

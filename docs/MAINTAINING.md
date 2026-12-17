@@ -187,6 +187,13 @@ the files and look at the differences:
 4. For documents: the index's chunk digests change for each changed document; run `uv run kglab overlap`.
 5. Commit the manifests, `changes.jsonl` and the rebuilt outputs together.
 
+**Templates (D-022 step 4; D-026, G6).** Write a template in `eval/templates/<category>/` and its twin in
+`kglab.feasibility.goldpy`, then run `uv run kglab feasibility --authoring --only <id>` (after `kglab all`): it
+prints only what G6 allows while the pool is written. Never run `--census` on the pool and read its output until
+`uv run kglab feasibility --complete-pool` has written `eval/templates/POOL.json` and it is pushed; until then
+the census counts no template. After that commit, a change to a template is a drop or a defect fix, logged in
+DECISIONS.md with the tables before and after, and the marker is written again in the same commit.
+
 **Record it in [DECISIONS.md](DECISIONS.md)** as a new entry (never by editing an old one): which source and
 files changed, the date, the old and new SHA-256 (or "see changes.jsonl, rows of DATE"), what changed in the
 outputs (counts, build hashes, clusters, metrics), whether any pre-registered number or gold set is affected and
@@ -259,7 +266,7 @@ version and SHA-256. A newer push cancels an older run of the same pull request,
 |---|---|
 | `lint` | `ruff check`, `ruff format --check`, `mypy` (strict, over src, tests and scripts) |
 | `test` (Ubuntu, Windows; Python 3.12 and 3.13) | the test suite, with branch coverage of at least 95%; the fixture validates through the command line |
-| `graph` (Ubuntu, Windows; Python 3.12 and 3.13) | `kglab all --offline` reproduces the committed build report byte for byte; `kglab er`, `er --evaluate` and `enrich --evaluate` reproduce `data/er` and `data/enrich`; `kglab gold-dataset --check` reproduces the gold dataset's summary; `kglab feasibility --check --census` reproduces the country draw, `design.json` and the census files; `census --check` and `addendum --check` reproduce their draws; the store answers a query |
+| `graph` (Ubuntu, Windows; Python 3.12 and 3.13) | `kglab all --offline` reproduces the committed build report byte for byte; `kglab er`, `er --evaluate` and `enrich --evaluate` reproduce `data/er` and `data/enrich`; `kglab gold-dataset --check` reproduces the gold dataset's summary; `kglab feasibility --check --census` reproduces the country draw, `design.json` and the census files; on Ubuntu with Python 3.12, `kglab feasibility --authoring` fails if a template has no instance or its two implementations disagree on any binding (D-026, G6); `census --check` and `addendum --check` reproduce their draws; the store answers a query |
 | `explorer` | the page's WebAssembly engine answers every competency question as pyoxigraph does; `kglab site`; headless Chrome (desktop and phone), Firefox and WebKit |
 | `ontology` | OWL 2 DL profile and the ROBOT quality report |
 | `mutation` | every shape mutant and every logic mutant is killed |

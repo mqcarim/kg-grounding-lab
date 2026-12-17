@@ -225,7 +225,6 @@ def evaluate(  # noqa: PLR0911 - one return per failed check, in order
     python = twin(ctx.links, slots)
     need = tags.derive(
         ctx.links.log,
-        answer=template.answer,
         merge_groups=ctx.links.merge_groups,
         registry_ids=ctx.links.registry_ids,
     )

@@ -1,0 +1,30 @@
+id = "a-theme-share"
+family = "a-theme-share"
+category = "a"
+frame = "What share of World Bank project {project} does the theme {theme} account for, in percent?"
+answer = "value"
+datatype = "decimal"
+fact_sheet = true
+python = "a_theme_share"
+
+[[slots]]
+name = "project"
+type = "project"
+surface = "id"
+
+[[slots]]
+name = "theme"
+type = "concept:theme"
+surface = "name"
+
+[sparql]
+candidates = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+SELECT ?project ?theme WHERE {
+  ?project kgl:hasClassification ?c . ?c kgl:classifiedAs ?theme ; kgl:sharePercent ?s . ?theme a kgl:Theme .
+}"""
+gold = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+SELECT ?project ?theme ?answer WHERE {
+  ?project kgl:hasClassification ?c . ?c kgl:classifiedAs ?theme ; kgl:sharePercent ?answer .
+}"""

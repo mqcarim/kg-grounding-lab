@@ -49,11 +49,12 @@ def links() -> lk.Links:
         decisions={"wb-sector-AB": "dac5:31110", "wb-sector-LZ": "none", "wb-theme-1": "dac3:151"},
         pairs={"c-1": (("p1",), ("p2", "p9"))},
         merge_groups=GROUPS,
+        shown={"c-2": (("p3",), ("p1",))},
     )
 
 
-def need(found: lk.Links, answer: str = "set") -> tags.Requirement:
-    return tags.derive(found.log, answer=answer, merge_groups=GROUPS, registry_ids=found.registry_ids)
+def need(found: lk.Links) -> tags.Requirement:
+    return tags.derive(found.log, merge_groups=GROUPS, registry_ids=found.registry_ids)
 
 
 def test_a_mention_carries_what_the_record_prints_and_no_link() -> None:
@@ -99,20 +100,19 @@ def test_an_exact_link_or_a_parent_is_registry_exact_with_no_item() -> None:
         found.part_of("er/r-group")
 
 
-def test_a_merge_group_is_needed_whatever_the_answer() -> None:
-    for answer in ("set", "value"):
-        found = links()
-        found.organisation(found.mentions("p2")[0])
-        assert need(found, answer).items == {Item("er", "er/r-group")}
-        assert need(found, answer).tags == {"er-verified"}
+def test_a_merge_group_needs_its_group() -> None:
+    found = links()
+    found.organisation(found.mentions("p2")[0])
+    assert need(found) == tags.Requirement(frozenset({"er-verified"}), frozenset({Item("er", "er/r-group")}))
 
 
-def test_an_unmerged_organisation_needs_nothing_in_a_set_and_its_anchor_as_a_single_answer() -> None:
+def test_an_unmerged_organisation_needs_its_anchor_whatever_the_answer() -> None:
+    """D-026 G-org: the line of D-024 Q3 "unmerged members need nothing" is amended."""
     found = links()
     found.organisation(found.mentions("p2")[1])
-    assert need(found, "set") == tags.Requirement(frozenset({"er-verified"}), frozenset())
-    assert need(found, "count").items == frozenset()
-    assert need(found, "value").items == {Item("anchor", "er/r-single")}
+    assert need(found) == tags.Requirement(
+        frozenset({"er-verified"}), frozenset({Item("anchor", "er/r-single")})
+    )
 
 
 def test_a_registry_organisations_mentions_add_its_group_only_where_the_resolver_reached_it() -> None:
@@ -179,10 +179,18 @@ def test_a_reverse_lookup_reads_every_decision_of_its_taxonomy() -> None:
 
 def test_a_match_reads_the_accepted_pairs_either_way_round() -> None:
     found = links()
-    assert found.matches("p1") == ("p2", "p9")
     assert found.matches("p9") == ("p1",)
-    assert found.matches("p3") == ()
     assert need(found) == tags.Requirement(frozenset({"census-verified"}), frozenset({Item("census", "c-1")}))
+
+
+def test_every_pair_the_census_pack_shows_is_logged_and_only_an_accepted_one_matches() -> None:
+    """D-026 R2: p3's only pair is a review pair or near miss, so "p3 matches nothing" needs its verdict."""
+    found = links()
+    assert found.matches("p1") == ("p2", "p9")
+    assert {x.key for x in found.log} == {"c-1", "c-2"}
+    found.begin()
+    assert found.matches("p3") == ()
+    assert need(found) == tags.Requirement(frozenset({"census-verified"}), frozenset({Item("census", "c-2")}))
 
 
 GOLD = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
@@ -239,6 +247,10 @@ def test_a_scenario_view_keeps_the_exact_links_and_only_its_items_stand_ins() ->
     assert bare.organisation(p1[1]) is None  # a resolver link, not stood in
     assert bare.decision("wb-sector-AB") is None  # unverified: absent, as a non-link is
     assert bare.matches("p1") == ()
+    assert {x.key for x in bare.log if x.kind == "match"} == {
+        "c-1",
+        "c-2",
+    }  # an unverified pair: logged, no match
     assert bare.mentions_of("er/r-group") == ()  # known to the full accessor: no error
     some = full.only([Item("er", "er/r-group"), Item("enrich", "wb-sector-AB"), Item("census", "c-1")])
     assert some.organisation(p2[0]) == "er/r-group"
@@ -246,3 +258,5 @@ def test_a_scenario_view_keeps_the_exact_links_and_only_its_items_stand_ins() ->
     assert some.decision("wb-sector-AB") == ("closeMatch", "dac5-31110")
     assert some.matches("p1") == ("p2", "p9")
     assert full.only([Item("anchor", "er/r-single")]).organisation(p2[1]) == "er/r-single"
+    shown = full.only([Item("census", "c-1"), Item("census", "c-2")])
+    assert shown.matches("p3") == ()  # a shown pair stays no match, even when its item is present

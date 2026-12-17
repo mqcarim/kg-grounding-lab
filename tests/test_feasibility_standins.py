@@ -91,6 +91,14 @@ def test_a_census_pair_matches_every_record_of_one_unit_with_every_record_of_the
     assert sum(1 for q in quads if q.predicate == RDF_TYPE) == 2
 
 
+def test_a_review_pair_or_near_miss_is_an_item_that_stands_in_as_no_match() -> None:
+    """D-026 R2: the census pack's items are every pair it shows; only an accepted pair carries quads."""
+    items = si.census_items({"c-1": (("iati-adb-1",), ("wb-P1",))}, shown=["c-2"])
+    assert set(items) == {si.Item("census", "c-1"), si.Item("census", "c-2")}
+    assert items[si.Item("census", "c-2")] == []
+    assert items[si.Item("census", "c-1")]
+
+
 def test_merge_groups_count_registry_records_in_the_cluster() -> None:
     clusters = {"r-1": "c1", "r-2": "c1", "r-3": "c3", "r-reg": "c4", "r-4": "c4", "r-5": "c5", "r-6": "c5"}
     organisation_of = {"r-1": "er/r-1", "r-2": "er/r-1", "r-3": "er/r-3", "r-4": "ministry-x"}

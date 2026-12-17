@@ -7,10 +7,16 @@ count honestly: a frame whose placeholders are not its slots, a gold query that 
 printed by its title (F1: ADB activities share titles), or a set or count over themes (F3: cross-taxonomy
 aggregates quantify over World Bank sectors only). A gold query is refused, too, if it names an excluded
 graph or uses ``GRAPH``: the census runs it on one store whose graphs are its own layout.
+
+**The pool-complete marker** (D-026, G6). ``eval/templates/POOL.json`` lists every template id with the
+SHA-256 of its file. Until it exists the census counts no template (:func:`counted`), so no split, draw or
+ladder figure can be read while the pool is written; once it exists the pool must match it exactly.
 """
 
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 import tomllib
 from dataclasses import dataclass
@@ -19,12 +25,16 @@ from pathlib import Path
 from rdflib.plugins.sparql import prepareQuery
 
 from kglab import gold_dataset, paths
+from kglab.feasibility import tags
 from kglab.feasibility.signature import literal_free
-from kglab.namespaces import PREFIXES
+from kglab.namespaces import KGL, PREFIXES
 
 TEMPLATES_DIR = paths.REPO / "eval" / "templates"
+POOL_MARKER = "POOL.json"
 
 CATEGORIES = ("a", "b", "c", "d", "e", "f")
+CROSS_SOURCE = "x"  # D-026 G-F4: cross-source questions, outside every ladder and confirmatory test
+CENSUS_PREDICATES = frozenset({str(KGL.correspondsTo), str(KGL.matchedProject)})
 ANSWERS = ("value", "set", "count", "sum", "absent")
 ENTITY_TYPES = frozenset(
     {
@@ -98,8 +108,8 @@ def _projected(query: str) -> set[str]:
 
 def _check(t: Template) -> None:  # noqa: PLR0912 - one check per rule, each with its own message
     p = t.path
-    if t.category not in CATEGORIES:
-        raise _fail(p, f"category {t.category!r} is not one of {CATEGORIES}")
+    if t.category not in (*CATEGORIES, CROSS_SOURCE):
+        raise _fail(p, f"category {t.category!r} is not one of {(*CATEGORIES, CROSS_SOURCE)}")
     if t.answer not in ANSWERS:
         raise _fail(p, f"answer {t.answer!r} is not one of {ANSWERS}")
     if (t.answer == "absent") != (t.category == "f"):
@@ -146,9 +156,29 @@ def _check(t: Template) -> None:  # noqa: PLR0912 - one check per rule, each wit
         raise _fail(p, str(exc)) from exc
     if gold_dataset.uses(t.gold, "GRAPH"):
         raise _fail(p, "the gold query uses GRAPH; an answer must not depend on which graph a triple sits in")
+    _check_census_reads(t)
     if not literal_free(t.gold):
         raise _fail(
             p, "the gold query writes a literal into a triple pattern; slots are bound, never written"
+        )
+
+
+def _check_census_reads(t: Template) -> None:
+    """D-026: R2's refusals, and category ``x`` for every template that reads a census match (G-F4)."""
+    named = tags.predicates(t.gold) & CENSUS_PREDICATES
+    if named and t.answer == "absent":
+        raise _fail(t.path, "an absence of a census match rests on pairs no item verifies (D-026, R2)")
+    if tags.negated_predicates(t.gold) & CENSUS_PREDICATES:
+        raise _fail(
+            t.path,
+            "a census match read inside NOT EXISTS, MINUS or OPTIONAL rests on pairs no item verifies"
+            " (D-026, R2)",
+        )
+    if named and t.category != CROSS_SOURCE:
+        raise _fail(t.path, "a template that reads a census match is category x (D-026, G-F4)")
+    if not named and t.category == CROSS_SOURCE:
+        raise _fail(
+            t.path, "a category x template reads kgl:correspondsTo or kgl:matchedProject (D-026, G-F4)"
         )
 
 
@@ -197,3 +227,32 @@ def load_pool(directory: Path = TEMPLATES_DIR) -> list[Template]:
         msg = f"duplicate template ids: {dupes}"
         raise TemplateError(msg)
     return sorted(pool, key=lambda t: t.id)
+
+
+def file_hashes(pool: list[Template]) -> dict[str, str]:
+    """Each template id with the SHA-256 of its file's bytes."""
+    return {t.id: hashlib.sha256(t.path.read_bytes()).hexdigest() for t in sorted(pool, key=lambda t: t.id)}
+
+
+def marker_text(pool: list[Template]) -> str:
+    """The pool-complete marker for this pool (D-026, G6)."""
+    return json.dumps({"complete": True, "templates": file_hashes(pool)}, indent=2, sort_keys=True) + "\n"
+
+
+def counted(pool: list[Template], directory: Path = TEMPLATES_DIR) -> list[Template]:
+    """The templates the census counts: none before the pool-complete marker exists (D-026, G6); after it,
+    the whole pool, which must match the marker's ids and file hashes."""
+    marker = directory / POOL_MARKER
+    if not marker.is_file():
+        return []
+    listed = json.loads(marker.read_text(encoding="utf-8")).get("templates", {})
+    found = file_hashes(pool)
+    if listed != found:
+        changed = sorted(
+            set(listed) ^ set(found) | {i for i in set(listed) & set(found) if listed[i] != found[i]}
+        )
+        msg = (
+            f"the pool differs from {POOL_MARKER} in {changed}; a change after it is a logged one (D-026, G6)"
+        )
+        raise TemplateError(msg)
+    return pool

@@ -168,6 +168,10 @@ FZX = "src/kglab/feasibility/run.py"
 T_FZX = ("tests/test_feasibility_run.py",)
 FZO = "src/kglab/feasibility/world.py"
 T_FZO = ("tests/test_feasibility_world.py",)
+FZF = "src/kglab/feasibility/facts.py"
+T_FZF = ("tests/test_feasibility_facts.py",)
+FZM = "src/kglab/feasibility/authoring.py"
+T_FZM = ("tests/test_feasibility_authoring.py",)
 T_GOLD = ("tests/test_gold_dataset.py",)
 DOCTOR = "src/kglab/doctor.py"
 T_DOCTOR = ("tests/test_doctor.py",)
@@ -1426,7 +1430,12 @@ MUTANTS = [
     Mutant(FZL, "        self._log.clear()", "        pass", T_FZL),
     Mutant(FZL, 'self._log.append(Lookup("part-of", organisation))', "pass", T_FZL),
     Mutant(FZA, "            if x.key in anchors:\n                continue", "            pass", T_FZL),
-    Mutant(FZA, "            elif answer in SINGLE_ANSWERS:", "            else:", T_FZL),
+    Mutant(
+        FZA,
+        'if x.key in merge_groups else Item("anchor", x.key))',
+        'if x.key in merge_groups else Item("er", x.key))',
+        T_FZL,
+    ),
     Mutant(FZA, "            if x.key in registry_ids:", "            if False:", T_FZL),
     Mutant(FZA, 'frozenset(tags or {"none"})', "frozenset(tags)", T_FZL),
     Mutant(FZA, "                walk(node.graph)", "                pass", T_FZL),
@@ -1510,7 +1519,7 @@ MUTANTS = [
     Mutant(FZW, "    if value.startswith(str(KGV)):", "    if False:", T_FZW),
     Mutant(FZL, "if k.exact or k.organisation in orgs}", "if k.exact}", T_FZL),
     Mutant(FZL, "{c: label if c in concepts else NONE_LABEL for", "{c: label for", T_FZL),
-    Mutant(FZL, "tuple(m for m in self._matches if m.pair in pairs)", "self._matches", T_FZL),
+    Mutant(FZL, "accepted=m.accepted and m.pair in pairs)", "accepted=m.pair in pairs)", T_FZL),
     Mutant(
         FZL,
         'orgs = {i.id for i in items if i.layer in ("er", "anchor")}',
@@ -1914,6 +1923,46 @@ MUTANTS = [
     Mutant(ARCHIVE, "        if got != want:", "        if False:", T_ARCHIVE),
     Mutant(ARCHIVE, "    if out.exists() and any(out.iterdir()):", "    if False:", T_ARCHIVE),
     Mutant(CLI, '    if not (folder / "raw").is_dir():', "    if False:", T_ARCHIVE),
+    # D-026: the twins' records, the authoring runner, R2's loader rules and accessor, the pool marker
+    Mutant(FZF, "share=t.percent if t.percent <= _HUNDRED else None", "share=t.percent", T_FZF),
+    Mutant(FZF, "if s.code is not None and s.code in sectors", "if s.code is not None", T_FZF),
+    Mutant(FZF, "        if net >= 0\n", "        if net > 0\n", T_FZF),
+    Mutant(FZF, "safeguards = [EA[p.ea_category]] if p.ea_category in EA else []", "safeguards = []", T_FZF),
+    Mutant(FZF, "issued = date.fromisoformat(d.date) if d.date else None", "issued = None", T_FZF),
+    Mutant(FZF, '            broader[f"dac5-{code}"] = f"dac3-{row.parent}"', "            pass", T_FZF),
+    Mutant(FZF, "if a.parent_project is not None else None,", "if False else None,", T_FZF),
+    Mutant(
+        FZF,
+        "return [(r, d) for r in self.records.values() for d in r.documents if d.id == doc_id]",
+        "return [(r, d) for r in self.records.values() for d in r.documents[:1] if d.id == doc_id]",
+        T_FZF,
+    ),
+    Mutant(FZM, '        if o.failed in (None, "split"):', "        if o.failed is None:", T_FZM),
+    Mutant(FZM, "            done = done or o.failed is None", "            done = True", T_FZM),
+    Mutant(
+        FZM, "every = every and r.done and not DEFECTS & r.failed.keys()", "every = every and r.done", T_FZM
+    ),
+    Mutant(FZT, '    if named and t.answer == "absent":', "    if False:", T_FZT),
+    Mutant(FZT, "    if tags.negated_predicates(t.gold) & CENSUS_PREDICATES:", "    if False:", T_FZT),
+    Mutant(FZT, "    if named and t.category != CROSS_SOURCE:", "    if False:", T_FZT),
+    Mutant(FZT, "    if not named and t.category == CROSS_SOURCE:", "    if False:", T_FZT),
+    Mutant(
+        FZT,
+        "    if not marker.is_file():\n        return []",
+        "    if not marker.is_file():\n        return pool",
+        T_FZT,
+    ),
+    Mutant(FZT, "    if listed != found:", "    if False:", T_FZT),
+    Mutant(FZA, "                walk(node.p2, True)", "                walk(node.p2, negated)", T_FZT),
+    Mutant(FZA, "                walk(node.graph, True)", "                walk(node.graph, negated)", T_FZT),
+    Mutant(FZL, "                    if m.accepted:", "                    if True:", T_FZL),
+    Mutant(FZL, "replace(m, accepted=m.accepted and m.pair in pairs)", "m", T_FZL),
+    Mutant(
+        FZI,
+        'out: dict[Item, list[ox.Quad]] = {Item("census", p): [] for p in shown}',
+        "out: dict[Item, list[ox.Quad]] = {}",
+        T_FZI,
+    ),
 ]
 
 

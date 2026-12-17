@@ -1,0 +1,21 @@
+id = "a-project-country"
+family = "a-project-country"
+category = "a"
+frame = "In which country is project {project} located?"
+answer = "value"
+datatype = "concept"
+fact_sheet = true
+python = "a_project_country"
+
+[[slots]]
+name = "project"
+type = "project"
+surface = "id"
+
+[sparql]
+candidates = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+SELECT ?project WHERE { ?project a kgl:Project ; kgl:locatedIn ?c . ?c a kgl:Country . }"""
+gold = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+SELECT ?project ?answer WHERE { ?project kgl:locatedIn ?answer . ?answer a kgl:Country . }"""

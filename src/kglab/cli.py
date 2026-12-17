@@ -653,9 +653,25 @@ def _feasibility(args: argparse.Namespace) -> int:
     except FileNotFoundError as exc:
         raise InputError(f"{exc}; the census key and the resolver's clusters must be committed") from exc
     try:
-        pool = templates.load_pool()
+        written = templates.load_pool()
     except templates.TemplateError as exc:
         raise InputError(str(exc)) from exc
+    if args.complete_pool:
+        marker = templates.TEMPLATES_DIR / templates.POOL_MARKER
+        marker.write_text(templates.marker_text(written), encoding="utf-8", newline="\n")
+        print(f"pool complete: {len(written)} templates listed in {marker.name} (D-026, G6)")
+        return 0
+    if args.authoring:
+        return _feasibility_authoring(written, args.only or [])
+    try:
+        pool = templates.counted(written)
+    except templates.TemplateError as exc:
+        raise InputError(str(exc)) from exc
+    if written and not pool:
+        print(
+            f"{len(written)} templates written; no pool-complete marker, so the census counts none"
+            " (D-026, G6)"
+        )
     folder = feasibility.FEASIBILITY_DIR
     target = folder / countries.OUTPUT
     text = countries.text(result)
@@ -724,23 +740,42 @@ def _feasibility_write(
     print(f"wrote {', '.join(sorted(p.name for p in files))}")
 
 
+def _signature_of(t: Any) -> str:
+    from kglab.feasibility import signature  # noqa: PLC0415
+
+    return signature.signature(
+        t.gold,
+        category=t.category,
+        slot_types=[s.type for s in t.slots],
+        answer=t.answer,
+        qualifier=t.qualifier,
+    ).text
+
+
+def _feasibility_authoring(pool: list[Any], only: list[str]) -> int:
+    """D-026 G6's authoring runner: per template, what it may show while the pool is written."""
+    from kglab.feasibility import allocate, authoring, signature, world  # noqa: PLC0415
+
+    try:
+        found = allocate.families(pool, _signature_of)
+    except (allocate.AllocationError, signature.SignatureError) as exc:
+        raise InputError(str(exc)) from exc
+    try:
+        loaded = world.load(pool)
+    except FileNotFoundError as exc:
+        raise InputError(f"{exc}; run `kglab all` first") from exc
+    lines, done = authoring.run(pool, found, loaded.context, only)
+    for text in lines:
+        print(text, flush=True)
+    return 0 if done else 1
+
+
 def _feasibility_census(pool: list[Any]) -> dict[str, str]:
     """The census's files, from the build and the committed data."""
     from kglab.feasibility import allocate, run, signature, world  # noqa: PLC0415
 
     try:
-        families = allocate.families(
-            pool,
-            lambda t: (
-                signature.signature(
-                    t.gold,
-                    category=t.category,
-                    slot_types=[s.type for s in t.slots],
-                    answer=t.answer,
-                    qualifier=t.qualifier,
-                ).text
-            ),
-        )
+        families = allocate.families(pool, _signature_of)
     except (allocate.AllocationError, signature.SignatureError) as exc:
         raise InputError(str(exc)) from exc
     try:
@@ -1063,6 +1098,17 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915 - one block per 
     how6.add_argument(
         "--check", action="store_true", help="fail if a fresh draw differs from what is committed"
     )
+    how6.add_argument(
+        "--authoring",
+        action="store_true",
+        help="the authoring runner (D-026, G6): per template, passing bindings, failed checks, tags, done",
+    )
+    how6.add_argument(
+        "--complete-pool",
+        action="store_true",
+        help="write eval/templates/POOL.json, the pool-complete marker the census needs (D-026, G6)",
+    )
+    fz.add_argument("--only", nargs="*", help="with --authoring: templates whose id contains one of these")
     fz.add_argument(
         "--census",
         action="store_true",

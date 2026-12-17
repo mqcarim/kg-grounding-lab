@@ -120,6 +120,7 @@ def input_files(pool: Iterable[Template]) -> list[Path]:
             sources.enrich_dir / "links.jsonl",
             sources.enrich_dir / "concepts.jsonl",
             *sources.census_dir.glob("*.jsonl"),
+            sources.census_dir / "summary.json",  # the near misses the census pack shows (D-026, R2)
             documents.INDEX,
             gold_dataset.SUMMARY_FILE,
             *CQ_DIR.glob("cq*.rq"),
@@ -159,7 +160,7 @@ def load(pool: Sequence[Template]) -> Loaded:
     stand = standins.load(kg, gold.store, units)
     store = layered.build(list(gold.store), stand)
     every = frozenset(stand.quads)
-    accessor = links.load(tabs, registry, manifest, units)
+    accessor = links.load(tabs, registry, manifest, units, documents=documents.read_index())
     proposals = standins.proposals(units)
 
     full = ox.Store()
@@ -217,7 +218,7 @@ def load(pool: Sequence[Template]) -> Loaded:
         dev_countries=dev3,
         test_countries=frozenset(alpha3[c] for c in test2),
         groups=stand.merge_groups,
-        pairs=frozenset(proposals.pairs),
+        pairs=frozenset(proposals.pairs) | frozenset(proposals.shown),
         sectors=frozenset(c for c in proposals.labels if c.startswith(wl.SECTOR_PREFIX)),
         fallback=wl.fallbacks(bases),
         cqs=competency_questions(),

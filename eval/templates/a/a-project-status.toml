@@ -1,0 +1,22 @@
+id = "a-project-status"
+family = "a-project-status"
+category = "a"
+cq = "CQ01"
+frame = "What is the current status of project {project}?"
+answer = "value"
+datatype = "concept"
+fact_sheet = true
+python = "a_project_status"
+
+[[slots]]
+name = "project"
+type = "project"
+surface = "id"
+
+[sparql]
+candidates = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+SELECT ?project WHERE { ?project a kgl:Project ; kgl:hasStatus ?s . }"""
+gold = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+SELECT ?project ?answer WHERE { ?project kgl:hasStatus ?answer . }"""

@@ -175,3 +175,51 @@ def test_the_pool_refuses_duplicate_ids(tmp_path: Path) -> None:
     write(tmp_path, "c", answer="count")  # same id in another folder
     with pytest.raises(tp.TemplateError, match="duplicate template ids"):
         tp.load_pool(tmp_path)
+
+
+MATCHES = "SELECT ?project ?answer WHERE { ?project kgl:correspondsTo ?answer }"
+UNMATCHED = (
+    "SELECT ?project WHERE { ?project a kgl:Project FILTER NOT EXISTS { ?project kgl:correspondsTo ?o } }"
+)
+OPTIONAL_MATCH = (
+    "SELECT ?project ?answer WHERE { ?project a kgl:Project OPTIONAL { ?project kgl:correspondsTo ?answer } }"
+)
+MINUS_MATCH = "SELECT ?project WHERE { ?project a kgl:Project MINUS { ?m kgl:matchedProject ?project } }"
+SET = {"answer": "set", "cap": 3, "frame": "Which records correspond to project {project}?"}
+
+
+def test_a_template_that_reads_a_census_match_is_category_x(tmp_path: Path) -> None:
+    """D-026 G-F4: cross-source questions stand apart from (a) to (f)."""
+    assert tp.load(write(tmp_path, "x", id="x-matches", gold=MATCHES, **SET)).category == "x"
+    with pytest.raises(tp.TemplateError, match="category x"):
+        tp.load(write(tmp_path, "b", id="b-matches", gold=MATCHES, **SET))
+    with pytest.raises(tp.TemplateError, match="reads kgl:correspondsTo"):
+        tp.load(write(tmp_path, "x", id="x-plain", **SET))
+
+
+@pytest.mark.parametrize("gold", [UNMATCHED, OPTIONAL_MATCH, MINUS_MATCH])
+def test_a_census_match_read_where_its_absence_decides_is_refused(tmp_path: Path, gold: str) -> None:
+    """D-026 R2: no item verifies that a record corresponds to nothing."""
+    with pytest.raises(tp.TemplateError, match="NOT EXISTS, MINUS or OPTIONAL"):
+        tp.load(write(tmp_path, "x", id="x-negated", gold=gold, **SET))
+
+
+def test_an_absent_answer_over_a_census_match_is_refused(tmp_path: Path) -> None:
+    with pytest.raises(tp.TemplateError, match="absence of a census match"):
+        tp.load(
+            write(tmp_path, "f", id="f-matches", gold=MATCHES, answer="absent", absence="no-match",
+                  frame="Which records correspond to project {project}?")
+        )  # fmt: skip
+
+
+def test_the_census_counts_no_template_before_the_pool_complete_marker(tmp_path: Path) -> None:
+    """D-026 G6: the marker lists every template's file hash; the pool must match it."""
+    pool = [tp.load(write(tmp_path))]
+    assert tp.counted(pool, tmp_path) == []
+    (tmp_path / tp.POOL_MARKER).write_text(tp.marker_text(pool), encoding="utf-8")
+    assert tp.counted(pool, tmp_path) == pool
+    write(tmp_path, frame="How many activities does ADB list for its project {project}?")
+    with pytest.raises(tp.TemplateError, match=r"differs from POOL\.json"):
+        tp.counted([tp.load(tmp_path / "b" / "b-activities.toml")], tmp_path)
+    with pytest.raises(tp.TemplateError, match=r"differs from POOL\.json"):
+        tp.counted([], tmp_path)

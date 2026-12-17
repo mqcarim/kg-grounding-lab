@@ -11,8 +11,9 @@ in by what the AI proposed, cut into the items a pack verifies:
 * **enrich**: the D-014 decisions, one item per World Bank concept: its ``skos:closeMatch`` or
   ``skos:broadMatch`` quads from ``graph:enrich``, or none for a non-link (reading a non-link is still a
   lookup). The 13 ``skos:broader`` triples of ``graph:enrich`` are not D-014 decisions and are never stood in.
-* **census**: the AI-accepted pairs of D-018, one item per pair: a ``kgl:ProjectMatch`` for each pair of
-  records the two units hold.
+* **census**: every pair the census pack shows (D-018; D-026, R2), one item per pair. An AI-accepted pair
+  stands in as a ``kgl:ProjectMatch`` for each pair of records the two units hold; a review pair or a near
+  miss stands in as no match, with no quads, as a D-014 non-link does. Reading it is still a lookup.
 
 :func:`store_for` gives the gold dataset with the quads of a set of items added and the rules run again into
 the gold dataset's inferred graph, so a role or sector shortcut that a stood-in link implies is there too.
@@ -21,6 +22,7 @@ the gold dataset's inferred graph, so a role or sector shortcut that a stood-in 
 from __future__ import annotations
 
 import hashlib
+import json
 from collections import defaultdict
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
@@ -124,9 +126,12 @@ def enrich_items(build_quads: Iterable[ox.Quad], concepts: Iterable[str]) -> dic
     return out
 
 
-def census_items(pairs: Mapping[str, tuple[tuple[str, ...], tuple[str, ...]]]) -> dict[Item, list[ox.Quad]]:
-    """One item per accepted pair: a match for each pair of the two units' records (project local ids)."""
-    out: dict[Item, list[ox.Quad]] = {}
+def census_items(
+    pairs: Mapping[str, tuple[tuple[str, ...], tuple[str, ...]]], shown: Iterable[str] = ()
+) -> dict[Item, list[ox.Quad]]:
+    """One item per pair the pack shows: an accepted pair's match for each pair of its two units' records
+    (project local ids); a review pair or a near miss (``shown``) as no match."""
+    out: dict[Item, list[ox.Quad]] = {Item("census", p): [] for p in shown}
     graph = ox.NamedNode(STANDIN_GRAPH["census"])
     for pair, (left, right) in sorted(pairs.items()):
         quads: list[ox.Quad] = []
@@ -154,12 +159,14 @@ def census_items(pairs: Mapping[str, tuple[tuple[str, ...], tuple[str, ...]]]) -
     return out
 
 
-def assemble(
+def assemble(  # noqa: PLR0913 - the pack's other pairs are keyword-only
     build_nquads: Path,
     gold: ox.Store,
     concepts: Iterable[str],
     pairs: Mapping[str, tuple[tuple[str, ...], tuple[str, ...]]],
     merge_groups: Iterable[str],
+    *,
+    shown: Iterable[str] = (),
 ) -> StandIns:
     """Every item of the three layers, from the build's N-Quads and the gold dataset it was made from."""
     build = ox.Store()
@@ -172,7 +179,7 @@ def assemble(
     found: dict[Item, list[ox.Quad]] = {}
     found |= er_items(quads, exact)
     found |= enrich_items(quads, concepts)
-    found |= census_items(pairs)
+    found |= census_items(pairs, shown)
     return assemble_items(found, frozenset(merge_groups))
 
 
@@ -225,12 +232,14 @@ class Sources:
 @dataclass(frozen=True)
 class Proposals:
     """The AI proposals as committed: the resolver's links, its merge groups, the D-014 labels by concept
-    and the accepted census pairs with their units' records."""
+    and the census pack's pairs with their units' records: the accepted ones (``pairs``) and the review pairs
+    and near misses it also shows (``shown``, D-026 R2)."""
 
     applied: Applied
     merge_groups: frozenset[str]
     labels: dict[str, str]
     pairs: dict[str, tuple[tuple[str, ...], tuple[str, ...]]]
+    shown: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = field(default_factory=dict)
 
 
 def proposals(units: Mapping[str, tuple[str, ...]], sources: Sources = Sources()) -> Proposals:
@@ -246,11 +255,19 @@ def proposals(units: Mapping[str, tuple[str, ...]], sources: Sources = Sources()
     groups = merge_groups(clusters, {r: res.organisation for r, res in applied.resolutions.items()})
     labels = {str(r["concept"]): str(r["label"]) for r in read_jsonl(sources.enrich_dir / "links.jsonl")}
     candidates = {str(r["pair"]): r for r in read_jsonl(sources.census_dir / "candidates.jsonl")}
-    accepted = sorted(
-        str(r["pair"]) for r in read_jsonl(sources.census_dir / "labels.jsonl") if r["decision"] == "accepted"
+    decided = {str(r["pair"]): str(r["decision"]) for r in read_jsonl(sources.census_dir / "labels.jsonl")}
+    summary = json.loads((sources.census_dir / "summary.json").read_text(encoding="utf-8"))
+    accepted = sorted(p for p, d in decided.items() if d == "accepted")
+    others = sorted(
+        {p for p, d in decided.items() if d == "review"} | set(summary["near_misses"]) - set(accepted)
     )
-    pairs = {p: (units[str(candidates[p]["left"])], units[str(candidates[p]["right"])]) for p in accepted}
-    return Proposals(applied, groups, labels, pairs)
+
+    def records(p: str) -> tuple[tuple[str, ...], tuple[str, ...]]:
+        return units[str(candidates[p]["left"])], units[str(candidates[p]["right"])]
+
+    return Proposals(
+        applied, groups, labels, {p: records(p) for p in accepted}, {p: records(p) for p in others}
+    )
 
 
 def load(
@@ -258,4 +275,4 @@ def load(
 ) -> StandIns:
     """The stand-ins from the committed files; ``units`` maps a census unit id to its records' local ids."""
     p = proposals(units, sources)
-    return assemble(build_nquads, gold, sorted(p.labels), p.pairs, p.merge_groups)
+    return assemble(build_nquads, gold, sorted(p.labels), p.pairs, p.merge_groups, shown=p.shown)

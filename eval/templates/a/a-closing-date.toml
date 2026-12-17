@@ -1,0 +1,21 @@
+id = "a-closing-date"
+family = "a-project-date"
+category = "a"
+frame = "What is the closing date of World Bank project {project}?"
+answer = "value"
+datatype = "date"
+fact_sheet = true
+python = "a_date_closing"
+
+[[slots]]
+name = "project"
+type = "project"
+surface = "id"
+
+[sparql]
+candidates = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+SELECT ?project WHERE { ?project a kgl:Project ; kgl:closingDate ?d . }"""
+gold = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+SELECT ?project ?answer WHERE { ?project kgl:closingDate ?answer . }"""

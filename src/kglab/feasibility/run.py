@@ -14,7 +14,7 @@ The caller loads the world, splits the families and runs every candidate binding
    (:mod:`kglab.feasibility.whitelist`). A dropped template keeps its instances: they need decisions off the
    whitelist, so no scenario makes them available, and the table shows it.
 4. **The table** (:mod:`kglab.feasibility.table`) under the packs: pack A the merge groups, pack B the drawn
-   anchors, the enrichment pack the whitelist, the census pack the AI-accepted pairs.
+   anchors, the enrichment pack the whitelist, the census pack every pair it shows (D-026, R2).
 
 A family holds templates of one kind: all reserve or none (refused otherwise). A template crosses the
 taxonomies when its gold query reads ``skos:closeMatch`` or ``skos:broadMatch``; it is a sector quantifier
@@ -80,7 +80,7 @@ class World:
     dev_countries: frozenset[str]  # alpha-3
     test_countries: frozenset[str]
     groups: frozenset[str]  # the merge groups (pack A)
-    pairs: frozenset[str]  # the AI-accepted census pairs
+    pairs: frozenset[str]  # every census-pack pair: accepted, review and near miss (D-026, R2)
     sectors: frozenset[str]  # every World Bank sector concept with a D-014 decision
     fallback: frozenset[str]  # decisions labelled at a DAC category or group
     cqs: tuple[str, ...] = ()

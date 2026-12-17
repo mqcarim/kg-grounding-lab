@@ -1,0 +1,21 @@
+id = "a-adb-activity-project"
+family = "a-adb-activity-project"
+category = "a"
+frame = "Which ADB project is the ADB record {activity} part of? Give the project number."
+answer = "value"
+datatype = "id"
+fact_sheet = true
+python = "a_adb_activity_project"
+
+[[slots]]
+name = "activity"
+type = "adb-activity"
+surface = "id"
+
+[sparql]
+candidates = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+SELECT ?activity WHERE { ?activity kgl:partOfSourceProject ?p . }"""
+gold = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+SELECT ?activity ?answer WHERE { ?activity kgl:partOfSourceProject ?answer . }"""

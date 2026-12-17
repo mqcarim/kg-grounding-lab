@@ -57,7 +57,7 @@ Counts and ids only: no answer is written (D-022). The rules are in
 | A | 114 | 45 to 60 | 0, 0 | 0, 0 | 0.0 to 0.0 |
 | B | 0 | 45 to 60 | 0, 0 | 0, 0 | 0.0 to 0.0 |
 | enrichment | 19 | 45 to 60 | 0, 0 | 0, 0 | 0.0 to 0.0 |
-| census | 34 | 30 to 45 | 0, 0 | 0, 0 | 0.0 to 0.0 |
+| census | 88 | 30 to 45 | 0, 0 | 0, 0 | 0.0 to 0.0 |
 
 ## Further reports (D-022 F2 and F5)
 
@@ -75,5 +75,6 @@ Counts and ids only: no answer is written (D-022). The rules are in
 - Instances answered with an unmerged organisation's printed name, under S4: a 0, b 0, c 0, d 0, e 0, f 0.
 - Slot instances lost to unmerged organisations: none.
 - Pack A verifies that a registry cluster's merge is right, not that no mention of it was missed.
+- The census pack's items are every pair it shows: the AI-accepted pairs, the review pairs and the near misses (D-026, R2). It verifies the pairs shown, not that no match was missed.
 - (f) test instances by absence kind, under S4: none; answerable twins: none.
 - Full-graph instances per competency question: CQ01 0, CQ02 0, CQ03 0, CQ04 0, CQ05 0, CQ06 0, CQ07 0, CQ08 0, CQ09 0, CQ10 0, CQ11 0, CQ12 0, CQ13 0, CQ14 0, CQ15 0, CQ16 0, CQ17 0.

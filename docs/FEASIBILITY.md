@@ -7,6 +7,22 @@ reviewed by Fable 5.2 ([design-review.md](reviews/2026-12-16-feasibility-tool/de
 that implement a ruling as written are folded in below, and the six questions the resolution left open were
 ruled on by a council ([D-024](DECISIONS.md), papers in
 [reviews/2026-12-16-feasibility-tool/](reviews/2026-12-16-feasibility-tool/)), which amends D-022 where marked.
+The tool's own readings (R1 to R11, W) went to a second council ([D-026](DECISIONS.md), papers in
+[reviews/2026-12-17-tool-readings/](reviews/2026-12-17-tool-readings/)). Its rulings are being implemented; a
+section below that still names a reading "awaiting confirmation" or "the tool's" is superseded by D-026 where
+the two differ.
+
+**Writing the pool (D-026, G6).** Until `eval/templates/POOL.json`, the pool-complete marker, lists every
+template id with its file's SHA-256 (`kglab feasibility --complete-pool`), the census counts no template:
+`--census` gives the empty pool's files, which are what is committed. While the pool is written the maintainer
+runs only `kglab feasibility --authoring`, which prints, per template, the bindings that pass every check but
+the split (`passing`), the others by their first failed check (`failed`), the set of tags of the passing
+bindings (`tags`) and whether one binding passes every check (`done`), and the number of families per category;
+loader errors and signature clashes stop it. It exits 1 unless every template is done with no `agree` or `guard`
+failure, and CI's graph job runs it. It prints no split, no count by split, country, lane or source, and
+nothing of pack B, the whitelist, a scenario or the ladder; a test holds its fields. Once the marker is pushed,
+every census run is committed with its table, only drops and logged defect fixes are allowed, and nothing is
+added before `feasibility-v1`.
 
 ## 1. What the tool reads and writes
 
@@ -66,9 +82,15 @@ gold = "SELECT ?project (COUNT(?a) AS ?answer) WHERE { ... } GROUP BY ?project"
 - **Validators at load:** the gold query names no excluded graph and does not use `GRAPH` (section 6); the
   frame's placeholders are exactly the slots; a publisher or registry slot needs a country slot beside it; a
   template with no entity anchor is refused; theme set or count templates are refused (F3: cross-taxonomy
-  aggregates quantify over World Bank sectors only).
+  aggregates quantify over World Bank sectors only). A template whose gold query reads `kgl:correspondsTo` or
+  `kgl:matchedProject` is category `x`, cross-source questions outside every ladder and confirmatory test (F4;
+  D-026, G-F4), and `x` must read one of them; a template is refused if its answer is an absence of a census
+  match, or if it reads either predicate inside NOT EXISTS, MINUS or OPTIONAL, because no item verifies that a
+  record corresponds to nothing (D-026, R2).
 - **The second implementation** is a Python function in `kglab.feasibility.goldpy`, named by `python`. It reads
-  the tables and the link files through one accessor (`Links`) and **no SPARQL**. It returns the answer and
+  the records through `kglab.feasibility.facts`, its own reading of the tables and the document index (not the
+  builder's; a test holds the few mappings it restates equal to the builder's), and the link files through one
+  accessor (`Links`), and **no SPARQL**. It returns the answer and
   whatever the instance checks need (a tie, a currency, the population a set is drawn from).
 - **Answers are compared** after one normalisation: IRIs to `scheme:code` or local ids, numbers as decimals,
   sets sorted. The checks record pass or fail, never a set size or a count.
@@ -174,23 +196,28 @@ materialised store of every item. So a gold query may not use `GRAPH`.
 |---|---|---|
 | A mention resolved by an exact crosswalk or the registry; a registry organisation's parent | `registry-exact` | none (no owner verdict) |
 | A mention resolved inside a resolver merge group | `er-verified` | the merge group (pack A) |
-| A mention resolved to an unmerged organisation (a one-record cluster) | `er-verified` | none in a set or count answer (D-024, Q3); in a single answer, its anchor (pack B; reading R1, the tool's, awaiting confirmation) |
+| A mention resolved to an unmerged organisation (a one-record cluster) | `er-verified` | its anchor (pack B), whatever the answer type (D-026, R1 and G-org) |
 | A registry organisation whose cluster holds a non-registry record the lookup touches, in its country and role scope (D-024, Q4) | `registry-exact` and `er-verified` | that merge group (pack A) |
 | An organisation's mentions, for any aggregate over an organisation slot: set, count, sum or superlative (D-024, Q3 and Q5) | `er-verified` | the anchor (pack B) |
 | A D-014 decision, a link or a non-link | `enrich-verified` | the concept |
-| A project match | `census-verified` | the pair |
+| A record's census pairs: every pair the census pack shows that touches it, accepted, review or near miss (D-026, R2) | `census-verified` | each pair |
 
 An instance with no lookup is `none`. A single answer that is an unmerged organisation is the name the record
 prints, read through `orgMention` and `mentionName`, so it is `none` too, and its frame says "named on the record
-as" (D-024, Q3); a query that uses `resolvedTo` or a role shortcut is never `none`. Reading R1 follows: a single
-answer read through `resolvedTo` claims the organisation's identity, and only pack B verifies a one-record
-cluster. A set or count over a DAC code reads every decision of the World Bank taxonomy for the projects in its
+as" (D-024, Q3); a query that uses `resolvedTo` or a role shortcut is never `none`. A lookup through
+`resolvedTo` claims the organisation's identity, and only pack B verifies a one-record cluster, so every such
+lookup needs the anchor, in a set, count or sum too (D-026 amends D-024 Q3's "unmerged members need nothing";
+before it, such a set failed the per-instance guard, as a fixture test recorded). A set or count of the names a
+record prints, read through `mentionName`, is `none`, and its frame says names. A set or count over a DAC code reads every decision of the World Bank taxonomy for the projects in its
 scope, so its required items are that closure (F3); a reverse lookup (which sectors map to code X) reads all 62
 sector decisions. A set of organisations as the answer needs every merge group its mentions touch. The
 enrichment stand-in is the D-014 links and non-links only, never the 13 `skos:broader` triples of
 `graph:enrich`. For the census the unverified layers are stood in by the AI proposals (the resolver's clusters,
-the D-014 links, the AI-accepted pairs); the SPARQL side runs on the gold dataset plus those stand-in layers,
-materialised.
+the D-014 links, the AI-accepted pairs, with the review pairs and near misses standing in as no match, as a
+non-link does); the SPARQL side runs on the gold dataset plus those stand-in layers, materialised. With every
+item stood in (S4) it reads the materialised store of every item directly, which holds the same triples as the
+layered store's union (checked when it is built): a triple pattern with a constant object is planned badly over
+a default graph of some 2,000 named graphs.
 
 **Scenarios** are item sets read from a file, because F6 freezes which packs *and items* came back. S0 to S4 are
 presets: S0 nothing verified; S1 pack A; S2 pack A and the enrichment whitelist; S3 packs A and B; S4 every

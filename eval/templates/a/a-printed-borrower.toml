@@ -1,0 +1,25 @@
+id = "a-printed-borrower"
+family = "a-printed-name"
+category = "a"
+frame = "Under what name does the record of project {project} give its borrower?"
+answer = "value"
+datatype = "text"
+fact_sheet = true
+python = "a_printed_borrower"
+
+[[slots]]
+name = "project"
+type = "project"
+surface = "id"
+
+[sparql]
+candidates = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT ?project WHERE { ?project kgl:hasParticipation ?p . ?p kgl:participationRole kgv:role-borrower ; kgl:orgMention ?m . ?m kgl:mentionName ?n . }"""
+gold = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT ?project ?answer WHERE {
+  ?project kgl:hasParticipation ?p . ?p kgl:participationRole kgv:role-borrower ; kgl:orgMention ?m . ?m kgl:mentionName ?answer .
+}"""

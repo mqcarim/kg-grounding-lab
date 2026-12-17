@@ -1,0 +1,21 @@
+id = "a-approval-date"
+family = "a-project-date"
+category = "a"
+frame = "When was project {project} approved by the World Bank's Board?"
+answer = "value"
+datatype = "date"
+fact_sheet = true
+python = "a_date_approval"
+
+[[slots]]
+name = "project"
+type = "project"
+surface = "id"
+
+[sparql]
+candidates = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+SELECT ?project WHERE { ?project a kgl:Project ; kgl:approvalDate ?d . }"""
+gold = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+SELECT ?project ?answer WHERE { ?project kgl:approvalDate ?answer . }"""

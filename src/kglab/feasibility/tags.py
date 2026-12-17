@@ -40,7 +40,6 @@ from kglab.feasibility.standins import Item
 from kglab.namespaces import KGL, PREFIXES
 
 Tag = Literal["none", "registry-exact", "er-verified", "enrich-verified", "census-verified"]
-SINGLE_ANSWERS = frozenset({"value"})  # a set, count, sum or absence is not a single organisation
 
 _ORG_LINKS = frozenset({str(KGL.resolvedTo), *ROLE_SHORTCUTS})
 # Each entry: predicates the query names, and the tags of which the derived set must hold at least one.
@@ -71,9 +70,10 @@ class Requirement:
 
 
 def derive(
-    log: Iterable[Lookup], *, answer: str, merge_groups: frozenset[str], registry_ids: frozenset[str]
+    log: Iterable[Lookup], *, merge_groups: frozenset[str], registry_ids: frozenset[str]
 ) -> Requirement:
-    """The tags and required items of one instance's log; ``answer`` is the template's answer type."""
+    """The tags and required items of one instance's log. A resolver link to an organisation outside the
+    merge groups needs that organisation's anchor (pack B), whatever the answer type (D-026, G-org)."""
     log = list(log)
     tags: set[Tag] = set()
     items: set[Item] = set()
@@ -91,10 +91,7 @@ def derive(
             tags.add("er-verified")
             if x.key in anchors:
                 continue  # pack B verifies the anchor's whole mention set
-            if x.key in merge_groups:
-                items.add(Item("er", x.key))
-            elif answer in SINGLE_ANSWERS:
-                items.add(Item("anchor", x.key))
+            items.add(Item("er", x.key) if x.key in merge_groups else Item("anchor", x.key))
         elif x.kind == "decision":
             tags.add("enrich-verified")
             items.add(Item("enrich", x.key))
@@ -134,6 +131,38 @@ def predicates(gold: str) -> frozenset[str]:
                 walk(value)
 
     walk(prepareQuery(gold, initNs=PREFIXES).algebra)
+    return frozenset(found)
+
+
+def negated_predicates(gold: str) -> frozenset[str]:
+    """Every IRI the query uses as a predicate inside NOT EXISTS, MINUS or OPTIONAL: where its absence, not
+    its presence, can decide the answer."""
+    found: set[str] = set()
+
+    def walk(node: Any, negated: bool) -> None:
+        if isinstance(node, CompValue):
+            if node.name == "BGP" and negated:
+                for _s, p, _o in node.triples:
+                    found.update(_steps(p))
+            if node.name == "Builtin_NOTEXISTS":
+                walk(node.graph, True)
+                return
+            if node.name == "Builtin_EXISTS":
+                walk(node.graph, negated)
+                return
+            if node.name in ("Minus", "LeftJoin"):
+                walk(node.p1, negated)
+                walk(node.p2, True)
+                if node.name == "LeftJoin":
+                    walk(node.get("expr"), negated)
+                return
+            for value in node.values():
+                walk(value, negated)
+        elif isinstance(node, list | tuple):
+            for value in node:
+                walk(value, negated)
+
+    walk(prepareQuery(gold, initNs=PREFIXES).algebra, False)
     return frozenset(found)
 
 

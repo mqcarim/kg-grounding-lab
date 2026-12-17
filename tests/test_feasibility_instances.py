@@ -407,3 +407,37 @@ def test_a_test_instance_records_whether_it_touches_dev_and_a_cq_whether_the_ful
     silent = _context({"cofinanciers": cofinanciers}, lambda _q, _b: True)  # the full graph gives nothing
     assert not outcomes(cq, silent, "test")["wb-P2"].full_graph
     assert not outcomes(cq, _context({"cofinanciers": cofinanciers}), "test")["wb-P2"].full_graph
+
+
+IMPLEMENTERS = HEAD + "SELECT ?project ?answer WHERE { ?project kgl:implementedBy ?answer }"
+IMPLEMENTER_COUNT = HEAD + (
+    "SELECT ?project (COUNT(DISTINCT ?o) AS ?answer)"
+    " WHERE { ?project kgl:implementedBy ?o } GROUP BY ?project"
+)
+
+
+def implementers(links: lk.Links, slots: Mapping[str, str]) -> TwinAnswer:
+    found = {links.organisation(m) for m in links.mentions(slots["project"]) if m.role == "implementing"}
+    return TwinAnswer(frozenset(o for o in found if o is not None))
+
+
+def implementer_count(links: lk.Links, slots: Mapping[str, str]) -> TwinAnswer:
+    members = implementers(links, slots).answer
+    return TwinAnswer(frozenset({str(len(members))}) if members else frozenset(), members=members)
+
+
+def test_a_set_or_count_through_resolved_to_with_an_unmerged_member_needs_its_anchor(tmp_path: Path) -> None:
+    """D-026 G-org: wb-P2's implementer er/r-3 is a one-record cluster. Before D-026 its set and its count
+    named no item, so the per-instance rerun dropped its link and both failed ``guard``; now they need
+    ``anchor:er/r-3`` and pass."""
+    ctx = _context({"implementers": implementers, "implementer_count": implementer_count})
+    as_set = template(tmp_path, "b-implementers", gold=IMPLEMENTERS, python="implementers")
+    as_count = template(
+        tmp_path, "c-implementer-count", category="c", answer="count", cap=1, gold=IMPLEMENTER_COUNT,
+        python="implementer_count", frame="How many organisations implement project {project}?",
+    )  # fmt: skip
+    for t in (as_set, as_count):
+        found = outcomes(t, ctx, family_side="test")["wb-P2"]
+        assert found.failed is None, t.id
+        assert found.items == ("anchor:er/r-3",)
+        assert found.tags == ("er-verified",)

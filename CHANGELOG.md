@@ -194,6 +194,23 @@ equal by a test, which also requires a CHANGELOG entry.
   8, undrawn-anchor instances are discarded before the deal, every unmerged organisation's lookup needs its
   anchor, and a two-stage procedure for authoring and counting the pool. The papers are in
   `docs/reviews/2026-12-17-tool-readings/`.
+- **D-026 in the tool, first part, and the first templates (D-022 step 4).**
+  - *G-org:* every resolver lookup that lands on an unmerged organisation needs its anchor, whatever the answer
+    type. A fixture test recorded first that a set or count through `resolvedTo` with an unmerged member had
+    failed the per-instance guard, as the chair predicted, so D-024 Q3's "unmerged members need nothing" had
+    never taken effect.
+  - *R2:* `Links.matches` logs every pair the census pack shows that touches a record; review pairs and near
+    misses stand in as no match. The census pack's items are its 88 pairs (34 accepted, 24 review, 30 near
+    misses), and the table says what it verifies. The loader refuses an absence of a census match and a census
+    match read inside NOT EXISTS, MINUS or OPTIONAL, and puts every template that reads one in category `x`.
+  - *G6:* `eval/templates/POOL.json`, the pool-complete marker (`kglab feasibility --complete-pool`); the census
+    counts no template until it exists. `kglab feasibility --authoring` prints only the fields G6 allows and
+    fails on a template with no instance or with any `agree` or `guard` failure; CI's graph job runs it.
+  - `kglab.feasibility.facts`, the twins' own reading of the tables and the document index, and 19 (a)
+    templates in 15 families with their twins. Every binding's two answers agree.
+  - With every item stood in, the layered store reads the materialised store of every item: a constant in
+    object position over some 2,000 named graphs took 2.8 s a query, now 5 ms.
+  - 22 more logic mutants (793).
 
 ### Fixed
 - **CI's mutation job outgrew its 45 minutes** (771 logic mutants after the shapes). It is now a matrix: the

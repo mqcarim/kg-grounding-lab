@@ -1,0 +1,21 @@
+id = "a-planned-start-date"
+family = "a-project-date"
+category = "a"
+frame = "When was project {project} planned to start, as its publisher reports?"
+answer = "value"
+datatype = "date"
+fact_sheet = true
+python = "a_date_start_planned"
+
+[[slots]]
+name = "project"
+type = "project"
+surface = "id"
+
+[sparql]
+candidates = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+SELECT ?project WHERE { ?project a kgl:Project ; kgl:plannedStartDate ?d . }"""
+gold = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+SELECT ?project ?answer WHERE { ?project kgl:plannedStartDate ?answer . }"""

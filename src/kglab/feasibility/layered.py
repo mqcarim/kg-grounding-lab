@@ -13,6 +13,10 @@ items. :func:`build` checks it on the data. Each rule's output over every item a
 the gold dataset alone, must give every triple one owning item (an organisation it is about, a census match
 it states) or the build fails; and the union of all the graphs must hold the same triples as the materialised
 store of every item (``store_for``). A test also holds the two equal for item subsets.
+
+A query with every item stood in (S4, the census's main run) reads that materialised store instead, with its
+graphs as one default graph: the same triples, as :func:`build` checks, and a query whose triple pattern has a
+constant object is planned badly over a default graph of some 2,000 named graphs (seconds, not milliseconds).
 """
 
 from __future__ import annotations
@@ -53,6 +57,7 @@ def _own(item: Item) -> Item:
 class Layered:
     store: ox.Store
     items: frozenset[Item]  # the items with graphs (er, enrich, census)
+    union: ox.Store | None = None  # the materialised store of every item, read when a query stands in all
     _graphs: dict[frozenset[Item], list[Graph]] = field(default_factory=dict, repr=False)
 
     def graphs_for(self, items: Iterable[Item]) -> list[Graph]:
@@ -75,7 +80,12 @@ class Layered:
         if gold_dataset.uses(sparql, "GRAPH"):
             msg = "a gold query may not use GRAPH (its answer must not depend on where a triple sits)"
             raise gold_dataset.GoldDatasetError(msg)
+        items = frozenset(items)
         graphs = self.graphs_for(items)
+        if self.union is not None and frozenset(_own(i) for i in items) == self.items:
+            return self.union.query(
+                sparql, use_default_graph_as_union=True, substitutions=dict(substitutions or {})
+            )
         default: list[ox.NamedNode | ox.BlankNode | ox.DefaultGraph] = list(graphs)
         return self.store.query(
             sparql, default_graph=default, named_graphs=graphs, substitutions=dict(substitutions or {})
@@ -146,4 +156,4 @@ def build(gold_quads: list[ox.Quad], standins: StandIns, rules_dir: Path = paths
     if _triples(store) != _triples(every):
         msg = "the layered store does not hold the triples of the materialised store of every item"
         raise StandInError(msg)
-    return Layered(store, frozenset(standins.quads))
+    return Layered(store, frozenset(standins.quads), every)

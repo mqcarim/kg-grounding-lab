@@ -81,7 +81,7 @@ jobs:
         os: [ubuntu-24.04, windows-2025]
         python: ["3.12", "3.13"]  # the same bytes under both, or the 3.13 widening is withdrawn (D-016, D10)
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 45  # the authoring runner evaluates every binding of the pool
     env:
       UV_PYTHON: ${{ matrix.python }}
     steps:
@@ -106,6 +106,9 @@ jobs:
         run: uv run kglab gold-dataset --check
       - name: the dev-country draw, design.json and the feasibility census reproduce (D-022, D-023, D-025)
         run: uv run kglab feasibility --check --census
+      - name: every template's two implementations agree on every binding, and each has an instance (D-026, G6)
+        if: matrix.os == 'ubuntu-24.04' && matrix.python == '3.12'
+        run: uv run kglab feasibility --authoring
       - name: the census draw reproduces its committed candidates, audit sample and rater batches (D-018)
         run: uv run kglab census --check
       - name: the recall addendum draw reproduces its committed pairs and rater sheets (D-019)
