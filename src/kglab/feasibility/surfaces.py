@@ -1,8 +1,9 @@
 """Check 1: a slot's printed surface names exactly one entity of its type (FEASIBILITY.md section 4).
 
-A slot prints its entity by id, title, name or code. The check reads every entity of the slot's universe with
-the printed property and fails if the entity has no such value or several, or if its value, compared with case
-and spacing folded, also names another entity of the universe. A name is compared with every ``prefLabel`` and
+A slot prints its entity by id, title, name or code; an (e) document by its reference, its id with its
+projects and date, of which check 1 reads the id. The check reads every entity of the slot's universe with the
+printed property and fails if the entity has no such value or several, or if its value, compared with case and
+spacing folded, also names another entity of the universe. A name is compared with every ``prefLabel`` and
 ``altLabel``, so a name that is another organisation's short form fails. Projects and ADB activities share one
 universe (``kgl:Project``): a question that prints a title cannot say which kind of record it means. A year is
 a literal and is unique by construction. The index is read once, over the gold dataset with every item stood
@@ -48,6 +49,7 @@ PRINTED: dict[str, str] = {
     "title": "dcterms:title",
     "name": "skos:prefLabel",
     "code": "skos:notation",
+    "reference": "dcterms:identifier",  # (e) prints a document's id, projects and date; check 1 is on the id
 }
 _ALSO = {"name": "skos:altLabel"}  # other values a printed name could be taken for
 LITERAL_TYPES = frozenset({"year"})

@@ -9,6 +9,7 @@ from typing import Any
 
 import pytest
 
+from kglab import overlap, paths
 from kglab.feasibility import templates as tp
 from kglab.namespaces import ER_GRAPH
 
@@ -25,6 +26,20 @@ F_FIELDS: dict[str, Any] = {  # a valid (f) template's own fields (D-027, A2)
     "neighbour": "none",
     "neighbour_reason": "a fixture",
 }
+
+
+E_TEMPLATE: dict[str, Any] = {  # a valid (e) template's own fields (D-027, A1.1)
+    "id": "e-pad-lessons",
+    "family": "e-pad-lessons",
+    "frame": "Which lessons of earlier operations does the Project Appraisal Document {document} reflect?",
+    "answer": "narrative",
+    "fact_sheet": False,
+    "python": None,
+    "doc_type": "pad",
+    "kind": "design-lessons",
+}
+E_SLOT = [{"name": "document", "type": "document", "surface": "reference"}]
+E_CANDIDATES = "SELECT ?document WHERE { ?document a kgl:Document }"
 
 
 def _toml(value: Any) -> str:
@@ -49,10 +64,17 @@ def write(root: Path, category: str = "b", **changes: Any) -> Path:
         "python": "b_activities",
     }
     anchor = "project" if category == "f" else "adb-project"  # (f) reads its project's documents (A2.1)
-    slots = changes.pop("slots", [{"name": "project", "type": anchor, "surface": "id"}])
-    sparql = {"candidates": changes.pop("candidates", CANDIDATES), "gold": changes.pop("gold", GOLD)}
+    e = category == "e"
+    slots = changes.pop("slots", E_SLOT if e else [{"name": "project", "type": anchor, "surface": "id"}])
+    sparql = {
+        "candidates": changes.pop("candidates", E_CANDIDATES if e else CANDIDATES),
+        "gold": changes.pop("gold", None if e else GOLD),
+    }
+    sparql = {k: v for k, v in sparql.items() if v is not None}
     if category == "f":
         fields.update(F_FIELDS)
+    if e:
+        fields.update(E_TEMPLATE)
     fields.update(changes)
     fields = {k: v for k, v in fields.items() if v is not None}  # None leaves a field out
     lines = [f"{k} = {_toml(v)}" for k, v in fields.items()]
@@ -312,7 +334,10 @@ def test_an_f_template_and_its_answerable_twin_share_slots_frame_and_signature(t
         ({"frame": "How many activities are there in {project}?"}, "another frame"),
         ({"slots": [{"name": "project", "type": "adb-project", "surface": "id"}]}, "other slots"),
         ({"gold": GOLD.replace("COUNT(?a)", "COUNT(DISTINCT ?a)")}, "another gold query signature"),
-        ({"category": "e", "id": "a-x"}, "no \\(a\\) to \\(d\\) template"),
+        (
+            {"category": "e", "id": "a-x", "slots": E_SLOT, "gold": None, "answer": "narrative", "cap": 1},
+            "no \\(a\\) to \\(d\\) template",
+        ),
         ({"id": "a-y"}, "no \\(a\\) to \\(d\\) template"),
     ],
 )
@@ -331,3 +356,90 @@ def test_each_f_template_holds_its_committed_first_pattern_list() -> None:
     assert set(first["first_lists"]) == set(pool)
     for tid, patterns in first["first_lists"].items():
         assert set(patterns) <= set(pool[tid].document_patterns), tid
+
+
+# --------------------------------------------------------------------------------------------------- (e)
+
+
+def test_an_e_template_loads_with_its_pair_and_a_signature_of_its_own(tmp_path: Path) -> None:
+    """D-027, A1.1: no gold, no twin; the signature is category, document type, kind and slot types."""
+    t = tp.load(write(tmp_path, "e"))
+    assert (t.doc_type, t.kind, t.answer, t.gold, t.python) == ("pad", "design-lessons", "narrative", "", "")
+    assert t.slots == (tp.Slot("document", "document", "reference"),)
+    other = tp.load(write(tmp_path, "e", id="e-pad-risks", family="e-pad-risks", kind="appraisal-risks"))
+    assert json.loads(tp.signature_text(t)) == {
+        "category": "e",
+        "document_type": "pad",
+        "kind": "design-lessons",
+        "slots": ["document"],
+    }
+    assert tp.signature_text(other) != tp.signature_text(t)
+    assert len(tp.E_PAIRS) == 25
+
+
+E_PAD = [{"name": "document", "type": "document", "surface": "id"}]
+
+
+@pytest.mark.parametrize(
+    ("category", "changes", "reason"),
+    [
+        ("e", {"kind": "achievement"}, "not a pair of D-025's list"),
+        ("e", {"doc_type": "icr", "kind": "design-lessons"}, "not a pair of D-025's list"),
+        ("e", {"kind": None}, "names its doc_type and kind"),
+        ("e", {"gold": GOLD.replace("?project", "?document")}, "no gold query and no Python twin"),
+        ("e", {"python": "b_activities"}, "no gold query and no Python twin"),
+        ("e", {"slots": E_PAD}, "one slot, a document printed by its reference"),
+        ("e", {"slots": [*E_SLOT, {"name": "x", "type": "year", "surface": "id"}]}, "placeholders"),
+        ("e", {"fact_sheet": True}, "fact_sheet = false"),
+        ("e", {"answer": "value"}, "only category \\(e\\) has the answer 'narrative'"),
+        ("b", {"answer": "narrative"}, "only category \\(e\\) has the answer 'narrative'"),
+        ("e", {"candidates": "SELECT ?project WHERE { ?project a kgl:Project }"}, "not the slot 'document'"),
+        ("e", {"candidates": "SELECT ?document WHERE {"}, "does not parse"),
+        ("e", {"candidates": f"SELECT ?document WHERE {{ ?document kgl:x <{ER_GRAPH}> }}"}, "may not name"),
+        ("b", {"doc_type": "pad"}, "only an \\(e\\) template has"),
+        ("b", {"python": None}, "only \\(e\\) has neither"),
+        ("b", {"slots": [{"name": "project", "type": "project", "surface": "reference"}]}, "only a document"),
+    ],
+)
+def test_e_rules(tmp_path: Path, category: str, changes: dict[str, Any], reason: str) -> None:
+    with pytest.raises(tp.TemplateError, match=reason):
+        tp.load(write(tmp_path, category, **changes))
+
+
+def test_two_e_templates_may_not_share_a_pair(tmp_path: Path) -> None:
+    write(tmp_path, "e")
+    write(tmp_path, "e", id="e-again", family="e-again")
+    with pytest.raises(tp.TemplateError, match="share a pair"):
+        tp.load_pool(tmp_path)
+
+
+def test_every_e_pair_is_written_or_dropped_once(tmp_path: Path) -> None:
+    """D-027, A1.5: the marker needs a file or a listed drop, with its log line, for each of the 25 pairs."""
+    pool = [tp.load(write(tmp_path, "e"))]
+    rest = dict.fromkeys(tp.E_PAIRS - {("pad", "design-lessons")}, "no binding passed")
+    tp.check_e_pairs(pool, rest)
+    with pytest.raises(tp.TemplateError, match="neither written nor listed"):
+        tp.check_e_pairs(pool, dict(list(rest.items())[1:]))
+    with pytest.raises(tp.TemplateError, match="both written and dropped"):
+        tp.check_e_pairs(pool, rest | {("pad", "design-lessons"): "x"})
+    path = tmp_path / "dropped.json"
+    assert tp.e_dropped(path) == {}
+    row = {"doc_type": "pad", "kind": "design-lessons", "reason": tp.NO_ANCHOR, "log": "no binding passed"}
+    path.write_text(json.dumps({"dropped": [row]}), encoding="utf-8")
+    assert tp.e_dropped(path) == {("pad", "design-lessons"): "no binding passed"}
+    for bad in ([row, row], [row | {"reason": "too few"}], [row | {"kind": "achievement"}]):
+        path.write_text(json.dumps({"dropped": bad}), encoding="utf-8")
+        with pytest.raises(tp.TemplateError, match="dropped once"):
+            tp.e_dropped(path)
+
+
+def test_the_leak_check_reads_every_b_and_e_template_and_the_drop_list() -> None:
+    """D-027: ``kglab overlap`` covers the (b) and (e) files, which name documents, and e/dropped.json."""
+    if not (paths.REPO / ".git").exists():
+        pytest.skip("not a git checkout (the mutation runner's copy): git decides what overlap reads")
+    read = overlap.tracked_files().texts
+    files = [t.path for t in tp.load_pool() if t.category in ("b", "e")] + [tp.E_DROPPED]
+    names = [p.relative_to(paths.REPO).as_posix() for p in files]
+    assert len(names) > 25
+    assert all(n in read for n in names)
+    tp.check_e_pairs(tp.load_pool(), tp.e_dropped())

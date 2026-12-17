@@ -34,7 +34,9 @@ from kglab.feasibility import (
     answers,
     countries,
     doccheck,
+    frame_kinds,
     goldpy,
+    headings,
     instances,
     layered,
     links,
@@ -140,6 +142,7 @@ def input_files(pool: Iterable[Template]) -> list[Path]:
             sources.census_dir / "summary.json",  # the near misses the census pack shows (D-026, R2)
             documents.INDEX,
             doccheck.RESULTS,  # (f)'s document check over the local texts (D-027, A2.3)
+            headings.RESULTS,  # (e)'s heading rule over the local texts (D-027, A1.4)
             gold_dataset.SUMMARY_FILE,
             *CQ_DIR.glob("cq*.rq"),
             *(t.path for t in pool),
@@ -228,6 +231,7 @@ def load(pool: Sequence[Template]) -> Loaded:
         every=every,
         full_graph=full_graph_path(full),
         document_check=document_check(pool, tabs, index),
+        kinds=document_kinds(pool, index),
     )
     clusters, rows = packb.load({r: res.organisation for r, res in proposals.applied.resolutions.items()})
     bases = {
@@ -256,6 +260,15 @@ def document_check(
     no results file."""
     hits = doccheck.load(index, pool) if any(t.category == "f" for t in pool) else {}
     return doccheck.of(records.of(tabs, index), documents.open_texts(tabs.worldbank, tabs.iati), hits)
+
+
+def document_kinds(pool: Sequence[Template], index: tuple[documents.DocumentRecord, ...]) -> headings.Kinds:
+    """(e)'s strata and heading check: from the committed index, the projects' instrument codes and
+    ``headings.json``, never local text (D-027, A1.4). A pool with no (e) reads no results file."""
+    if not any(t.category == "e" for t in pool):
+        return headings.Kinds({}, {})
+    codes = frame_kinds.instrument_codes(paths.REPO / "data" / "normalised" / "worldbank.jsonl")
+    return headings.load(index, codes)
 
 
 def _jsonl(path: Path) -> list[dict[str, object]]:

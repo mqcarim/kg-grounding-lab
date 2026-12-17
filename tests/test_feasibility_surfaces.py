@@ -58,3 +58,8 @@ def test_a_year_is_unique_by_construction_and_folding_ignores_case_and_spacing()
     found = _surfaces()
     assert found.unique("year", "id", "2019")
     assert surfaces.fold("  Water\tMINISTRY ") == "water ministry"
+
+
+def test_an_e_document_prints_its_reference_and_check_1_reads_its_id() -> None:
+    """D-027, A1.1: the reference adds the projects and the date; the id alone must name one document."""
+    assert surfaces.PRINTED["reference"] == surfaces.PRINTED["id"]

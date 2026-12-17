@@ -638,7 +638,7 @@ def _gold_dataset(args: argparse.Namespace) -> int:
     return 0
 
 
-def _feasibility(args: argparse.Namespace) -> int:
+def _feasibility(args: argparse.Namespace) -> int:  # noqa: PLR0912 - one branch per mode
     """D-022's feasibility census: the dev-country draw and design.json, and with ``--census`` (after
     ``kglab all``) every template's instances, pack B, the whitelist and the table."""
     from kglab import feasibility  # noqa: PLC0415 (only this command needs it)
@@ -657,6 +657,10 @@ def _feasibility(args: argparse.Namespace) -> int:
     except templates.TemplateError as exc:
         raise InputError(str(exc)) from exc
     if args.complete_pool:
+        try:
+            templates.check_e_pairs(written, templates.e_dropped())  # D-027, A1.5
+        except templates.TemplateError as exc:
+            raise InputError(str(exc)) from exc
         marker = templates.TEMPLATES_DIR / templates.POOL_MARKER
         marker.write_text(templates.marker_text(written), encoding="utf-8", newline="\n")
         print(f"pool complete: {len(written)} templates listed in {marker.name} (D-026, G6)")
@@ -664,7 +668,9 @@ def _feasibility(args: argparse.Namespace) -> int:
     if args.authoring:
         return _feasibility_authoring(written, args.only or [])
     if args.document_check:
-        return _feasibility_document_check(written, tabs)
+        return _feasibility_document_check(written, tabs, check=args.local_check)
+    if args.headings:
+        return _feasibility_headings(check=args.local_check)
     try:
         pool = templates.counted(written)
     except templates.TemplateError as exc:
@@ -743,15 +749,9 @@ def _feasibility_write(
 
 
 def _signature_of(t: Any) -> str:
-    from kglab.feasibility import signature  # noqa: PLC0415
+    from kglab.feasibility import templates  # noqa: PLC0415
 
-    return signature.signature(
-        t.gold,
-        category=t.category,
-        slot_types=[s.type for s in t.slots],
-        answer=t.answer,
-        qualifier=t.qualifier,
-    ).text
+    return templates.signature_text(t)
 
 
 def _feasibility_authoring(pool: list[Any], only: list[str]) -> int:
@@ -772,14 +772,30 @@ def _feasibility_authoring(pool: list[Any], only: list[str]) -> int:
     return 0 if done else 1
 
 
-def _feasibility_document_check(pool: list[Any], tabs: tables.Tables) -> int:
+def _local_results(target: Path, body: str, summary: str, *, check: bool) -> int:
+    """Writes a local command's results file, or with ``check`` compares it and writes nothing."""
+    same = target.is_file() and target.read_text(encoding="utf-8") == body
+    if check:
+        print(f"{'unchanged' if same else 'FAIL: differs from the local text'}: {target.name}; {summary}")
+        return 0 if same else 1
+    if not same:
+        target.write_text(body, encoding="utf-8", newline="\n")
+    print(f"{'unchanged' if same else 'wrote'} {target.name}: {summary}")
+    return 0
+
+
+def _document_cache() -> RawCache:
+    return RawCache(RAW_DIR, wds.MANIFEST)  # the document texts' own manifest (local use only)
+
+
+def _feasibility_document_check(pool: list[Any], tabs: tables.Tables, *, check: bool) -> int:
     """D-027, A2.3: the local part of (f)'s document check, written to document-check.json. It reads every
     indexed document's text from the raw cache, where the texts are, and refuses unless each one's SHA-256
     is the index's."""
     from kglab.feasibility import doccheck, facts  # noqa: PLC0415
 
     index = tuple(documents.read_index())
-    cache = RawCache(RAW_DIR, wds.MANIFEST)  # the document texts' own manifest (local use only)
+    cache = _document_cache()
 
     def read(d: documents.DocumentRecord) -> bytes | None:
         return cache.get(d.text_key) if d.text_key in cache else None
@@ -788,16 +804,27 @@ def _feasibility_document_check(pool: list[Any], tabs: tables.Tables) -> int:
         results = doccheck.scan(index, read, doccheck.unlisted(facts.of(tabs, index)), pool)
     except (doccheck.DocumentCheckError, CacheCorruptError) as exc:
         raise InputError(str(exc)) from exc
-    body = doccheck.text(results)
-    target = doccheck.RESULTS
-    same = target.is_file() and target.read_text(encoding="utf-8") == body
-    if not same:
-        target.write_text(body, encoding="utf-8", newline="\n")
-    print(
-        f"{'unchanged' if same else 'wrote'} {target.name}: {len(results['documents'])} documents read, each"
-        f" with the index's SHA-256; {len(results['templates'])} (f) templates (D-027, A2.3)"
+    summary = (
+        f"{len(results['documents'])} documents read, each with the index's SHA-256;"
+        f" {len(results['templates'])} (f) templates (D-027, A2.3)"
     )
-    return 0
+    return _local_results(doccheck.RESULTS, doccheck.text(results), summary, check=check)
+
+
+def _feasibility_headings(*, check: bool) -> int:
+    """D-027, A1.4: (e)'s heading rule over the local texts, written to headings.json."""
+    from kglab.feasibility import frame_kinds, headings  # noqa: PLC0415
+
+    cache = _document_cache()
+    codes = frame_kinds.instrument_codes(paths.REPO / "data" / "normalised" / "worldbank.jsonl")
+    try:
+        results = headings.scan(
+            documents.read_index(), codes, lambda key: cache.get(key) if key in cache else None
+        )
+    except (headings.HeadingsError, CacheCorruptError) as exc:
+        raise InputError(str(exc)) from exc
+    summary = f"{len(results['documents'])} documents with a stratum read, each with the index's SHA-256"
+    return _local_results(headings.RESULTS, headings.text(results), summary + " (D-027, A1.4)", check=check)
 
 
 def _feasibility_census(pool: list[Any]) -> dict[str, str]:
@@ -1149,9 +1176,19 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915 - one block per 
         help="(f)'s document check over the local texts, written to document-check.json (D-027, A2.3)",
     )
     how6.add_argument(
+        "--headings",
+        action="store_true",
+        help="(e)'s heading rule over the local texts, written to headings.json (D-027, A1.4)",
+    )
+    how6.add_argument(
         "--complete-pool",
         action="store_true",
         help="write eval/templates/POOL.json, the pool-complete marker the census needs (D-026, G6)",
+    )
+    fz.add_argument(
+        "--local-check",
+        action="store_true",
+        help="with --document-check or --headings: recompute from the local text, fail on a difference",
     )
     fz.add_argument("--only", nargs="*", help="with --authoring: templates whose id contains one of these")
     fz.add_argument(

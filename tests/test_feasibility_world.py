@@ -122,6 +122,7 @@ def test_the_inputs_are_hashed_by_repository_path_and_the_country_draw_is_not_on
     names = {p.relative_to(paths.REPO).as_posix() for p in files}
     assert {"data/enrich/links.jsonl", "data/enrich/concepts.jsonl", "data/er/clusters.jsonl"} <= names
     assert "data/feasibility/v1/document-check.json" in names  # D-027, A2.3
+    assert "data/feasibility/v1/headings.json" in names  # D-027, A1.4
     assert "data/feasibility/v1/countries.json" not in names
     hashed = fw.hashes([*files, paths.REPO / "no-such-file"])
     assert len(hashed) == len(files)

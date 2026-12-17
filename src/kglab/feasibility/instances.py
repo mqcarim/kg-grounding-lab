@@ -22,6 +22,11 @@ if every check passes, in this order; the first that fails is recorded, never th
     path that returns a flag (D-024, Q6).
 
 The twin's log gives the instance's tags and required items (section 6).
+
+**(e)** has no gold query and no twin, so its checks are its own, in this order (D-027, A1.3): ``surface``
+(the document's id prints one document), ``heading`` (``headings.json`` lists the kind for the document) and
+``split``. An instance is an eligible anchor, tagged ``none``: available in every scenario, it unlocks
+nothing. Its candidates must be exactly its stratum's documents (A1.2), or the run stops.
 """
 
 from __future__ import annotations
@@ -33,7 +38,7 @@ from typing import Literal
 
 import pyoxigraph as ox
 
-from kglab.feasibility import answers, doccheck, tags
+from kglab.feasibility import answers, doccheck, headings, tags
 from kglab.feasibility.answers import TwinAnswer
 from kglab.feasibility.layered import Layered
 from kglab.feasibility.links import Links
@@ -44,6 +49,7 @@ from kglab.feasibility.templates import GLOSSARY_TYPES, Template
 
 Check = Literal[
     "surface",
+    "heading",
     "answer",
     "tie-currency",
     "population",
@@ -57,6 +63,7 @@ Check = Literal[
 ]
 CHECKS: tuple[Check, ...] = (
     "surface",
+    "heading",
     "answer",
     "tie-currency",
     "population",
@@ -148,7 +155,7 @@ def in_study(template: Template, slots: Mapping[str, str], study_countries: froz
 
 
 def side(template: Template, slots: Mapping[str, str], sides: Sides, family_side: Side) -> bool:
-    """Check 7, the split: every anchor on the family's side; one that spans both sides anchors test
+    """Check 9, the split: every anchor on the family's side; one that spans both sides anchors test
     questions only, beside a test country, and never fills an organisation slot of an aggregate (F2). Every
     country slot holds a study country (:func:`in_study` runs first)."""
     aggregate = template.answer in AGGREGATE_ANSWERS or bool(template.superlative)
@@ -200,6 +207,7 @@ class Context:
     every: frozenset[Item]  # S4: every item
     full_graph: FullGraph | None = None  # (f)'s separate path to the full build graph
     document_check: doccheck.DocumentCheck | None = None  # (f)'s two document checks (D-027, A2)
+    kinds: headings.Kinds | None = None  # (e)'s strata and heading check (D-027, A1.2 to A1.4)
 
     def sparql(
         self, query: str, items: frozenset[Item], bound: Mapping[ox.Variable, ox.NamedNode | ox.Literal]
@@ -219,7 +227,42 @@ def candidates(template: Template, ctx: Context) -> list[dict[str, ox.NamedNode 
                 raise InstanceError(msg)
             binding[s.name] = value
         seen.setdefault(tuple(str(binding[s.name]) for s in template.slots), binding)
-    return [seen[k] for k in sorted(seen)]
+    out = [seen[k] for k in sorted(seen)]
+    if template.category == "e":
+        kinds = _kinds(template, ctx)
+        try:
+            kinds.check_candidates(
+                template.id,
+                template.doc_type,
+                template.kind,
+                (answers.term(b[s.name]) for b in out for s in template.slots),
+            )
+        except headings.HeadingsError as exc:
+            raise InstanceError(str(exc)) from exc
+    return out
+
+
+def _kinds(template: Template, ctx: Context) -> headings.Kinds:
+    if ctx.kinds is None:
+        msg = f"{template.id}: (e) needs the strata and the heading check, and the context has none"
+        raise InstanceError(msg)
+    return ctx.kinds
+
+
+def evaluate_e(
+    template: Template, binding: Mapping[str, ox.NamedNode | ox.Literal], family_side: Side, ctx: Context
+) -> Outcome:
+    """(e)'s three checks (D-027, A1.3): surface, heading, split. An instance is tagged ``none``."""
+    kinds = _kinds(template, ctx)
+    slots = {s.name: answers.term(binding[s.name]) for s in template.slots}
+    key = tuple((s.name, slots[s.name]) for s in template.slots)
+    if not all(ctx.surfaces.unique(s.type, s.surface, slots[s.name]) for s in template.slots):
+        return Outcome(template.id, key, "surface")
+    if not all(kinds.heading(slots[s.name], template.kind) for s in template.slots):
+        return Outcome(template.id, key, "heading")
+    if not side(template, slots, ctx.sides, family_side):
+        return Outcome(template.id, key, "split", ("none",))
+    return Outcome(template.id, key, None, ("none",))
 
 
 def _answer_holds(  # noqa: PLR0913 - what check 2 reads
@@ -255,6 +298,8 @@ def evaluate(  # noqa: PLR0911, PLR0912 - one return per failed check, in order
     template: Template, binding: Mapping[str, ox.NamedNode | ox.Literal], family_side: Side, ctx: Context
 ) -> Outcome:
     """One binding through every check."""
+    if template.category == "e":
+        return evaluate_e(template, binding, family_side, ctx)
     twin = ctx.twins.get(template.python)
     if twin is None:
         msg = f"{template.id}: no Python twin named {template.python!r}"

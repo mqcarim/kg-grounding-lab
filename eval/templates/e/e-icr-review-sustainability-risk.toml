@@ -1,0 +1,30 @@
+id = "e-icr-review-sustainability-risk"
+family = "e-icr-review-sustainability-risk"
+category = "e"
+doc_type = "icr-review"
+kind = "sustainability-risk"
+frame = "Which risks to the development outcome does the Implementation Completion Report Review {document} state, and with what reasoning?"
+answer = "narrative"
+fact_sheet = false
+
+[[slots]]
+name = "document"
+type = "document"
+surface = "reference"
+
+[sparql]
+candidates = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT ?document WHERE {
+  ?document kgl:documentType kgv:doctype-icr-review ; kgl:accessTier kgv:tier-local-use .
+  FILTER EXISTS { ?any kgl:hasDocument ?document }
+  FILTER NOT EXISTS {
+    ?project kgl:hasDocument ?document .
+    FILTER NOT EXISTS {
+      ?project kgl:hasFinancing/kgl:instrument ?instrument .
+      FILTER (?instrument IN (kgv:wb-instrument-APL, kgv:wb-instrument-ERL, kgv:wb-instrument-FIL, kgv:wb-instrument-IPF, kgv:wb-instrument-LIL, kgv:wb-instrument-SIL, kgv:wb-instrument-TAL))
+    }
+  }
+}"""

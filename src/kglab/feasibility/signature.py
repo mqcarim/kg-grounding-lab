@@ -274,6 +274,13 @@ def signature(
     return Signature(json.dumps(body, sort_keys=True, separators=(",", ":")))
 
 
+def document_signature(*, doc_type: str, kind: str, slot_types: Iterable[str]) -> Signature:
+    """An (e) template's signature: its category, document type, frame kind and slot types (D-024, Q6); it
+    has no gold query."""
+    body = {"category": "e", "document_type": doc_type, "kind": kind, "slots": sorted(slot_types)}
+    return Signature(json.dumps(body, sort_keys=True, separators=(",", ":")))
+
+
 def literal_free(gold: str) -> bool:
     """True if the gold query names no literal in a triple pattern (a slot must never be written in)."""
     query = prepareQuery(gold, initNs=PREFIXES)

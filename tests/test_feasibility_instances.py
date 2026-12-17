@@ -13,6 +13,7 @@ import pytest
 from kglab import gold_dataset, materialise
 from kglab.build import SOURCE_METHOD, MentionRow
 from kglab.feasibility import doccheck, layered, surfaces, tags
+from kglab.feasibility import headings as hd
 from kglab.feasibility import instances as fi
 from kglab.feasibility import links as lk
 from kglab.feasibility import standins as si
@@ -20,7 +21,7 @@ from kglab.feasibility import templates as tp
 from kglab.feasibility.answers import TwinAnswer
 from kglab.feasibility.instances import FullGraph, FullGraphFlag
 from kglab.feasibility.split import concept_side
-from kglab.namespaces import ER_GRAPH, GRAPH, KGL, KGV, ORGANISATION, PROJECT
+from kglab.namespaces import DOCUMENT, ER_GRAPH, GRAPH, KGL, KGV, ORGANISATION, PROJECT
 from kglab.organisations import Organisation, Registry
 from kglab.tables import Tables
 
@@ -561,3 +562,53 @@ def test_negates_finds_not_exists_minus_and_optional() -> None:
     assert tags.negates(head + "{ ?p kgl:a ?o MINUS { ?p kgl:b ?x } }")
     assert tags.negates(head + "{ ?p kgl:a ?o OPTIONAL { ?p kgl:b ?x } }")
     assert not tags.negates(head + "{ ?p kgl:a ?o FILTER EXISTS { ?p kgl:b ?x } }")
+
+
+class _Documents:
+    """A store whose candidates are two documents: the (e) tests are about the checks, not the query."""
+
+    def query(self, _query: str, _items: object, _bound: object = None) -> list[dict[str, ox.NamedNode]]:
+        return [{"document": n(DOCUMENT[d])} for d in ("wds-1", "wds-2")]
+
+
+E = tp.Template(
+    "e-pid-x", "e-pid-x", "e", "", "", "", "", False, "{document}", "narrative", "", "", "", 1, False, "",
+    (tp.Slot("document", "document", "reference"),), "SELECT ?document WHERE {}", "", Path("e-pid-x.toml"),
+    doc_type="pid", kind="context-problem",
+)  # fmt: skip
+PID_STRATUM = hd.Stratum("pid", frozenset({"context-problem"}), frozenset({"context-problem"}), "", "")
+STRATA = {"wds-1": PID_STRATUM, "wds-2": PID_STRATUM, "wds-3": replace(PID_STRATUM, doc_type="pad")}
+
+
+def test_an_e_binding_is_checked_by_surface_heading_and_split_only() -> None:
+    """D-027, A1.3: no gold query, no twin; an instance is an eligible anchor tagged none."""
+    found = {"wds-1": frozenset({"context-problem"}), "wds-2": frozenset({"context-problem"})}
+    sides = replace(SIDES, documents={"wds-1": "dev", "wds-2": "test"})
+    stubs: dict[str, object] = {"layered": _Documents(), "surfaces": _Printed()}
+    ctx = replace(_context({}), sides=sides, kinds=hd.Kinds(STRATA, found), **stubs)  # type: ignore[arg-type]
+    bindings = fi.candidates(E, ctx)
+    out = {dict(o.slots)["document"]: o for o in (fi.evaluate(E, b, "dev", ctx) for b in bindings)}
+    assert out["wds-1"] == fi.Outcome("e-pid-x", (("document", "wds-1"),), None, ("none",))
+    assert out["wds-2"] == fi.Outcome("e-pid-x", (("document", "wds-2"),), "split", ("none",))
+    no_heading = replace(ctx, kinds=hd.Kinds(STRATA, {"wds-1": frozenset({"safeguards-design"})}))
+    assert fi.evaluate(E, bindings[0], "dev", no_heading).failed == "heading"
+
+    class _Unprinted(_Printed):
+        def unique(self, _type: str, _surface: str, _value: str) -> bool:
+            return False
+
+    assert fi.evaluate(E, bindings[0], "dev", replace(ctx, surfaces=_Unprinted())).failed == "surface"  # type: ignore[arg-type]
+    assert fi.CHECKS.index("surface") + 1 == fi.CHECKS.index("heading")
+
+
+def test_an_e_template_stops_the_run_unless_its_candidates_are_its_stratum() -> None:
+    """D-027, A1.2: repeated at every run; any difference is an error."""
+    ctx = replace(_context({}), layered=_Documents(), kinds=hd.Kinds(STRATA, {}))  # type: ignore[arg-type]
+    assert len(fi.candidates(E, ctx)) == 2
+    for strata in ({"wds-1": PID_STRATUM}, STRATA | {"wds-4": PID_STRATUM}):
+        with pytest.raises(fi.InstanceError, match="not the documents of its stratum"):
+            fi.candidates(E, replace(ctx, kinds=hd.Kinds(strata, {})))
+    with pytest.raises(fi.InstanceError, match="strata and the heading check"):
+        fi.candidates(E, replace(ctx, kinds=None))
+    with pytest.raises(fi.InstanceError, match="strata and the heading check"):
+        fi.evaluate(E, {"document": n(DOCUMENT["wds-1"])}, "dev", replace(ctx, kinds=None))

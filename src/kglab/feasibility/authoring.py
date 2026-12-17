@@ -27,7 +27,6 @@ from kglab.feasibility.templates import CATEGORIES, Template
 # A binding that fails these is a defect, never a property of the data: the two implementations disagree, or
 # the twin read less than its query (D-026 G6 lists both as defects to fix).
 DEFECTS = frozenset({"agree", "guard"})
-DOCUMENT_CATEGORY = "e"  # no census path yet: its dossier is pending (D-026, not ruled)
 
 
 @dataclass(frozen=True)
@@ -83,10 +82,6 @@ def run(
     ]
     every = True
     for t in wanted:
-        if t.category == DOCUMENT_CATEGORY:
-            out.append(f"{t.id}: not run (no census path for (e) yet)")
-            every = False
-            continue
         r = report(t, side_of[family_of[t.id]], ctx)
         every = every and r.done and not DEFECTS & r.failed.keys()
         out.append(line(r))

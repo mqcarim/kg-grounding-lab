@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import re
 from collections.abc import Mapping
+from dataclasses import replace
 from pathlib import Path
 
-from kglab.feasibility import allocate, authoring, signature
+from kglab.feasibility import allocate, authoring, signature, templates
+from kglab.feasibility import headings as hd
 from kglab.feasibility.answers import TwinAnswer
 from kglab.feasibility.links import Links
 from tests import test_feasibility_instances as world
@@ -65,3 +67,19 @@ def test_the_runner_fails_on_a_disagreement_even_when_a_binding_passes(tmp_path:
     assert not ok
     ctx = world._context({"cofinanciers": world.cofinanciers})
     assert authoring.run(pool, _families(pool), ctx)[1] is True
+
+
+def test_the_runner_reports_an_e_template_by_its_own_checks() -> None:
+    """D-027, A1.5: four fields, as every template; ``failed`` may hold ``heading``; done once one passes."""
+    found = {"wds-1": frozenset({"context-problem"})}
+    stubs: dict[str, object] = {"layered": world._Documents(), "surfaces": world._Printed()}
+    sides = replace(world.SIDES, documents={"wds-1": "dev", "wds-2": "dev"})
+    ctx = replace(world._context({}), sides=sides, kinds=hd.Kinds(world.STRATA, found), **stubs)  # type: ignore[arg-type]
+    pool = [world.E]
+    families = allocate.families(pool, templates.signature_text)
+    lines, ok = authoring.run(pool, families, ctx)
+    assert lines == [
+        "families per category: (a) 0, (b) 0, (c) 0, (d) 0, (e) 1, (f) 0",
+        "e-pid-x: passing 1; failed heading 1; tags none; done yes",
+    ]
+    assert ok

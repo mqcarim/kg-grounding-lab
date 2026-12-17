@@ -301,6 +301,33 @@ equal by a test, which also requires a CHANGELOG entry.
   report); a test holds each template's list to contain its first list. 97 templates: (a) 17 families, (f) 7
   templates in 5. The authoring runner shows all ten touched templates done, with no agree or guard failure. 13
   more logic mutants (876), all killed; one on the replaced kind check is rewritten.
+- **(e)'s path through the census, and its 25 templates (D-027, A1).** The loader takes an (e) template as one
+  pair of D-025's list: `doc_type` and `kind`, the answer `narrative` (only (e) has it), `fact_sheet = false`,
+  one `document` slot printed by the new `reference` surface (its id with its projects and date; check 1 reads
+  the id), a candidates query that projects the slot, and no `gold` or `python`; two files may not share a pair.
+  Its signature is category, document type, kind and slot types (`signature.document_signature`;
+  `templates.signature_text` now gives every template's). `kglab.feasibility.headings` reads each document's
+  stratum from committed fields only (a document of several projects is a candidate for a pair only if every
+  project's stratum gives the kind), and every run holds each (e) template's candidates equal to its stratum's
+  documents, stopping on any difference. `kglab feasibility --headings` runs D-025's heading rule over the
+  local texts, read as D-025's audited census read them, and writes `data/feasibility/v1/headings.json`: for
+  each of the 1,370 documents with a stratum, its id, its text's SHA-256 (checked against the index) and the
+  kinds whose section the rule finds; no text. `--local-check` recomputes it, or `document-check.json`, and
+  fails on a difference. The census reads the file, never local text, and refuses it unless it covers exactly
+  the documents with a stratum, with the index's hashes and their strata's kinds; `design.json` hashes it.
+  (e)'s checks are `surface`, `heading` and `split`; an instance is tagged `none`. The authoring runner now
+  reports (e) like every category. `eval/templates/e/` holds the 25 files, one per pair; their candidates
+  queries read the instrument group through each project's commitment (`kgl:hasFinancing/kgl:instrument`),
+  where the graph records it, and the stratum test shows they give exactly the strata. Every (e) template is
+  done, so `e/dropped.json` lists none; `--complete-pool` refuses a pool without a file or a listed drop for
+  every pair. A test holds that `kglab overlap` reads the (b) and (e) files and the drop list. 36 more logic
+  mutants (930), all killed; one surface-check mutant is pinned to its own check.
+  *Disclosed (D-027, M3):* while finding why the first candidates query gave no documents, a probe of the
+  build graph printed, per document type, the number of its type triples. These are corpus counts outside
+  the authoring runner. The committed build report (`data/build/build-report.json`) already publishes the
+  number of documents of each type, which these slightly exceed (a document of two projects is typed in two
+  graphs). They show nothing of the pool, a binding, a split, a country or a source; probes since read
+  examples only.
 - **(f)'s two document checks (D-027, A2.1 to A2.3).** `kglab.feasibility.doccheck` adds two checks for (f),
   run after `guard` and before `study-country`. `local-document` fails a binding whose anchor record (its
   project slots) has a local document; such a binding is "document check pending" and counts toward nothing.

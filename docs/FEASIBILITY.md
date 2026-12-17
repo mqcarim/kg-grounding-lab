@@ -15,13 +15,14 @@ written below and marked with their numbers. Its errata to the earlier papers ar
 template id with its file's SHA-256 (`kglab feasibility --complete-pool`), the census counts no template:
 `--census` gives the empty pool's files, which are what is committed. While the pool is written the maintainer
 runs only `kglab feasibility --authoring`, which prints, per template, the bindings that pass every check but
-the split (`passing`), the others by their first failed check (`failed`), the set of tags of the passing
-bindings (`tags`) and whether one binding passes every check (`done`), and the number of families per category;
-loader errors and signature clashes stop it. It exits 1 unless every template is done with no `agree` or `guard`
-failure, and CI's graph job runs it. It prints no split, no count by split, country, lane or source, and
-nothing of pack B, the whitelist, a scenario or the ladder; a test holds its fields. Once the marker is pushed,
-every census run is committed with its table, only drops and logged defect fixes are allowed, and nothing is
-added before `feasibility-v1`.
+the split (`passing`), the others by their first failed check (`failed`: any check of section 4 but the split,
+so since D-027, M4, also `heading`, `local-document`, `document` and `study-country`), the set of tags of the
+passing bindings (`tags`) and whether one binding passes every check (`done`), and the number of families per
+category; loader errors and signature clashes stop it. It exits 1 unless every template is done with no `agree`
+or `guard` failure, and CI's graph job runs it. It prints no split, no count by split, country, lane or source,
+and nothing of pack B, the whitelist, a scenario or the ladder; a test holds its fields. Once the marker is
+pushed, every census run is committed with its table, only drops and logged defect fixes are allowed, and
+nothing is added before `feasibility-v1`.
 
 ## 1. What the tool reads and writes
 
@@ -37,6 +38,7 @@ frame kinds in `design.json` (D-025): it refuses, and the difference goes to DEC
 |---|---|
 | `countries.json` | The dev-country draw (D-023). Written first, before any template existed. |
 | `gold-dataset.json` | The gold dataset's counts and hash. |
+| `headings.json` | (e)'s heading rule over the local texts (D-027, A1.4): per local document that has a stratum, its id, the SHA-256 of the text read and the kinds of its stratum whose section the rule finds. No text and no heading. `kglab feasibility --headings` writes it and refuses unless every text's hash is the index's; `--headings --local-check` recomputes it and fails on a difference. The census and the authoring runner read it and never open local text; they refuse it unless it covers exactly the index's documents that have a stratum, with the index's hashes, and lists only kinds their stratum gives. *(Added 2026-12-17, D-027.)* |
 | `document-check.json` | (f)'s document check over the local texts, which only the maintainer's machine holds (D-027, A2.3): per indexed document its id and the SHA-256 of the text read; per (f) template the SHA-256 of its patterns and its hits, each as anchor, document and chunk ids. No text. `kglab feasibility --document-check` writes it and refuses unless every text's hash is the index's; the census refuses it unless it covers exactly the index's documents with the index's hashes and the pool's (f) patterns. *(Added 2026-12-17, D-027.)* |
 | `design.json` | The seed, (e)'s frame kinds, the planned counts, the rules as constants and the SHA-256 of every committed input (the country draw aside: the same command writes it). |
 | `families.jsonl` | Per family: id, category, signature, split, the templates in it, tags. |
@@ -75,6 +77,34 @@ surface = "id"                     # id, title, name or code; an ADB activity is
 candidates = "SELECT ?project WHERE { ... }"   # every slot binding worth trying, over the gold dataset
 gold = "SELECT ?project (COUNT(?a) AS ?answer) WHERE { ... } GROUP BY ?project"
 ```
+
+An (e) template is one pair of D-025's list and has no gold query and no Python twin (D-027, A1.1):
+
+```toml
+id = "e-pad-design-lessons"
+family = "e-pad-design-lessons"
+category = "e"
+doc_type = "pad"                   # with kind: a pair of design.json's list, one file per pair
+kind = "design-lessons"
+frame = "Which lessons of earlier operations does the Project Appraisal Document {document} say the design reflects?"
+answer = "narrative"
+fact_sheet = false
+
+[[slots]]
+name = "document"
+type = "document"
+surface = "reference"              # its id with its project ids and its date; check 1 reads the id
+
+[sparql]
+candidates = "SELECT ?document WHERE { ... }"   # the stratum: document type, every project's instrument group, date
+```
+
+The loader refuses an (e) file whose pair is not in the list, that shares its pair with another file, that has a
+`gold` or `python` field, or that has any slot but one `document` slot printed by its reference; only (e) has
+the answer `narrative`, `doc_type` and `kind`, and only a document slot the `reference` surface. A pair whose
+template has no binding that passes every check is dropped, with a log line, and listed in
+`eval/templates/e/dropped.json` with the reason "no eligible anchor"; it is not rewritten. The pool-complete
+marker needs a file or a listed drop for every pair. *(Added 2026-12-17 by D-027, A1.)*
 
 An (f) template also carries, and only (f) may carry (D-027, A2 and B5):
 
@@ -144,12 +174,15 @@ for the six date shortcuts and the milestone body. A body that is not complete (
 `correspondsTo`, `hasClassification` and `classifiedAs` stay apart. A test holds the map equal to the ontology's
 mappings.
 
-**(e)** has no gold SPARQL yet. Its signature is the category, the document type, the frame kind and the slot
-types, and the frame kinds are a fixed list in `design.json`, committed before any (e) anchor is counted
+**(e)** has no gold SPARQL. Its signature is the category, the document type, the frame kind and the slot
+types (`signature.document_signature`), and the frame kinds are a fixed list in `design.json`, committed before any (e) anchor is counted
 (D-025). The list has 25 pairs over 14 kinds, by stratum: `kglab.feasibility.frame_kinds` reads the stratum
 from the document's type and date and its project's `instrument_code`, and an (e) template's candidates query
-carries the stratum, so no signature pools strata the list treats differently. A (document, kind) anchor is a
-candidate only if the committed heading rule finds the kind's section in the local text. Two replacement rules
+carries the stratum, so no signature pools strata the list treats differently. A document of several projects
+is one candidate, and a candidate for a pair only if `kinds_for` gives the kind for every one of its projects.
+Every run holds each (e) template's candidates equal to the documents its stratum gives from the committed
+fields, and stops on any difference (D-027, A1.2). A (document, kind) anchor is eligible only if the committed
+heading rule finds the kind's section in the local text (the `heading` check, section 4). Two replacement rules
 apply in draw order and are counted in `TABLE.md`: "section not found" (the gold-writer finds no body that bears
 on the question) and "slice-answerable" (every gold fact is stated in the project's open text slice).
 
@@ -188,10 +221,15 @@ For each template the candidates query gives slot bindings. A binding is an inst
    both sides never fills an organisation slot of an aggregate (F2: it appears only where the answer needs pack A
    alone).
 
+**(e)'s checks** are its own, in this order (D-027, A1.3): `surface` (the document's id names one document),
+`heading` (`headings.json` lists the kind for the document) and `split`. Checks 2 to 7, the guards, the rerun
+and the full-graph flag do not apply: an (e) template has no gold query and no twin. An instance is an eligible
+anchor, tagged `none`: available in every scenario, it unlocks nothing. *(Added 2026-12-17 by D-027, A1.3.)*
+
 The failing check is recorded for every rejected binding; the counts go in the table. `kglab.feasibility.instances`
 runs them in this order, on S4 (every item stood in), with the guards of section 6 between checks 5 and 6 and
 (f)'s full-graph flag last: `surface`, `answer`, `tie-currency`, `population`, `agree`, `guard`,
-`local-document`, `document`, `study-country`, `split`, `full-graph`. *(Amended 2026-12-17 by D-027, A2: the
+`local-document`, `document`, `study-country`, `split`, `full-graph`, with (e)'s `heading` after `surface`. *(Amended 2026-12-17 by D-027, A2: the
 two document checks added after the guard.)* Three readings, confirmed by D-026 (R5 and R4):
 - **Check 1's universe.** A printed surface is compared, with case and spacing folded, against every entity of
   the slot type's universe, a name against every `prefLabel` and `altLabel`; an entity that prints no value or

@@ -175,6 +175,8 @@ T_FZM = ("tests/test_feasibility_authoring.py",)
 T_GOLD = ("tests/test_gold_dataset.py",)
 FZQ = "src/kglab/feasibility/doccheck.py"
 T_FZQ = ("tests/test_feasibility_doccheck.py",)
+FZJ = "src/kglab/feasibility/headings.py"
+T_FZJ = ("tests/test_feasibility_headings.py",)
 DOCTOR = "src/kglab/doctor.py"
 T_DOCTOR = ("tests/test_doctor.py",)
 
@@ -1547,7 +1549,12 @@ MUTANTS = [
         "    if False and (\n        ctx.full_graph is None",
         T_FZN,
     ),
-    Mutant(FZN, "    if not all(ctx.surfaces.unique(", "    if False and all(ctx.surfaces.unique(", T_FZN),
+    Mutant(
+        FZN,
+        "slots[s.name]) for s in template.slots):\n        return out(",
+        "slots[s.name]) for s in template.slots) and False:\n        return out(",
+        T_FZN,
+    ),
     # the study-country check, its own and just before the split (D-027, B1)
     Mutant(FZN, "    return named <= study_countries", "    return True", T_FZN),
     Mutant(FZN, '        return out("study-country", need)', '        return out("split", need)', T_FZN),
@@ -2241,6 +2248,96 @@ MUTANTS = [
     ),
     Mutant(FZN, "    if ctx.document_check is None:", "    if False:", T_FZN),
     Mutant(FZT, '    if not any(s.type == "project" for s in t.slots):', "    if False:", T_FZT),
+    Mutant(FZT, '    if (t.answer == "narrative") != (t.category == "e"):', "    if False:", T_FZT),
+    Mutant(FZT, '        if s.surface == "reference" and s.type != "document":', "        if False:", T_FZT),
+    Mutant(FZT, "        _check_e(t)\n", "        pass\n", T_FZT),
+    Mutant(FZT, "    if (t.doc_type, t.kind) not in E_PAIRS:", "    if False:", T_FZT),
+    Mutant(
+        FZT,
+        '    if [(s.type, s.surface) for s in t.slots] != [("document", "reference")]:',
+        "    if False:",
+        T_FZT,
+    ),
+    Mutant(FZT, "    if t.fact_sheet:", "    if False:", T_FZT),
+    Mutant(FZT, "    if projected != {t.slots[0].name}:", "    if False:", T_FZT),
+    Mutant(FZT, "        gold_dataset.refuse(t.candidates)\n", "        pass\n", T_FZT),
+    Mutant(FZT, "        if not has_gold or not has_python:", "        if False:", T_FZT),
+    Mutant(FZT, "    if has_gold or has_python:", "    if False:", T_FZT),
+    Mutant(FZT, "    if len(present) != len(E_FIELDS):", "    if False:", T_FZT),
+    Mutant(
+        FZT, '            raise _fail(path, f"only an (e) template has {present}")', "            pass", T_FZT
+    ),
+    Mutant(
+        FZT,
+        "doc_type=t.doc_type, kind=t.kind, slot_types=slot_types",
+        "doc_type=t.doc_type, kind=t.doc_type, slot_types=slot_types",
+        T_FZT,
+    ),
+    Mutant(FZT, "pairs if pairs.count(p) > 1}", "pairs if pairs.count(p) > 2}", T_FZT),
+    Mutant(FZT, ' or r["reason"] != NO_ANCHOR or pair in out:', ' or r["reason"] != NO_ANCHOR:', T_FZT),
+    Mutant(
+        FZT,
+        "    if both := sorted(written & set(dropped)):",
+        "    if both := sorted(written & set()):",
+        T_FZT,
+    ),
+    Mutant(FZT, "sorted(E_PAIRS - written - set(dropped))", "sorted(E_PAIRS - written)", T_FZT),
+    Mutant(
+        FZJ,
+        "        if any((r.doc_type, r.date, r.sha256)",
+        "        if False and any((r.doc_type, r.date, r.sha256)",
+        T_FZJ,
+    ),
+    Mutant(FZJ, "        if listed:", "        if True:", T_FZJ),
+    Mutant(FZJ, "frozenset.intersection(*kinds)", "listed", T_FZJ),
+    Mutant(
+        FZJ, "sorted(k for k in kinds if frame_kinds.matching(doc_type, k, lines))", "sorted(kinds)", T_FZJ
+    ),
+    Mutant(FZJ, "        if raw is None:", "        if False:", T_FZJ),
+    Mutant(FZJ, "        if digest != s.sha256:", "        if False:", T_FZJ),
+    Mutant(
+        FZJ,
+        "s.doc_type == doc_type and kind in s.every",
+        "s.doc_type == doc_type and kind in s.listed",
+        T_FZJ,
+    ),
+    Mutant(FZJ, "        if got != want:", "        if not got <= want:", T_FZJ),
+    Mutant(FZJ, "        return kind in self.found.get(doc, frozenset())", "        return True", T_FZJ),
+    Mutant(FZJ, "    if set(listed) != set(found_strata):", "    if False:", T_FZJ),
+    Mutant(FZJ, '        if entry["sha256"] != s.sha256:', "        if False:", T_FZJ),
+    Mutant(FZJ, "        if not kinds <= s.listed:", "        if False:", T_FZJ),
+    Mutant(
+        FZN,
+        '    if template.category == "e":\n        return evaluate_e(',
+        "    if False:\n        return evaluate_e(",
+        T_FZN,
+    ),
+    Mutant(
+        FZN,
+        "    if not all(kinds.heading(slots[s.name], template.kind) for s in template.slots):",
+        "    if False:",
+        T_FZN,
+    ),
+    Mutant(
+        FZN,
+        "    if not side(template, slots, ctx.sides, family_side):\n        return Outcome(",
+        "    if False:\n        return Outcome(",
+        T_FZN,
+    ),
+    Mutant(
+        FZN,
+        '    if template.category == "e":\n        kinds = _kinds(template, ctx)',
+        "    if False:\n        kinds = _kinds(template, ctx)",
+        T_FZN,
+    ),
+    Mutant(FZN, "    if ctx.kinds is None:", "    if False:", T_FZN),
+    Mutant(
+        FZN,
+        '        return Outcome(template.id, key, "surface")',
+        '        return Outcome(template.id, key, "heading")',
+        T_FZN,
+    ),
+    Mutant(FZU, '    "reference": "dcterms:identifier",', '    "reference": "dcterms:title",', T_FZU),
 ]
 
 
