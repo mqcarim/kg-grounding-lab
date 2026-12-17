@@ -141,6 +141,18 @@ def test_any_other_organisations_mentions_need_its_anchor_which_covers_its_group
         found.mentions_of("er/r-nobody")
 
 
+def test_a_registry_organisation_no_link_reaches_has_no_mentions_and_is_no_error() -> None:
+    registry = Registry(
+        (*REGISTRY.organisations, Organisation("ebrd", "EBRD", (), (), "ebrd", ())), (), frozenset()
+    )
+    found = lk.from_rows(
+        TABLES, registry, rows=ROWS, resolver=RESOLVER, decisions={}, pairs={}, merge_groups=GROUPS
+    )
+    assert "ebrd" not in found.known
+    assert found.mentions_of("ebrd") == ()
+    assert need(found) == tags.Requirement(frozenset({"registry-exact"}), frozenset())
+
+
 def test_a_decision_is_a_lookup_whether_a_link_or_a_non_link() -> None:
     found = links()
     assert found.decision("wb-sector-AB") == ("closeMatch", "dac5-31110")

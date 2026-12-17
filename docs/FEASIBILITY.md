@@ -227,6 +227,18 @@ never "reached", never margin, and "not evidenced" for C4 and C5; the ladder run
 (D-024, Q6). (e)'s eligibility rates are reported by stratum, and every (e) claim is over "documents with a
 detectable section of the kind" (D-025).
 
+Two readings are the tool's (`kglab.feasibility.ladder`), for the council to confirm before the freeze:
+- **R6.** The floor of 8 test families, and the family status, count the families that hold an available drawn
+  instance before any fill, as F5's order says ("enough families, too few instances"): a reserve family adds
+  instances, never a family to the floor. A reserve family qualifies for the fill when the union of its
+  instances' tags is `none` or `registry-exact`, so one tagged instance bars the family.
+- **R7.** The dev split never decides a category's confirmatory test: dev families under 2, or dev instances
+  under the planned count after the same fill, are reported as "dev short" beside the step the test split
+  reaches.
+
+The ladder refuses entries the draw cannot have made (more drawn instances than planned, or a family the pool
+lacks).
+
 The table also reports what F2 and F5 ask for besides: (d)'s test families on the DAC side and on the World Bank
 side (C3 is assessed only with 3 or more on each); (d1) through the ladder alone; (b) with and without the
 `er-verified` families; that no few-shot example has a test signature; how many test answers touch a dev entity;

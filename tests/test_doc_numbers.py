@@ -56,7 +56,7 @@ def test_the_citation_names_the_package_version() -> None:
     assert f"\nversion: {version}\n" in (REPO / "CITATION.cff").read_text(encoding="utf-8")
 
 
-def test_the_readme_counts_the_logic_mutants() -> None:
+def test_the_readme_counts_the_logic_mutants_and_each_snippet_occurs_once() -> None:
     import importlib.util  # noqa: PLC0415 (a script, not a package)
 
     spec = importlib.util.spec_from_file_location("logic_mutation", REPO / "scripts" / "logic_mutation.py")
@@ -68,3 +68,12 @@ def test_the_readme_counts_the_logic_mutants() -> None:
     finally:
         del sys.modules[spec.name]
     assert f"| {len(module.MUTANTS)} hand-written mutants" in README
+    # A snippet that no longer occurs exactly once is reported as an error, not a kill, and is easily missed
+    # in a long run: hold every one to its file here, where a refactor breaks the build.
+    stale = [
+        (m.path, m.old[:60])
+        for m in module.MUTANTS
+        if (REPO / m.path).read_text(encoding="utf-8").count(m.old) != 1
+        or not all((REPO / t).exists() for t in m.tests)
+    ]
+    assert stale == []

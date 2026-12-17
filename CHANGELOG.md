@@ -136,6 +136,12 @@ equal by a test, which also requires a CHANGELOG entry.
   62 sector decisions once a cross-taxonomy template has an instance and the 19 fallback links (basis category
   or group) always, and above 110 drops theme-crossing templates, highest family digest first (ties by template
   id), retaking the closure each time. 7 more logic mutants (709), all killed.
+- **The ladder (D-022 F5; FEASIBILITY.md section 8).** `kglab.feasibility.ladder.climb` places a category under
+  a scenario: feasible; filled from available reserve instances, then from reserve families that need no item;
+  reduced at two thirds of the planned test count; or not assessed. It reports the family status (with margin
+  at 12, no margin at 8 to 11, short), "source-dominated" above 60% from one source, (e) as "anchors eligible,
+  gold pending" and "source-dominated (by construction)", counts by source and country, and "dev short".
+  Readings R6 and R7 are listed in FEASIBILITY.md for the council. 21 more logic mutants, all killed.
 - **(e)'s frame kinds (D-025).** `kglab.feasibility.frame_kinds` holds the chair's list: 25 pairs over 14
   kinds, by stratum, with strata read only from a document's type and date and its project's
   `instrument_code`. Components and policy actions are not kinds, because the open text slice holds them.
@@ -156,6 +162,12 @@ equal by a test, which also requires a CHANGELOG entry.
   by a commit or by the owner's word.
 
 ### Fixed
+- **Two logic mutants had stopped running.** Their snippets no longer occurred exactly once (a second
+  identical line in `cli.py` from the country draw; a reworded check in `Links.mentions_of`), so the script
+  reported them as errors beside the kills. Both are repointed, a mutant now covers the country draw's
+  `--check` too, the reworded check gained the test it lacked (a registry organisation no link reaches), and
+  `test_doc_numbers` holds every snippet to its file, so a refactor that strands one fails the build. 731
+  mutants in all.
 - **The merges page stated D-013's 95% recall interval as valid** (D-016 audit, finding 3; D-019 required the
   page to change with the README). It now states recall in D-019's order:
   - among scored and similar-name pairs, 86%;

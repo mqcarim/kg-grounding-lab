@@ -160,6 +160,8 @@ FZB = "src/kglab/feasibility/packb.py"
 T_FZB = ("tests/test_feasibility_packb.py",)
 FZH = "src/kglab/feasibility/whitelist.py"
 T_FZH = ("tests/test_feasibility_whitelist.py",)
+FZR = "src/kglab/feasibility/ladder.py"
+T_FZR = ("tests/test_feasibility_ladder.py",)
 T_GOLD = ("tests/test_gold_dataset.py",)
 DOCTOR = "src/kglab/doctor.py"
 T_DOCTOR = ("tests/test_doctor.py",)
@@ -1256,11 +1258,19 @@ MUTANTS = [
     Mutant(MAT, "    graph = ox.NamedNode(into)", "    graph = ox.NamedNode(str(INFERRED_GRAPH))", T_GOLD),
     Mutant(
         CLI,
-        'same = target.is_file() and target.read_text(encoding="utf-8") == text',
-        "same = target.is_file()",
+        'same = target.is_file() and target.read_text(encoding="utf-8") == text\n'
+        "        print(\n            line",
+        "same = target.is_file()\n        print(\n            line",
         T_GOLD,
     ),
     # ---------------------------------------------------------------- the dev-country draw (D-022)
+    Mutant(
+        CLI,
+        'same = target.is_file() and target.read_text(encoding="utf-8") == text\n'
+        "        print(summary if same",
+        "same = target.is_file()\n        print(summary if same",
+        T_FZC,
+    ),
     Mutant(FZC, "if not SHARE_LOW * total <= 100 * inside", "if not SHARE_LOW * total < 100 * inside", T_FZC),
     Mutant(FZC, "<= 100 * inside <= SHARE_HIGH * total:", "<= 100 * inside < SHARE_HIGH * total:", T_FZC),
     Mutant(
@@ -1392,7 +1402,12 @@ MUTANTS = [
         "",
         T_FZL,
     ),
-    Mutant(FZL, "if organisation not in self.registry_ids and not any(", "if False and not any(", T_FZL),
+    Mutant(
+        FZL,
+        "if organisation not in self.registry_ids and organisation not in self.known:",
+        "if organisation not in self.known:",
+        T_FZL,
+    ),
     Mutant(
         FZL,
         '        self._log.append(Lookup("decision", concept))\n'
@@ -1584,6 +1599,72 @@ MUTANTS = [
         'FALLBACK_BASES = frozenset({"category", "group"})',
         'FALLBACK_BASES = frozenset({"category"})',
         T_FZH,
+    ),
+    # ----------------------------------------------------------------------------- the ladder (F5)
+    Mutant(FZR, "    if test_families >= MARGIN_FAMILIES:", "    if test_families > MARGIN_FAMILIES:", T_FZR),
+    Mutant(
+        FZR, "    if test_families >= TEST_FAMILY_FLOOR:", "    if test_families > TEST_FAMILY_FLOOR:", T_FZR
+    ),
+    Mutant(FZR, "    return entry.items <= scenario", "    return True", T_FZR),
+    Mutant(
+        FZR,
+        "max(sources.values()) > DOMINANT_SHARE * total",
+        "max(sources.values()) >= DOMINANT_SHARE * total",
+        T_FZR,
+    ),
+    Mutant(FZR, '        return "source-dominated (by construction)"', '        return ""', T_FZR),
+    Mutant(FZR, "        if len(out) >= planned:", "        if len(out) > planned:", T_FZR),
+    Mutant(FZR, "key=lambda e: e.rank or 0)", "key=lambda e: -(e.rank or 0))", T_FZR),
+    Mutant(FZR, "if families[f].reserve and t <= FILL_TAGS}", "if families[f].reserve}", T_FZR),
+    Mutant(
+        FZR,
+        "        main = [e for e in of_split if not families[e.family].reserve]",
+        "        main = of_split",
+        T_FZR,
+    ),
+    Mutant(FZR, "        if sum(e.rank is None for e in main) > target:", "        if False:", T_FZR),
+    Mutant(
+        FZR,
+        "        base_families[split] = len({e.family for e in drawn})",
+        "        base_families[split] = len({e.family for e in drawn}) + len(fillable)",
+        T_FZR,
+    ),
+    Mutant(
+        FZR,
+        "        got, b = _fill(got, _ranked(e for e in of_split if e.family in fillable), target, items)",
+        "        got, b = got, 0",
+        T_FZR,
+    ),
+    Mutant(
+        FZR, '    if base_families["test"] < TEST_FAMILY_FLOOR:', '    if base_families["test"] < 7:', T_FZR
+    ),
+    Mutant(
+        FZR,
+        "    if len(test) < two_thirds(target_test):",
+        "    if len(test) < two_thirds(target_test) - 1:",
+        T_FZR,
+    ),
+    Mutant(FZR, "    return math.ceil(2 * planned / 3)", "    return 2 * planned // 3", T_FZR),
+    Mutant(
+        FZR,
+        'base_families["dev"] < DEV_FAMILY_FLOOR or len(dev) < target_dev',
+        'base_families["dev"] < DEV_FAMILY_FLOOR',
+        T_FZR,
+    ),
+    Mutant(FZR, "    elif filled:", "    elif False:", T_FZR),
+    Mutant(FZR, "    if not disjoint:", "    if False:", T_FZR),
+    Mutant(FZR, "            return PENDING", "            return self.step", T_FZR),
+    Mutant(
+        FZR,
+        '        family_status=family_status(base_families["test"]),',
+        "        family_status=family_status(len({e.family for e in test})),",
+        T_FZR,
+    ),
+    Mutant(
+        FZR,
+        "    if unknown := sorted({e.family for e in mine} - set(families)):",
+        "    if unknown := []:",
+        T_FZR,
     ),
     # ------------------------------------------------------------------------- (e)'s frame kinds (D-025)
     Mutant(
