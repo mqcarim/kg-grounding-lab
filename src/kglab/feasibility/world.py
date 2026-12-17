@@ -33,6 +33,7 @@ from kglab.config import load_scope
 from kglab.feasibility import (
     answers,
     countries,
+    doccheck,
     goldpy,
     instances,
     layered,
@@ -42,6 +43,7 @@ from kglab.feasibility import (
     split,
     standins,
 )
+from kglab.feasibility import facts as records
 from kglab.feasibility import tags as tagging
 from kglab.feasibility import whitelist as wl
 from kglab.feasibility.instances import Context, Outcome, Sides
@@ -137,6 +139,7 @@ def input_files(pool: Iterable[Template]) -> list[Path]:
             *sources.census_dir.glob("*.jsonl"),
             sources.census_dir / "summary.json",  # the near misses the census pack shows (D-026, R2)
             documents.INDEX,
+            doccheck.RESULTS,  # (f)'s document check over the local texts (D-027, A2.3)
             gold_dataset.SUMMARY_FILE,
             *CQ_DIR.glob("cq*.rq"),
             *(t.path for t in pool),
@@ -175,7 +178,8 @@ def load(pool: Sequence[Template]) -> Loaded:
     stand = standins.load(kg, gold.store, units)
     store = layered.build(list(gold.store), stand)
     every = frozenset(stand.quads)
-    accessor = links.load(tabs, registry, manifest, units, documents=documents.read_index())
+    index = tuple(documents.read_index())
+    accessor = links.load(tabs, registry, manifest, units, documents=index)
     proposals = standins.proposals(units)
 
     full = ox.Store()
@@ -185,7 +189,7 @@ def load(pool: Sequence[Template]) -> Loaded:
     dev2, test2 = tuple(drawn["dev_countries"]), tuple(drawn["test_countries"])
     records2 = countries.record_countries(tabs, scope)
     activities = split.adb_activities(tabs)
-    doc_projects = split.document_projects(documents.read_index())
+    doc_projects = split.document_projects(index)
     org_records = split.organisation_records(full)
     sides = split.split(frozenset(dev2), records2, activities, doc_projects, org_records)
     dev3 = frozenset(alpha3[c] for c in dev2)
@@ -223,6 +227,7 @@ def load(pool: Sequence[Template]) -> Loaded:
         twins=goldpy.TWINS,
         every=every,
         full_graph=full_graph_path(full),
+        document_check=document_check(pool, tabs, index),
     )
     clusters, rows = packb.load({r: res.organisation for r, res in proposals.applied.resolutions.items()})
     bases = {
@@ -241,6 +246,16 @@ def load(pool: Sequence[Template]) -> Loaded:
         concept_split=concept_split(_jsonl(standins.Sources().enrich_dir / "concepts.jsonl")),
     )
     return Loaded(context, world, maps, dev2, test2, hashes(input_files(pool)))
+
+
+def document_check(
+    pool: Sequence[Template], tabs: tables.Tables, index: tuple[documents.DocumentRecord, ...]
+) -> doccheck.DocumentCheck:
+    """(f)'s document checks: the open text computed here, the local hits read from the committed results
+    file, which must cover the index and the pool's (f) templates (D-027, A2.3). A pool with no (f) reads
+    no results file."""
+    hits = doccheck.load(index, pool) if any(t.category == "f" for t in pool) else {}
+    return doccheck.of(records.of(tabs, index), documents.open_texts(tabs.worldbank, tabs.iati), hits)
 
 
 def _jsonl(path: Path) -> list[dict[str, object]]:

@@ -663,6 +663,8 @@ def _feasibility(args: argparse.Namespace) -> int:
         return 0
     if args.authoring:
         return _feasibility_authoring(written, args.only or [])
+    if args.document_check:
+        return _feasibility_document_check(written, tabs)
     try:
         pool = templates.counted(written)
     except templates.TemplateError as exc:
@@ -768,6 +770,34 @@ def _feasibility_authoring(pool: list[Any], only: list[str]) -> int:
     for text in lines:
         print(text, flush=True)
     return 0 if done else 1
+
+
+def _feasibility_document_check(pool: list[Any], tabs: tables.Tables) -> int:
+    """D-027, A2.3: the local part of (f)'s document check, written to document-check.json. It reads every
+    indexed document's text from the raw cache, where the texts are, and refuses unless each one's SHA-256
+    is the index's."""
+    from kglab.feasibility import doccheck, facts  # noqa: PLC0415
+
+    index = tuple(documents.read_index())
+    cache = RawCache(RAW_DIR, wds.MANIFEST)  # the document texts' own manifest (local use only)
+
+    def read(d: documents.DocumentRecord) -> bytes | None:
+        return cache.get(d.text_key) if d.text_key in cache else None
+
+    try:
+        results = doccheck.scan(index, read, doccheck.unlisted(facts.of(tabs, index)), pool)
+    except (doccheck.DocumentCheckError, CacheCorruptError) as exc:
+        raise InputError(str(exc)) from exc
+    body = doccheck.text(results)
+    target = doccheck.RESULTS
+    same = target.is_file() and target.read_text(encoding="utf-8") == body
+    if not same:
+        target.write_text(body, encoding="utf-8", newline="\n")
+    print(
+        f"{'unchanged' if same else 'wrote'} {target.name}: {len(results['documents'])} documents read, each"
+        f" with the index's SHA-256; {len(results['templates'])} (f) templates (D-027, A2.3)"
+    )
+    return 0
 
 
 def _feasibility_census(pool: list[Any]) -> dict[str, str]:
@@ -1112,6 +1142,11 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915 - one block per 
         "--authoring",
         action="store_true",
         help="the authoring runner (D-026, G6): per template, passing bindings, failed checks, tags, done",
+    )
+    how6.add_argument(
+        "--document-check",
+        action="store_true",
+        help="(f)'s document check over the local texts, written to document-check.json (D-027, A2.3)",
     )
     how6.add_argument(
         "--complete-pool",

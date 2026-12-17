@@ -37,6 +37,7 @@ frame kinds in `design.json` (D-025): it refuses, and the difference goes to DEC
 |---|---|
 | `countries.json` | The dev-country draw (D-023). Written first, before any template existed. |
 | `gold-dataset.json` | The gold dataset's counts and hash. |
+| `document-check.json` | (f)'s document check over the local texts, which only the maintainer's machine holds (D-027, A2.3): per indexed document its id and the SHA-256 of the text read; per (f) template the SHA-256 of its patterns and its hits, each as anchor, document and chunk ids. No text. `kglab feasibility --document-check` writes it and refuses unless every text's hash is the index's; the census refuses it unless it covers exactly the index's documents with the index's hashes and the pool's (f) patterns. *(Added 2026-12-17, D-027.)* |
 | `design.json` | The seed, (e)'s frame kinds, the planned counts, the rules as constants and the SHA-256 of every committed input (the country draw aside: the same command writes it). |
 | `families.jsonl` | Per family: id, category, signature, split, the templates in it, tags. |
 | `instances.jsonl` | Per instance: family, slot values (ids), split, tags, required items, checks, reserve rank. |
@@ -170,17 +171,28 @@ For each template the candidates query gives slot bindings. A binding is an inst
 3. a superlative has no tie; a sum keeps one currency and one measure;
 4. the answer is not the whole population it is drawn from;
 5. the SPARQL and Python answers are equal;
-6. every country slot holds one of the 13 study countries (`study-country`, D-027, B1: it reads that fixed
+6. (f) only, two document checks (D-027, A2.1 and A2.3; `kglab.feasibility.doccheck`), because a pattern can show
+   that a text states a field and never that it does not. `local-document`: no anchor record (the binding's
+   project slots) has a local document, a row of the document index; a binding that fails it is "document
+   check pending" and counts toward nothing. `document`: the template's `document_patterns` match none of the
+   anchor's open text fields (abstract, development objective, IATI descriptions), each read alone, and no chunk
+   of a local document or of another record's open text that holds the anchor's printed id as a whole token
+   (case kept; no letter or digit on either side). A hit fails the binding; no narrower pattern rescues it.
+   The open text is committed and computed in every run; the local texts are read once, by
+   `kglab feasibility --document-check`, into `document-check.json` (section 1). An (f) template has a project
+   slot, or the loader refuses it;
+7. every country slot holds one of the 13 study countries (`study-country`, D-027, B1: it reads that fixed
    list, never the draw, and so is no split; the authoring runner counts a binding that fails it as failed, not
    passing, and the table shows it apart from a wrong side);
-7. its anchors are on one side of the split (section 5), matching the family's split; an organisation that spans
+8. its anchors are on one side of the split (section 5), matching the family's split; an organisation that spans
    both sides never fills an organisation slot of an aggregate (F2: it appears only where the answer needs pack A
    alone).
 
 The failing check is recorded for every rejected binding; the counts go in the table. `kglab.feasibility.instances`
 runs them in this order, on S4 (every item stood in), with the guards of section 6 between checks 5 and 6 and
 (f)'s full-graph flag last: `surface`, `answer`, `tie-currency`, `population`, `agree`, `guard`,
-`study-country`, `split`, `full-graph`. Three readings, confirmed by D-026 (R5 and R4):
+`local-document`, `document`, `study-country`, `split`, `full-graph`. *(Amended 2026-12-17 by D-027, A2: the
+two document checks added after the guard.)* Three readings, confirmed by D-026 (R5 and R4):
 - **Check 1's universe.** A printed surface is compared, with case and spacing folded, against every entity of
   the slot type's universe, a name against every `prefLabel` and `altLabel`; an entity that prints no value or
   several fails. Projects and ADB activities share one universe (`kgl:Project`), because a printed title cannot

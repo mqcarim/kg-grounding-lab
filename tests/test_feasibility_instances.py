@@ -12,8 +12,8 @@ import pytest
 
 from kglab import gold_dataset, materialise
 from kglab.build import SOURCE_METHOD, MentionRow
+from kglab.feasibility import doccheck, layered, surfaces, tags
 from kglab.feasibility import instances as fi
-from kglab.feasibility import layered, surfaces, tags
 from kglab.feasibility import links as lk
 from kglab.feasibility import standins as si
 from kglab.feasibility import templates as tp
@@ -116,6 +116,9 @@ SIDES = fi.Sides(
 )
 
 
+NO_DOCUMENTS = doccheck.DocumentCheck(frozenset(), {}, {}, {})
+
+
 def _context(twins: Mapping[str, fi.Twin], full_graph: fi.FullGraph | None = None) -> fi.Context:
     gold, stand, rows = _world()
     store = layered.build(gold, stand)
@@ -130,7 +133,7 @@ def _context(twins: Mapping[str, fi.Twin], full_graph: fi.FullGraph | None = Non
         merge_groups=stand.merge_groups,
     )
     found = surfaces.Surfaces(lambda q: store.query(q, every))
-    return fi.Context(store, links, found, SIDES, twins, every, full_graph)
+    return fi.Context(store, links, found, SIDES, twins, every, full_graph, NO_DOCUMENTS)
 
 
 HEAD = "PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>\n"
@@ -324,6 +327,39 @@ def test_an_absence_holds_on_bare_gold_on_the_stand_ins_and_on_the_full_graph(tm
         )["wb-P3"].failed
         == "full-graph"
     )
+
+
+def test_an_absence_fails_where_its_anchors_documents_may_state_it(tmp_path: Path) -> None:
+    """D-027, A2: a local document fails first, unread; then the patterns over the anchor's open text."""
+
+    def none(links: lk.Links, slots: Mapping[str, str]) -> TwinAnswer:
+        return cofinanciers(links, slots)
+
+    def empty(_query: str, _bound: object, _gold: frozenset[str]) -> FullGraphFlag:
+        return "nothing"
+
+    t = template(tmp_path, "f-none", category="f", answer="absent", cap=1, python="none")
+    ctx = _context({"none": none}, empty)
+    stated = {"wb-P3": ("Its CO-FINANCING was agreed.",)}  # a pattern ignores case
+    for check, expected in (
+        (doccheck.DocumentCheck(frozenset({"wb-P3"}), stated, {}, {}), "local-document"),
+        (doccheck.DocumentCheck(frozenset(), stated, {}, {}), "document"),
+        (doccheck.DocumentCheck(frozenset(), {"wb-P3": ("Nothing on that.",)}, {}, {}), None),
+        (
+            doccheck.DocumentCheck(frozenset(), {}, {}, {"f-none": frozenset({("wb-P3", "wds-1", "c")})}),
+            "document",
+        ),
+    ):
+        found = outcomes(t, replace(ctx, document_check=check), "test")
+        assert found["wb-P3"].failed == expected
+        assert found["wb-P2"].failed == "answer"  # the checks before come first
+    with pytest.raises(fi.InstanceError, match="document checks"):
+        outcomes(t, replace(ctx, document_check=None), "test")
+    b = template(tmp_path, "b-cofinanciers")
+    assert outcomes(b, replace(_context({"cofinanciers": cofinanciers}), document_check=None))["wb-P1"].ok
+    order = fi.CHECKS
+    assert order.index("guard") + 1 == order.index("local-document") == order.index("document") - 1
+    assert order.index("document") + 1 == order.index("study-country")
 
 
 def test_a_candidates_row_must_bind_every_slot(tmp_path: Path) -> None:

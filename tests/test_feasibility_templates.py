@@ -48,7 +48,8 @@ def write(root: Path, category: str = "b", **changes: Any) -> Path:
         "fact_sheet": True,
         "python": "b_activities",
     }
-    slots = changes.pop("slots", [{"name": "project", "type": "adb-project", "surface": "id"}])
+    anchor = "project" if category == "f" else "adb-project"  # (f) reads its project's documents (A2.1)
+    slots = changes.pop("slots", [{"name": "project", "type": anchor, "surface": "id"}])
     sparql = {"candidates": changes.pop("candidates", CANDIDATES), "gold": changes.pop("gold", GOLD)}
     if category == "f":
         fields.update(F_FIELDS)
@@ -182,6 +183,11 @@ def test_a_template_the_tool_cannot_count_is_refused(
         ("f", {"id": "f-x", "document_patterns": []}, "document_patterns, one or more"),
         ("f", {"id": "f-x", "document_patterns": None}, "document_patterns, one or more"),
         ("f", {"id": "f-x", "document_patterns": ["(disburs"]}, "does not compile"),
+        (
+            "f",
+            {"id": "f-x", "slots": [{"name": "project", "type": "adb-project", "surface": "id"}]},
+            "project slot",
+        ),
         ("f", {"id": "f-x", "answerable": ""}, "names its answerable twin"),
         ("f", {"id": "f-x", "answerable_reason": ""}, "answerable_reason is given exactly"),
         ("f", {"id": "f-x", "answerable": "a-x"}, "answerable_reason is given exactly"),
@@ -282,10 +288,13 @@ def test_the_committed_pool_holds_six_d1_families_on_each_side_and_six_d2() -> N
     }
 
 
+PROJECT_SLOT = [{"name": "project", "type": "project", "surface": "id"}]
+
+
 def _pair(tmp_path: Path, **twin: Any) -> None:
     """An (f) template naming its answerable twin, and the twin, with any of the twin's fields changed."""
     write(tmp_path, "f", id="f-x", answerable="a-x", answerable_reason=None, candidates=CANDIDATES)
-    fields = {"id": "a-x", "answer": "value", "gold": GOLD, "cap": 1} | twin
+    fields = {"id": "a-x", "answer": "value", "gold": GOLD, "cap": 1, "slots": PROJECT_SLOT} | twin
     write(tmp_path, str(fields.pop("category", "a")), **fields)
 
 
@@ -301,7 +310,7 @@ def test_an_f_template_and_its_answerable_twin_share_slots_frame_and_signature(t
     ("twin", "reason"),
     [
         ({"frame": "How many activities are there in {project}?"}, "another frame"),
-        ({"slots": [{"name": "project", "type": "project", "surface": "id"}]}, "other slots"),
+        ({"slots": [{"name": "project", "type": "adb-project", "surface": "id"}]}, "other slots"),
         ({"gold": GOLD.replace("COUNT(?a)", "COUNT(DISTINCT ?a)")}, "another gold query signature"),
         ({"category": "e", "id": "a-x"}, "no \\(a\\) to \\(d\\) template"),
         ({"id": "a-y"}, "no \\(a\\) to \\(d\\) template"),

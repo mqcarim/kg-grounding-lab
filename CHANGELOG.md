@@ -301,6 +301,20 @@ equal by a test, which also requires a CHANGELOG entry.
   report); a test holds each template's list to contain its first list. 97 templates: (a) 17 families, (f) 7
   templates in 5. The authoring runner shows all ten touched templates done, with no agree or guard failure. 13
   more logic mutants (876), all killed; one on the replaced kind check is rewritten.
+- **(f)'s two document checks (D-027, A2.1 to A2.3).** `kglab.feasibility.doccheck` adds two checks for (f),
+  run after `guard` and before `study-country`. `local-document` fails a binding whose anchor record (its
+  project slots) has a local document; such a binding is "document check pending" and counts toward nothing.
+  `document` runs the template's `document_patterns` over the anchor's open text fields, one at a time, and over
+  every chunk, of a local document or of another record's open text, that holds the anchor's printed id as a
+  whole token; a hit fails. Ids are found by a token index (one pass per text, whatever the number of ids). The
+  local texts are read once, on the maintainer's machine, by `kglab feasibility --document-check`, which refuses
+  unless each of the 1,512 indexed texts has the index's SHA-256 and writes
+  `data/feasibility/v1/document-check.json`: document ids and hashes, per (f) template its patterns' hash and
+  its hits as anchor, document and chunk ids, no text. The census refuses the file unless it covers exactly the
+  index's documents and hashes and the pool's (f) patterns; a test holds the committed file to that, and
+  `design.json` now hashes it as an input. The loader refuses an (f) template with no project slot and compiles
+  each pattern as the check matches it. The authoring runner shows every (f) template done, each with passing
+  bindings, so none is dropped. 18 more logic mutants (894), all killed; one on the pattern compile is rewritten.
 - **The study-country check is its own (D-027, B1).** A country slot outside the 13 study countries now fails
   `study-country`, run just before `split`, rather than the split itself: it reads the fixed list, never the
   draw. The authoring runner counts such a binding as failed, not passing, and the census record names it

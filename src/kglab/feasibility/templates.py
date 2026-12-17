@@ -43,6 +43,7 @@ from rdflib.plugins.sparql import prepareQuery
 
 from kglab import gold_dataset, paths
 from kglab.feasibility import signature, tags
+from kglab.feasibility.frame_kinds import compiled
 from kglab.feasibility.signature import literal_free
 from kglab.namespaces import KGL, KGV, PREFIXES
 
@@ -248,9 +249,11 @@ def _f_fields(path: Path, data: dict[str, Any], t: Template) -> Template:
         raise _fail(path, "an (f) template lists its document_patterns, one or more (D-027, A2.2)")
     for x in patterns:
         try:
-            re.compile(x)
+            compiled(x)  # as the document check matches it
         except re.error as exc:
             raise _fail(path, f"document pattern {x!r} does not compile: {exc}") from exc
+    if not any(s.type == "project" for s in t.slots):
+        raise _fail(path, "an (f) template has a project slot: its documents are what the check reads (A2.1)")
     text = {k: str(data.get(k, "")).strip() for k in F_FIELDS[1:]}
     if not text["answerable"]:
         raise _fail(path, f"an (f) template names its answerable twin, or {NO_TWIN!r} (D-027, A2.7)")

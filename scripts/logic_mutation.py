@@ -173,6 +173,8 @@ T_FZF = ("tests/test_feasibility_facts.py",)
 FZM = "src/kglab/feasibility/authoring.py"
 T_FZM = ("tests/test_feasibility_authoring.py",)
 T_GOLD = ("tests/test_gold_dataset.py",)
+FZQ = "src/kglab/feasibility/doccheck.py"
+T_FZQ = ("tests/test_feasibility_doccheck.py",)
 DOCTOR = "src/kglab/doctor.py"
 T_DOCTOR = ("tests/test_doctor.py",)
 
@@ -2080,7 +2082,7 @@ MUTANTS = [
         T_FZT,
     ),
     Mutant(FZT, " or not patterns or not all(isinstance(x, str) and x for x in patterns):", ":", T_FZT),
-    Mutant(FZT, "            re.compile(x)\n", "            pass\n", T_FZT),
+    Mutant(FZT, "            compiled(x)  # as the document check matches it\n", "            pass\n", T_FZT),
     Mutant(FZT, '    if not text["answerable"]:', "    if False:", T_FZT),
     Mutant(
         FZT,
@@ -2204,6 +2206,41 @@ MUTANTS = [
         "out: dict[Item, list[ox.Quad]] = {}",
         T_FZI,
     ),
+    Mutant(FZQ, " and not _RUN.match(text, end, end + 1):", ":", T_FZQ),
+    Mutant(FZQ, "                if text.startswith(ident, m.start())", "                if True", T_FZQ),
+    Mutant(FZQ, "        if any(a in self.local for a in anchors):", "        if False:", T_FZQ),
+    Mutant(FZQ, "            if a in hits or any(", "            if any(", T_FZQ),
+    Mutant(FZQ, ", *(p.text for p in self.naming.get(a, ()))]", "]", T_FZQ),
+    Mutant(FZQ, "texts = [*self.own.get(a, ()),", 'texts = ["\\n".join(self.own.get(a, ())),', T_FZQ),
+    Mutant(FZQ, "        if not anchors:", "        if False:", T_FZQ),
+    Mutant(FZQ, "if s.type in ANCHOR_TYPES]", "]", T_FZQ),
+    Mutant(FZQ, "namer.named(piece.text) - {piece.owner}", "namer.named(piece.text)", T_FZQ),
+    Mutant(
+        FZQ,
+        "local=frozenset(r.id for r in found.records.values() if any(",
+        "local=frozenset(r.id for r in found.records.values() if all(",
+        T_FZQ,
+    ),
+    Mutant(FZQ, "if not any(d.local for d in r.documents)}", "if any(d.local for d in r.documents)}", T_FZQ),
+    Mutant(FZQ, "        if digest != d.sha256:", "        if False:", T_FZQ),
+    Mutant(
+        FZQ,
+        "                    if any(p.search(piece) for p in found):",
+        "                    if True:",
+        T_FZQ,
+    ),
+    Mutant(
+        FZQ, '    if results.get("documents") != {d.id: d.sha256 for d in index}:', "    if False:", T_FZQ
+    ),
+    Mutant(FZQ, "    if have != want:", "    if False:", T_FZQ),
+    Mutant(
+        FZN,
+        "    failed = _documents_failed(template, slots, ctx)\n    if failed is not None:",
+        "    failed = _documents_failed(template, slots, ctx)\n    if False:",
+        T_FZN,
+    ),
+    Mutant(FZN, "    if ctx.document_check is None:", "    if False:", T_FZN),
+    Mutant(FZT, '    if not any(s.type == "project" for s in t.slots):', "    if False:", T_FZT),
 ]
 
 

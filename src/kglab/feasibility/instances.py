@@ -13,9 +13,13 @@ if every check passes, in this order; the first that fails is recorded, never th
 6. ``guard``: the twin looked up every link layer its query reads (static; for a non-empty answer, as an
    absence depends on no lookup), and the query gives the same answer with only the instance's required
    items stood in (per instance);
-7. ``split``: its anchors are on one side, the family's (section 5);
-8. ``full-graph``, (f) only: the query gives nothing on the full build graph either, read through a separate
-   path that returns a flag (D-024, Q6).
+7. ``local-document`` and ``document``, (f) only: no anchor record has a local document, and the template's
+   document patterns match none of the anchors' open text nor any chunk that names an anchor
+   (:mod:`kglab.feasibility.doccheck`; D-027, A2);
+8. ``study-country``: every country slot holds a study country (D-027, B1);
+9. ``split``: its anchors are on one side, the family's (section 5);
+10. ``full-graph``, (f) only: the query gives nothing on the full build graph either, read through a separate
+    path that returns a flag (D-024, Q6).
 
 The twin's log gives the instance's tags and required items (section 6).
 """
@@ -29,7 +33,7 @@ from typing import Literal
 
 import pyoxigraph as ox
 
-from kglab.feasibility import answers, tags
+from kglab.feasibility import answers, doccheck, tags
 from kglab.feasibility.answers import TwinAnswer
 from kglab.feasibility.layered import Layered
 from kglab.feasibility.links import Links
@@ -45,6 +49,8 @@ Check = Literal[
     "population",
     "agree",
     "guard",
+    "local-document",
+    "document",
     "study-country",
     "split",
     "full-graph",
@@ -56,6 +62,8 @@ CHECKS: tuple[Check, ...] = (
     "population",
     "agree",
     "guard",
+    "local-document",
+    "document",
     "study-country",
     "split",
     "full-graph",
@@ -191,6 +199,7 @@ class Context:
     twins: Mapping[str, Twin]
     every: frozenset[Item]  # S4: every item
     full_graph: FullGraph | None = None  # (f)'s separate path to the full build graph
+    document_check: doccheck.DocumentCheck | None = None  # (f)'s two document checks (D-027, A2)
 
     def sparql(
         self, query: str, items: frozenset[Item], bound: Mapping[ox.Variable, ox.NamedNode | ox.Literal]
@@ -232,7 +241,17 @@ def _answer_holds(  # noqa: PLR0913 - what check 2 reads
     return not twin(ctx.links.only(()), slots).answer
 
 
-def evaluate(  # noqa: PLR0911 - one return per failed check, in order
+def _documents_failed(template: Template, slots: Mapping[str, str], ctx: Context) -> Check | None:
+    """Check 7, (f) only: the first of the two document checks the binding fails, or None."""
+    if template.category != "f":
+        return None
+    if ctx.document_check is None:
+        msg = f"{template.id}: (f) needs the document checks, and the context has none"
+        raise InstanceError(msg)
+    return ctx.document_check.failed(template, doccheck.anchors(template, slots))
+
+
+def evaluate(  # noqa: PLR0911, PLR0912 - one return per failed check, in order
     template: Template, binding: Mapping[str, ox.NamedNode | ox.Literal], family_side: Side, ctx: Context
 ) -> Outcome:
     """One binding through every check."""
@@ -277,6 +296,9 @@ def evaluate(  # noqa: PLR0911 - one return per failed check, in order
         return out("guard", need)
     if ctx.sparql(template.gold, need.items, bound) != gold:
         return out("guard", need)
+    failed = _documents_failed(template, slots, ctx)
+    if failed is not None:
+        return out(failed, need)
     if not in_study(template, slots, ctx.sides.study_countries):
         return out("study-country", need)
     if not side(template, slots, ctx.sides, family_side):
