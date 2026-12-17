@@ -41,7 +41,7 @@ SCENARIOS: dict[str, tuple[str, ...]] = {
     "S3": ("A", "B"),
     "S4": PACKS,
 }
-C3_SIDE_FLOOR = 3  # C3 is assessed only with 3 test families on each side of (d) (F5)
+C3_SIDE_FLOOR = 3  # C3 is assessed only with 3 d1 test families on each side of (d) (F5; D-027, B3)
 PACK_A_NOTE = (
     "Pack A verifies that a registry cluster's merge is right, not that no mention of it was missed."
 )
@@ -202,6 +202,7 @@ def build(
         sides[s] = {
             "dac": held["dac"],
             "worldbank": held["worldbank"],
+            "d2": held["cross"],  # a d2 family reads both taxonomies and is evidence for neither side
             "c3_assessed": held["dac"] >= C3_SIDE_FLOOR and held["worldbank"] >= C3_SIDE_FLOOR,
         }
         d1_entries = [e for e in every if e.category == "d" and families[e.family].part == "d1"]
@@ -341,7 +342,8 @@ def _report_lines(rep: Mapping[str, Any]) -> list[str]:
         v = rep["d_sides"][s]
         c3 = "assessed" if v["c3_assessed"] else "not assessed"
         out.append(
-            f"- (d) test families under {s}: DAC side {v['dac']}, World Bank side {v['worldbank']}; C3 {c3}."
+            f"- (d) test families under {s}: d1 DAC side {v['dac']}, d1 World Bank side {v['worldbank']},"
+            f" d2 {v['d2']}; C3 {c3}."
         )
     out.append(
         "- (d1) through the ladder alone: " + "; ".join(f"{s} {rep['d1_alone'][s]}" for s in SCENARIOS) + "."

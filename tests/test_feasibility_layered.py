@@ -19,7 +19,10 @@ ER = ox.NamedNode(str(ER_GRAPH))
 SOURCE = ox.NamedNode(str(GRAPH["source-test"]))
 PREF_LABEL = ox.NamedNode("http://www.w3.org/2004/02/skos/core#prefLabel")
 RDF_TYPE = ox.NamedNode("http://www.w3.org/1999/02/22-rdf-syntax-ns#type")
+ENRICH = ox.NamedNode(si.ENRICH_GRAPH)
 ALL = "CONSTRUCT { ?s ?p ?o } WHERE { ?s ?p ?o }"
+SKOS = "http://www.w3.org/2004/02/skos/core#"
+CODELIST = ox.NamedNode(str(GRAPH["codelist-test"]))
 
 
 def n(iri: object) -> ox.NamedNode:
@@ -58,10 +61,22 @@ def _fixture() -> tuple[list[ox.Quad], si.StandIns]:
             ox.Quad(n("https://example.org/mention/b"), kgl("resolvedTo"), two, ER),
             ox.Quad(n("https://example.org/mention/c"), kgl("resolvedTo"), two, ER),
         ],
-        si.Item("enrich", "wb-sector-AB"): [],
+        si.Item("enrich", "wb-sector-AB"): [
+            ox.Quad(n(KGV["wb-sector-AB"]), n(SKOS + "closeMatch"), n(KGV["dac5-11220"]), ENRICH)
+        ],
+        si.Item("enrich", "wb-theme-1"): [
+            ox.Quad(n(KGV["wb-theme-1"]), n(SKOS + "broadMatch"), n(KGV["dac3-112"]), ENRICH)
+        ],
         **si.census_items({"c-1": (("iati-adb-1",), ("wb-P1", "wb-P2"))}),
     }
-    stand = si.assemble_items(found, frozenset({"er/r-2"}))
+    units = {  # dropped from gold (D-027, B4): AB reaches both, theme-1 the category only
+        "dac5-11220": [
+            ox.Quad(n(KGV["dac5-11220"]), PREF_LABEL, ox.Literal("Primary education"), CODELIST),
+            ox.Quad(n(KGV["dac5-11220"]), n(SKOS + "broader"), n(KGV["dac3-112"]), CODELIST),
+        ],
+        "dac3-112": [ox.Quad(n(KGV["dac3-112"]), PREF_LABEL, ox.Literal("Basic education"), CODELIST)],
+    }
+    stand = si.assemble_items(found, frozenset({"er/r-2"}), units, si.reaches(found, units))
     store = ox.Store()
     store.extend(gold)
     materialise.materialise(store, into=gold_dataset.GOLD_INFERRED)
@@ -95,6 +110,28 @@ def test_what_an_item_implies_sits_in_its_own_inferred_graph() -> None:
         layered.inferred_graph(si.Item("er", "er/r-2")),
         layered.inferred_graph(si.Item("census", "c-1")),
     }
+
+
+def test_a_concept_unit_comes_with_any_decision_that_reaches_it_and_owns_what_it_implies() -> None:
+    """D-027, B4: a dropped DAC concept is read only with a decision that reaches it, and its label, which the
+    rules infer from the unit alone, sits in the unit's own inferred graph."""
+    gold, stand = _fixture()
+    store = layered.build(gold, stand)
+    label = "SELECT ?l WHERE { ?c <http://www.w3.org/2000/01/rdf-schema#label> ?l }"
+
+    def labels(*items: si.Item) -> set[str]:
+        rows = store.query(label, items)
+        return {r["l"].value for r in rows}
+
+    assert labels() == set()
+    assert labels(si.Item("enrich", "wb-theme-1")) == {"Basic education"}
+    assert labels(si.Item("enrich", "wb-sector-AB")) == {"Basic education", "Primary education"}
+    graphs = {
+        q.graph_name
+        for q in store.store
+        if q.predicate.value.endswith("#label") and q.subject.value.startswith(str(KGV["dac"]))
+    }
+    assert graphs == {layered.inferred_graph(layered.concept_unit(c)) for c in ("dac5-11220", "dac3-112")}
 
 
 def test_an_anchor_reads_its_organisations_links_and_an_unknown_item_is_refused() -> None:

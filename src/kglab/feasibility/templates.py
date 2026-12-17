@@ -8,6 +8,12 @@ printed by its title (F1: ADB activities share titles), or a set or count over t
 aggregates quantify over World Bank sectors only). A gold query is refused, too, if it names an excluded
 graph or uses ``GRAPH``: the census runs it on one store whose graphs are its own layout.
 
+**(d)'s part and side are computed** (D-027, B3), never typed by hand: a label that decides whether C3 is
+assessed must not be. A (d) template is d2 if its gold query reads ``skos:closeMatch`` or ``skos:broadMatch``
+(R10), else d1. A d2 template reads both taxonomies, so its side is ``cross``. A d1 template's side comes from
+its concept slot types, the scheme constants of its gold query and ``kgl:hasTheme``; exactly one side must
+result. A typed ``part`` or ``side`` is checked against the computed one, and only (d) has either.
+
 **The pool-complete marker** (D-026, G6). ``eval/templates/POOL.json`` lists every template id with the
 SHA-256 of its file. Until it exists the census counts no template (:func:`counted`), so no split, draw or
 ladder figure can be read while the pool is written; once it exists the pool must match it exactly.
@@ -19,15 +25,18 @@ import hashlib
 import json
 import re
 import tomllib
-from dataclasses import dataclass
+from collections.abc import Iterable
+from dataclasses import dataclass, replace
 from pathlib import Path
+from typing import Any
 
+from rdflib.namespace import SKOS
 from rdflib.plugins.sparql import prepareQuery
 
 from kglab import gold_dataset, paths
 from kglab.feasibility import tags
 from kglab.feasibility.signature import literal_free
-from kglab.namespaces import KGL, PREFIXES
+from kglab.namespaces import KGL, KGV, PREFIXES
 
 TEMPLATES_DIR = paths.REPO / "eval" / "templates"
 POOL_MARKER = "POOL.json"
@@ -55,6 +64,15 @@ GLOSSARY_TYPES = GLOSSARY_NEEDING_COUNTRY | {"year", "status", "role", "currency
 SURFACES = ("id", "title", "name", "code")
 MAX_SET = 10
 _PLACEHOLDER = re.compile(r"\{([a-z_][a-z0-9_]*)\}")
+TAXONOMY_MATCHES = frozenset({str(SKOS.closeMatch), str(SKOS.broadMatch)})  # R10 of D-026
+SIDE_OF_SLOT = {"concept:dac": "dac", "concept:sector": "worldbank", "concept:theme": "worldbank"}
+SIDE_OF_IRI = {
+    str(KGV["dac5"]): "dac",
+    str(KGV["dac3"]): "dac",
+    str(KGV["wb-sector"]): "worldbank",
+    str(KGV["wb-theme"]): "worldbank",
+    str(KGL.hasTheme): "worldbank",
+}
 
 
 class TemplateError(ValueError):
@@ -116,10 +134,6 @@ def _check(t: Template) -> None:  # noqa: PLR0912 - one check per rule, each wit
         raise _fail(p, "only category (f) has the answer 'absent', and it always has")
     if t.category == "f" and not t.absence:
         raise _fail(p, "an (f) template names its kind of absence")
-    if t.category == "d" and t.part not in ("d1", "d2"):
-        raise _fail(p, "a (d) template names its part, d1 or d2")
-    if t.category == "d" and t.side not in ("dac", "worldbank"):
-        raise _fail(p, "a (d) template names its side, dac or worldbank")
     if not 1 <= t.cap <= MAX_SET or (t.answer != "set" and t.cap != 1):
         raise _fail(p, f"cap must be 1, or at most {MAX_SET} for a set")
     names = [s.name for s in t.slots]
@@ -163,6 +177,49 @@ def _check(t: Template) -> None:  # noqa: PLR0912 - one check per rule, each wit
         )
 
 
+def d_part(gold: str) -> str:
+    """d2 if the gold query reads a taxonomy match (R10), else d1 (D-027, B3)."""
+    return "d2" if tags.predicates(gold) & TAXONOMY_MATCHES else "d1"
+
+
+def d_sides(slot_types: Iterable[str], gold: str) -> frozenset[str]:
+    """The sides a d1 template's concept slot types, its gold query's scheme constants and ``kgl:hasTheme``
+    give (D-027, B3)."""
+    named = tags.iris(gold)
+    return frozenset(
+        {SIDE_OF_SLOT[s] for s in slot_types if s in SIDE_OF_SLOT}
+        | {SIDE_OF_IRI[i] for i in named if i in SIDE_OF_IRI}
+    )
+
+
+def _part_and_side(path: Path, data: dict[str, Any], t: Template) -> Template:
+    """(d)'s computed part and side, checked against any typed value; no other category has either."""
+    typed_part, typed_side = str(data.get("part", "")), str(data.get("side", ""))
+    if t.category != "d":
+        if typed_part or typed_side:
+            raise _fail(path, "only a (d) template has a part and a side (D-027, B3)")
+        return t
+    try:
+        part = d_part(t.gold)
+        sides = d_sides((s.type for s in t.slots), t.gold)
+    except Exception as exc:  # rdflib raises pyparsing's and its own errors
+        raise _fail(path, f"a query does not parse: {exc}") from exc
+    if part == "d2":
+        side = "cross"
+    else:
+        if len(sides) != 1:
+            found = ", ".join(sorted(sides)) or "none"
+            raise _fail(path, f"a d1 template's slots and gold query give one side, not {found} (D-027, B3)")
+        (side,) = sides
+    if typed_part and typed_part != part:
+        raise _fail(path, f"its part is {part}, computed from its gold query, not {typed_part} (D-027, B3)")
+    if typed_side and typed_side != side:
+        raise _fail(
+            path, f"its side is {side}, computed from its slots and gold query, not {typed_side} (D-027, B3)"
+        )
+    return replace(t, part=part, side=side)
+
+
 def _check_census_reads(t: Template) -> None:
     """D-026: R2's refusals, and category ``x`` for every template that reads a census match (G-F4)."""
     named = tags.predicates(t.gold) & CENSUS_PREDICATES
@@ -191,8 +248,8 @@ def load(path: Path) -> Template:
             id=str(data["id"]),
             family=str(data["family"]),
             category=str(data["category"]),
-            part=str(data.get("part", "")),
-            side=str(data.get("side", "")),
+            part="",
+            side="",
             absence=str(data.get("absence", "")),
             cq=str(data.get("cq", "")),
             reserve=bool(data.get("reserve", False)),
@@ -215,6 +272,7 @@ def load(path: Path) -> Template:
         raise _fail(path, f"id {t.id!r} is not the file name")
     if path.parent.name != t.category:
         raise _fail(path, f"lives in {path.parent.name}/ but is category {t.category!r}")
+    t = _part_and_side(path, data, t)
     _check(t)
     return t
 

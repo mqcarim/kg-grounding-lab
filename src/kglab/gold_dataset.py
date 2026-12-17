@@ -13,6 +13,11 @@ links. The gold dataset holds none of the three. It holds:
   the build's ``graph:er`` so the two cannot drift;
 * ``graph:gold-inferred``, the inferences of ``ontology/rules`` over the graphs above only.
 
+It drops the DAC concepts no record is classified under, unless one is the category of a code a record is
+classified under (D-027, B4). The builder defines such a concept in its code list's graph only because a
+D-014 link reaches it, so it is enrichment output: the enrichment stand-in brings it back with the decisions
+that reach it.
+
 Later link layers (``er-verified``, ``enrich-verified``, ``census-verified``) come from the owner's verdicts
 (``gold-links``, D-020) and are added beside the exact one. Gold SPARQL runs through :func:`query`, which
 refuses a query that names an excluded graph, so a gold query that tries to reach one fails loudly rather than
@@ -27,7 +32,7 @@ import re
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeGuard
 
 import pyoxigraph as ox
 import rdflib
@@ -41,6 +46,7 @@ from kglab.namespaces import (
     GRAPH,
     INFERRED_GRAPH,
     KGL,
+    KGV,
     PREFIXES,
     PROV_GRAPH,
 )
@@ -60,6 +66,9 @@ _RESOLVED_TO = ox.NamedNode(str(KGL.resolvedTo))
 _METHOD = ox.NamedNode(str(KGL.matchMethod))
 _SUB_ORG = ox.NamedNode(str(ORG.subOrganizationOf))
 _ORGANISATION = ox.NamedNode(str(KGL.Organisation))
+_CLASSIFIED_AS = ox.NamedNode(str(KGL.classifiedAs))
+_BROADER = ox.NamedNode(PREFIXES["skos"] + "broader")
+DAC_PREFIXES: tuple[str, ...] = (str(KGV["dac3-"]), str(KGV["dac5-"]))
 
 
 class GoldDatasetError(Exception):
@@ -91,6 +100,33 @@ def _layer_quads(layer: rdflib.Graph) -> list[ox.Quad]:
         layer.serialize(format="nt").encode(), ox.RdfFormat.N_TRIPLES, to_graph=ox.NamedNode(LINKS_EXACT)
     )
     return sorted(staging, key=str)
+
+
+def body(quads: list[ox.Quad]) -> list[ox.Quad]:
+    """The build's quads but the excluded graphs and the provenance graph."""
+    return [q for q in quads if _graph_of(q) not in EXCLUDED and _graph_of(q) != str(PROV_GRAPH)]
+
+
+def _dac(term: object) -> TypeGuard[ox.NamedNode]:
+    return isinstance(term, ox.NamedNode) and term.value.startswith(DAC_PREFIXES)
+
+
+def used_dac(quads: list[ox.Quad]) -> frozenset[str]:
+    """The DAC concepts a record is classified under, and the category (``skos:broader``) of each."""
+    used = {q.object.value for q in quads if q.predicate == _CLASSIFIED_AS and _dac(q.object)}
+    categories = {
+        q.object.value
+        for q in quads
+        if q.predicate == _BROADER and _dac(q.object) and isinstance(q.subject, ox.NamedNode)
+        and q.subject.value in used
+    }  # fmt: skip
+    return frozenset(used | categories)
+
+
+def unused_dac(quads: list[ox.Quad]) -> frozenset[str]:
+    """Every DAC concept the quads name that :func:`used_dac` does not give (D-027, B4)."""
+    named = {t.value for q in quads for t in (q.subject, q.object) if _dac(t)}
+    return frozenset(named - used_dac(quads))
 
 
 def _check_layer(layer: list[ox.Quad], er: set[ox.Triple]) -> None:
@@ -145,9 +181,16 @@ def assemble(kg_nquads: Path, layer: rdflib.Graph) -> GoldDataset:
     links = _layer_quads(layer)
     _check_layer(links, er)
 
+    kept = body(quads)
+    unused = unused_dac(kept)
+
+    def names_unused(q: ox.Quad) -> bool:
+        return any(isinstance(t, ox.NamedNode) and t.value in unused for t in (q.subject, q.object))
+
+    dropped = [q for q in kept if names_unused(q)]
     store = ox.Store()
     load_schema(store)
-    store.extend(q for q in quads if _graph_of(q) not in EXCLUDED and _graph_of(q) != str(PROV_GRAPH))
+    store.extend(q for q in kept if not names_unused(q))
     store.extend(_kept_provenance(quads))
     store.extend(links)
     layer_sha = hashlib.sha256(b"".join(sorted(str(q).encode() + b"\n" for q in links))).hexdigest()
@@ -162,6 +205,7 @@ def assemble(kg_nquads: Path, layer: rdflib.Graph) -> GoldDataset:
     )
     inferred = materialise.materialise(store, into=GOLD_INFERRED)
     unreachable(store)
+    only_used_dac(store)
     methods = Counter(
         q.object.value for q in links if q.predicate == _METHOD and isinstance(q.object, ox.Literal)
     )
@@ -174,6 +218,11 @@ def assemble(kg_nquads: Path, layer: rdflib.Graph) -> GoldDataset:
             1 for q in links if q.predicate == _RDF_TYPE and q.object == _ORGANISATION
         ),
         "sub_organisation_triples": sum(1 for q in links if q.predicate == _SUB_ORG),
+        "unused_dac_concepts_dropped": {
+            p.removeprefix(str(KGV)).rstrip("-"): sum(1 for c in unused if c.startswith(p))
+            for p in DAC_PREFIXES
+        },
+        "unused_dac_quads_dropped": len(dropped),
         "link_layer_quads": len(links),
         "gold_inferred_quads": inferred,
         "rules_sha256": materialise.rules_sha256(materialise.rules()),
@@ -195,6 +244,14 @@ def unreachable(store: ox.Store) -> None:
         if next(iter(store.quads_for_pattern(ox.NamedNode(g), None, None, prov)), None) is not None:
             msg = f"the gold dataset's provenance describes {g}"
             raise GoldDatasetError(msg)
+
+
+def only_used_dac(store: ox.Store) -> None:
+    """Fail if the store names a DAC concept that no record is classified under and that is the category of
+    no code a record is classified under (D-027, B4)."""
+    if unused := sorted(unused_dac(list(store))):
+        msg = f"the gold dataset names {len(unused)} DAC concept(s) no record uses, e.g. {unused[0]}"
+        raise GoldDatasetError(msg)
 
 
 _PREFIX = re.compile(r"(?i)\bPREFIX\s+([A-Za-z][\w.-]*)?:\s*<([^>]*)>")

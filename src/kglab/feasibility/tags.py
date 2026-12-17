@@ -134,6 +134,31 @@ def predicates(gold: str) -> frozenset[str]:
     return frozenset(found)
 
 
+def iris(gold: str) -> frozenset[str]:
+    """Every IRI the query names, by any prefix it or the lab declares: in triples and paths, VALUES, filters,
+    EXISTS and subqueries."""
+    found: set[str] = set()
+
+    def walk(node: Any) -> None:
+        if isinstance(node, URIRef | Path):
+            found.update(_steps(node))
+        elif isinstance(node, CompValue):
+            if node.name in ("Builtin_EXISTS", "Builtin_NOTEXISTS"):
+                walk(node.graph)
+                return
+            for value in node.values():
+                walk(value)
+        elif isinstance(node, dict):
+            for value in node.values():
+                walk(value)
+        elif isinstance(node, list | tuple):
+            for value in node:
+                walk(value)
+
+    walk(prepareQuery(gold, initNs=PREFIXES).algebra)
+    return frozenset(found)
+
+
 def negated_predicates(gold: str) -> frozenset[str]:
     """Every IRI the query uses as a predicate inside NOT EXISTS, MINUS or OPTIONAL: where its absence, not
     its presence, can decide the answer."""

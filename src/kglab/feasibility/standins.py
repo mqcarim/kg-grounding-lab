@@ -11,6 +11,9 @@ in by what the AI proposed, cut into the items a pack verifies:
 * **enrich**: the D-014 decisions, one item per World Bank concept: its ``skos:closeMatch`` or
   ``skos:broadMatch`` quads from ``graph:enrich``, or none for a non-link (reading a non-link is still a
   lookup). The 13 ``skos:broader`` triples of ``graph:enrich`` are not D-014 decisions and are never stood in.
+  A DAC concept that the gold dataset drops, because only a D-014 link reaches it (D-027, B4), is a *concept
+  unit*: its own quads, from its code list's graph. A decision brings in the units of the concept it links
+  to and of that concept's dropped category, so a unit that several decisions reach comes with any of them.
 * **census**: every pair the census pack shows (D-018; D-026, R2), one item per pair. An AI-accepted pair
   stands in as a ``kgl:ProjectMatch`` for each pair of records the two units hold; a review pair or a near
   miss stands in as no match, with no quads, as a D-014 non-link does. Reading it is still a lookup.
@@ -32,7 +35,7 @@ from typing import TYPE_CHECKING, Literal, cast, get_args
 import pyoxigraph as ox
 from rdflib.namespace import SKOS
 
-from kglab import materialise, paths
+from kglab import gold_dataset, materialise, paths
 from kglab.gold_dataset import GOLD_INFERRED, LINKS_EXACT
 from kglab.namespaces import ER_GRAPH, GRAPH, KGL, KGV, MATCH, ORGANISATION, PROJECT
 
@@ -73,6 +76,8 @@ class Item:
 class StandIns:
     quads: dict[Item, tuple[ox.Quad, ...]]
     merge_groups: frozenset[str]  # organisations whose cluster holds several records (pack A)
+    concepts: dict[str, tuple[ox.Quad, ...]] = field(default_factory=dict)  # concept units, by DAC local id
+    reaches: dict[Item, frozenset[str]] = field(default_factory=dict)  # a decision's concept units
     _cache: dict[frozenset[Item], ox.Store] = field(default_factory=dict, repr=False)
 
     def items(self, layer: Layer) -> list[Item]:
@@ -80,10 +85,11 @@ class StandIns:
 
     def quads_of(self, item: Item) -> tuple[ox.Quad, ...]:
         """An item's quads. A pack B anchor (layer ``anchor``) verifies its organisation's whole mention set,
-        so its stand-in is the same resolver links as the organisation's ``er`` item."""
-        if item.layer == "anchor":
-            return self.quads[Item("er", item.id)]
-        return self.quads[item]
+        so its stand-in is the same resolver links as the organisation's ``er`` item. A decision's quads
+        include those of the concept units it reaches."""
+        own = Item("er", item.id) if item.layer == "anchor" else item
+        units = tuple(q for c in sorted(self.reaches.get(own, ())) for q in self.concepts[c])
+        return self.quads[own] + units
 
 
 def _local(iri: str, prefix: str) -> str:
@@ -133,6 +139,56 @@ def enrich_items(build_quads: Iterable[ox.Quad], concepts: Iterable[str]) -> dic
         elif q.predicate.value != _BROADER and subject != ENRICH_GRAPH:
             msg = f"an enrichment quad that is no decision: {q}"
             raise StandInError(msg)
+    return out
+
+
+def concept_units(build_quads: Iterable[ox.Quad]) -> dict[str, list[ox.Quad]]:
+    """The quads the gold dataset drops (D-027, B4), by the DAC concept each is about: its subject if that is
+    dropped, else its object."""
+    kept = gold_dataset.body(list(build_quads))
+    dropped = gold_dataset.unused_dac(kept)
+    out: dict[str, list[ox.Quad]] = {_local(c, str(KGV)): [] for c in sorted(dropped)}
+    for q in kept:
+        about = next(
+            (t.value for t in (q.subject, q.object) if isinstance(t, ox.NamedNode) and t.value in dropped),
+            None,
+        )
+        if about is not None:
+            out[_local(about, str(KGV))].append(q)
+    return out
+
+
+def reaches(
+    decisions: Mapping[Item, Iterable[ox.Quad]], units: Mapping[str, Iterable[ox.Quad]]
+) -> dict[Item, frozenset[str]]:
+    """The concept units each decision reaches: the concept its link names, then up ``skos:broader`` while the
+    concept above is a unit too. A unit no decision reaches is refused: nothing could stand it in."""
+    up: dict[str, set[str]] = {c: set() for c in units}
+    for c, qs in units.items():
+        for q in qs:
+            if q.predicate.value == _BROADER and q.subject == ox.NamedNode(str(KGV[c])):
+                parent = _local(q.object.value, str(KGV)) if isinstance(q.object, ox.NamedNode) else ""
+                if parent in units:
+                    up[c].add(parent)
+    out: dict[Item, frozenset[str]] = {}
+    for item, qs in decisions.items():
+        todo = [
+            c
+            for q in qs
+            if q.predicate.value in _LINKS and isinstance(q.object, ox.NamedNode)
+            and (c := _local(q.object.value, str(KGV))) in units
+        ]  # fmt: skip
+        seen: set[str] = set()
+        while todo:
+            c = todo.pop()
+            if c not in seen:
+                seen.add(c)
+                todo.extend(up[c])
+        if seen:
+            out[item] = frozenset(seen)
+    if lost := sorted(set(units) - {c for cs in out.values() for c in cs}):
+        msg = f"the gold dataset drops {lost}, which no D-014 decision reaches"
+        raise StandInError(msg)
     return out
 
 
@@ -190,18 +246,28 @@ def assemble(  # noqa: PLR0913 - the pack's other pairs are keyword-only
     found |= er_items(quads, exact)
     found |= enrich_items(quads, concepts)
     found |= census_items(pairs, shown)
-    return assemble_items(found, frozenset(merge_groups))
+    units = concept_units(quads)
+    return assemble_items(found, frozenset(merge_groups), units, reaches(found, units))
 
 
-def assemble_items(found: Mapping[Item, Iterable[ox.Quad]], groups: frozenset[str]) -> StandIns:
-    """The items, each quad moved into its layer's stand-in graph."""
-    moved = {
-        item: tuple(
-            ox.Quad(q.subject, q.predicate, q.object, ox.NamedNode(STANDIN_GRAPH[item.layer])) for q in qs
-        )
-        for item, qs in found.items()
-    }
-    return StandIns(moved, groups)
+def assemble_items(
+    found: Mapping[Item, Iterable[ox.Quad]],
+    groups: frozenset[str],
+    units: Mapping[str, Iterable[ox.Quad]] | None = None,
+    reached: Mapping[Item, frozenset[str]] | None = None,
+) -> StandIns:
+    """The items and concept units, each quad moved into its layer's stand-in graph."""
+
+    def moved(layer: Layer, qs: Iterable[ox.Quad]) -> tuple[ox.Quad, ...]:
+        g = ox.NamedNode(STANDIN_GRAPH[layer])
+        return tuple(ox.Quad(q.subject, q.predicate, q.object, g) for q in qs)
+
+    return StandIns(
+        {item: moved(item.layer, qs) for item, qs in found.items()},
+        groups,
+        {c: moved("enrich", qs) for c, qs in (units or {}).items()},
+        dict(reached or {}),
+    )
 
 
 def store_for(gold_quads: list[ox.Quad], standins: StandIns, items: Iterable[Item]) -> ox.Store:

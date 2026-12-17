@@ -1265,6 +1265,12 @@ MUTANTS = [
     Mutant(GOLD, "    text = _STRING.sub('\"\"', sparql)", "    text = sparql", T_GOLD),
     Mutant(GOLD, 'if digest != report.get("kg_nquads_sha256"):', "if False:", T_GOLD),
     Mutant(GOLD, "into=GOLD_INFERRED)", "into=str(ER_GRAPH))", T_GOLD),
+    # the DAC concepts no record uses are dropped (D-027, B4)
+    Mutant(GOLD, "        and q.subject.value in used\n", "        and False\n", T_GOLD),
+    Mutant(GOLD, "    return frozenset(named - used_dac(quads))", "    return frozenset()", T_GOLD),
+    Mutant(GOLD, "store.extend(q for q in kept if not names_unused(q))", "store.extend(kept)", T_GOLD),
+    Mutant(GOLD, '"unused_dac_quads_dropped": len(dropped),', '"unused_dac_quads_dropped": 0,', T_GOLD),
+    Mutant(GOLD, "    if unused := sorted(unused_dac(list(store))):", "    if unused := []:", T_GOLD),
     Mutant(MAT, "    graph = ox.NamedNode(into)", "    graph = ox.NamedNode(str(INFERRED_GRAPH))", T_GOLD),
     Mutant(
         CLI,
@@ -1393,7 +1399,20 @@ MUTANTS = [
     ),
     Mutant(FZI, "if size[clusters[record]] > 1)", "if size[clusters[record]] >= 1)", T_FZI),
     Mutant(FZI, "        materialise.materialise(store, into=GOLD_INFERRED)\n", "", T_FZI),
-    Mutant(FZI, 'if item.layer == "anchor":', "if False:", T_FZI + T_FZL),
+    Mutant(FZI, 'own = Item("er", item.id) if item.layer == "anchor" else item', "own = item", T_FZI + T_FZL),
+    # a dropped DAC concept is a unit that comes with any decision reaching it (D-027, B4)
+    Mutant(
+        FZI, "        units = tuple(q for c in sorted(", "        units = () and tuple(q for c in (", T_FZI
+    ),
+    Mutant(
+        FZI,
+        "for t in (q.subject, q.object) if isinstance(t, ox.NamedNode) and t.value in dropped",
+        "for t in (q.object, q.subject) if isinstance(t, ox.NamedNode) and t.value in dropped",
+        T_FZI,
+    ),
+    Mutant(FZI, "                if parent in units:", "                if False:", T_FZI),
+    Mutant(FZI, "                todo.extend(up[c])", "                pass", T_FZI),
+    Mutant(FZI, "    if lost := sorted(set(units) - {", "    if lost := [] and sorted(set(units) - {", T_FZI),
     # ---------------------------------------------------------- the Links accessor and its tags (F1, Q3-Q5)
     Mutant(
         FZL,
@@ -1438,7 +1457,31 @@ MUTANTS = [
     ),
     Mutant(FZA, "            if x.key in registry_ids:", "            if False:", T_FZL),
     Mutant(FZA, 'frozenset(tags or {"none"})', "frozenset(tags)", T_FZL),
-    Mutant(FZA, "                walk(node.graph)", "                pass", T_FZL),
+    Mutant(
+        FZA, "                walk(node.graph)  # rdflib keeps", "                pass  # rdflib keeps", T_FZL
+    ),
+    # every IRI a query names, for (d)'s side (D-027, B3)
+    Mutant(
+        FZA,
+        "        if isinstance(node, URIRef | Path):\n            found.update(_steps(node))",
+        "        if isinstance(node, URIRef):\n            found.update(_steps(node))",
+        T_FZL,
+    ),
+    Mutant(
+        FZA,
+        "        elif isinstance(node, dict):\n            for value in node.values():\n"
+        "                walk(value)",
+        "        elif isinstance(node, dict):\n            pass",
+        T_FZL,
+    ),
+    Mutant(
+        FZA,
+        "                walk(node.graph)\n                return\n            for value in node.values():\n"
+        "                walk(value)\n        elif isinstance(node, dict):",
+        "                return\n            for value in node.values():\n"
+        "                walk(value)\n        elif isinstance(node, dict):",
+        T_FZL,
+    ),
     Mutant(FZA, 'for name in ("args", "arg", "path"):', 'for name in ("arg", "path"):', T_FZL),
     Mutant(FZA, "        if not requirement.tags & need:", "        if False:", T_FZL),
     Mutant(FZA, '            items.add(Item("census", x.key))', "            pass", T_FZL),
@@ -1457,7 +1500,10 @@ MUTANTS = [
     # ------------------------------------------------------------- one store for every scenario (guard)
     Mutant(FZY, "    if lost := from_gold - from_all:", "    if lost := set():", T_FZY),
     Mutant(FZY, "        if len(owners) != 1:", "        if not owners:", T_FZY),
-    Mutant(FZY, "for i in sorted(owned))", "for i in sorted(owned) if False)", T_FZY),
+    Mutant(FZY, "for i in sorted(owned | units))", "for i in sorted(owned | units) if False)", T_FZY),
+    Mutant(FZY, "for c in self.reaches.get(i, ())}", "for c in ()}", T_FZY),
+    Mutant(FZY, "].add(concept_unit(concept))", "].discard(concept_unit(concept))", T_FZY),
+    Mutant(FZY, "every, dict(standins.reaches))", "every)", T_FZY),
     Mutant(FZY, "((item_graph(i), inferred_graph(i)) for i", "((item_graph(i),) for i", T_FZY),
     Mutant(FZY, 'return Item("er", item.id) if item.layer == "anchor" else item', "return item", T_FZY),
     Mutant(FZY, '        if gold_dataset.uses(sparql, "GRAPH"):', "        if False:", T_FZY),
@@ -1699,6 +1745,7 @@ MUTANTS = [
         T_FZE,
     ),
     Mutant(FZE, 'and families[e.family].part == "d1"]', "]", T_FZE),
+    Mutant(FZE, '"d2": held["cross"],', '"d2": held["dac"],', T_FZE),
     Mutant(FZE, 'and "er-verified" not in tags[e.family]]', "]", T_FZE),
     Mutant(
         FZE,
@@ -2104,6 +2151,18 @@ MUTANTS = [
         T_FZT,
     ),
     Mutant(FZT, "    if listed != found:", "    if False:", T_FZT),
+    # (d)'s part and side are computed (D-027, B3)
+    Mutant(FZT, 'return "d2" if tags.predicates(gold) & TAXONOMY_MATCHES else "d1"', 'return "d1"', T_FZT),
+    Mutant(FZT, '    str(KGV["dac5"]): "dac",\n', "", T_FZT),
+    Mutant(FZT, '    str(KGV["wb-sector"]): "worldbank",\n', "", T_FZT),
+    Mutant(FZT, '    str(KGL.hasTheme): "worldbank",\n', "", T_FZT),
+    Mutant(FZT, '"concept:dac": "dac", ', "", T_FZT),
+    Mutant(FZT, "        if len(sides) != 1:", "        if not sides:", T_FZT),
+    Mutant(FZT, '        side = "cross"', '        side = "dac"', T_FZT),
+    Mutant(FZT, "    if typed_part and typed_part != part:", "    if False:", T_FZT),
+    Mutant(FZT, "    if typed_side and typed_side != side:", "    if False:", T_FZT),
+    Mutant(FZT, "        if typed_part or typed_side:", "        if False:", T_FZT),
+    Mutant(FZT, "    return replace(t, part=part, side=side)", "    return t", T_FZT),
     Mutant(FZA, "                walk(node.p2, True)", "                walk(node.p2, negated)", T_FZT),
     Mutant(FZA, "                walk(node.graph, True)", "                walk(node.graph, negated)", T_FZT),
     Mutant(FZL, "                    if m.accepted:", "                    if True:", T_FZL),

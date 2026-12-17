@@ -14,6 +14,7 @@ ENRICH = ox.NamedNode(si.ENRICH_GRAPH)
 SOURCE = ox.NamedNode(str(GRAPH["source-test"]))
 SKOS = "http://www.w3.org/2004/02/skos/core#"
 RDF_TYPE = ox.NamedNode("http://www.w3.org/1999/02/22-rdf-syntax-ns#type")
+ENRICH_STANDIN = ox.NamedNode(si.STANDIN_GRAPH["enrich"])
 
 
 def n(iri: object) -> ox.NamedNode:
@@ -79,6 +80,57 @@ def test_an_undecided_link_or_a_stray_enrichment_quad_is_refused() -> None:
     stray = ox.Quad(n(KGV["wb-sector-AB"]), n(SKOS + "exactMatch"), n(KGV["dac3-311"]), ENRICH)
     with pytest.raises(si.StandInError, match="no decision"):
         si.enrich_items([stray], ["wb-sector-AB"])
+
+
+CODELIST = ox.NamedNode(str(GRAPH["codelist-test"]))
+
+
+def _dac_build() -> list[ox.Quad]:
+    """A record classified under 31110 (category 311, kept); 11220 and its category 112 only linked."""
+    broader, label = n(SKOS + "broader"), n(SKOS + "prefLabel")
+    record = ox.Quad(
+        n("https://example.org/classification/1"), kgl("classifiedAs"), n(KGV["dac5-31110"]), SOURCE
+    )
+    return [
+        record,
+        ox.Quad(n(KGV["dac5-31110"]), broader, n(KGV["dac3-311"]), CODELIST),
+        ox.Quad(n(KGV["dac3-311"]), label, ox.Literal("Agriculture"), CODELIST),
+        ox.Quad(n(KGV["dac5-11220"]), label, ox.Literal("Primary education"), CODELIST),
+        ox.Quad(n(KGV["dac5-11220"]), broader, n(KGV["dac3-112"]), CODELIST),
+        ox.Quad(n(KGV["dac3-112"]), label, ox.Literal("Basic education"), CODELIST),
+        ox.Quad(n(KGV["wb-sector-AB"]), n(SKOS + "closeMatch"), n(KGV["dac5-11220"]), ENRICH),
+        ox.Quad(n(KGV["wb-theme-1"]), n(SKOS + "broadMatch"), n(KGV["dac3-112"]), ENRICH),
+        ox.Quad(n(KGV["wb-theme-2"]), n(SKOS + "closeMatch"), n(KGV["dac5-31110"]), ENRICH),
+    ]
+
+
+def test_each_dropped_dac_concept_is_a_unit_of_its_own_quads_and_decisions_reach_it_up_its_category() -> None:
+    """D-027, B4: the quads the gold dataset drops, by concept; a decision reaches its target and the
+    target's dropped category; a used code and its category are no unit; enrichment quads are not a unit's."""
+    quads = _dac_build()
+    units = si.concept_units(quads)
+    assert {c: [v(q.object) for q in qs] for c, qs in units.items()} == {
+        "dac3-112": ["Basic education"],
+        "dac5-11220": ["Primary education", str(KGV["dac3-112"])],
+    }
+    found = si.enrich_items(quads, ["wb-sector-AB", "wb-theme-1", "wb-theme-2"])
+    assert si.reaches(found, units) == {
+        si.Item("enrich", "wb-sector-AB"): frozenset({"dac5-11220", "dac3-112"}),
+        si.Item("enrich", "wb-theme-1"): frozenset({"dac3-112"}),
+    }
+    stand = si.assemble_items(found, frozenset(), units, si.reaches(found, units))
+    ab = stand.quads_of(si.Item("enrich", "wb-sector-AB"))
+    assert len(ab) == 4
+    assert {q.graph_name for q in ab} == {ENRICH_STANDIN}
+    assert stand.quads_of(si.Item("enrich", "wb-theme-2")) == stand.quads[si.Item("enrich", "wb-theme-2")]
+
+
+def test_a_dropped_dac_concept_that_no_decision_reaches_is_refused() -> None:
+    quads = [q for q in _dac_build() if v(q.subject) != str(KGV["wb-theme-1"])]
+    quads = [q for q in quads if v(q.subject) != str(KGV["wb-sector-AB"])]
+    units = si.concept_units(quads)
+    with pytest.raises(si.StandInError, match="no D-014 decision reaches"):
+        si.reaches(si.enrich_items(quads, ["wb-theme-2"]), units)
 
 
 def test_a_census_pair_matches_every_record_of_one_unit_with_every_record_of_the_other() -> None:

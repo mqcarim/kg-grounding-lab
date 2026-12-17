@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -54,18 +55,39 @@ def test_a_valid_template_loads(tmp_path: Path) -> None:
     assert tp.load_pool(tmp_path) == [t]
 
 
+DAC_SLOT = [{"name": "project", "type": "concept:dac", "surface": "code"}]
+THEME_SLOT = [{"name": "project", "type": "concept:theme", "surface": "code"}]
+CROSS = "SELECT ?project (COUNT(?d) AS ?answer) WHERE { ?project skos:closeMatch ?d } GROUP BY ?project"
+THEMES = "SELECT ?project (COUNT(?t) AS ?answer) WHERE { ?project kgl:hasTheme ?t } GROUP BY ?project"
+IN_WB_SECTORS = (
+    "SELECT ?project (COUNT(?c) AS ?answer) WHERE { ?c kgl:partOf ?project . ?c skos:inScheme kgv:wb-sector }"
+    " GROUP BY ?project"
+)
+
+
+@pytest.mark.parametrize(
+    ("changes", "qualifier"),
+    [
+        ({"slots": DAC_SLOT}, "d1/dac"),  # the slot type
+        ({"slots": THEME_SLOT, "part": "d1", "side": "worldbank"}, "d1/worldbank"),  # typed and equal
+        ({"gold": THEMES}, "d1/worldbank"),  # kgl:hasTheme
+        ({"gold": IN_WB_SECTORS}, "d1/worldbank"),  # a scheme constant
+        ({"gold": IN_WB_SECTORS.replace("kgv:wb-sector", "kgv:dac5")}, "d1/dac"),
+        ({"slots": DAC_SLOT, "gold": CROSS}, "d2/cross"),  # reads a taxonomy match: both sides
+        ({"slots": DAC_SLOT, "gold": CROSS, "part": "d2", "side": "cross"}, "d2/cross"),
+    ],
+)
+def test_a_d_templates_part_and_side_are_computed(
+    tmp_path: Path, changes: dict[str, Any], qualifier: str
+) -> None:
+    """D-027, B3: d2 if the gold query reads a taxonomy match, else d1 with the one side its slots, scheme
+    constants and kgl:hasTheme give."""
+    assert tp.load(write(tmp_path, "d", id="d-x", **changes)).qualifier == qualifier
+
+
 def test_qualifier_joins_part_side_and_absence(tmp_path: Path) -> None:
-    t = tp.load(
-        write(
-            tmp_path,
-            "d",
-            id="d-x",
-            part="d2",
-            side="dac",
-            slots=[{"name": "project", "type": "concept:dac", "surface": "code"}],
-        )
-    )
-    assert t.qualifier == "d2/dac"
+    t = tp.load(write(tmp_path, "f", id="f-x", answer="absent", absence="absent-from-corpus"))
+    assert t.qualifier == "absent-from-corpus"
 
 
 @pytest.mark.parametrize(
@@ -138,18 +160,16 @@ def test_a_template_the_tool_cannot_count_is_refused(
     ("category", "changes", "reason"),
     [
         ("f", {"id": "f-x", "answer": "absent"}, "kind of absence"),
-        ("d", {"id": "d-x", "part": "d3", "side": "dac"}, "part, d1 or d2"),
-        ("d", {"id": "d-x", "part": "d1", "side": "both"}, "side, dac or worldbank"),
-        (
-            "d",
-            {
-                "id": "d-x",
-                "part": "d2",
-                "side": "worldbank",
-                "slots": [{"name": "project", "type": "concept:theme", "surface": "code"}],
-            },
-            "sectors only",
-        ),
+        ("d", {"id": "d-x", "slots": DAC_SLOT, "part": "d2"}, "its part is d1"),
+        ("d", {"id": "d-x", "slots": DAC_SLOT, "gold": CROSS, "part": "d1"}, "its part is d2"),
+        ("d", {"id": "d-x", "slots": DAC_SLOT, "side": "worldbank"}, "its side is dac"),
+        ("d", {"id": "d-x", "slots": DAC_SLOT, "gold": CROSS, "side": "dac"}, "its side is cross"),
+        ("d", {"id": "d-x"}, "one side, not none"),
+        ("d", {"id": "d-x", "slots": DAC_SLOT, "gold": THEMES}, "one side, not dac, worldbank"),
+        ("d", {"id": "d-x", "gold": "SELECT WHERE {"}, "does not parse"),
+        ("b", {"part": "d1"}, "only a \\(d\\) template"),
+        ("c", {"side": "dac"}, "only a \\(d\\) template"),
+        ("d", {"id": "d-x", "gold": CROSS, "slots": THEME_SLOT}, "sectors only"),
     ],
 )
 def test_category_rules(tmp_path: Path, category: str, changes: dict[str, Any], reason: str) -> None:
@@ -223,3 +243,13 @@ def test_the_census_counts_no_template_before_the_pool_complete_marker(tmp_path:
         tp.counted([tp.load(tmp_path / "b" / "b-activities.toml")], tmp_path)
     with pytest.raises(tp.TemplateError, match=r"differs from POOL\.json"):
         tp.counted([], tmp_path)
+
+
+def test_the_committed_pool_holds_six_d1_families_on_each_side_and_six_d2() -> None:
+    """D-027, B3, as the ruling counted the files: computed, so C3's condition rests on no typed label."""
+    d = {(t.family, t.part, t.side) for t in tp.load_pool() if t.category == "d"}
+    assert Counter((part, side) for _, part, side in d) == {
+        ("d1", "dac"): 6,
+        ("d1", "worldbank"): 6,
+        ("d2", "cross"): 6,
+    }

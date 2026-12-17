@@ -9,12 +9,17 @@
     "er": 13638,
     "inferred": 0
   },
-  "gold_inferred_quads": 33807,
-  "gold_nquads_sha256": "04457b062e9d704506cf9d9864badefa113fc41be1f12c9f2cd55e6d0ba574c6",
-  "gold_quads": 195406,
+  "gold_inferred_quads": 33752,
+  "gold_nquads_sha256": "8bfe4c59a35aadec7acd7d0682f8aa2d60615bed24413a70216c933028fec6fd",
+  "gold_quads": 195021,
   "kg_nquads_sha256": "8d29232cb254bfdc8f68b7679aab002d11659c48b29d210144b8c7b3405cbbfb",
   "link_layer_quads": 5902,
   "registry_organisations": 9,
   "rules_sha256": "6ad1581e9844d21b900a941dcbb42f2456a025bb69b3540c21d3ec78ba3c8b7b",
-  "sub_organisation_triples": 4
+  "sub_organisation_triples": 4,
+  "unused_dac_concepts_dropped": {
+    "dac3": 13,
+    "dac5": 42
+  },
+  "unused_dac_quads_dropped": 330
 }

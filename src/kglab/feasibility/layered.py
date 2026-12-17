@@ -8,11 +8,14 @@ default graph: the gold dataset (its triples in one graph, which is many times f
 graphs) and the graphs of the items it may read. Nothing is copied or inferred per query. So a gold query may
 not use ``GRAPH``: its answer must not depend on which graph a triple sits in.
 
-That is exact only if every inferred triple comes from one item, with the gold dataset: no rule joins two
-items. :func:`build` checks it on the data. Each rule's output over every item at once, less its output over
-the gold dataset alone, must give every triple one owning item (an organisation it is about, a census match
-it states) or the build fails; and the union of all the graphs must hold the same triples as the materialised
-store of every item (``store_for``). A test also holds the two equal for item subsets.
+A DAC concept the gold dataset drops (D-027, B4) is a concept unit with graphs of its own, named as an
+``enrich`` item of the concept's id would be, and a query with a decision stood in reads the units that
+decision reaches. That is exact only if every inferred triple comes from one item or unit, with the gold
+dataset: no rule joins two items. :func:`build` checks it on the data. Each rule's output over every item at
+once, less its output over the gold dataset alone, must give every triple one owning item or unit (an
+organisation it is about, a concept, a census match it states) or the build fails; and the union of all the
+graphs must hold the same triples as the materialised store of every item (``store_for``). A test also holds
+the two equal for item subsets.
 
 A query with every item stood in (S4, the census's main run) reads that materialised store instead, with its
 graphs as one default graph: the same triples, as :func:`build` checks, and a query whose triple pattern has a
@@ -52,6 +55,11 @@ def inferred_graph(item: Item) -> ox.NamedNode:
     return ox.NamedNode(str(GRAPH[f"standin-inferred/{item.layer}/{item.id}"]))
 
 
+def concept_unit(concept: str) -> Item:
+    """The key of a concept unit's graphs (it is no item: no pack shows it)."""
+    return Item("enrich", concept)
+
+
 def _own(item: Item) -> Item:
     """The item whose quads stand in for this one: a pack B anchor reads its organisation's links."""
     return Item("er", item.id) if item.layer == "anchor" else item
@@ -62,17 +70,19 @@ class Layered:
     store: ox.Store
     items: frozenset[Item]  # the items with graphs (er, enrich, census)
     union: ox.Store | None = None  # the materialised store of every item, read when a query stands in all
+    reaches: Mapping[Item, frozenset[str]] = field(default_factory=dict)  # a decision's concept units
     _graphs: dict[frozenset[Item], list[Graph]] = field(default_factory=dict, repr=False)
 
     def graphs_for(self, items: Iterable[Item]) -> list[Graph]:
-        """The gold graph and the graphs of these items (an anchor's are its organisation's). Kept by item
-        set: the list for every item is asked for once per candidate binding."""
+        """The gold graph and the graphs of these items (an anchor's are its organisation's) and of the
+        concept units they reach. Kept by item set: the list for every item is asked for once per binding."""
         owned = frozenset(_own(i) for i in items)
         if owned not in self._graphs:
             if unknown := sorted(owned - self.items):
                 msg = f"no stand-in for {unknown}"
                 raise StandInError(msg)
-            pairs = ((item_graph(i), inferred_graph(i)) for i in sorted(owned))
+            units = {concept_unit(c) for i in owned for c in self.reaches.get(i, ())}
+            pairs = ((item_graph(i), inferred_graph(i)) for i in sorted(owned | units))
             self._graphs[owned] = [GOLD, *(g for pair in pairs for g in pair)]
         return self._graphs[owned]
 
@@ -111,10 +121,12 @@ def _consequences(store: ox.Store, rule_set: list[materialise.Rule]) -> set[ox.T
 
 
 def _owners(standins: StandIns) -> tuple[dict[Term, set[Item]], dict[frozenset[Term], set[Item]]]:
-    """Which item each node belongs to (an organisation, a concept, a census match) and which item states
-    that two projects correspond."""
+    """Which item or concept unit each node belongs to (an organisation, a concept, a census match) and which
+    item states that two projects correspond."""
     node: dict[Term, set[Item]] = defaultdict(set)
     pairs: dict[frozenset[Term], set[Item]] = defaultdict(set)
+    for concept in standins.concepts:
+        node[ox.NamedNode(str(KGV[concept]))].add(concept_unit(concept))
     for item, quads in standins.quads.items():
         if item.layer == "er":
             node[ox.NamedNode(str(ORGANISATION[item.id]))].add(item)
@@ -144,7 +156,10 @@ def build(gold_quads: list[ox.Quad], standins: StandIns, rules_dir: Path = paths
         msg = f"standing items in removes {len(lost)} inferred triples (a rule that is not monotone)"
         raise StandInError(msg)
     node, pairs = _owners(standins)
-    for item, quads in standins.quads.items():
+    for item, quads in [
+        *standins.quads.items(),
+        *((concept_unit(c), qs) for c, qs in standins.concepts.items()),
+    ]:
         g = item_graph(item)
         store.extend(ox.Quad(q.subject, q.predicate, q.object, g) for q in quads)
     for t in sorted(from_all - from_gold, key=str):
@@ -161,7 +176,7 @@ def build(gold_quads: list[ox.Quad], standins: StandIns, rules_dir: Path = paths
         msg = "the layered store does not hold the triples of the materialised store of every item"
         raise StandInError(msg)
     refuse_other_taxonomy_links(store)
-    return Layered(store, frozenset(standins.quads), every)
+    return Layered(store, frozenset(standins.quads), every, dict(standins.reaches))
 
 
 def taxonomy_predicates(store: ox.Store) -> frozenset[str]:

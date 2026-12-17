@@ -277,6 +277,15 @@ equal by a test, which also requires a CHANGELOG entry.
   computed. The papers, with the output of `scripts/pool_document_counts.py`, are in
   `docs/reviews/2026-12-17-pool-rulings/`; DECISIONS.md records D-027 and marks D-022, D-024, D-025 and D-026.
   The counts made while writing the pool are recorded as a departure from the letter of D-026 G6.
+- **(d)'s part and side are computed (D-027, B3).** The loader makes a (d) template d2 if its gold query reads
+  `skos:closeMatch` or `skos:broadMatch`, else d1; a d2 template's side is `cross`, and a d1 template's side
+  comes from its concept slot types, the scheme constants its gold query names and `kgl:hasTheme`, exactly one
+  or a load error. A typed part or side must equal the computed one, and only (d) may type either. The six d2
+  templates now say `cross` (their signatures change with it; no split has been computed). The pool holds 6
+  d1 families on each side and 6 d2, as the ruling counted, and a test holds it. `tags.iris` reads every IRI
+  a query names, through any prefix, in paths, VALUES, filters and EXISTS. The census table counts d1
+  families per side for C3's condition and prints the d2 count beside them. FEASIBILITY.md section 2 and the
+  table's report are amended (marked). 15 more logic mutants (862), all killed.
 - **A country outside the study fails check 6.** A country slot that holds one of the 85 countries that are not
   study countries has no side, and the graph holds its records only where they also name a study country, so a
   question about it would be answered from part of its records. `Sides` carries the study countries, and asking
@@ -284,6 +293,18 @@ equal by a test, which also requires a CHANGELOG entry.
   3 more logic mutants (834), all killed.
 
 ### Fixed
+- **The gold dataset held DAC concepts that only enrichment put there (D-027, B4).** The builder defines a DAC
+  concept that a D-014 link reaches in its code list's graph, so 42 purpose codes and 13 categories that no
+  record uses were in gold as if a source had said so. The gold dataset now drops every DAC concept no record
+  is classified under, unless it is the category of a code a record is classified under: 55 concepts, 330
+  quads (`gold-dataset.json` counts them; 195,021 quads, 33,752 inferred). The enrichment stand-in brings each
+  back as a *concept unit*, read with any D-014 decision that reaches it (the code it links to, then that code's
+  dropped category), with its own graphs in the one store so every inferred triple still has one owner. The
+  build graph does not change. `gold_dataset.only_used_dac` refuses a gold store that names one; tests plant a
+  linked code in the synthetic build and hold the real count. `design.json`'s input hash follows.
+  `--authoring` was run again: all 95 templates print the same line as before, done, with no agree or guard
+  failure. 13 more logic mutants (847), all killed; two whose snippets the change rewrote are
+  updated.
 - **The namespace IRIs resolve.** perma-id/w3id.org#7558 was merged on 2026-12-17: `…/ont` and `…/shapes`,
   `/id/...` and `/vocab/...` redirect as D-017 planned, each checked to answer 200. D-017 (marked) and
   ONTOLOGY.md no longer say the IRIs do not resolve.

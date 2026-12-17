@@ -52,8 +52,8 @@ One TOML file per template, `eval/templates/<category>/<id>.toml`:
 id = "b-adb-activities-of-project"
 family = "b-adb-activities-of-project"   # the tool refuses two family names with one signature
 category = "b"                     # a to f
-part = ""                          # (d): d1 (within a source) or d2 (cross-taxonomy)
-side = ""                          # (d): "dac" or "worldbank" (C3 needs 3 test families on each side)
+part = ""                          # (d) only, optional: computed; if typed, must equal "d1" or "d2" as computed
+side = ""                          # (d) only, optional: computed "dac", "worldbank" or "cross" (D-027, B3)
 absence = ""                       # (f): the kind of absence; part of the signature
 cq = ""                            # the competency question this template instantiates, if any
 reserve = false                    # a reserve template (the ladder may draw on it)
@@ -86,9 +86,15 @@ gold = "SELECT ?project (COUNT(?a) AS ?answer) WHERE { ... } GROUP BY ?project"
   D-026, G-F4), and `x` must read one of them; a template is refused if its answer is an absence of a census
   match, or if it reads either predicate inside NOT EXISTS, MINUS or OPTIONAL, because no item verifies that a
   record corresponds to nothing (D-026, R2).
-- **(d)'s side** is the taxonomy the answer lies in: a DAC code's category is on the DAC side, the World Bank
-  sectors that map to a DAC code on the World Bank side. A question whose answer holds records is on the side of
-  the classification it reaches across to.
+- **(d)'s part and side are computed** by the loader (D-027, B3), so no hand-typed label decides whether C3 is
+  assessed. A (d) template is **d2** if its gold query reads `skos:closeMatch` or `skos:broadMatch` (R10), else
+  **d1**. A d2 template reads both taxonomies and is evidence for neither side: its side is `cross`. A d1
+  template's side comes from its concept slot types (`concept:dac` is `dac`; `concept:sector` and
+  `concept:theme` are `worldbank`), the scheme constants its gold query names (`kgv:dac5` and `kgv:dac3` are
+  `dac`; `kgv:wb-sector` and `kgv:wb-theme` are `worldbank`) and `kgl:hasTheme` (`worldbank`); exactly one side
+  must result, or the template is refused. A typed `part` or `side` that differs from the computed one is
+  refused, and only (d) may have either. *(Amended 2026-12-17 by D-027, B3: before, the side was typed by hand
+  as the taxonomy of the answer, and d2 templates carried one side.)*
 - **The second implementation** is a Python function in `kglab.feasibility.goldpy`, named by `python`. It reads
   the records through `kglab.feasibility.facts`, its own reading of the tables and the document index (not the
   builder's; a test holds the few mappings it restates equal to the builder's), and the link files through one
@@ -340,8 +346,9 @@ missed). S0 to S4 are unions of them. What a pack unlocks is counted twice over 
 S0) and *last* (over S4 without it), with the alone count per estimated owner minute at the estimates of Asks 3
 to 5 of the Phase 2 close (packs A and B and the enrichment pack 45 to 60 minutes each, the census 30 to 45).
 
-The table also reports what F2 and F5 ask for besides: (d)'s test families on the DAC side and on the World Bank
-side (C3 is assessed only with 3 or more on each); (d1) through the ladder alone; (b) with and without the
+The table also reports what F2 and F5 ask for besides: (d)'s d1 test families on the DAC side and on the World
+Bank side, with the d2 count beside them (C3 is assessed only with 3 or more d1 families on each side, a
+family counted by R6's rule; D-027, B3); (d1) through the ladder alone; (b) with and without the
 `er-verified` families; that no few-shot example has a test signature; how many test answers touch a dev entity;
 the concept split against D-014's 65 and 158; the 600-row cut and what it costs (b); pack B's draw against its
 frame (17 of 30 against 58 of 147) with (b)'s results per stratum; the instances answered with an unmerged

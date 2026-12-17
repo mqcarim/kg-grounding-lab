@@ -61,11 +61,11 @@ Counts and ids only: no answer is written (D-022). The rules are in
 
 ## Further reports (D-022 F2 and F5)
 
-- (d) test families under S0: DAC side 0, World Bank side 0; C3 not assessed.
-- (d) test families under S1: DAC side 0, World Bank side 0; C3 not assessed.
-- (d) test families under S2: DAC side 0, World Bank side 0; C3 not assessed.
-- (d) test families under S3: DAC side 0, World Bank side 0; C3 not assessed.
-- (d) test families under S4: DAC side 0, World Bank side 0; C3 not assessed.
+- (d) test families under S0: d1 DAC side 0, d1 World Bank side 0, d2 0; C3 not assessed.
+- (d) test families under S1: d1 DAC side 0, d1 World Bank side 0, d2 0; C3 not assessed.
+- (d) test families under S2: d1 DAC side 0, d1 World Bank side 0, d2 0; C3 not assessed.
+- (d) test families under S3: d1 DAC side 0, d1 World Bank side 0, d2 0; C3 not assessed.
+- (d) test families under S4: d1 DAC side 0, d1 World Bank side 0, d2 0; C3 not assessed.
 - (d1) through the ladder alone: S0 not assessed, dev short; S1 not assessed, dev short; S2 not assessed, dev short; S3 not assessed, dev short; S4 not assessed, dev short.
 - (b) without `er-verified` families: S0 not assessed, dev short (0 test, 0 families); S1 not assessed, dev short (0 test, 0 families); S2 not assessed, dev short (0 test, 0 families); S3 not assessed, dev short (0 test, 0 families); S4 not assessed, dev short (0 test, 0 families).
 - Dev families sharing a test signature: 0.

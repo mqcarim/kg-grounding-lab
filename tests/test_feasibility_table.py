@@ -34,7 +34,8 @@ def world() -> tuple[list[Entry], dict[str, FamilyRow]]:
             for k in range(n):
                 kw: dict[str, str] = {}
                 if c == "d":
-                    kw = {"part": "d1" if k < 5 else "d2", "side": "dac" if k % 2 else "worldbank"}
+                    d1_side = "dac" if k % 2 else "worldbank"  # d2 reads both taxonomies (D-027, B3)
+                    kw = {"part": "d1" if k < 6 else "d2", "side": d1_side if k < 6 else "cross"}
                 if c == "f":
                     kw = {"absence": "no-record" if k % 2 else "no-value"}
                 if c == "a" and k == 0:
@@ -48,6 +49,8 @@ def world() -> tuple[list[Entry], dict[str, FamilyRow]]:
                     items = frozenset({"anchor:o1"})
                 if c == "d" and kw.get("part") == "d2":
                     items = frozenset({"enrich:wb-sector-AB"})
+                if c == "d" and split == "test" and k == 5:  # the third d1 family on the DAC side
+                    items = frozenset({"er:g1"})
                 entries.append(
                     Entry(
                         id=f"{fam.id}|0",
@@ -118,8 +121,9 @@ def test_every_category_has_a_row_per_scenario_that_follows_its_items() -> None:
 
 def test_the_further_reports() -> None:
     rep = build()["reports"]
-    assert rep["d_sides"]["S0"] == {"dac": 2, "worldbank": 3, "c3_assessed": False}  # the d1 families only
-    assert rep["d_sides"]["S2"] == {"dac": 4, "worldbank": 4, "c3_assessed": True}
+    assert rep["d_sides"]["S0"] == {"dac": 2, "worldbank": 3, "d2": 0, "c3_assessed": False}
+    assert rep["d_sides"]["S1"] == {"dac": 3, "worldbank": 3, "d2": 0, "c3_assessed": True}
+    assert rep["d_sides"]["S2"] == {"dac": 3, "worldbank": 3, "d2": 2, "c3_assessed": True}  # d2 counts apart
     assert rep["d1_alone"]["S4"] == "not assessed"  # five d1 families
     assert rep["b_without_er_verified"]["S4"] == {
         "status": "not assessed, dev short",
@@ -185,8 +189,8 @@ def test_the_json_is_stable_and_the_page_shows_its_numbers() -> None:
     rows = [line for line in empty.splitlines() if line.startswith("| (") and "| S0 |" in line]
     assert len(rows) == len(CATEGORIES)
     assert all(line.count("dev short") == 1 for line in rows)  # once: in the status, or in (e)'s flags
-    assert "- (d) test families under S2: DAC side 4, World Bank side 4; C3 assessed." in page
-    assert "| A | 1 | 45 to 60 | 1, 1 | 1, 1 | 0.02 to 0.02 |" in page
+    assert "- (d) test families under S2: d1 DAC side 3, d1 World Bank side 3, d2 2; C3 assessed." in page
+    assert "| A | 1 | 45 to 60 | 2, 2 | 2, 2 | 0.03 to 0.04 |" in page  # a (b) and a (d) family
     assert "test: link 9, non-link 4" in page
     assert page.endswith("\n") and "\r" not in page
 

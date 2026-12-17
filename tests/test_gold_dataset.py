@@ -336,3 +336,71 @@ def test_the_committed_gold_dataset_regenerates_the_1956_exact_links_and_the_4_s
     assert summary["kg_nquads_sha256"] == report["kg_nquads_sha256"]
     assert summary["excluded_quads"]["inferred"] == 0  # the build's file has none; the store adds it
     assert summary["gold_inferred_quads"] < report["inferred_quads"]
+
+
+# ------------------------------------------------------------------------- DAC concepts no record uses
+
+
+def _dac_quads() -> list[ox.Quad]:
+    source, codelist = ox.NamedNode(str(GRAPH["source-test"])), ox.NamedNode(str(GRAPH["codelist-test"]))
+    broader, label = ox.NamedNode(BROADER), ox.NamedNode(PREFIXES["skos"] + "prefLabel")
+    return [
+        ox.Quad(ox.NamedNode("https://example.org/c/1"), ox.NamedNode(str(KGL.classifiedAs)),
+                ox.NamedNode(str(KGV["dac5-31110"])), source),
+        ox.Quad(ox.NamedNode(str(KGV["dac5-31110"])), broader, ox.NamedNode(str(KGV["dac3-311"])), codelist),
+        ox.Quad(ox.NamedNode(str(KGV["dac3-311"])), label, ox.Literal("Agriculture"), codelist),
+        ox.Quad(ox.NamedNode(str(KGV["dac5-11220"])), broader, ox.NamedNode(str(KGV["dac3-112"])), codelist),
+        ox.Quad(ox.NamedNode(str(KGV["dac3-112"])), label, ox.Literal("Basic education"), codelist),
+    ]  # fmt: skip
+
+
+def test_a_dac_concept_is_kept_if_a_record_uses_it_or_it_is_the_category_of_one_that_does() -> None:
+    """D-027, B4: a used code and its category are kept; a code only a link reaches, and its category, not."""
+    quads = _dac_quads()
+    assert gold_dataset.used_dac(quads) == {str(KGV["dac5-31110"]), str(KGV["dac3-311"])}
+    assert gold_dataset.unused_dac(quads) == {str(KGV["dac5-11220"]), str(KGV["dac3-112"])}
+
+
+def test_a_store_naming_a_dac_concept_no_record_uses_is_refused() -> None:
+    store = ox.Store()
+    store.extend(_dac_quads()[:3])
+    gold_dataset.only_used_dac(store)
+    store.extend(_dac_quads()[3:])
+    with pytest.raises(GoldDatasetError, match="2 DAC concept"):
+        gold_dataset.only_used_dac(store)
+
+
+def test_the_gold_dataset_names_no_dac_concept_no_record_uses(gold: gold_dataset.GoldDataset) -> None:
+    gold_dataset.only_used_dac(gold.store)
+    assert gold.summary["unused_dac_concepts_dropped"] == {"dac3": 0, "dac5": 0}
+
+
+def test_a_code_and_category_only_a_link_reaches_are_dropped_with_their_inferences(
+    built: Built, tmp_path: Path
+) -> None:
+    """D-027, B4: the builder writes a linked code no record uses into its code list's graph; gold drops it,
+    its category and its inferred label, and counts them."""
+    codelist, label = f"<{GRAPH['codelist-iati--codelists--Sector.json']}>", f"<{PREFIXES['skos']}prefLabel>"
+    code, category = KGV["dac5-99990"], KGV["dac3-999"]
+    plants = [
+        f'<{code}> {label} "Planted code"@en {codelist} .',
+        f"<{code}> <{BROADER}> <{category}> {codelist} .",
+        f'<{category}> {label} "Planted category"@en {codelist} .',
+        f"<{KGV['wb-sector-planted']}> <{PREFIXES['skos']}closeMatch> <{code}> <{ENRICH_GRAPH}> .",
+    ]
+    kg = tmp_path / "linked.nq"
+    kg.write_text(built.kg.read_text(encoding="utf-8") + "\n".join(plants) + "\n", encoding="utf-8")
+    layer = gold_dataset.exact_layer(built.tables, organisations.load_registry(), MANIFEST)
+    planted = gold_dataset.assemble(kg, layer)
+    assert planted.summary["unused_dac_concepts_dropped"] == {"dac3": 1, "dac5": 1}
+    assert planted.summary["unused_dac_quads_dropped"] == 3
+    assert not _holds(planted.store, str(code), None, None)
+    assert not _holds(planted.store, str(category), None, None)
+    assert planted.summary["gold_quads"] == gold_dataset.assemble(built.kg, layer).summary["gold_quads"]
+
+
+def test_the_committed_gold_dataset_drops_the_55_dac_concepts_only_a_d014_link_reaches() -> None:
+    """D-027, B4: 42 purpose codes and 13 categories are in the build only because a D-014 link reaches."""
+    summary = json.loads(gold_dataset.SUMMARY_FILE.read_text(encoding="utf-8"))
+    assert summary["unused_dac_concepts_dropped"] == {"dac3": 13, "dac5": 42}
+    assert summary["unused_dac_quads_dropped"] == 330

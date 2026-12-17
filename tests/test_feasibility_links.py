@@ -260,3 +260,14 @@ def test_a_scenario_view_keeps_the_exact_links_and_only_its_items_stand_ins() ->
     assert full.only([Item("anchor", "er/r-single")]).organisation(p2[1]) == "er/r-single"
     shown = full.only([Item("census", "c-1"), Item("census", "c-2")])
     assert shown.matches("p3") == ()  # a shown pair stays no match, even when its item is present
+
+
+def test_iris_finds_every_iri_wherever_the_query_names_it() -> None:
+    """D-027, B3 reads a (d) template's side from the IRIs its gold query names, by any declared prefix."""
+    q = (
+        "SELECT ?x WHERE { ?x skos:inScheme kgv:dac5 ; (kgl:hasTheme/skos:broader)* ?t ."
+        " VALUES ?t { kgv:t-1 } FILTER(?x != kgv:wb-sector) FILTER NOT EXISTS { ?x kgl:partOf kgv:dac3 } }"
+    )
+    kgv, kgl = "https://w3id.org/kg-grounding-lab/vocab/", "https://w3id.org/kg-grounding-lab/ont#"
+    assert tags.iris(q) >= {f"{kgv}dac5", f"{kgv}t-1", f"{kgv}wb-sector", f"{kgv}dac3", f"{kgl}hasTheme"}
+    assert f"{kgl}partOf" in tags.iris(q)
