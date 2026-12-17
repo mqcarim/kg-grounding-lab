@@ -1263,6 +1263,10 @@ order: pack A (the 14 addendum pairs first), the enrichment whitelist, pack B, t
 of pack B for registry organisations' clusters (F1), (e)'s signature and its source flag (F1, F5), (f)'s
 full-graph check (F7.13), and an erratum to F2's strata counts (58 and 89, not 93 and 55).
 
+**Amended by D-026 (marked, 2026-12-17, before any template was counted):** F1, a loader refusal of templates
+whose answer rests on the absence of a census match (R2), and a procedure for authoring and counting the pool
+(G6); F2, the reserve is capped with the drawn set at 8 a family (R3).
+
 **What still needs the owner's own word.** (1) Sitting the packs (default at day 30: declined). (2) One line at
 the closing signature: "trigger rule ratified" or "widen" (default: the rule stands as "not ratified by the
 owner"; never widened). (3) Optionally, another expiry date.
@@ -1332,6 +1336,10 @@ resolution's text governs. The tool's design is [docs/FEASIBILITY.md](FEASIBILIT
      record as").
    - A query that uses `resolvedTo` or a role shortcut is never tagged `none`.
    - Any aggregate over an unmerged organisation slot needs pack B.
+   - *Amended by D-026 (2026-12-17): every resolver lookup that lands on an unmerged organisation needs that
+     organisation's anchor, whatever the answer type, so "unmerged members need nothing" no longer holds;
+     and an instance whose anchor was not drawn or was cut is discarded before the deal, not dealt as
+     unavailable.*
    - The table reports both the instances answered with an unmerged name and the slot instances lost.
 4. *Registry organisations in clusters (Q4), an amendment to F1.*
    - An instance whose lookups, within its country and role scope, touch a non-registry record of a registry
@@ -1419,6 +1427,70 @@ says 46, which was not reproduced. Nothing sits near the date. The other counts 
 the removed kinds, the no-value rule and the slice check; FEASIBILITY sections 3 and 8 follow. `kglab
 feasibility --check`, which CI runs, fails if `design.json` changes: its hashes cover the patterns, the
 heading rule, the stratum function and both input files, so any later edit is a logged deviation.
+
+## D-026 The feasibility tool's readings. *Adopted 2026-12-17 by a council under the owner's delegation. It amends D-022 F1 and F2 and D-024 Q3 (marked there). Ruled before any template was counted: eight draft (a) templates existed, none run through the census; the authoring runner of the interim discipline in the papers' `checks.md` had printed their pass counts and failed checks only.*
+
+**Papers.** The dossier, both votes, the maintainer's checks and the chair's ruling are unedited in
+[docs/reviews/2026-12-17-tool-readings/](reviews/2026-12-17-tool-readings/). Members: methodology (Opus 5.5) and
+sceptical reviewer (Sonnet 5.5); chair: Fable 5.2. All are Claude-family models, as is the maintainer, so their
+agreement is not independent evidence. The ruling's text governs; this entry summarises it.
+
+**Why.** Building the tool (D-022 step 3) needed eleven readings and one tie-break the decisions did not settle
+(R1 to R11, W). They went to a council before the pool is written, with the gaps the members found.
+
+**Amendments** (marked in the entries they change):
+1. *R2, to D-022 F1 and F7.13.* The loader refuses a template whose answer is `absent` and whose gold query
+   names `kgl:correspondsTo` or `kgl:matchedProject`, or that names either inside NOT EXISTS, MINUS or
+   OPTIONAL: "record X corresponds to nothing" rests on the 2,736 pairs the AI rejected, which no item verifies.
+2. *R3, to D-022 F2.* The cap of 8 a family holds over its drawn and reserve instances together; the rest are
+   listed "beyond the cap" and never offered.
+3. *R8, to D-024 Q3.* An instance that needs an anchor outside the drawn and uncut anchors is discarded before
+   the deal. The table prints the discards by kind and a sensitivity block: each category's ladder had they
+   been dealt and left unavailable.
+4. *G-org, to D-024 Q3.* Every resolver lookup that lands on an unmerged organisation needs its anchor, whatever
+   the answer type. The route tagged `none` is the printed name (`mentionName`), whose frame says "named on the
+   record as".
+5. *G6, to D-022 F1 and plan steps 4 and 5: authoring and counting.* Until a pushed "pool complete" commit that
+   lists every template id and file hash, the maintainer uses only a committed authoring runner, which prints
+   loader errors, signatures and families per category, per template the bindings that pass every check but
+   the split and the others by first failed check, the set of tags, and whether one binding passes every
+   check. No split, draw, whitelist, scenario, ladder or pack figure is computed or read for the real pool.
+   After that commit every census run is committed with its table; only drops and logged defect fixes are
+   allowed; nothing is added before `feasibility-v1`; a change to this ruling goes back to a council.
+
+**Readings** (the tool follows them; FEASIBILITY.md states them):
+- *R1.* A resolver lookup that lands on an unmerged organisation needs its anchor (with G-org, for every answer
+  type); the table reports the instances that need an anchor for an organisation that fills no slot.
+- *R2, part 2.* `Links.matches` logs every census-pack pair that touches the record (accepted, review, near
+  miss), as a D-014 non-link is logged; the census pack's items are all the pairs it shows.
+- *R4.* The static guard applies to non-empty answers; only (f) is exempt, every accessor logs a miss.
+- *R5.* One surface universe for projects and ADB activities; a record naming a dev and a test country is test
+  only, beside a test country.
+- *R6.* A test family counts toward the floor of 8 and the status when it is a family of non-reserve templates
+  holding an instance in the selected test set after the fill; both counts are printed. A reserve family fills
+  only if the union of its placed instances' tags is within `none` and `registry-exact`.
+- *R7.* The test split alone decides the step; dev under 2 families or under its planned count reads
+  "<step>, dev short".
+- *R9.* A binding of one family is one instance; the template with the smallest SHA-256 of
+  `20261216|duplicate|<family>|<slot values>|<template id>` keeps it, chosen after the anchor discard.
+- *R10.* A template crosses when its gold query reads `skos:closeMatch` or `skos:broadMatch`; a template dropped
+  at the whitelist cap keeps its places, shown as "dropped at the whitelist cap".
+- *R11.* The lane is the country slot, else the first study country of the slot entities' records; a category
+  is source-dominated when one publisher is among the publishers of more than 60% of its test instances; the
+  full-graph flag is set only when the full graph gives the gold answer.
+- *W.* Above 110, theme-crossing templates go by highest family digest, and within a family by highest SHA-256
+  of `20261216|template|<template id>`; the census fails if the closure is still above 110.
+- *G-F4.* Templates that name `kgl:correspondsTo` or `kgl:matchedProject` form category `x`, outside every
+  ladder and confirmatory test, reported in a block of their own.
+- *Other gaps.* `disjoint` is computed; placed instances with NOT EXISTS, MINUS or OPTIONAL are rerun under
+  every preset scenario; inputs the table cannot yet fill print "not computed".
+
+**Not ruled.** (e)'s path through the census, (f)'s document check and answerable twins, and CQ05 and CQ06,
+which need chunk text or `GRAPH`. Each gets its own dossier, or a logged decision to leave it out, before the
+pool-complete commit.
+
+**Dissents.** The reviewer on R6 part 1; methodology on the R9 and W tie-breaks (id order), the full-graph flag,
+G-org and a descriptive absence template under R2.
 
 ## Proposed for the owner's decision (Phase 3 pre-registration)
 

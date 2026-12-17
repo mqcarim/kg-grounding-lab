@@ -188,6 +188,12 @@ equal by a test, which also requires a CHANGELOG entry.
   pyoxigraph and in the explorer's engine.
 - **EVAL_DESIGN lists what is open before `prereg-v1`** (D-016 data audit, finding 6): eight items, each closed
   by a commit or by the owner's word.
+- **The feasibility tool's readings, ruled (D-026).** A council ruled on the eleven readings and one tie-break
+  the tool needed (R1 to R11, W) and on the gaps its members found, before any template was counted. Five
+  amendments, marked in D-022 and D-024: absence-of-match templates are refused, the reserve shares the cap of
+  8, undrawn-anchor instances are discarded before the deal, every unmerged organisation's lookup needs its
+  anchor, and a two-stage procedure for authoring and counting the pool. The papers are in
+  `docs/reviews/2026-12-17-tool-readings/`.
 
 ### Fixed
 - **CI's mutation job outgrew its 45 minutes** (771 logic mutants after the shapes). It is now a matrix: the
