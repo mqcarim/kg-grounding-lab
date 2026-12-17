@@ -164,6 +164,8 @@ FZR = "src/kglab/feasibility/ladder.py"
 T_FZR = ("tests/test_feasibility_ladder.py",)
 FZE = "src/kglab/feasibility/table.py"
 T_FZE = ("tests/test_feasibility_table.py",)
+FZX = "src/kglab/feasibility/run.py"
+T_FZX = ("tests/test_feasibility_run.py",)
 T_GOLD = ("tests/test_gold_dataset.py",)
 DOCTOR = "src/kglab/doctor.py"
 T_DOCTOR = ("tests/test_doctor.py",)
@@ -1702,6 +1704,28 @@ MUTANTS = [
         'out["anchors_test"] = len({a for i in rung.test for a in by_id[i].anchors})',
         'out["anchors_test"] = len([a for i in rung.test for a in by_id[i].anchors])',
         T_FZE,
+    ),
+    # ------------------------------------------------------------------ the census after the checks
+    Mutant(FZX, "if s.type == ORGANISATION_SLOT}", "}", T_FZX),
+    Mutant(FZX, "            if o.ok:\n", "            if True:\n", T_FZX),
+    Mutant(FZX, "        if len(kinds) != 1:", "        if False:", T_FZX),
+    Mutant(FZX, "        if kinds == {True}:", "        if True in kinds and False:", T_FZX),
+    Mutant(FZX, "            if key in seen:", "            if False:", T_FZX),
+    Mutant(FZX, "            if not needs <= anchors:", "            if False:", T_FZX),
+    Mutant(FZX, "cut_cost[t.category] += bool(needs & cut)", "cut_cost[t.category] += 1", T_FZX),
+    Mutant(FZX, "            placed += _deal(c, split, spare, by_family, 0)", "            pass", T_FZX),
+    Mutant(
+        FZX,
+        'needed[p.outcome.template].update(_items(p.outcome, "enrich"))',
+        'needed[p.outcome.template].update(_items(p.outcome, "er"))',
+        T_FZX,
+    ),
+    Mutant(FZX, "            crosses(t) and t.answer in QUANTIFIERS,", "            crosses(t),", T_FZX),
+    Mutant(
+        FZX,
+        "available = {p.id for p in placed if set(p.outcome.items) <= s4}",
+        "available = {p.id for p in placed}",
+        T_FZX,
     ),
     # ------------------------------------------------------------------------- (e)'s frame kinds (D-025)
     Mutant(

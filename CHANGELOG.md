@@ -150,6 +150,13 @@ equal by a test, which also requires a CHANGELOG entry.
   organisations, pack A's scope, (f) by absence kind, full-graph instances per competency question). The page
   renders in a fixed order, so it is the same from the JSON and from the build. 12 more logic mutants (743),
   all killed.
+- **The census after the checks (FEASIBILITY.md section 7).** `kglab.feasibility.run.census` takes every
+  checked binding and does the rest in order: pack B's eligibility and draw, the discard of instances whose
+  anchor was not drawn (with what the cut costs), the deal per category and split (reserve families dealt
+  whole to the reserve), the whitelist closure, the drawn anchors left with nothing available, and the table
+  under the packs. `run.files` writes `families.jsonl`, `instances.jsonl` (every binding, with its failed
+  check or why it was not placed), `anchors.json`, `whitelist.json`, `table.json` and `TABLE.md`. Readings
+  R8 to R10 are listed for the council. 11 more logic mutants (754), all killed.
 - **(e)'s frame kinds (D-025).** `kglab.feasibility.frame_kinds` holds the chair's list: 25 pairs over 14
   kinds, by stratum, with strata read only from a document's type and date and its project's
   `instrument_code`. Components and policy actions are not kinds, because the open text slice holds them.

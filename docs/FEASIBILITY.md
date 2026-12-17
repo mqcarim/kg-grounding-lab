@@ -215,6 +215,16 @@ Every draw orders by the SHA-256 of `20261216|<purpose>|<stable id>` (`kglab.fea
   (ties by template id, the tool's reading, because a family can hold several templates), and the closure is
   taken again after each drop. The 19 fallback links are always on it (D-020).
 
+Three more readings are the tool's (`kglab.feasibility.run`), for the council:
+- **R8.** "Organisation-slot instances whose anchor was not drawn are discarded" is applied to every instance
+  that needs an `anchor` item outside the drawn (and uncut) anchors, whatever its slot: no pack can make such an
+  instance available. The table counts what the cut alone costs.
+- **R9.** Two templates of one family that bind the same slot values ask one question (the instance id is the
+  family and the slot values): the template first by id keeps it, and the other is listed as unplaced.
+- **R10.** A template crosses the taxonomies when its gold query reads `skos:closeMatch` or `skos:broadMatch`;
+  F3's "cross-taxonomy set and count templates" are those that also answer a set or a count. A dropped template
+  keeps its instances, which need decisions off the whitelist and so are available in no scenario.
+
 ## 8. The ladder (F5)
 
 Applied per category under each scenario: feasible (8 test families, 2 dev, the planned questions, disjoint);
