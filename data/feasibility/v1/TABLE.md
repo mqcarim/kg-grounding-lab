@@ -83,7 +83,7 @@ Counts and ids only: no answer is written (D-022). The rules are in
 - (e) families: none.
 - (e) replacements by kind: none; by stratum: none.
 - (f) instances tagged `none` whose gold query names a link predicate (R4): none.
-- Full-graph instances per competency question (the full graph gives the gold answer): CQ01 0, CQ02 0, CQ03 0, CQ04 0, CQ05 0, CQ06 0, CQ07 0, CQ08 0, CQ09 0, CQ10 0, CQ11 0, CQ12 0, CQ13 0, CQ14 0, CQ15 0, CQ16 0, CQ17 0; the full graph gives a different answer: CQ01 0, CQ02 0, CQ03 0, CQ04 0, CQ05 0, CQ06 0, CQ07 0, CQ08 0, CQ09 0, CQ10 0, CQ11 0, CQ12 0, CQ13 0, CQ14 0, CQ15 0, CQ16 0, CQ17 0.
+- Full-graph instances per competency question a template carries (the full graph gives the gold answer): CQ01 0, CQ02 0, CQ03 0, CQ04 0, CQ07 0, CQ08 0, CQ09 0, CQ10 0, CQ11 0, CQ13 0, CQ14 0, CQ15 0, CQ16 0, CQ17 0; the full graph gives a different answer: CQ01 0, CQ02 0, CQ03 0, CQ04 0, CQ07 0, CQ08 0, CQ09 0, CQ10 0, CQ11 0, CQ13 0, CQ14 0, CQ15 0, CQ16 0, CQ17 0. CQ05, CQ06, CQ12 are fixture tests only (D-027, A3).
 - Instances discarded before the deal, their anchor not drawn or cut (R8): none.
 - Instances that need an anchor for an organisation filling no slot (R1): none; such an instance survives only when its organisation was also drawn as a slot anchor.
 - Bindings given by two templates of one family (R9): none.

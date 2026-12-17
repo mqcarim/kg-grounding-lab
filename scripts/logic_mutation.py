@@ -2391,6 +2391,20 @@ MUTANTS = [
         '    fields = ("document_patterns", "answerable", "neighbour")',
         T_FMK,
     ),
+    # D-027 A3: CQ05, CQ06 and CQ12 are fixture tests only.
+    Mutant(FZT, "    if t.cq in FIXTURE_ONLY_CQS:", "    if False:", T_FZT),
+    Mutant(
+        FZE,
+        'full_graph["equal"][q] for q in inputs.cqs if q not in FIXTURE_ONLY_CQS}',
+        'full_graph["equal"][q] for q in inputs.cqs}',
+        T_FZE,
+    ),
+    Mutant(
+        FZE,
+        'full_graph["different"][q] for q in inputs.cqs if q not in FIXTURE_ONLY_CQS\n',
+        'full_graph["different"][q] for q in inputs.cqs\n',
+        T_FZE,
+    ),
     # D-027 A2.4: the owner's (f) audit, its draw, pack, verdicts, interval, threshold and local read.
     Mutant(FAU, 'if r.get("drawn") is True and', 'if r.get("drawn") is not False and', T_FAU),
     Mutant(FAU, ' and pool[str(r["template"])].category == "f"\n', "\n", T_FAU),

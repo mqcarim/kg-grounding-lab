@@ -430,3 +430,11 @@ def test_the_leak_check_reads_every_b_and_e_template_and_the_drop_list() -> None
     assert len(names) > 25
     assert all(n in read for n in names)
     tp.check_e_pairs(tp.load_pool(), tp.e_dropped())
+
+
+@pytest.mark.parametrize("cq", ["CQ05", "CQ06", "CQ12"])
+def test_a_fixture_only_competency_question_is_carried_by_no_template(tmp_path: Path, cq: str) -> None:
+    """D-027, A3: CQ05, CQ06 and CQ12 stay fixture tests in tests/cq/."""
+    with pytest.raises(tp.TemplateError, match=f"{cq} is a fixture test only"):
+        tp.load(write(tmp_path, cq=cq))
+    assert tp.load(write(tmp_path, cq="CQ13")).cq == "CQ13"

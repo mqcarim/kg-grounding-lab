@@ -79,6 +79,7 @@ GLOSSARY_TYPES = GLOSSARY_NEEDING_COUNTRY | {"year", "status", "role", "currency
 SURFACES = ("id", "title", "name", "code", "reference")  # reference: a document's id, projects and date
 MAX_SET = 10
 ABSENCE_KINDS = ("false-premise", "absent-from-corpus")  # D-027, B5
+FIXTURE_ONLY_CQS = ("CQ05", "CQ06", "CQ12")  # fixture tests in tests/cq/, carried by no template (D-027, A3)
 F_FIELDS = ("document_patterns", "answerable", "answerable_reason", "neighbour", "neighbour_reason")
 NO_TWIN = "none"
 E_FIELDS = ("doc_type", "kind")
@@ -165,6 +166,8 @@ def _check(t: Template) -> None:  # noqa: PLR0912, PLR0915 - one check per rule,
         raise _fail(p, "only category (e) has the answer 'narrative', and it always has (D-027, A1.1)")
     if t.category == "f" and t.absence not in ABSENCE_KINDS:
         raise _fail(p, f"an (f) template's kind of absence is one of {ABSENCE_KINDS} (D-027, B5)")
+    if t.cq in FIXTURE_ONLY_CQS:
+        raise _fail(p, f"{t.cq} is a fixture test only and no template carries it (D-027, A3)")
     if not 1 <= t.cap <= MAX_SET or (t.answer != "set" and t.cap != 1):
         raise _fail(p, f"cap must be 1, or at most {MAX_SET} for a set")
     names = [s.name for s in t.slots]

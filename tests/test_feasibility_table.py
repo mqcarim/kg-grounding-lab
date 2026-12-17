@@ -302,3 +302,14 @@ def test_statuses_is_the_ladder_per_category_and_scenario() -> None:
     got = tb.statuses(entries, families, tb.scenarios(PACKS), {"c": False}, planned=PLANNED)
     table = tb.build(entries, families, tb.Inputs(packs=PACKS, disjoint={"c": False}), planned=PLANNED)
     assert got == {c: {s: table["categories"][c][s]["status"] for s in tb.SCENARIOS} for c in CATEGORIES}
+
+
+def test_the_fixture_only_competency_questions_are_left_out_of_the_full_graph_counts() -> None:
+    """D-027, A3: one full-graph instance per competency question a template carries (14 of 17)."""
+    entries, families = world()
+    table = tb.build(
+        entries, families, tb.Inputs(packs=PACKS, cqs=("CQ01", "CQ05", "CQ06", "CQ12")), planned=PLANNED
+    )
+    assert set(table["reports"]["full_graph_per_cq"]) == {"CQ01"}
+    assert set(table["reports"]["full_graph_different_per_cq"]) == {"CQ01"}
+    assert "CQ05, CQ06, CQ12 are fixture tests only (D-027, A3)." in tb.markdown(table)

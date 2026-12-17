@@ -470,7 +470,9 @@ the concept split against D-014's 65 and 158; the 600-row cut and what it costs 
 frame (17 of 30 against 58 of 147) with (b)'s results per stratum; the instances answered with an unmerged
 organisation's printed name and the slot instances lost to unmerged organisations; that pack A verifies a
 registry cluster's merge, not that no mention was missed; (f) by absence kind and per family, with its answerable twins; (e) per family, with its replacements;
-`study-country` apart from the wrong side; and one full-graph instance per competency question.
+`study-country` apart from the wrong side; and one full-graph instance per competency question that a
+template carries (14 of 17; D-027, A3): CQ05, CQ06 and CQ12 stay fixture tests in `tests/cq/`, the loader
+refuses a template that names one, and CQ08 is carried in category x, outside every ladder.
 
 ## 9. Errata (D-026, reviewer G8)
 

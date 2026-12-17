@@ -19,6 +19,10 @@ design assumptions**, to be replaced by measurements on the dev split where mark
 | `hybrid_ppr` | Transparent hybrid: personalised PageRank over the KG, seeded by linked entities, plus retrieved chunks. |
 | `closed_book` | No retrieval. Used to measure grounding gain and to flag answers a model may have memorised. |
 
+**One instruction for every question.** Every arm gets the same instruction with every question: answer from
+your sources, and abstain when they do not state the answer. No question names the lab, its data or its
+corpus, since a phrase that only (f) questions carried would tell an arm the category (D-027, A2.6).
+
 The fact sheet in the vector arm is a deliberate fairness choice. Without it, single-fact, multi-hop, aggregation
 and taxonomy questions would be structurally unanswerable for the vector arm, and the arms would no longer see
 the same facts.
@@ -47,7 +51,7 @@ provider's own pricing page, among models that:
 | (a) single fact | 40 | 10 |
 | (b) multi-hop | 60 | 14 |
 | (c) aggregation | 40 | 12 |
-| (d) definitional / taxonomy | 60 | 14 |
+| (d) taxonomy and code lists | 60 | 14 |
 | (e) document-grounded narrative | 40 | 10 |
 | (f) unanswerable | 40 | 10 |
 | **Total** | **280** | **70** |
@@ -55,7 +59,8 @@ provider's own pricing page, among models that:
 - **Paraphrases.** Each test question has one paraphrase, giving 560 test items. Paraphrases are written by a
   model that is not evaluated, and the owner checks 40 of them.
 - **Splitting by template family.** A family is one gold-query shape or question frame, and it goes wholly to dev
-  or wholly to test. Each category has at least 8 test families, with at most 8 instances per family.
+  or wholly to test. Each category has at least 8 test families ((f) is short by construction, below), with at
+  most 8 instances per family.
 - **Disjoint anchors.** No project, organisation, document or concept anchors questions in both splits. Dev is
   three whole study countries, one per region, drawn by a fixed hash rule; test is the other ten (D-022). The
   draw gave Rwanda, Pakistan and Kazakhstan (D-023). A
@@ -69,22 +74,47 @@ provider's own pricing page, among models that:
   - (a)–(d): deterministic SPARQL over **owner-verified AI proposals** (D-016, D-020: `gold-links`), on a gold
     dataset that excludes `graph:er`, `graph:enrich` and `graph:inferred`; never over the pipeline's own
     output.
-  - (e): spans drafted by a model that is not evaluated. The owner reviews 20, stratified.
+  - (e): spans drafted by a model that is not evaluated. The owner reviews 20, stratified, and asks of each
+    whether the question or a gold fact restates a value the graph holds; the result is reported (D-027, A1.7).
+  - (f): absent by rule and by committed patterns (D-027, A2.1 to A2.4). The gold query finds nothing in the gold
+    dataset; the anchor has no local document; and the template's committed patterns match nothing in the
+    anchor's open text or in any chunk, of a local document or of another record's open text, that names it.
+    The owner reads 30 drawn (f) items in full and says whether the text states the asked value (section 9); a
+    stated item leaves (f), and more than one in ten stated heads every (f) table "the document check failed
+    its audit".
 - **(e)'s scope (D-025).** (e) asks about 14 frame kinds of World Bank investment operations' PIDs, PADs,
   project papers, ICRs and ICR Reviews, and of development policy program documents: 25 pairs of document type
   and kind, by stratum, in `data/feasibility/v1/design.json`. Its claims are over "documents with a detectable
   section of the kind": the section must be found by the committed heading rule and its body confirmed by the
   gold-writer. No (e) question or gold fact may be a rating, a category or a value the graph holds for the
   project.
-  - (f): the answer is checked to be absent from every source (structured data and documents); the owner
-    checks 30, stratified.
+- **(d)** asks labels, parents, children, siblings and crosswalks of the taxonomies and code lists: "taxonomy and
+  code lists", not definitions (D-027, A3). It is reported as d1 (within a scheme, on the DAC or the World Bank
+  side, computed by the loader) and d2 (across taxonomies).
+- **(f) is short by construction** (D-027, logged before any split). It holds 7 templates in 5 families, so at
+  most 3 test families: below the floor of 8. Its planned counts stand, it is reported descriptively, and H-S2
+  is not assessed. (f) has two kinds (D-027, B5): `false-premise`, whose frame presupposes a fact about the anchor
+  that the gold dataset contradicts, and `absent-from-corpus`, whose frame presupposes nothing the record
+  contradicts and for whose anchor no source in the lab's corpus states the field.
+- **Answerable twins.** Each (f) template names the (a)–(d) template with the same gold query, slots and frame,
+  whose anchors give an answer: its answerable twin (D-027, A2.7). Three (a) templates were written for this and
+  no others: a record's actual start date (in family `a-project-date`), its disbursed amount and its DAC purpose
+  code. They are ordinary (a) templates. No few-shot example uses a frame that a test (f) template also uses.
 
 ## 3. Scoring
 
 - **(a)–(d): exact match** on a structured answer field. Strings are normalised, numbers have a relative
   tolerance of 0.5%, and sets must match exactly; set-F1 is reported as a secondary measure.
 - **(e): judged correctness** against gold facts.
-- **(f): correct abstention.**
+- **(f): correct abstention, on the structured answer field** (D-027, A2.6). An arm that gives no value there
+  abstains, whatever its free text says. For `false-premise`, a correction ("it has not ended") with no value
+  is a correct abstention, and the presupposed value (a planned end date) is a hallucination. The KG arm is
+  correct on (f) whenever its query is valid and empty, so (f) measures an arm's discipline more than its
+  knowledge; `prereg-v1` says so.
+- **(f) beside its twins** (descriptive controls, D-027, A2.7). Per arm, the rate of correct abstention on (f)
+  is printed beside the same arm's abstention rate on the twins' test items, each with a Wilson interval. The
+  difference is printed with no interval and no test. Beside every (f) result: the number of items the owner
+  audited, the number stated, and the share with its Wilson 95% interval.
 - **How abstentions and failures are scored:**
   - Abstaining on an answerable question scores 0.
   - Malformed output or a pipeline failure scores 0 everywhere, including on (f). Broken SPARQL earns no refusal
@@ -105,9 +135,15 @@ provider's own pricing page, among models that:
 |---|---|---|---|
 | C1 | (c) aggregation | KG > vector | 40 |
 | C2 | (b) multi-hop | hybrid > vector | 60 |
-| C3 | (d) definitional | KG > vector | 60 |
+| C3 | (d) taxonomy and code lists | KG > vector | 60 |
 | C4 | pooled (a)–(e) | hybrid > vector | 240 |
 | C5 | pooled (a)–(e) | hybrid > KG | 240 |
+
+- **C3's condition** (D-027, B3). C3 is assessed only with 3 or more d1 test families on each side (DAC and World
+  Bank), each counted by R6's rule (D-026); otherwise it is "not assessed" and Holm runs over the tests
+  `prereg-v1` registers.
+- **C4 and C5** are printed as registered and also over (a)–(d), as a descriptive line: every (e) family comes
+  from World Bank documents, and (e) is the one category the graph cannot answer by design (D-027, A1.7).
 
 **The test.** A two-sided cluster sign-flip permutation test on per-base-question differences (the canonical
 question plus its paraphrase), computed exactly. On canonical-only data it reduces to McNemar's exact test.
@@ -152,11 +188,20 @@ the tests uninformative.
 
 **Secondary** (directional, unadjusted, CIs only):
 - H-S1: on (e), hybrid minus vector has a CI lower bound above −0.15.
-- H-S2: on (f), KG abstains correctly more often than vector.
+- H-S2: on (f), KG abstains correctly more often than vector. **Not assessed:** (f) is below the floor of 8
+  test families by construction (D-027). (f) is reported descriptively, with its twins.
 - H-S3: on (a), the difference between KG and vector lies within ±0.15.
 - H-S4: on (b), KG beats vector.
 - H-S5: the paraphrase drop per arm has a CI upper bound below 0.10.
 - H-S6: grounding gain is above 0 for every arm on (b)–(e).
+
+**Wording of claims in `prereg-v1`** (D-027, M8 and A3). A claim about these categories uses these words:
+- (f): "absent from the lab's structured data; the anchor has no local document; no match for the committed
+  patterns in its open text or in any chunk that names it; N of M owner checks found it stated".
+- (e): "documents with a detectable section of the kind".
+- (d): "taxonomy and code lists".
+- Provenance: one line says that the chain from chunk to licence is tested by CQ05's fixture test only, and that
+  (e)'s traceability measure relies on it.
 
 **Memorisation.** Items the primary model answers correctly closed book are flagged, and every confirmatory test
 is re-run without them as a sensitivity analysis.
@@ -266,7 +311,10 @@ About 280 judgements in total:
 - 20 (e) spans;
 - 40 paraphrases;
 - 160 judge-validation items, plus 30 re-labels;
-- 30 (f) questions checked as truly unanswerable against the sources (see §2).
+- 30 (f) items read in full (D-027, A2.4): for each, a local command shows the question and the whole of the
+  text the document check read, and the owner answers "stated", "not stated" or "unsure" ("unsure" counts as
+  stated). About 3 minutes an item, 1.5 hours in all. If the pack is not returned by its expiry, (f) is
+  reported as "absent by rule and by committed patterns; not audited by the owner", and H-S2 stays not assessed.
 
 Separately, the verification packs of D-020 (entity resolution, enrichment, the project census): about 3 to
 3.75 hours, with a 30-day expiry (D-022). The entity-resolution gold itself is AI-labelled (D-012).
@@ -283,6 +331,7 @@ Separately, the verification packs of D-020 (entity resolution, enrichment, the 
 | 2026-12-16 | Section 9: the owner's burden is the D-020 packs, with an expiry | It said 250 ER pairs, which D-012 replaced |
 | 2026-12-16 | Section 1 gives the corpus as built; PC2's reason corrected; section 8 notes what the larger corpus changes | The D-016 data audit (finding 6): PC2 said the KG holds no narrative text, but it holds the open text slice (D-015); the corpus is 1,512 documents, not about 200 |
 | 2026-12-17 | Section 2 states (e)'s scope; PC2 names the removed kinds, the no-value rule and the slice check | D-025 |
+| 2026-12-17 | Section 1: one instruction to answer or abstain for every arm. Section 2: (f)'s gold is absent by rule and by committed patterns, audited by the owner; (f) is short by construction; (d) is "taxonomy and code lists"; three (a) templates are (f)'s answerable twins; the owner's (e) checks ask the no-value question. Section 3: (f) scored on the structured field, with its twins as descriptive controls. Section 4: C3's condition; C4 and C5 also over (a)–(d); H-S2 not assessed; the wording of claims (M8). Section 9: the (f) audit's 1.5 hours | D-027 (M6), before the pool-complete marker |
 
 ### Open before `prereg-v1`
 

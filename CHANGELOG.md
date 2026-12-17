@@ -301,6 +301,18 @@ equal by a test, which also requires a CHANGELOG entry.
   report); a test holds each template's list to contain its first list. 97 templates: (a) 17 families, (f) 7
   templates in 5. The authoring runner shows all ten touched templates done, with no agree or guard failure. 13
   more logic mutants (876), all killed; one on the replaced kind check is rewritten.
+- **The documents follow D-027 (M6, M8, A3, B5), in one logged change.** EVAL_DESIGN section 1 states the one
+  instruction every arm gets (answer from your sources, abstain when they do not state the answer; no question
+  names the lab or its corpus); section 2 gives (f)'s gold as absent by rule and by committed patterns with the
+  owner's audit, (f) short by construction, (d) as "taxonomy and code lists", the three (a) twins and the
+  no-value question in the owner's (e) checks; section 3 scores (f) on the structured answer field with its twins
+  as descriptive controls; section 4 adds C3's condition, C4 and C5 also over (a) to (d), H-S2 not assessed and
+  the wording of claims for `prereg-v1`; section 9 gives the audit's 1.5 hours; the change log records it.
+  ONTOLOGY's CQ11 row is `absent-from-corpus` (B5) and CQ12 a schema fixture carried by no template. The loader
+  refuses a template naming CQ05, CQ06 or CQ12, which stay fixture tests (A3), and the census table counts
+  full-graph instances over the 14 competency questions a template carries, naming the three; the empty pool's
+  table is regenerated for that line. RESEARCH_NOTES marks (d)'s label post hoc. 3 more logic mutants (998),
+  all killed.
 - **What the pool-complete marker holds, and when `--complete-pool` refuses (D-027, M1, M2).** The marker
   moves to `kglab.feasibility.marker`. Besides each template's hash, `POOL.json` now hashes `headings.json`,
   `document-check.json`, the document index, `gold-dataset.json`, `design.json`, each file of

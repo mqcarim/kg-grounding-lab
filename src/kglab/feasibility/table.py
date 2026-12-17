@@ -29,7 +29,7 @@ from kglab.feasibility import ladder
 from kglab.feasibility.allocate import PLANNED, Split
 from kglab.feasibility.ladder import Entry, FamilyRow
 from kglab.feasibility.packb import PackB
-from kglab.feasibility.templates import CATEGORIES
+from kglab.feasibility.templates import CATEGORIES, FIXTURE_ONLY_CQS
 
 PACKS = ("A", "B", "enrichment", "census")
 PACK_LAYER = {"A": "er", "B": "anchor", "enrichment": "enrich", "census": "census"}
@@ -268,8 +268,10 @@ def build(
         "e_families": {k: dict(v) for k, v in sorted(inputs.e_families.items())},
         "e_replacements": {k: dict(v) for k, v in sorted(inputs.e_replacements.items())},
         "f_audit": dict(inputs.f_audit),
-        "full_graph_per_cq": {q: full_graph["equal"][q] for q in inputs.cqs},
-        "full_graph_different_per_cq": {q: full_graph["different"][q] for q in inputs.cqs},
+        "full_graph_per_cq": {q: full_graph["equal"][q] for q in inputs.cqs if q not in FIXTURE_ONLY_CQS},
+        "full_graph_different_per_cq": {
+            q: full_graph["different"][q] for q in inputs.cqs if q not in FIXTURE_ONLY_CQS
+        },
         "anchor_discards": {
             c: {k: dict(sorted(w.items())) for k, w in sorted(v.items())}
             for c, v in sorted(inputs.discards.items())
@@ -399,9 +401,10 @@ def _report_lines(rep: Mapping[str, Any]) -> list[str]:
         f" {_cell(rep['f_none_reading_a_link_predicate'])}."
     )
     out.append(
-        "- Full-graph instances per competency question (the full graph gives the gold answer):"
-        f" {_cell(rep['full_graph_per_cq'])}; the full graph gives a different answer:"
-        f" {_cell(rep['full_graph_different_per_cq'])}."
+        "- Full-graph instances per competency question a template carries (the full graph gives the gold"
+        f" answer): {_cell(rep['full_graph_per_cq'])}; the full graph gives a different answer:"
+        f" {_cell(rep['full_graph_different_per_cq'])}. {', '.join(FIXTURE_ONLY_CQS)} are fixture tests only"
+        " (D-027, A3)."
     )
     out += _d026_lines(rep)
     return out
