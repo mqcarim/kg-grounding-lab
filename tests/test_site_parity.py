@@ -57,10 +57,18 @@ class Bridge:
         return reply["ok"]
 
     def close(self) -> None:
+        """End of input ends the bridge. A busy Windows runner has taken over 10 s to let Node go, and a
+        bridge left running fails a later test with a ResourceWarning, so a slow exit is waited for, then
+        killed: how fast Node exits is no claim of these tests."""
         assert self.proc.stdin is not None and self.proc.stdout is not None
         self.proc.stdin.close()
-        self.proc.wait(timeout=10)
-        self.proc.stdout.close()
+        try:
+            self.proc.wait(timeout=60)
+        except subprocess.TimeoutExpired:
+            self.proc.kill()
+            self.proc.wait()
+        finally:
+            self.proc.stdout.close()
 
 
 @pytest.fixture(scope="module")
