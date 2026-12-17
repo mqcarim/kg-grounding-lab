@@ -218,6 +218,7 @@ def load(pool: Sequence[Template]) -> Loaded:
             adb_projects={f"adb-{build.slug(p)}": s for p, s in sides.adb_projects.items()},
             documents=sides.documents,
             organisations=sides.organisations,
+            study_countries=frozenset(alpha3[c] for c in scope.countries),
         ),
         twins=goldpy.TWINS,
         every=every,

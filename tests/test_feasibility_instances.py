@@ -112,6 +112,7 @@ SIDES = fi.Sides(
     {},
     {},
     {"er/r-1": "both", "er/r-2": "both", "er/r-3": "test", "world-bank": "both"},
+    frozenset({"KEN", "UGA"}),
 )
 
 
@@ -270,6 +271,11 @@ def test_an_organisation_spanning_both_sides_never_fills_an_aggregates_slot() ->
     alone = replace(value, slots=(tp.Slot("org", "organisation", "name"),), frame="{org}")
     assert not fi.side(alone, {"org": "er/r-1"}, SIDES, "test")  # no test country to scope it
     assert fi.side(alone, {"org": "er/r-3"}, SIDES, "test")
+    # a country outside the study has no side: check 6 fails it on either side, whatever else the slots hold
+    third = replace(t, answer="value", slots=(tp.Slot("org", "organisation", "name"), *t.slots[1:]))
+    assert fi.side(third, {"org": "er/r-3", "country": "country-UGA"}, SIDES, "test")
+    assert not fi.side(third, {"org": "er/r-3", "country": "country-TZA"}, SIDES, "test")
+    assert not fi.side(third, {"org": "er/r-3", "country": "country-TZA"}, SIDES, "dev")
 
 
 def test_a_concept_follows_its_country_or_splits_by_its_digest() -> None:
@@ -384,6 +390,8 @@ def test_a_record_naming_both_sides_anchors_test_questions_beside_a_test_country
     assert sides.of("country", "country-KEN") == "dev"
     with pytest.raises(fi.InstanceError, match="no side"):
         sides.of("year", "2019")
+    with pytest.raises(fi.InstanceError, match="not a study country"):
+        sides.of("country", "country-TZA")
 
 
 def test_an_answer_touches_the_dev_side_through_any_entity_not_on_the_test_side_alone() -> None:
@@ -391,7 +399,7 @@ def test_an_answer_touches_the_dev_side_through_any_entity_not_on_the_test_side_
     assert fi.touches_dev(frozenset({"wb-P1"}), SIDES)  # a dev record
     assert fi.touches_dev(frozenset({"country-KEN"}), SIDES)  # a dev country
     assert not fi.touches_dev(frozenset({"er/r-3", "wb-P2", "country-UGA", "1500"}), SIDES)
-    mixed = fi.Sides(frozenset(), {"wb-P9": "test"}, frozenset({"wb-P9"}), {}, {}, {})
+    mixed = fi.Sides(frozenset(), {"wb-P9": "test"}, frozenset({"wb-P9"}), {}, {}, {}, frozenset())
     assert fi.touches_dev(frozenset({"wb-P9"}), mixed)
 
 

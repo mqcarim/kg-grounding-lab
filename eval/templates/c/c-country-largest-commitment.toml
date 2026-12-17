@@ -1,0 +1,29 @@
+id = "c-country-largest-commitment"
+family = "c-country-largest-commitment"
+category = "c"
+frame = "Which record located in {country} reports the largest single commitment in {currency}? Give the record's id."
+answer = "value"
+datatype = "id"
+superlative = "max"
+fact_sheet = true
+python = "c_country_largest_commitment"
+
+[[slots]]
+name = "country"
+type = "country"
+surface = "name"
+
+[[slots]]
+name = "currency"
+type = "currency"
+surface = "code"
+
+[sparql]
+candidates = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT DISTINCT ?country ?currency WHERE { ?p kgl:locatedIn ?country ; kgl:hasFinancing ?f . ?f kgl:flowType kgv:flow-commitment ; kgl:currency ?currency . ?country a kgl:Country . }"""
+gold = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT ?country ?currency ?answer WHERE { ?answer kgl:locatedIn ?country ; kgl:hasFinancing ?f . ?f kgl:flowType kgv:flow-commitment ; kgl:currency ?currency ; kgl:amount ?amount . } ORDER BY DESC(?amount) LIMIT 1"""

@@ -1,0 +1,27 @@
+id = "d-theme-label"
+family = "d-theme-label"
+category = "d"
+part = "d1"
+side = "worldbank"
+frame = "What is the name of the World Bank theme with code {theme}?"
+answer = "value"
+datatype = "text"
+fact_sheet = true
+python = "d_concept_label"
+
+[[slots]]
+name = "theme"
+type = "concept:theme"
+surface = "code"
+
+[sparql]
+candidates = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+SELECT DISTINCT ?theme WHERE { ?theme skos:inScheme kgv:wb-theme . }"""
+gold = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+SELECT ?theme ?answer WHERE { ?theme skos:prefLabel ?answer . }"""

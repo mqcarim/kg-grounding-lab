@@ -1,0 +1,33 @@
+id = "d-country-theme-subtree"
+family = "d-country-theme-subtree"
+category = "d"
+part = "d1"
+side = "worldbank"
+cq = "CQ04"
+frame = "How many records located in {country} have a World Bank theme at or under the theme {theme}?"
+answer = "count"
+datatype = "integer"
+fact_sheet = true
+python = "d_country_theme_subtree"
+
+[[slots]]
+name = "country"
+type = "country"
+surface = "name"
+
+[[slots]]
+name = "theme"
+type = "concept:theme"
+surface = "name"
+
+[sparql]
+candidates = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+SELECT DISTINCT ?country ?theme WHERE { ?p kgl:locatedIn ?country ; kgl:hasTheme ?t . ?t skos:broader ?theme . ?country a kgl:Country . }"""
+gold = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+SELECT ?country ?theme (COUNT(DISTINCT ?p) AS ?answer) WHERE { ?p kgl:locatedIn ?country ; kgl:hasTheme/skos:broader* ?theme . } GROUP BY ?country ?theme"""

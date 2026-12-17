@@ -1,0 +1,33 @@
+id = "d-sector-records-any-source"
+family = "d-sector-records-any-source"
+category = "d"
+part = "d2"
+side = "dac"
+frame = "Which records located in {country} are classified under the World Bank sector {sector}, or under a DAC purpose code it maps to or one inside the DAC category it maps to?"
+answer = "set"
+datatype = "id"
+cap = 10
+fact_sheet = true
+python = "d_sector_records_any_source"
+
+[[slots]]
+name = "country"
+type = "country"
+surface = "name"
+
+[[slots]]
+name = "sector"
+type = "concept:sector"
+surface = "name"
+
+[sparql]
+candidates = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+SELECT DISTINCT ?country ?sector WHERE { ?sector skos:inScheme kgv:wb-sector ; (skos:closeMatch|skos:broadMatch) ?d . ?p kgl:locatedIn ?country . { ?p kgl:hasSector ?sector } UNION { ?p kgl:hasSector ?d } UNION { ?p kgl:hasSector/skos:broader ?d } ?country a kgl:Country . }"""
+gold = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+SELECT DISTINCT ?country ?sector ?answer WHERE { ?answer kgl:locatedIn ?country . { ?answer kgl:hasSector ?sector } UNION { ?sector skos:closeMatch ?d . ?answer kgl:hasSector ?d } UNION { ?sector skos:broadMatch ?d . ?answer kgl:hasSector/skos:broader ?d } }"""

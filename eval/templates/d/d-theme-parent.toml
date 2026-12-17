@@ -1,0 +1,27 @@
+id = "d-theme-parent"
+family = "d-theme-parent"
+category = "d"
+part = "d1"
+side = "worldbank"
+frame = "Which World Bank theme is the theme {theme} directly under?"
+answer = "value"
+datatype = "concept"
+fact_sheet = true
+python = "d_theme_parent"
+
+[[slots]]
+name = "theme"
+type = "concept:theme"
+surface = "name"
+
+[sparql]
+candidates = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+SELECT DISTINCT ?theme WHERE { ?theme skos:inScheme kgv:wb-theme ; skos:broader ?b . }"""
+gold = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+SELECT ?theme ?answer WHERE { ?theme skos:broader ?answer . }"""

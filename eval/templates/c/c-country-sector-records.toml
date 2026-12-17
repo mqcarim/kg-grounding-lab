@@ -1,0 +1,30 @@
+id = "c-country-sector-records"
+family = "c-country-sector-records"
+category = "c"
+frame = "How many records located in {country} are classified under the World Bank sector {sector}?"
+answer = "count"
+datatype = "integer"
+fact_sheet = true
+python = "c_country_concept_records"
+
+[[slots]]
+name = "country"
+type = "country"
+surface = "name"
+
+[[slots]]
+name = "sector"
+type = "concept:sector"
+surface = "name"
+
+[sparql]
+candidates = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+SELECT DISTINCT ?country ?sector WHERE { ?p kgl:locatedIn ?country ; kgl:hasSector ?sector . ?sector skos:inScheme kgv:wb-sector . ?country a kgl:Country . }"""
+gold = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+SELECT ?country ?sector (COUNT(DISTINCT ?p) AS ?answer) WHERE { ?p kgl:locatedIn ?country ; kgl:hasSector ?sector . } GROUP BY ?country ?sector"""

@@ -1,0 +1,27 @@
+id = "d-dac5-parent"
+family = "d-dac5-parent"
+category = "d"
+part = "d1"
+side = "dac"
+frame = "Which DAC 3-digit category is the DAC purpose code {code} under?"
+answer = "value"
+datatype = "concept"
+fact_sheet = true
+python = "d_dac5_parent"
+
+[[slots]]
+name = "code"
+type = "concept:dac"
+surface = "code"
+
+[sparql]
+candidates = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+SELECT DISTINCT ?code WHERE { ?r kgl:hasSector ?code . ?code skos:inScheme kgv:dac5 ; skos:broader ?b . }"""
+gold = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+SELECT ?code ?answer WHERE { ?code skos:broader ?answer . ?answer skos:inScheme kgv:dac3 . }"""

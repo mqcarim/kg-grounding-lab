@@ -1500,6 +1500,8 @@ MUTANTS = [
         T_FZN,
     ),
     Mutant(FZN, "    if not all(ctx.surfaces.unique(", "    if False and all(ctx.surfaces.unique(", T_FZN),
+    Mutant(FZN, "    if not set(named) <= sides.study_countries:", "    if False:", T_FZN),
+    Mutant(FZN, "            if code not in self.study_countries:", "            if False:", T_FZN),
     Mutant(
         FZN,
         "return BOTH if entity in self.mixed else self.records[entity]",
@@ -2073,6 +2075,7 @@ MUTANTS = [
     Mutant(FZF, "c.concept.startswith(SECTOR_SCHEMES)", 'c.concept.startswith("wb-sector-")', T_FZF),
     Mutant(FZF, "return country in self.records[record_id].countries", "return True", T_FZF),
     Mutant(FZF, 'f"region-{r.id}"', 'f"{r.id}"', T_FZF),
+    Mutant(FZF, "d.title or None, issued, local=True)", "d.title or None, issued)", T_FZF),
     Mutant(
         FZS,
         "out.setdefault(answers.iri(org.value), set())",

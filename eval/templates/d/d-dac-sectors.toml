@@ -1,0 +1,28 @@
+id = "d-dac-sectors"
+family = "d-dac-sectors"
+category = "d"
+part = "d2"
+side = "worldbank"
+frame = "Which World Bank sectors map to the DAC purpose code or category {code}?"
+answer = "set"
+datatype = "concept"
+cap = 10
+fact_sheet = true
+python = "d_dac_sectors"
+
+[[slots]]
+name = "code"
+type = "concept:dac"
+surface = "code"
+
+[sparql]
+candidates = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+SELECT DISTINCT ?code WHERE { ?s skos:inScheme kgv:wb-sector ; (skos:closeMatch|skos:broadMatch) ?code . }"""
+gold = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+SELECT ?code ?answer WHERE { ?answer skos:inScheme kgv:wb-sector ; (skos:closeMatch|skos:broadMatch) ?code . }"""

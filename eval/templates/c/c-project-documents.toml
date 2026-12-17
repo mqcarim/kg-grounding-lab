@@ -1,0 +1,23 @@
+id = "c-project-documents"
+family = "c-project-documents"
+category = "c"
+frame = "How many World Bank documents does the graph hold for project {project}, leaving out its open text fields?"
+answer = "count"
+datatype = "integer"
+fact_sheet = true
+python = "c_project_documents"
+
+[[slots]]
+name = "project"
+type = "project"
+surface = "id"
+
+[sparql]
+candidates = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT DISTINCT ?project WHERE { ?project kgl:hasDocument ?d . ?d kgl:accessTier kgv:tier-local-use . }"""
+gold = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT ?project (COUNT(DISTINCT ?d) AS ?answer) WHERE { ?project kgl:hasDocument ?d . ?d kgl:accessTier kgv:tier-local-use . } GROUP BY ?project"""

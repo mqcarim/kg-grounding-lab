@@ -86,6 +86,9 @@ gold = "SELECT ?project (COUNT(?a) AS ?answer) WHERE { ... } GROUP BY ?project"
   D-026, G-F4), and `x` must read one of them; a template is refused if its answer is an absence of a census
   match, or if it reads either predicate inside NOT EXISTS, MINUS or OPTIONAL, because no item verifies that a
   record corresponds to nothing (D-026, R2).
+- **(d)'s side** is the taxonomy the answer lies in: a DAC code's category is on the DAC side, the World Bank
+  sectors that map to a DAC code on the World Bank side. A question whose answer holds records is on the side of
+  the classification it reaches across to.
 - **The second implementation** is a Python function in `kglab.feasibility.goldpy`, named by `python`. It reads
   the records through `kglab.feasibility.facts`, its own reading of the tables and the document index (not the
   builder's; a test holds the few mappings it restates equal to the builder's), and the link files through one
@@ -171,6 +174,10 @@ runs them in this order, on S4 (every item stood in), with the guards of section
   this always holds.
 - **Organisation:** dev if every project mentioning it is dev, test if every one is test; one that spans both
   anchors test only, scoped to a test country.
+- **Country:** dev or test as the country draw put it. A country outside the 13 study countries has no side,
+  and check 6 fails a slot that holds one: the graph holds such a country's records only where they also name a
+  study country, so a question about it would be answered from part of its records. (Set while the pool was
+  written, before the pool-complete marker; for the council's ratification with the pool.)
 - **Publishers and registry organisations** are glossary entities: they fill a slot only beside a country slot.
 - **Concepts:** beside a country slot, they follow it. A concept that is the only anchor is dev if the first 8
   hex digits of the SHA-256 of `20261216|concept|<scheme>:<code>`, read as an integer, are divisible by 5.

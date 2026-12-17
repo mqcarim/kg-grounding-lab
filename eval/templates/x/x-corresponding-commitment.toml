@@ -1,0 +1,26 @@
+id = "x-corresponding-commitment"
+family = "x-corresponding-commitment"
+category = "x"
+frame = "What commitment, in US dollars, does the World Bank report for its project for the operation that record {project} describes?"
+answer = "set"
+datatype = "decimal"
+cap = 3
+fact_sheet = true
+python = "x_corresponding_commitment"
+
+[[slots]]
+name = "project"
+type = "project"
+surface = "id"
+
+[sparql]
+candidates = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX organisation: <https://w3id.org/kg-grounding-lab/id/organisation/>
+SELECT DISTINCT ?project WHERE { ?project kgl:correspondsTo ?other . ?other kgl:reportedBy organisation:world-bank . }"""
+gold = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX organisation: <https://w3id.org/kg-grounding-lab/id/organisation/>
+SELECT DISTINCT ?project ?answer WHERE { ?project kgl:correspondsTo ?other . ?other kgl:reportedBy organisation:world-bank ; kgl:hasFinancing ?f . ?f kgl:flowType kgv:flow-commitment ; kgl:currency kgv:currency-USD ; kgl:amount ?answer . }"""

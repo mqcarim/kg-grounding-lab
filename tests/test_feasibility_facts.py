@@ -134,7 +134,7 @@ def test_a_world_bank_record_reads_as_the_builder_writes_it() -> None:
         facts.Classification("wb-sector-TX", share=Decimal(60)),
         facts.Classification("wb-theme-811", share=None),
     )
-    assert [d.id for d in r.documents] == ["wb-P1-abstract"]
+    assert [(d.id, d.local) for d in r.documents] == [("wb-P1-abstract", False)]  # open text, not local-use
 
 
 def test_an_iati_record_nets_its_flows_and_drops_a_net_below_zero() -> None:
@@ -180,7 +180,7 @@ def test_a_world_bank_document_of_several_projects_belongs_to_each() -> None:
     )  # wds-9 is second
     owners = found.document("wds-9")
     assert [r.id for r, _ in owners] == ["wb-P1", "wb-P2"]
-    assert {(d.type, d.issued) for _, d in owners} == {("doctype-PAD", date(2021, 2, 3))}
+    assert {(d.type, d.issued, d.local) for _, d in owners} == {("doctype-PAD", date(2021, 2, 3), True)}
     assert found.document("wds-8") == []  # a document of a project outside the tables is not in the graph
 
 

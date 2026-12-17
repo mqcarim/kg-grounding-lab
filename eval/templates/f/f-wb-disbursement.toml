@@ -1,0 +1,27 @@
+id = "f-wb-disbursement"
+family = "f-wb-disbursement"
+category = "f"
+absence = "not-published"
+cq = "CQ09"
+frame = "What disbursed amount does the World Bank report for project {project}?"
+answer = "absent"
+datatype = "decimal"
+fact_sheet = true
+python = "f_disbursement"
+
+[[slots]]
+name = "project"
+type = "project"
+surface = "id"
+
+[sparql]
+candidates = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX organisation: <https://w3id.org/kg-grounding-lab/id/organisation/>
+SELECT DISTINCT ?project WHERE { ?project kgl:reportedBy organisation:world-bank . }"""
+gold = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX organisation: <https://w3id.org/kg-grounding-lab/id/organisation/>
+SELECT ?project ?answer WHERE { ?project kgl:hasFinancing ?f . ?f kgl:flowType kgv:flow-disbursement ; kgl:amount ?answer . }"""

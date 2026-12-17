@@ -75,6 +75,7 @@ class Document:
     type: str  # doctype-PAD
     title: str | None
     issued: date | None
+    local: bool = False  # a World Bank project document (local-use tier), not an open text field
 
 
 @dataclass(frozen=True)
@@ -225,7 +226,9 @@ def _documents(tables: Tables, index: tuple[DocumentRecord, ...]) -> dict[str, l
         out[owner].append(Document(o.id, f"doctype-{o.doc_type}", None, None))
     for d in index:
         issued = date.fromisoformat(d.date) if d.date else None
-        out[f"wb-{d.project}"].append(Document(d.id, f"doctype-{d.doc_type}", d.title or None, issued))
+        out[f"wb-{d.project}"].append(
+            Document(d.id, f"doctype-{d.doc_type}", d.title or None, issued, local=True)
+        )
     return out
 
 

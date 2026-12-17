@@ -73,6 +73,7 @@ class Sides:
     adb_projects: Mapping[str, Side]  # by the source project's local id (adb-...)
     documents: Mapping[str, Side]
     organisations: Mapping[str, Side]
+    study_countries: frozenset[str]  # alpha-3 codes: the split is defined over these only
 
     def of(self, slot_type: str, entity: str) -> Side:
         if slot_type in ("project", "adb-activity"):
@@ -84,7 +85,11 @@ class Sides:
         if slot_type == "organisation":
             return self.organisations[entity]
         if slot_type == "country":
-            return DEV if entity.removeprefix("country-") in self.dev_countries else TEST
+            code = entity.removeprefix("country-")
+            if code not in self.study_countries:
+                msg = f"{entity} is not a study country and has no side"
+                raise InstanceError(msg)
+            return DEV if code in self.dev_countries else TEST
         msg = f"no side for a {slot_type} slot"
         raise InstanceError(msg)
 
@@ -118,6 +123,9 @@ def side(template: Template, slots: Mapping[str, str], sides: Sides, family_side
     """Check 6: every anchor on the family's side; one that spans both sides anchors test questions only,
     beside a test country, and never fills an organisation slot of an aggregate (F2)."""
     aggregate = template.answer in AGGREGATE_ANSWERS or bool(template.superlative)
+    named = [slots[s.name].removeprefix("country-") for s in template.slots if s.type == "country"]
+    if not set(named) <= sides.study_countries:
+        return False  # a country outside the study has no side, and the graph holds only part of its records
     countries = [sides.of("country", slots[s.name]) for s in template.slots if s.type == "country"]
     seen: list[Side] = list(countries)
     spanning = False

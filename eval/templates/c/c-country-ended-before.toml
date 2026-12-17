@@ -1,0 +1,30 @@
+id = "c-country-ended-before"
+family = "c-country-ended-before"
+category = "c"
+cq = "CQ10"
+frame = "Which records located in {country} actually ended before {year}? Give their ids."
+answer = "set"
+datatype = "id"
+cap = 10
+fact_sheet = true
+python = "c_country_ended_before"
+
+[[slots]]
+name = "country"
+type = "country"
+surface = "name"
+
+[[slots]]
+name = "year"
+type = "year"
+surface = "code"
+
+[sparql]
+candidates = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT DISTINCT ?country ?year WHERE { ?p kgl:locatedIn ?country ; kgl:actualEndDate ?e . ?country a kgl:Country . BIND (YEAR(?e) + 1 AS ?year) }"""
+gold = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT ?country ?year ?answer WHERE { ?answer kgl:locatedIn ?country ; kgl:actualEndDate ?e . FILTER (YEAR(?e) < ?year) }"""

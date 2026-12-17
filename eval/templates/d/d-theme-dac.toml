@@ -1,0 +1,27 @@
+id = "d-theme-dac"
+family = "d-theme-dac"
+category = "d"
+part = "d2"
+side = "dac"
+frame = "Which DAC purpose code or category does the World Bank theme {theme} map to?"
+answer = "value"
+datatype = "concept"
+fact_sheet = true
+python = "d_concept_dac_theme"
+
+[[slots]]
+name = "theme"
+type = "concept:theme"
+surface = "name"
+
+[sparql]
+candidates = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+SELECT DISTINCT ?theme WHERE { ?theme skos:inScheme kgv:wb-theme ; (skos:closeMatch|skos:broadMatch) ?d . ?d skos:inScheme ?s . FILTER (?s IN (kgv:dac5, kgv:dac3)) }"""
+gold = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+SELECT ?theme ?answer WHERE { ?theme (skos:closeMatch|skos:broadMatch) ?answer . ?answer skos:inScheme ?s . FILTER (?s IN (kgv:dac5, kgv:dac3)) }"""

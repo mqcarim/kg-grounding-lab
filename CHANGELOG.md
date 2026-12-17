@@ -247,6 +247,34 @@ equal by a test, which also requires a CHANGELOG entry.
   against the vocabulary by a test. Document slots take local-use World Bank documents only, as (a)'s do: an
   open-text document (an abstract) names its project in its id. 6 more logic mutants (831), all killed.
 
+- **The (c), (d), (f) and x templates, and the competency questions they carry (D-022 step 4).** 95 templates in
+  all: (a) 19 in 15 families, (b) 24 in 16, (c) 21 in 21, (d) 18 in 18 (12 within a taxonomy, 6 across; 10 on
+  the DAC side, 8 on the World Bank side), (f) 8 in 6 and x 5. Every template has a twin, and
+  `kglab feasibility --authoring` finds every binding's two answers equal and every template done.
+  - *(c):* counts, sums in one currency and one measure (CQ03, and CQ16's records in one country alone),
+    superlatives (a tie fails check 3, and a superlative over one candidate fails check 4), and CQ10's actual
+    end dates. Each count and set names the population it is drawn from.
+  - *(d):* the World Bank's theme tree, the DAC codes and categories, and D-014's links between them. The DAC
+    questions ask about codes that records are classified under: the builder also defines, in the code list's
+    graph, every DAC concept an enrichment link reaches, so the gold dataset holds 42 DAC purpose codes only
+    because of unverified links, and a question about which codes exist would rest on them. The finding goes to
+    the council with the pool.
+  - *(f):* two absence kinds, `not-published` (the publisher never reports the field: the World Bank's
+    disbursement, CQ09, start dates, DAC codes and accountable organisation; an IATI publisher's safeguard
+    rating) and `false-premise` (an IATI record's board approval, CQ11; the actual end of a project still in
+    implementation). Each names an answerable twin among the (a) templates where one reads the same field. Two
+    candidates were dropped: GCF does report DAC codes (check 2 rejected every binding), and the World Bank's
+    climate theme closely matches the mitigation marker, so a question about its marker had two fair readings.
+  - *x:* CQ08 and four questions read through an accepted census match.
+  - CQ07 (an organisation's printed names) and CQ16 have templates; every competency question but CQ05, CQ06
+    and CQ12 is now carried by one (CQ05 and CQ06 go to the council with (e) and (f); CQ12 has no anchor).
+  - FEASIBILITY.md section 2 says that (d)'s side is the taxonomy of the answer.
+- **A country outside the study fails check 6.** A country slot that holds one of the 85 countries that are not
+  study countries has no side, and the graph holds its records only where they also name a study country, so a
+  question about it would be answered from part of its records. `Sides` carries the study countries, and asking
+  for a non-study country's side raises. Set while the pool is written, for the council's ratification with it.
+  3 more logic mutants (834), all killed.
+
 ### Fixed
 - **Resolver clusters had no side in the split.** `split.organisation_records` keyed an organisation by its
   IRI's last segment (`r-...`), while answers and slots spell it `er/r-...`. Check 6 could not place a

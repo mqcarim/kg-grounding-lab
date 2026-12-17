@@ -1,0 +1,28 @@
+id = "x-corresponding-sectors"
+family = "x-corresponding-sectors"
+category = "x"
+frame = "Which World Bank sectors is the World Bank's project for the operation that record {project} describes classified under?"
+answer = "set"
+datatype = "concept"
+cap = 10
+fact_sheet = true
+python = "x_corresponding_sectors"
+
+[[slots]]
+name = "project"
+type = "project"
+surface = "id"
+
+[sparql]
+candidates = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX organisation: <https://w3id.org/kg-grounding-lab/id/organisation/>
+SELECT DISTINCT ?project WHERE { ?project kgl:correspondsTo ?other . ?other kgl:reportedBy organisation:world-bank . }"""
+gold = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX organisation: <https://w3id.org/kg-grounding-lab/id/organisation/>
+SELECT DISTINCT ?project ?answer WHERE { ?project kgl:correspondsTo/kgl:hasSector ?answer . ?answer skos:inScheme kgv:wb-sector . }"""

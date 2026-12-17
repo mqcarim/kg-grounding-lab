@@ -1,0 +1,28 @@
+id = "c-country-status-records"
+family = "c-country-status-records"
+category = "c"
+frame = "How many records located in {country} have the status {status}?"
+answer = "count"
+datatype = "integer"
+fact_sheet = true
+python = "c_country_status_records"
+
+[[slots]]
+name = "country"
+type = "country"
+surface = "name"
+
+[[slots]]
+name = "status"
+type = "status"
+surface = "name"
+
+[sparql]
+candidates = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT DISTINCT ?country ?status WHERE { ?p kgl:locatedIn ?country ; kgl:hasStatus ?status . ?country a kgl:Country . }"""
+gold = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT ?country ?status (COUNT(DISTINCT ?p) AS ?answer) WHERE { ?p kgl:locatedIn ?country ; kgl:hasStatus ?status . } GROUP BY ?country ?status"""

@@ -1,0 +1,27 @@
+id = "f-iati-board-approval"
+family = "f-date-false-premise"
+category = "f"
+absence = "false-premise"
+cq = "CQ11"
+frame = "On what date did the publisher's board approve record {project}?"
+answer = "absent"
+datatype = "date"
+fact_sheet = true
+python = "a_date_approval"
+
+[[slots]]
+name = "project"
+type = "project"
+surface = "id"
+
+[sparql]
+candidates = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX organisation: <https://w3id.org/kg-grounding-lab/id/organisation/>
+SELECT DISTINCT ?project WHERE { ?project a kgl:Project ; kgl:reportedBy ?publisher . FILTER (?publisher != organisation:world-bank) }"""
+gold = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX organisation: <https://w3id.org/kg-grounding-lab/id/organisation/>
+SELECT ?project ?answer WHERE { ?project kgl:approvalDate ?answer . }"""

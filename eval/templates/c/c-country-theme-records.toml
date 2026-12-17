@@ -1,0 +1,30 @@
+id = "c-country-theme-records"
+family = "c-country-theme-records"
+category = "c"
+frame = "How many records located in {country} have the World Bank theme {theme}?"
+answer = "count"
+datatype = "integer"
+fact_sheet = true
+python = "c_country_theme_records"
+
+[[slots]]
+name = "country"
+type = "country"
+surface = "name"
+
+[[slots]]
+name = "theme"
+type = "concept:theme"
+surface = "name"
+
+[sparql]
+candidates = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+SELECT DISTINCT ?country ?theme WHERE { ?p kgl:locatedIn ?country ; kgl:hasTheme ?theme . ?theme skos:inScheme kgv:wb-theme . ?country a kgl:Country . }"""
+gold = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+SELECT ?country ?theme (COUNT(DISTINCT ?p) AS ?answer) WHERE { ?p kgl:locatedIn ?country ; kgl:hasTheme ?theme . } GROUP BY ?country ?theme"""
