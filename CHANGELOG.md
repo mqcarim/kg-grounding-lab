@@ -269,6 +269,14 @@ equal by a test, which also requires a CHANGELOG entry.
   - CQ07 (an organisation's printed names) and CQ16 have templates; every competency question but CQ05, CQ06
     and CQ12 is now carried by one (CQ05 and CQ06 go to the council with (e) and (f); CQ12 has no anchor).
   - FEASIBILITY.md section 2 says that (d)'s side is the taxonomy of the answer.
+- **D-027: what the pool needs before its pool-complete commit.** A council (methodology, Opus 5.5; sceptical
+  reviewer, Sonnet 5.5; chair, Fable 5.2) ruled on (e)'s path through the census, (f)'s document check and
+  answerable twins, CQ05, CQ06 and CQ12, and what was set while the pool was written. (f) is short by
+  construction (5 families, at most 3 test families) and H-S2 is not assessed; (f) anchors with a local document
+  are "document check pending"; the gold dataset drops DAC concepts no record uses; (d)'s part and side are
+  computed. The papers, with the output of `scripts/pool_document_counts.py`, are in
+  `docs/reviews/2026-12-17-pool-rulings/`; DECISIONS.md records D-027 and marks D-022, D-024, D-025 and D-026.
+  The counts made while writing the pool are recorded as a departure from the letter of D-026 G6.
 - **A country outside the study fails check 6.** A country slot that holds one of the 85 countries that are not
   study countries has no side, and the graph holds its records only where they also name a study country, so a
   question about it would be answered from part of its records. `Sides` carries the study countries, and asking

@@ -1268,6 +1268,12 @@ full-graph check (F7.13), and an erratum to F2's strata counts (58 and 89, not 9
 whose answer rests on the absence of a census match (R2), and a procedure for authoring and counting the pool
 (G6); F2, the reserve is capped with the drawn set at 8 a family (R3).
 
+**Amended by D-027 (marked, 2026-12-17, before the pool-complete marker):** step 2, the gold dataset drops
+every DAC concept no record is classified under (B4); step 6 and F5, (d)'s part and side are computed by the
+loader and C3 is assessed only with 3 d1 test families on each side (B3); step 6, (f) is below the floor of 8
+test families by construction, logged before any split, and H-S2 is not assessed; "one full-graph instance per
+competency question" reads "per competency question a template carries (14 of 17)" (A3).
+
 **What still needs the owner's own word.** (1) Sitting the packs (default at day 30: declined). (2) One line at
 the closing signature: "trigger rule ratified" or "widen" (default: the rule stands as "not ratified by the
 owner"; never widened). (3) Optionally, another expiry date.
@@ -1369,6 +1375,11 @@ resolution's text governs. The tool's design is [docs/FEASIBILITY.md](FEASIBILIT
      - "Document check pending" counts toward nothing.
      - (f) is reported by absence kind, with answerable twins.
 
+*Amended by D-027 (marked, 2026-12-17): (f) has two kinds, `absent-from-corpus` and `false-premise`; an (f)
+anchor with a local document is "document check pending"; the rest pass a committed pattern check; each (f)
+template names an answerable twin with the same gold query, slots and frame. An (e) document prints its id
+with its project and date.*
+
 **What this changes in D-022.** F1's "sorted predicates", its pack B requirement for registry organisations,
 and its signature for (e). F2's strata counts (an erratum). F5's exemption for (e), which is now a flag. F7.13's
 inverted check, which gains the full-graph run.
@@ -1429,6 +1440,10 @@ the removed kinds, the no-value rule and the slice check; FEASIBILITY sections 3
 feasibility --check`, which CI runs, fails if `design.json` changes: its hashes cover the patterns, the
 heading rule, the stratum function and both input files, so any later edit is a logged deviation.
 
+*Amended by D-027 (marked, 2026-12-17):* a replacement is the next instance of the same family's queue, inside
+the cap of 8; the heading rule's results reach CI through `data/feasibility/v1/headings.json` (ids, hashes and
+kind names, no text).
+
 ## D-026 The feasibility tool's readings. *Adopted 2026-12-17 by a council under the owner's delegation. It amends D-022 F1 and F2 and D-024 Q3 (marked there). Ruled before any template was counted: eight draft (a) templates existed, none run through the census; the authoring runner of the interim discipline in the papers' `checks.md` had printed their pass counts and failed checks only.*
 
 **Papers.** The dossier, both votes, the maintainer's checks and the chair's ruling are unedited in
@@ -1488,10 +1503,87 @@ agreement is not independent evidence. The ruling's text governs; this entry sum
 
 **Not ruled.** (e)'s path through the census, (f)'s document check and answerable twins, and CQ05 and CQ06,
 which need chunk text or `GRAPH`. Each gets its own dossier, or a logged decision to leave it out, before the
-pool-complete commit.
+pool-complete commit. *Ruled by D-027 (marked, 2026-12-17), which also adds the failed checks `heading`,
+`local-document`, `document` and `study-country` to G6's fields and sets what `POOL.json` hashes.*
 
 **Dissents.** The reviewer on R6 part 1; methodology on the R9 and W tie-breaks (id order), the full-graph flag,
 G-org and a descriptive absence template under R2.
+
+## D-027 What the pool needs before its pool-complete commit. *Adopted 2026-12-17 by a council under the owner's delegation. It amends D-022, D-024, D-025 and D-026 (marked there). Ruled before the pool-complete marker: 95 templates existed, every one done in the authoring runner; no split, draw, ladder or status of the pool had been computed.*
+
+**Papers.** The dossier, both votes, the maintainer's checks and the chair's ruling are unedited in
+[docs/reviews/2026-12-17-pool-rulings/](reviews/2026-12-17-pool-rulings/). Members: research methodology (Opus
+5.5) and sceptical reviewer (Sonnet 5.5); chair: Fable 5.2. All are Claude-family models, so their agreement is
+not independent evidence; the one human check the ruling adds is the owner's audit of (f).
+
+**The rulings, in short** (the resolution's numbering):
+- *(f) is short by construction.* Both members found it, and the dossier missed it: five (f) families (after
+  A2.5) give 2 dev and at most 3 test families, at most 24 test questions, under the floor of 8. No (f)
+  template or family is added; `--complete-pool` has no family-count gate; the ladder runs as written and (f)'s
+  status is "short"; H-S2 is "not assessed" in `prereg-v1`. (f) is reported per arm and per family with Wilson
+  intervals, its hallucination rate in a row of its own, never pooled. Methodology's dissent (add families to
+  10 or more) is overruled: choosing more absences with pass counts in view is the padding D-022 forbids.
+- *A1 (e):* one file for each of `design.json`'s 25 pairs, no `gold` or `python`, `answer = "narrative"`; the
+  document prints its id, project and date (surface `reference`); checks `surface`, `heading`, `split`; a test
+  holds every template's candidates equal to `frame_kinds.kinds_for`; a document of several projects is one
+  candidate, only if every project's stratum lists the kind; the heading results reach CI through
+  `headings.json`; a template with no eligible anchor is dropped, listed in `eval/templates/e/dropped.json`; a
+  replacement comes from the same family's queue, inside the cap of 8, and is logged as it is made.
+- *A2 (f):* two checks after `guard`: `local-document` (an anchor with a local document is "document check
+  pending") and `document` (committed patterns over the anchor's open text and any chunk naming its id; a hit
+  fails). Patterns start from `scripts/pool_document_counts.py`'s, committed in
+  `eval/templates/f/patterns-first.json`, may only grow, and freeze at the marker; local hits reach CI through
+  `document-check.json`. The owner's 30: drawn by digest from the drawn (f) instances of both splits; a full
+  read; "unsure" counts as "stated"; a stated item leaves (f); more than 3 of 30 heads every (f) table "the
+  document check failed its audit"; not returned, (f) is "not audited". `f-wb-accountable` fails the
+  fair-reader test and goes; each (f) file records `neighbour` and `neighbour_reason`. An answerable twin has
+  the (f) template's gold query, slots and frame; three (a) templates are added for the twins (an actual start,
+  in `a-project-date`; a disbursed amount; a DAC code). No (f) frame names the lab or its corpus.
+- *A3:* CQ05, CQ06 and CQ12 are left out of the pool, logged; they stay as fixture tests. (d) is "taxonomy and
+  code lists", not "definitional".
+- *B1:* ratified; a country outside the study fails a check of its own, `study-country`, before `split`.
+- *B2:* ratified; the document templates of (a), (b) and all of (e) are single-publisher, disclosed.
+- *B3:* (d)'s part is computed (d2 when the gold query reads `skos:closeMatch` or `skos:broadMatch`); a d1
+  side is computed from its concept slots, scheme constants and `kgl:hasTheme`; a d2 side is `cross`; C3 is
+  assessed only with at least 3 d1 test families on each side.
+- *B4:* before the marker, the gold dataset drops every DAC concept no record is classified under (and a
+  category kept only for one), and the enrichment stand-in adds them with their D-014 decision as the item. The
+  reviewer's preference, a recorded limit, is overruled.
+- *B5:* the kinds are `false-premise` (the candidates query holds the contradiction: today
+  `f-active-actual-end`) and `absent-from-corpus` (every other); `not-published` goes, and
+  `f-iati-board-approval` joins the World Bank date templates' family. Both earlier kinds were set by the
+  maintainer without a council.
+- *B6 and its conditions:* every template file a commit or the dossier's working tree held that the pool no
+  longer holds, each dropped after the authoring runner had printed its line:
+  - `f-gcf-dac` (working tree): check 2 rejected every binding (GCF reports DAC codes); it had no passing
+    binding.
+  - `f-wb-marker` (working tree): in its first form, with a marker slot, no binding passed the split (done
+    "no"); it was rewritten with a constant marker before being dropped under the fair-reader test (the
+    World Bank's mitigation theme closely matches the marker). A rewrite after a "done no" is what A1.5 now
+    forbids; it is disclosed here.
+  - `d-country-dac-wb-count` (working tree): padding, the count of the set `d-country-dac-wb-projects` lists.
+  - `f-wb-accountable` (committed in `6409765`): the fair-reader test (A2.5).
+  No committed template file was deleted before this ruling (`git log --diff-filter=D` over `eval/templates`).
+- *B7:* the resolver-cluster side defect is noted; every "done" is read from the final authoring run.
+
+**M3, a departure from G6's letter.** The counts in the dossier and checks.md are counts by document type and
+by publisher over the whole corpus, made outside the authoring runner while the pool was written; none is a
+count of a template, binding, instance or split. They break the letter of G6 ("any count by ... source"); the
+council records the departure, as D-025 recorded its heading census, and finds no harm to the split, the ladder
+or any arm. checks.md item 11's counts were made after the votes. `scripts/pool_document_counts.py` is
+committed as run, its output in the papers. From this ruling to the marker nothing is counted over the corpus or
+the pool outside the authoring runner and the two local commands of A1.4 and A2.3.
+
+**Before the marker** (M1, M2): `POOL.json` also hashes `headings.json`, `document-check.json`, the document
+index, `gold-dataset.json`, `design.json` and every file of `src/kglab/feasibility/` and
+`src/kglab/gold_dataset.py`; `--complete-pool` refuses unless every template is done with no `agree` or `guard`
+failure, (e) has a file or a listed drop for each pair, both results files agree with the index, B4's test
+passes, and every (f) file has its patterns, twin and neighbour. Each rule has a test and a mutant.
+
+**Dissents that remain.** Methodology: (f) should reach the floor by added families; documented anchors should
+stay under the pattern check; an interval on the twin difference. The reviewer: `f-wb-disbursement` and
+`f-wb-actual-start` should go; B4 should be a recorded limit; frames should name the lab's corpus; d2 should
+carry a computed side. The chair's own doubt on `f-wb-dac` (the crosswalk gives a code of the same type).
 
 ## Proposed for the owner's decision (Phase 3 pre-registration)
 
