@@ -8,7 +8,8 @@ method audit tested the (f) patterns on synthetic sentences only.
 - [audit-method.md](audit-method.md): whether the build does what D-027 rules.
 - [audit-engineering.md](audit-engineering.md): whether the build is safe at and after the marker.
 
-The reports are kept as written. What was done about each finding is below. "Before the marker" means the change
+The reports are kept as written. What was done about each finding is below; the commits are `fb4ec48`
+(marker and audit), `8b052b8` ((e) replacements, reference surface, C3 sides) and `d27bbf4` ((f) patterns). "Before the marker" means the change
 went in before `POOL.json` existed, so no log line was needed.
 
 ## Method audit
@@ -31,7 +32,7 @@ went in before `POOL.json` existed, so no log line was needed.
 
 | # | Finding | What was done |
 |---|---|---|
-| 1 | Five tests fail once `POOL.json` exists | The marker's file list is fixed by path; the suite is run in a copy with a marker present before the marker commit |
+| 1 | Five tests fail once `POOL.json` exists | The marker's file list is fixed by path. In a copy of `d27bbf4` with `POOL.json` written, the marker counts all 122 templates and the whole suite passes (2,272 passed; the skips are those of a copy with no git, build or site engine) |
 | 2 | `--complete-pool` overwrites | As method 3 |
 | 3 | Log lines need hand-computed hashes | `--log-change`; refusals print each file's hash now |
 | 4 | The marker can freeze stale local results | As method 9 |
