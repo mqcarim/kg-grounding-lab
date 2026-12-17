@@ -104,8 +104,8 @@ jobs:
           git diff --exit-code -- data/er data/enrich
       - name: the gold dataset excludes graph:er, graph:enrich and graph:inferred and matches its summary (D-022)
         run: uv run kglab gold-dataset --check
-      - name: the dev-country draw reproduces (D-022, D-023)
-        run: uv run kglab feasibility --check
+      - name: the dev-country draw, design.json and the feasibility census reproduce (D-022, D-023, D-025)
+        run: uv run kglab feasibility --check --census
       - name: the census draw reproduces its committed candidates, audit sample and rater batches (D-018)
         run: uv run kglab census --check
       - name: the recall addendum draw reproduces its committed pairs and rater sheets (D-019)

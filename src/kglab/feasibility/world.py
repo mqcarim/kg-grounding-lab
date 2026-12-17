@@ -1,0 +1,230 @@
+"""The census's world from the committed data (FEASIBILITY.md sections 1 and 6).
+
+:func:`load` reads what ``kglab feasibility`` needs to check every binding and to run the census after it:
+the gold dataset, the stand-ins and the one layered store, the ``Links`` accessor, the printed surfaces, the
+side of every entity, the twins, the full build graph's separate path for (f) and the competency questions,
+pack B's clusters and rows, the merge groups, the accepted census pairs and the D-014 decisions.
+
+:func:`facts` says what the census needs to know about one instance beyond its outcome:
+
+* **Its country** (alpha-3), the lane of its family's queue: the value of a country slot when the template has
+  one; otherwise the first in code order of the study countries of the records its slot entities stand on (a
+  project's own record, an ADB project's activities, a document's projects, an organisation's mentioning
+  records); ``none`` when its slots name no record (a concept or glossary entity alone). Reading R11, the
+  tool's.
+* **Its source:** the publisher of those records when there is one, ``mixed`` when there are several, ``none``
+  when there is no record.
+* **A printed name:** a single answer read through ``kgl:mentionName`` (D-024, Q3).
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from collections import defaultdict
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from dataclasses import dataclass
+from pathlib import Path
+
+import pyoxigraph as ox
+
+from kglab import build, census, documents, feasibility, gold_dataset, organisations, paths, tables
+from kglab.config import load_scope
+from kglab.feasibility import countries, goldpy, layered, links, packb, run, split, standins
+from kglab.feasibility import tags as tagging
+from kglab.feasibility import whitelist as wl
+from kglab.feasibility.instances import Context, Outcome, Sides
+from kglab.feasibility.surfaces import Surfaces
+from kglab.feasibility.templates import Template
+from kglab.namespaces import KGL
+
+CQ_DIR = paths.REPO / "tests" / "cq"
+NO_COUNTRY = "none"
+_MENTION_NAME = str(KGL.mentionName)
+
+
+@dataclass(frozen=True)
+class Maps:
+    """Where each entity's records are, and each record's study countries (alpha-3) and source."""
+
+    record_countries: Mapping[str, frozenset[str]]
+    record_source: Mapping[str, str]
+    adb_projects: Mapping[str, frozenset[str]]  # adb-<number>: its activity records
+    documents: Mapping[str, frozenset[str]]
+    organisations: Mapping[str, frozenset[str]]
+
+    def records(self, slot_type: str, entity: str) -> frozenset[str]:
+        if slot_type in ("project", "adb-activity"):
+            return frozenset({entity}) if entity in self.record_countries else frozenset()
+        source = {
+            "adb-project": self.adb_projects,
+            "document": self.documents,
+            "organisation": self.organisations,
+        }
+        return frozenset(source[slot_type].get(entity, ())) if slot_type in source else frozenset()
+
+
+def facts(template: Template, outcome: Outcome, maps: Maps) -> run.Facts:
+    """The lane, source and printed-name flag of one instance (R11)."""
+    slots = dict(outcome.slots)
+    country = next((slots[s.name] for s in template.slots if s.type == "country"), None)
+    records = frozenset().union(*(maps.records(s.type, slots[s.name]) for s in template.slots))
+    if country is not None:
+        lane = country.removeprefix("country-")
+    else:
+        lanes = sorted(frozenset().union(*(maps.record_countries[r] for r in records)))
+        lane = lanes[0] if lanes else NO_COUNTRY
+    sources = {maps.record_source[r] for r in records}
+    source = sources.pop() if len(sources) == 1 else ("mixed" if sources else "none")
+    printed = template.answer == "value" and _MENTION_NAME in tagging.predicates(template.gold)
+    return run.Facts(lane, source, outcome.touches_dev, printed, outcome.full_graph)
+
+
+def competency_questions(directory: Path = CQ_DIR) -> tuple[str, ...]:
+    """The competency questions' ids, from their query files (``cq01-...`` is ``CQ01``)."""
+    return tuple(sorted(p.stem.split("-", 1)[0].upper() for p in directory.glob("cq*.rq")))
+
+
+def full_graph_path(
+    store: ox.Store,
+) -> Callable[[str, Mapping[ox.Variable, ox.NamedNode | ox.Literal]], bool]:
+    """(f)'s separate read of the full build graph: True when the query gives nothing there."""
+
+    def gives_nothing(query: str, bound: Mapping[ox.Variable, ox.NamedNode | ox.Literal]) -> bool:
+        rows = store.query(query, use_default_graph_as_union=True, substitutions=dict(bound))
+        assert isinstance(rows, ox.QuerySolutions)
+        return next(iter(rows), None) is None
+
+    return gives_nothing
+
+
+@dataclass(frozen=True)
+class Loaded:
+    context: Context
+    world: run.World
+    maps: Maps
+    dev: tuple[str, ...]  # alpha-2, as countries.json holds them
+    test: tuple[str, ...]
+    inputs: dict[str, str]  # every file read, with its SHA-256
+
+
+def input_files(pool: Iterable[Template]) -> list[Path]:
+    """Every committed file the census reads (the build is made from them), but the country draw, which the
+    same command writes from files listed here."""
+    sources = standins.Sources()
+    return sorted(
+        {
+            *(paths.REPO / "data" / "normalised").glob("*.json*"),
+            *sources.er_dir.glob("*.jsonl"),
+            *(sources.er_dir / "gold-v2").glob("*.jsonl"),
+            sources.enrich_dir / "links.jsonl",
+            sources.enrich_dir / "concepts.jsonl",
+            *sources.census_dir.glob("*.jsonl"),
+            documents.INDEX,
+            gold_dataset.SUMMARY_FILE,
+            *CQ_DIR.glob("cq*.rq"),
+            *(t.path for t in pool),
+        }
+    )
+
+
+def hashes(paths_: Iterable[Path]) -> dict[str, str]:
+    """Each existing file's SHA-256, by its path in the repository."""
+    return {
+        p.relative_to(paths.REPO).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+        for p in sorted(paths_)
+        if p.is_file()
+    }
+
+
+def concept_split(concepts: Iterable[Mapping[str, object]]) -> dict[str, dict[str, int]]:
+    """F2's concept split (by the digest of scheme and code) against D-014's seeded split (65 and 158)."""
+    out: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
+    for c in concepts:
+        scheme = "wb-sector" if c["kind"] == "sector" else "wb-theme"
+        out[split.concept_side(scheme, str(c["code"]))][f"d014-{c['split']}"] += 1
+    return {s: dict(v) for s, v in sorted(out.items())}
+
+
+def load(pool: Sequence[Template]) -> Loaded:
+    """Everything the census reads, from the committed data and the build (run ``kglab all`` first)."""
+    tabs = tables.read_tables()
+    registry = organisations.load_registry()
+    manifest = build.read_manifest()
+    scope = load_scope()
+    kg = build.BUILD_DIR / "kg.nq"
+    report = json.loads((build.BUILD_DIR / "build-report.json").read_text(encoding="utf-8"))
+    gold = gold_dataset.build_gold(kg, report, tabs, registry, manifest)
+    units = {u.id: u.records for u in census.units(tabs, registry, scope)}
+    stand = standins.load(kg, gold.store, units)
+    store = layered.build(list(gold.store), stand)
+    every = frozenset(stand.quads)
+    accessor = links.load(tabs, registry, manifest, units)
+    proposals = standins.proposals(units)
+
+    full = ox.Store()
+    full.bulk_load(path=str(kg), format=ox.RdfFormat.N_QUADS)
+    alpha3 = {code: c.parent for code, c in tabs.codes_of("worldbank-countries").items() if c.parent}
+    drawn = json.loads((feasibility.FEASIBILITY_DIR / countries.OUTPUT).read_text(encoding="utf-8"))
+    dev2, test2 = tuple(drawn["dev_countries"]), tuple(drawn["test_countries"])
+    records2 = countries.record_countries(tabs, scope)
+    activities = split.adb_activities(tabs)
+    doc_projects = split.document_projects(documents.read_index())
+    org_records = split.organisation_records(full)
+    sides = split.split(frozenset(dev2), records2, activities, doc_projects, org_records)
+    dev3 = frozenset(alpha3[c] for c in dev2)
+    record_countries = {r: frozenset(alpha3[c] for c in cs) for r, cs in records2.items()}
+    mixed = frozenset(r for r, cs in record_countries.items() if cs & dev3 and cs - dev3)
+    adb_records: dict[str, set[str]] = defaultdict(set)
+    for record, number in activities.items():
+        adb_records[f"adb-{build.slug(number)}"].add(record)
+    maps = Maps(
+        record_countries=record_countries,
+        record_source={
+            **{countries.local_id(build.wb_project(r.project.id)): "worldbank" for r in tabs.worldbank},
+            **{
+                countries.local_id(build.iati_project(r.activity.identifier)): r.activity.source
+                for r in tabs.iati
+            },
+        },
+        adb_projects={k: frozenset(v) for k, v in adb_records.items()},
+        documents=doc_projects,
+        organisations=org_records,
+    )
+    context = Context(
+        layered=store,
+        links=accessor,
+        surfaces=Surfaces(lambda q: store.query(q, every)),
+        sides=Sides(
+            dev_countries=dev3,
+            records=sides.records,
+            mixed=mixed,
+            adb_projects={f"adb-{build.slug(p)}": s for p, s in sides.adb_projects.items()},
+            documents=sides.documents,
+            organisations=sides.organisations,
+        ),
+        twins=goldpy.TWINS,
+        every=every,
+        full_graph=full_graph_path(full),
+    )
+    clusters, rows = packb.load({r: res.organisation for r, res in proposals.applied.resolutions.items()})
+    bases = {
+        str(r["concept"]): str(r["basis"]) for r in _jsonl(standins.Sources().enrich_dir / "links.jsonl")
+    }
+    world = run.World(
+        clusters=clusters,
+        rows=rows,
+        dev_countries=dev3,
+        test_countries=frozenset(alpha3[c] for c in test2),
+        groups=stand.merge_groups,
+        pairs=frozenset(proposals.pairs),
+        sectors=frozenset(c for c in proposals.labels if c.startswith(wl.SECTOR_PREFIX)),
+        fallback=wl.fallbacks(bases),
+        cqs=competency_questions(),
+        concept_split=concept_split(_jsonl(standins.Sources().enrich_dir / "concepts.jsonl")),
+    )
+    return Loaded(context, world, maps, dev2, test2, hashes(input_files(pool)))
+
+
+def _jsonl(path: Path) -> list[dict[str, object]]:
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]

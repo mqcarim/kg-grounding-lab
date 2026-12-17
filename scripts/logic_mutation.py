@@ -166,6 +166,8 @@ FZE = "src/kglab/feasibility/table.py"
 T_FZE = ("tests/test_feasibility_table.py",)
 FZX = "src/kglab/feasibility/run.py"
 T_FZX = ("tests/test_feasibility_run.py",)
+FZO = "src/kglab/feasibility/world.py"
+T_FZO = ("tests/test_feasibility_world.py",)
 T_GOLD = ("tests/test_gold_dataset.py",)
 DOCTOR = "src/kglab/doctor.py"
 T_DOCTOR = ("tests/test_doctor.py",)
@@ -1270,9 +1272,8 @@ MUTANTS = [
     # ---------------------------------------------------------------- the dev-country draw (D-022)
     Mutant(
         CLI,
-        'same = target.is_file() and target.read_text(encoding="utf-8") == text\n'
-        "        print(summary if same",
-        "same = target.is_file()\n        print(summary if same",
+        'if not p.is_file() or p.read_text(encoding="utf-8") != body]',
+        "if not p.is_file()]",
         T_FZC,
     ),
     Mutant(FZC, "if not SHARE_LOW * total <= 100 * inside", "if not SHARE_LOW * total < 100 * inside", T_FZC),
@@ -1705,6 +1706,39 @@ MUTANTS = [
         'out["anchors_test"] = len([a for i in rung.test for a in by_id[i].anchors])',
         T_FZE,
     ),
+    Mutant(
+        FZN,
+        'if a.removeprefix("country-") in sides.dev_countries:',
+        "if False:",
+        ("tests/test_feasibility_instances.py",),
+    ),
+    Mutant(
+        FZN, "        if a in sides.mixed:", "        if False:", ("tests/test_feasibility_instances.py",)
+    ),
+    Mutant(
+        FZN,
+        "if side_of.get(a, TEST) != TEST:",
+        "if side_of.get(a, TEST) == DEV:",
+        ("tests/test_feasibility_instances.py",),
+    ),
+    Mutant(
+        FZN,
+        "touches_dev=family_side == TEST and touches_dev(gold, ctx.sides)",
+        "touches_dev=touches_dev(gold, ctx.sides)",
+        ("tests/test_feasibility_instances.py",),
+    ),
+    Mutant(
+        FZN,
+        "full = bool(template.cq) and ctx.full_graph",
+        "full = ctx.full_graph",
+        ("tests/test_feasibility_instances.py",),
+    ),
+    Mutant(
+        FZN,
+        "and not ctx.full_graph(template.gold, bound)\n",
+        "and ctx.full_graph(template.gold, bound)\n",
+        ("tests/test_feasibility_instances.py",),
+    ),
     # ------------------------------------------------------------------ the census after the checks
     Mutant(FZX, "if s.type == ORGANISATION_SLOT}", "}", T_FZX),
     Mutant(FZX, "            if o.ok:\n", "            if True:\n", T_FZX),
@@ -1726,6 +1760,53 @@ MUTANTS = [
         "available = {p.id for p in placed if set(p.outcome.items) <= s4}",
         "available = {p.id for p in placed}",
         T_FZX,
+    ),
+    # ------------------------------------------------------------------------- the census's world
+    Mutant(FZO, 'if s.type == "country"), None)', 'if s.type == "project"), None)', T_FZO),
+    Mutant(
+        FZO,
+        "        lane = lanes[0] if lanes else NO_COUNTRY",
+        "        lane = lanes[-1] if lanes else NO_COUNTRY",
+        T_FZO,
+    ),
+    Mutant(
+        FZO,
+        'source = sources.pop() if len(sources) == 1 else ("mixed" if sources else "none")',
+        'source = sources.pop() if sources else "none"',
+        T_FZO,
+    ),
+    Mutant(FZO, 'printed = template.answer == "value" and _MENTION_NAME', "printed = _MENTION_NAME", T_FZO),
+    Mutant(
+        FZO,
+        'p.stem.split("-", 1)[0].upper() for p in directory.glob("cq*.rq")',
+        'p.stem.split("-", 1)[0].upper() for p in directory.glob("*")',
+        T_FZO,
+    ),
+    Mutant(FZO, "        return next(iter(rows), None) is None", "        return False", T_FZO),
+    Mutant(
+        FZO,
+        'out[split.concept_side(scheme, str(c["code"]))]',
+        'out[split.concept_side("wb-sector", str(c["code"]))]',
+        T_FZO,
+    ),
+    Mutant(FZO, "        if p.is_file()\n", "        if True\n", T_FZO),
+    Mutant(
+        CLI,
+        '    if target.is_file() and target.read_text(encoding="utf-8") != files[target]:',
+        "    if False:",
+        T_FZO,
+    ),
+    Mutant(
+        CLI,
+        'and json.loads(design_target.read_text(encoding="utf-8")).get("e_frame_kinds") != kinds\n    ):',
+        "and False\n    ):",
+        T_FZO,
+    ),
+    Mutant(
+        CLI,
+        "    if committed != kinds:\n        print(",
+        "    if False:\n        print(",
+        ("tests/test_feasibility_frame_kinds.py",),
     ),
     # ------------------------------------------------------------------------- (e)'s frame kinds (D-025)
     Mutant(
@@ -1756,7 +1837,12 @@ MUTANTS = [
     ),
     Mutant(FZK, "capitalised / len(content) >= 0.6", "capitalised / len(content) >= 0.3", T_FZK),
     Mutant(FZK, "if not 0 < len(words) <= 12 or", "if not 0 < len(words) <= 20 or", T_FZK),
-    Mutant(CLI, "return 0 if same and frozen else 1", "return 0 if same else 1", T_FZK),
+    Mutant(
+        CLI,
+        "    return 1 if failed else 0\n\n\ndef _feasibility_write",
+        "    return 0\n\n\ndef _feasibility_write",
+        T_FZK,
+    ),
     # ---------------------------------------------------------------- a template's signature (F1, D-024 Q1)
     Mutant(FZG, 'return [CLASSES.get(str(p), f"<{p}>")]', 'return [f"<{p}>"]', T_FZG),
     Mutant(

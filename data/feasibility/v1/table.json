@@ -1,0 +1,946 @@
+{
+  "categories": {
+    "a": {
+      "S0": {
+        "anchors_dev": 0,
+        "anchors_test": 0,
+        "by_country": {},
+        "by_source": {},
+        "category": "a",
+        "dev": 0,
+        "dev_families": 0,
+        "dev_short": true,
+        "drawn_test_families": 0,
+        "family_status": "short",
+        "filled": 0,
+        "flag": "",
+        "planned_test": 40,
+        "reasons": [
+          "0 test families hold a drawn instance, under 8",
+          "0 test instances, under two thirds of 40"
+        ],
+        "status": "not assessed",
+        "step": "not assessed",
+        "test": 0,
+        "test_families": 0
+      },
+      "S1": {
+        "anchors_dev": 0,
+        "anchors_test": 0,
+        "by_country": {},
+        "by_source": {},
+        "category": "a",
+        "dev": 0,
+        "dev_families": 0,
+        "dev_short": true,
+        "drawn_test_families": 0,
+        "family_status": "short",
+        "filled": 0,
+        "flag": "",
+        "planned_test": 40,
+        "reasons": [
+          "0 test families hold a drawn instance, under 8",
+          "0 test instances, under two thirds of 40"
+        ],
+        "status": "not assessed",
+        "step": "not assessed",
+        "test": 0,
+        "test_families": 0
+      },
+      "S2": {
+        "anchors_dev": 0,
+        "anchors_test": 0,
+        "by_country": {},
+        "by_source": {},
+        "category": "a",
+        "dev": 0,
+        "dev_families": 0,
+        "dev_short": true,
+        "drawn_test_families": 0,
+        "family_status": "short",
+        "filled": 0,
+        "flag": "",
+        "planned_test": 40,
+        "reasons": [
+          "0 test families hold a drawn instance, under 8",
+          "0 test instances, under two thirds of 40"
+        ],
+        "status": "not assessed",
+        "step": "not assessed",
+        "test": 0,
+        "test_families": 0
+      },
+      "S3": {
+        "anchors_dev": 0,
+        "anchors_test": 0,
+        "by_country": {},
+        "by_source": {},
+        "category": "a",
+        "dev": 0,
+        "dev_families": 0,
+        "dev_short": true,
+        "drawn_test_families": 0,
+        "family_status": "short",
+        "filled": 0,
+        "flag": "",
+        "planned_test": 40,
+        "reasons": [
+          "0 test families hold a drawn instance, under 8",
+          "0 test instances, under two thirds of 40"
+        ],
+        "status": "not assessed",
+        "step": "not assessed",
+        "test": 0,
+        "test_families": 0
+      },
+      "S4": {
+        "anchors_dev": 0,
+        "anchors_test": 0,
+        "by_country": {},
+        "by_source": {},
+        "category": "a",
+        "dev": 0,
+        "dev_families": 0,
+        "dev_short": true,
+        "drawn_test_families": 0,
+        "family_status": "short",
+        "filled": 0,
+        "flag": "",
+        "planned_test": 40,
+        "reasons": [
+          "0 test families hold a drawn instance, under 8",
+          "0 test instances, under two thirds of 40"
+        ],
+        "status": "not assessed",
+        "step": "not assessed",
+        "test": 0,
+        "test_families": 0
+      }
+    },
+    "b": {
+      "S0": {
+        "anchors_dev": 0,
+        "anchors_test": 0,
+        "by_country": {},
+        "by_source": {},
+        "category": "b",
+        "dev": 0,
+        "dev_families": 0,
+        "dev_short": true,
+        "drawn_test_families": 0,
+        "family_status": "short",
+        "filled": 0,
+        "flag": "",
+        "planned_test": 60,
+        "reasons": [
+          "0 test families hold a drawn instance, under 8",
+          "0 test instances, under two thirds of 60"
+        ],
+        "status": "not assessed",
+        "step": "not assessed",
+        "test": 0,
+        "test_families": 0
+      },
+      "S1": {
+        "anchors_dev": 0,
+        "anchors_test": 0,
+        "by_country": {},
+        "by_source": {},
+        "category": "b",
+        "dev": 0,
+        "dev_families": 0,
+        "dev_short": true,
+        "drawn_test_families": 0,
+        "family_status": "short",
+        "filled": 0,
+        "flag": "",
+        "planned_test": 60,
+        "reasons": [
+          "0 test families hold a drawn instance, under 8",
+          "0 test instances, under two thirds of 60"
+        ],
+        "status": "not assessed",
+        "step": "not assessed",
+        "test": 0,
+        "test_families": 0
+      },
+      "S2": {
+        "anchors_dev": 0,
+        "anchors_test": 0,
+        "by_country": {},
+        "by_source": {},
+        "category": "b",
+        "dev": 0,
+        "dev_families": 0,
+        "dev_short": true,
+        "drawn_test_families": 0,
+        "family_status": "short",
+        "filled": 0,
+        "flag": "",
+        "planned_test": 60,
+        "reasons": [
+          "0 test families hold a drawn instance, under 8",
+          "0 test instances, under two thirds of 60"
+        ],
+        "status": "not assessed",
+        "step": "not assessed",
+        "test": 0,
+        "test_families": 0
+      },
+      "S3": {
+        "anchors_dev": 0,
+        "anchors_test": 0,
+        "by_country": {},
+        "by_source": {},
+        "category": "b",
+        "dev": 0,
+        "dev_families": 0,
+        "dev_short": true,
+        "drawn_test_families": 0,
+        "family_status": "short",
+        "filled": 0,
+        "flag": "",
+        "planned_test": 60,
+        "reasons": [
+          "0 test families hold a drawn instance, under 8",
+          "0 test instances, under two thirds of 60"
+        ],
+        "status": "not assessed",
+        "step": "not assessed",
+        "test": 0,
+        "test_families": 0
+      },
+      "S4": {
+        "anchors_dev": 0,
+        "anchors_test": 0,
+        "by_country": {},
+        "by_source": {},
+        "category": "b",
+        "dev": 0,
+        "dev_families": 0,
+        "dev_short": true,
+        "drawn_test_families": 0,
+        "family_status": "short",
+        "filled": 0,
+        "flag": "",
+        "planned_test": 60,
+        "reasons": [
+          "0 test families hold a drawn instance, under 8",
+          "0 test instances, under two thirds of 60"
+        ],
+        "status": "not assessed",
+        "step": "not assessed",
+        "test": 0,
+        "test_families": 0
+      }
+    },
+    "c": {
+      "S0": {
+        "anchors_dev": 0,
+        "anchors_test": 0,
+        "by_country": {},
+        "by_source": {},
+        "category": "c",
+        "dev": 0,
+        "dev_families": 0,
+        "dev_short": true,
+        "drawn_test_families": 0,
+        "family_status": "short",
+        "filled": 0,
+        "flag": "",
+        "planned_test": 40,
+        "reasons": [
+          "0 test families hold a drawn instance, under 8",
+          "0 test instances, under two thirds of 40"
+        ],
+        "status": "not assessed",
+        "step": "not assessed",
+        "test": 0,
+        "test_families": 0
+      },
+      "S1": {
+        "anchors_dev": 0,
+        "anchors_test": 0,
+        "by_country": {},
+        "by_source": {},
+        "category": "c",
+        "dev": 0,
+        "dev_families": 0,
+        "dev_short": true,
+        "drawn_test_families": 0,
+        "family_status": "short",
+        "filled": 0,
+        "flag": "",
+        "planned_test": 40,
+        "reasons": [
+          "0 test families hold a drawn instance, under 8",
+          "0 test instances, under two thirds of 40"
+        ],
+        "status": "not assessed",
+        "step": "not assessed",
+        "test": 0,
+        "test_families": 0
+      },
+      "S2": {
+        "anchors_dev": 0,
+        "anchors_test": 0,
+        "by_country": {},
+        "by_source": {},
+        "category": "c",
+        "dev": 0,
+        "dev_families": 0,
+        "dev_short": true,
+        "drawn_test_families": 0,
+        "family_status": "short",
+        "filled": 0,
+        "flag": "",
+        "planned_test": 40,
+        "reasons": [
+          "0 test families hold a drawn instance, under 8",
+          "0 test instances, under two thirds of 40"
+        ],
+        "status": "not assessed",
+        "step": "not assessed",
+        "test": 0,
+        "test_families": 0
+      },
+      "S3": {
+        "anchors_dev": 0,
+        "anchors_test": 0,
+        "by_country": {},
+        "by_source": {},
+        "category": "c",
+        "dev": 0,
+        "dev_families": 0,
+        "dev_short": true,
+        "drawn_test_families": 0,
+        "family_status": "short",
+        "filled": 0,
+        "flag": "",
+        "planned_test": 40,
+        "reasons": [
+          "0 test families hold a drawn instance, under 8",
+          "0 test instances, under two thirds of 40"
+        ],
+        "status": "not assessed",
+        "step": "not assessed",
+        "test": 0,
+        "test_families": 0
+      },
+      "S4": {
+        "anchors_dev": 0,
+        "anchors_test": 0,
+        "by_country": {},
+        "by_source": {},
+        "category": "c",
+        "dev": 0,
+        "dev_families": 0,
+        "dev_short": true,
+        "drawn_test_families": 0,
+        "family_status": "short",
+        "filled": 0,
+        "flag": "",
+        "planned_test": 40,
+        "reasons": [
+          "0 test families hold a drawn instance, under 8",
+          "0 test instances, under two thirds of 40"
+        ],
+        "status": "not assessed",
+        "step": "not assessed",
+        "test": 0,
+        "test_families": 0
+      }
+    },
+    "d": {
+      "S0": {
+        "anchors_dev": 0,
+        "anchors_test": 0,
+        "by_country": {},
+        "by_source": {},
+        "category": "d",
+        "dev": 0,
+        "dev_families": 0,
+        "dev_short": true,
+        "drawn_test_families": 0,
+        "family_status": "short",
+        "filled": 0,
+        "flag": "",
+        "planned_test": 60,
+        "reasons": [
+          "0 test families hold a drawn instance, under 8",
+          "0 test instances, under two thirds of 60"
+        ],
+        "status": "not assessed",
+        "step": "not assessed",
+        "test": 0,
+        "test_families": 0
+      },
+      "S1": {
+        "anchors_dev": 0,
+        "anchors_test": 0,
+        "by_country": {},
+        "by_source": {},
+        "category": "d",
+        "dev": 0,
+        "dev_families": 0,
+        "dev_short": true,
+        "drawn_test_families": 0,
+        "family_status": "short",
+        "filled": 0,
+        "flag": "",
+        "planned_test": 60,
+        "reasons": [
+          "0 test families hold a drawn instance, under 8",
+          "0 test instances, under two thirds of 60"
+        ],
+        "status": "not assessed",
+        "step": "not assessed",
+        "test": 0,
+        "test_families": 0
+      },
+      "S2": {
+        "anchors_dev": 0,
+        "anchors_test": 0,
+        "by_country": {},
+        "by_source": {},
+        "category": "d",
+        "dev": 0,
+        "dev_families": 0,
+        "dev_short": true,
+        "drawn_test_families": 0,
+        "family_status": "short",
+        "filled": 0,
+        "flag": "",
+        "planned_test": 60,
+        "reasons": [
+          "0 test families hold a drawn instance, under 8",
+          "0 test instances, under two thirds of 60"
+        ],
+        "status": "not assessed",
+        "step": "not assessed",
+        "test": 0,
+        "test_families": 0
+      },
+      "S3": {
+        "anchors_dev": 0,
+        "anchors_test": 0,
+        "by_country": {},
+        "by_source": {},
+        "category": "d",
+        "dev": 0,
+        "dev_families": 0,
+        "dev_short": true,
+        "drawn_test_families": 0,
+        "family_status": "short",
+        "filled": 0,
+        "flag": "",
+        "planned_test": 60,
+        "reasons": [
+          "0 test families hold a drawn instance, under 8",
+          "0 test instances, under two thirds of 60"
+        ],
+        "status": "not assessed",
+        "step": "not assessed",
+        "test": 0,
+        "test_families": 0
+      },
+      "S4": {
+        "anchors_dev": 0,
+        "anchors_test": 0,
+        "by_country": {},
+        "by_source": {},
+        "category": "d",
+        "dev": 0,
+        "dev_families": 0,
+        "dev_short": true,
+        "drawn_test_families": 0,
+        "family_status": "short",
+        "filled": 0,
+        "flag": "",
+        "planned_test": 60,
+        "reasons": [
+          "0 test families hold a drawn instance, under 8",
+          "0 test instances, under two thirds of 60"
+        ],
+        "status": "not assessed",
+        "step": "not assessed",
+        "test": 0,
+        "test_families": 0
+      }
+    },
+    "e": {
+      "S0": {
+        "anchors_dev": 0,
+        "anchors_test": 0,
+        "by_country": {},
+        "by_source": {},
+        "category": "e",
+        "dev": 0,
+        "dev_families": 0,
+        "dev_short": true,
+        "drawn_test_families": 0,
+        "family_status": "short",
+        "filled": 0,
+        "flag": "source-dominated (by construction)",
+        "planned_test": 40,
+        "reasons": [
+          "0 test families hold a drawn instance, under 8",
+          "0 test instances, under two thirds of 40"
+        ],
+        "status": "anchors eligible, gold pending",
+        "step": "not assessed",
+        "test": 0,
+        "test_families": 0
+      },
+      "S1": {
+        "anchors_dev": 0,
+        "anchors_test": 0,
+        "by_country": {},
+        "by_source": {},
+        "category": "e",
+        "dev": 0,
+        "dev_families": 0,
+        "dev_short": true,
+        "drawn_test_families": 0,
+        "family_status": "short",
+        "filled": 0,
+        "flag": "source-dominated (by construction)",
+        "planned_test": 40,
+        "reasons": [
+          "0 test families hold a drawn instance, under 8",
+          "0 test instances, under two thirds of 40"
+        ],
+        "status": "anchors eligible, gold pending",
+        "step": "not assessed",
+        "test": 0,
+        "test_families": 0
+      },
+      "S2": {
+        "anchors_dev": 0,
+        "anchors_test": 0,
+        "by_country": {},
+        "by_source": {},
+        "category": "e",
+        "dev": 0,
+        "dev_families": 0,
+        "dev_short": true,
+        "drawn_test_families": 0,
+        "family_status": "short",
+        "filled": 0,
+        "flag": "source-dominated (by construction)",
+        "planned_test": 40,
+        "reasons": [
+          "0 test families hold a drawn instance, under 8",
+          "0 test instances, under two thirds of 40"
+        ],
+        "status": "anchors eligible, gold pending",
+        "step": "not assessed",
+        "test": 0,
+        "test_families": 0
+      },
+      "S3": {
+        "anchors_dev": 0,
+        "anchors_test": 0,
+        "by_country": {},
+        "by_source": {},
+        "category": "e",
+        "dev": 0,
+        "dev_families": 0,
+        "dev_short": true,
+        "drawn_test_families": 0,
+        "family_status": "short",
+        "filled": 0,
+        "flag": "source-dominated (by construction)",
+        "planned_test": 40,
+        "reasons": [
+          "0 test families hold a drawn instance, under 8",
+          "0 test instances, under two thirds of 40"
+        ],
+        "status": "anchors eligible, gold pending",
+        "step": "not assessed",
+        "test": 0,
+        "test_families": 0
+      },
+      "S4": {
+        "anchors_dev": 0,
+        "anchors_test": 0,
+        "by_country": {},
+        "by_source": {},
+        "category": "e",
+        "dev": 0,
+        "dev_families": 0,
+        "dev_short": true,
+        "drawn_test_families": 0,
+        "family_status": "short",
+        "filled": 0,
+        "flag": "source-dominated (by construction)",
+        "planned_test": 40,
+        "reasons": [
+          "0 test families hold a drawn instance, under 8",
+          "0 test instances, under two thirds of 40"
+        ],
+        "status": "anchors eligible, gold pending",
+        "step": "not assessed",
+        "test": 0,
+        "test_families": 0
+      }
+    },
+    "f": {
+      "S0": {
+        "anchors_dev": 0,
+        "anchors_test": 0,
+        "by_country": {},
+        "by_source": {},
+        "category": "f",
+        "dev": 0,
+        "dev_families": 0,
+        "dev_short": true,
+        "drawn_test_families": 0,
+        "family_status": "short",
+        "filled": 0,
+        "flag": "",
+        "planned_test": 40,
+        "reasons": [
+          "0 test families hold a drawn instance, under 8",
+          "0 test instances, under two thirds of 40"
+        ],
+        "status": "not assessed",
+        "step": "not assessed",
+        "test": 0,
+        "test_families": 0
+      },
+      "S1": {
+        "anchors_dev": 0,
+        "anchors_test": 0,
+        "by_country": {},
+        "by_source": {},
+        "category": "f",
+        "dev": 0,
+        "dev_families": 0,
+        "dev_short": true,
+        "drawn_test_families": 0,
+        "family_status": "short",
+        "filled": 0,
+        "flag": "",
+        "planned_test": 40,
+        "reasons": [
+          "0 test families hold a drawn instance, under 8",
+          "0 test instances, under two thirds of 40"
+        ],
+        "status": "not assessed",
+        "step": "not assessed",
+        "test": 0,
+        "test_families": 0
+      },
+      "S2": {
+        "anchors_dev": 0,
+        "anchors_test": 0,
+        "by_country": {},
+        "by_source": {},
+        "category": "f",
+        "dev": 0,
+        "dev_families": 0,
+        "dev_short": true,
+        "drawn_test_families": 0,
+        "family_status": "short",
+        "filled": 0,
+        "flag": "",
+        "planned_test": 40,
+        "reasons": [
+          "0 test families hold a drawn instance, under 8",
+          "0 test instances, under two thirds of 40"
+        ],
+        "status": "not assessed",
+        "step": "not assessed",
+        "test": 0,
+        "test_families": 0
+      },
+      "S3": {
+        "anchors_dev": 0,
+        "anchors_test": 0,
+        "by_country": {},
+        "by_source": {},
+        "category": "f",
+        "dev": 0,
+        "dev_families": 0,
+        "dev_short": true,
+        "drawn_test_families": 0,
+        "family_status": "short",
+        "filled": 0,
+        "flag": "",
+        "planned_test": 40,
+        "reasons": [
+          "0 test families hold a drawn instance, under 8",
+          "0 test instances, under two thirds of 40"
+        ],
+        "status": "not assessed",
+        "step": "not assessed",
+        "test": 0,
+        "test_families": 0
+      },
+      "S4": {
+        "anchors_dev": 0,
+        "anchors_test": 0,
+        "by_country": {},
+        "by_source": {},
+        "category": "f",
+        "dev": 0,
+        "dev_families": 0,
+        "dev_short": true,
+        "drawn_test_families": 0,
+        "family_status": "short",
+        "filled": 0,
+        "flag": "",
+        "planned_test": 40,
+        "reasons": [
+          "0 test families hold a drawn instance, under 8",
+          "0 test instances, under two thirds of 40"
+        ],
+        "status": "not assessed",
+        "step": "not assessed",
+        "test": 0,
+        "test_families": 0
+      }
+    }
+  },
+  "packs": {
+    "A": {
+      "alone": {
+        "families": 0,
+        "instances": 0
+      },
+      "alone_instances_per_minute": [
+        0.0,
+        0.0
+      ],
+      "items": 114,
+      "last": {
+        "families": 0,
+        "instances": 0
+      },
+      "minutes": [
+        45,
+        60
+      ]
+    },
+    "B": {
+      "alone": {
+        "families": 0,
+        "instances": 0
+      },
+      "alone_instances_per_minute": [
+        0.0,
+        0.0
+      ],
+      "items": 0,
+      "last": {
+        "families": 0,
+        "instances": 0
+      },
+      "minutes": [
+        45,
+        60
+      ]
+    },
+    "census": {
+      "alone": {
+        "families": 0,
+        "instances": 0
+      },
+      "alone_instances_per_minute": [
+        0.0,
+        0.0
+      ],
+      "items": 34,
+      "last": {
+        "families": 0,
+        "instances": 0
+      },
+      "minutes": [
+        30,
+        45
+      ]
+    },
+    "enrichment": {
+      "alone": {
+        "families": 0,
+        "instances": 0
+      },
+      "alone_instances_per_minute": [
+        0.0,
+        0.0
+      ],
+      "items": 19,
+      "last": {
+        "families": 0,
+        "instances": 0
+      },
+      "minutes": [
+        45,
+        60
+      ]
+    }
+  },
+  "reports": {
+    "b_without_er_verified": {
+      "S0": {
+        "status": "not assessed",
+        "test": 0,
+        "test_families": 0
+      },
+      "S1": {
+        "status": "not assessed",
+        "test": 0,
+        "test_families": 0
+      },
+      "S2": {
+        "status": "not assessed",
+        "test": 0,
+        "test_families": 0
+      },
+      "S3": {
+        "status": "not assessed",
+        "test": 0,
+        "test_families": 0
+      },
+      "S4": {
+        "status": "not assessed",
+        "test": 0,
+        "test_families": 0
+      }
+    },
+    "concept_split": {
+      "dev": {
+        "d014-dev": 12,
+        "d014-test": 38
+      },
+      "test": {
+        "d014-dev": 53,
+        "d014-test": 120
+      }
+    },
+    "d1_alone": {
+      "S0": "not assessed",
+      "S1": "not assessed",
+      "S2": "not assessed",
+      "S3": "not assessed",
+      "S4": "not assessed"
+    },
+    "d_sides": {
+      "S0": {
+        "c3_assessed": false,
+        "dac": 0,
+        "worldbank": 0
+      },
+      "S1": {
+        "c3_assessed": false,
+        "dac": 0,
+        "worldbank": 0
+      },
+      "S2": {
+        "c3_assessed": false,
+        "dac": 0,
+        "worldbank": 0
+      },
+      "S3": {
+        "c3_assessed": false,
+        "dac": 0,
+        "worldbank": 0
+      },
+      "S4": {
+        "c3_assessed": false,
+        "dac": 0,
+        "worldbank": 0
+      }
+    },
+    "dev_families_sharing_a_test_signature": [],
+    "f_answerable_twins": {},
+    "f_by_absence": {},
+    "full_graph_per_cq": {
+      "CQ01": 0,
+      "CQ02": 0,
+      "CQ03": 0,
+      "CQ04": 0,
+      "CQ05": 0,
+      "CQ06": 0,
+      "CQ07": 0,
+      "CQ08": 0,
+      "CQ09": 0,
+      "CQ10": 0,
+      "CQ11": 0,
+      "CQ12": 0,
+      "CQ13": 0,
+      "CQ14": 0,
+      "CQ15": 0,
+      "CQ16": 0,
+      "CQ17": 0
+    },
+    "pack_a": "Pack A verifies that a registry cluster's merge is right, not that no mention of it was missed.",
+    "pack_b": {
+      "b_test_instances_by_stratum": {
+        "one": 0,
+        "several": 0
+      },
+      "cut": [],
+      "cut_cost": {},
+      "cut_rows": 0,
+      "drawn": 0,
+      "drawn_several": 0,
+      "frame": 147,
+      "frame_several": 58,
+      "rows": 0
+    },
+    "printed_names": {
+      "a": 0,
+      "b": 0,
+      "c": 0,
+      "d": 0,
+      "e": 0,
+      "f": 0
+    },
+    "slot_instances_lost_to_unmerged": {},
+    "test_instances_touching_a_dev_entity": {
+      "a": 0,
+      "b": 0,
+      "c": 0,
+      "d": 0,
+      "e": 0,
+      "f": 0
+    }
+  },
+  "scenarios": {
+    "S0": {
+      "items": 0,
+      "packs": []
+    },
+    "S1": {
+      "items": 114,
+      "packs": [
+        "A"
+      ]
+    },
+    "S2": {
+      "items": 133,
+      "packs": [
+        "A",
+        "enrichment"
+      ]
+    },
+    "S3": {
+      "items": 114,
+      "packs": [
+        "A",
+        "B"
+      ]
+    },
+    "S4": {
+      "items": 167,
+      "packs": [
+        "A",
+        "B",
+        "enrichment",
+        "census"
+      ]
+    }
+  }
+}

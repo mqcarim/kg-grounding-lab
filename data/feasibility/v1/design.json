@@ -448,5 +448,120 @@
       "documents_index": "0ed65805b5968db4faafbba0cf2e90daf741d526250e245471874a9ade61223e",
       "normalised_worldbank": "194704699f8f9a04e43d5859ba4d08860ba586f7a8b2c92d85da29e43b00e213"
     }
+  },
+  "planned": {
+    "test": {
+      "a": 40,
+      "b": 60,
+      "c": 40,
+      "d": 60,
+      "e": 40,
+      "f": 40
+    },
+    "dev": {
+      "a": 10,
+      "b": 14,
+      "c": 12,
+      "d": 14,
+      "e": 10,
+      "f": 10
+    }
+  },
+  "rules": {
+    "family_cap": 8,
+    "dev_families": "max(2, ceil(F / 5))",
+    "pack_b": {
+      "min_mentions": 3,
+      "row_cap": 600,
+      "extra_round_countries": 4
+    },
+    "whitelist_cap": 110,
+    "ladder": {
+      "test_family_floor": 8,
+      "dev_family_floor": 2,
+      "margin_families": 12,
+      "dominant_share": 0.6,
+      "reduced_at": "ceil(2 * planned / 3)",
+      "fill_tags": [
+        "none",
+        "registry-exact"
+      ]
+    },
+    "scenarios": {
+      "S0": [],
+      "S1": [
+        "A"
+      ],
+      "S2": [
+        "A",
+        "enrichment"
+      ],
+      "S3": [
+        "A",
+        "B"
+      ],
+      "S4": [
+        "A",
+        "B",
+        "enrichment",
+        "census"
+      ]
+    },
+    "pack_minutes": {
+      "A": [
+        45,
+        60
+      ],
+      "B": [
+        45,
+        60
+      ],
+      "enrichment": [
+        45,
+        60
+      ],
+      "census": [
+        30,
+        45
+      ]
+    }
+  },
+  "inputs": {
+    "data/census/audit.jsonl": "370eeddfbf91858ded083d8bf88a5dc1e5a6dd9a59ba8dc36d2c6cc46fc77b5b",
+    "data/census/candidates.jsonl": "f660b178b1297c09562a19e5b3e54fec8bf9933b89553987c197c523d33d805d",
+    "data/census/labels.jsonl": "95140c3dc77dba62b0dc2f51951a202b44e7376e1ebf7340aca5fd78037086fe",
+    "data/documents/worldbank.jsonl": "0ed65805b5968db4faafbba0cf2e90daf741d526250e245471874a9ade61223e",
+    "data/enrich/concepts.jsonl": "b984066975ad1ea4866078ea185966e753261d50576c5fb584d73044ca6d0ba5",
+    "data/enrich/links.jsonl": "96a98a4230f5c6518bba5b4f52c2efaae45cfa309befd8bd744c037884cd3cd2",
+    "data/er/clusters.jsonl": "73172895d7e41240c72f9ce72a7d75ae12bcb6684144a8e2daeacba279f71ab3",
+    "data/er/gold-v2/ai-round-1.jsonl": "0d1fdfe1e8625fa234725ef702104aebb1eee2ddf9c78092803b759ab26351bb",
+    "data/er/gold-v2/ai-round-2.jsonl": "56d5cabbe41489a0c3157d44c317447de652ce7e7ae5156e0d4f0d9e5250a7b1",
+    "data/er/gold-v2/candidates.jsonl": "face898c6ab85f5020000ad6cf2f57ac0c53c7244a374d5c6da64138bf40fa1c",
+    "data/er/gold-v2/design.jsonl": "7d1968361bdc9e53985c0e4ba17c00591e112b9de9f81e7f8eba60e726633c67",
+    "data/er/gold-v2/labels.jsonl": "670856bab412d164b0c92b60619e8ee19c3dc570ca0a30cac4668323d198e4d7",
+    "data/er/pairs.jsonl": "3e36b87c7eef6e20f5234a0b906cf6f775812fd01efe5f59de9e5414b4a4c84e",
+    "data/er/records.jsonl": "c7f2d1e4690d6a4e9a9816b800ea52bebd7e86421bc6d37966448c3f3a24d246",
+    "data/feasibility/v1/gold-dataset.json": "fd09b72a1d7a5b8dbe4a9f1521efedb0530f987c4d5083cd96bd07c0e744e28e",
+    "data/normalised/codes.jsonl": "0fc554a74d56f17ec319b48351d6e717462f990b416df9c0b5c813373b56e860",
+    "data/normalised/iati.jsonl": "4f1772fe535b2a9ef1f78e73d1d55cb1f801adb8bf46572718888b559b5ec557",
+    "data/normalised/tables.json": "71bc1623cedb4179582930a2a7ab39324c619cd090aa9446b7a5787fa7581995",
+    "data/normalised/worldbank.jsonl": "194704699f8f9a04e43d5859ba4d08860ba586f7a8b2c92d85da29e43b00e213",
+    "tests/cq/cq01-single-fact-status.rq": "1e1b5b576711f221b0dd07187b9d06cbf7c0bce325a020dfbb010c71090d536a",
+    "tests/cq/cq02-multi-hop-cofinancier.rq": "fe56ae4cfb43c7fb38f09a68956e24138e8f14649c27a6d62511951238d86571",
+    "tests/cq/cq03-aggregation-commitments.rq": "82f773b052e756da8feb916b38bd133a89063c4412423c2c43c7b2bba69f51c2",
+    "tests/cq/cq04-taxonomy-climate.rq": "f18965425919015844ae6415d716004db9b797fdf7ba61f1e4ed8205a6aa3b0b",
+    "tests/cq/cq05-traceability-chunks.rq": "76dca80905e420ee94afb203a88a93316a14e24f072e1cd78158139cca1bbb5d",
+    "tests/cq/cq06-provenance.rq": "0190c39ca0fb801b8dfcfac31ee659c7419b56552d2f48f4d86dfd52697027d9",
+    "tests/cq/cq07-entity-resolution.rq": "ea280fe67e43e863146d07a32096d4c3d3e6412a4ec010bad198fec0682a1dca",
+    "tests/cq/cq08-cross-source.rq": "d81f66d26bf8be7feb719a275e64fce469bbb3264a3e75903985bec0ba55f0c4",
+    "tests/cq/cq09-unanswerable.rq": "8bffa11cca3ec8ea3d060c6f40ca0313403d1482da786b834dfc77ec88db33c6",
+    "tests/cq/cq10-temporal.rq": "f65fa9a9afdfcf5a9d2ed039085681bfbfb1fef89f55d6855df285d152028fac",
+    "tests/cq/cq11-approval-semantics.rq": "74b0bfcb6d0352a1d568c825dfa37d66d663b1d5cf9dd9f98380601d33b587fb",
+    "tests/cq/cq12-definitional.rq": "d2c067cc6eba0f36d82fad16d8637d2626f1063330794701575925b95123eb14",
+    "tests/cq/cq13-resolved-organisations.rq": "114e51abbe20564a56164879b89239805cc54afc4a9535f47b5b9311bd2f1f31",
+    "tests/cq/cq14-adb-source-projects.rq": "36ae47056077b93ae047af3aa50b77035e4084b4fff92eb23a8eb510dd59b130",
+    "tests/cq/cq15-lending-windows.rq": "eb7f28026e71d95952e4eafedbd040e97dab70672a7a1ff46d1d5fec088c62bf",
+    "tests/cq/cq16-amounts-one-currency.rq": "6ac08347023d200658447265186d0963ea72534ae5da6c998cf12182d5eca253",
+    "tests/cq/cq17-multi-country-records.rq": "7377170a36b4019a2ba77e6f7c325d3c26c4aff62fb3cfa7e0656b0765f2cadc"
   }
 }

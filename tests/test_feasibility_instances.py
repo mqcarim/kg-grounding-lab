@@ -156,6 +156,7 @@ def template(tmp_path: Path, name: str, **changes: object) -> tp.Template:
 family = "{name}"
 category = "{data["category"]}"
 absence = "{"no-cofinancier" if data["category"] == "f" else ""}"
+cq = "{data.get("cq", "")}"
 frame = "{data["frame"]}"
 answer = "{data["answer"]}"
 superlative = "{data["superlative"]}"
@@ -382,3 +383,27 @@ def test_a_record_naming_both_sides_anchors_test_questions_beside_a_test_country
     assert sides.of("country", "country-KEN") == "dev"
     with pytest.raises(fi.InstanceError, match="no side"):
         sides.of("year", "2019")
+
+
+def test_an_answer_touches_the_dev_side_through_any_entity_not_on_the_test_side_alone() -> None:
+    assert fi.touches_dev(frozenset({"er/r-2"}), SIDES)  # spans both sides
+    assert fi.touches_dev(frozenset({"wb-P1"}), SIDES)  # a dev record
+    assert fi.touches_dev(frozenset({"country-KEN"}), SIDES)  # a dev country
+    assert not fi.touches_dev(frozenset({"er/r-3", "wb-P2", "country-UGA", "1500"}), SIDES)
+    mixed = fi.Sides(frozenset(), {"wb-P9": "test"}, frozenset({"wb-P9"}), {}, {}, {})
+    assert fi.touches_dev(frozenset({"wb-P9"}), mixed)
+
+
+def test_a_test_instance_records_whether_it_touches_dev_and_a_cq_whether_the_full_graph_answers(
+    tmp_path: Path,
+) -> None:
+    ctx = _context({"cofinanciers": cofinanciers}, lambda _q, _b: False)  # the full graph gives rows
+    plain = template(tmp_path, "b-cofinanciers")
+    assert outcomes(plain, ctx, "test")["wb-P2"].touches_dev  # its co-financier spans both sides
+    assert not outcomes(plain, ctx, "dev")["wb-P1"].touches_dev  # dev instances are not counted
+    assert not outcomes(plain, ctx, "test")["wb-P2"].full_graph  # no competency question
+    cq = template(tmp_path, "b-cq", cq="CQ02")
+    assert outcomes(cq, ctx, "test")["wb-P2"].full_graph
+    silent = _context({"cofinanciers": cofinanciers}, lambda _q, _b: True)  # the full graph gives nothing
+    assert not outcomes(cq, silent, "test")["wb-P2"].full_graph
+    assert not outcomes(cq, _context({"cofinanciers": cofinanciers}), "test")["wb-P2"].full_graph

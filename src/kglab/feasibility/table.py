@@ -105,7 +105,7 @@ class Inputs:
 
     packs: Mapping[str, frozenset[str]]
     packb: PackB | None = None
-    concept_split: Mapping[str, Mapping[str, int]] = field(default_factory=dict)  # split -> D-014 class -> n
+    concept_split: Mapping[str, Mapping[str, int]] = field(default_factory=dict)  # F2 side -> D-014 side -> n
     lost_to_unmerged: Mapping[str, int] = field(default_factory=dict)  # category -> slot instances lost
     cut_cost: Mapping[str, int] = field(default_factory=dict)  # category -> instances lost to pack B's cut
     answerable_twins: Mapping[str, int] = field(default_factory=dict)  # (f) absence kind -> answerable twins
@@ -298,7 +298,7 @@ def _report_lines(rep: Mapping[str, Any]) -> list[str]:
     out.append(f"- Test instances whose answer touches a dev entity, under S4: {touching}.")
     if rep["concept_split"]:
         split = "; ".join(f"{k}: {_cell(v)}" for k, v in rep["concept_split"].items())
-        out.append(f"- The concept split against D-014's classes: {split}.")
+        out.append(f"- F2's concept split against D-014's own (65 dev, 158 test): {split}.")
     if pb := rep["pack_b"]:
         out.append(
             f"- Pack B: {pb['drawn_several']} of {pb['drawn']} drawn anchors hold several records, against"

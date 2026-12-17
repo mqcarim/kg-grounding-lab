@@ -147,7 +147,7 @@ def test_design_hashes_freeze_the_patterns(monkeypatch: pytest.MonkeyPatch, tmp_
 
 
 def test_the_committed_design_is_current() -> None:
-    assert DESIGN.read_text(encoding="utf-8") == fk.design_text(INPUTS)
+    assert json.loads(DESIGN.read_text(encoding="utf-8"))["e_frame_kinds"] == fk.design(INPUTS)
 
 
 def test_the_command_fails_when_design_json_changes(
@@ -160,7 +160,18 @@ def test_the_command_fails_when_design_json_changes(
     assert (tmp_path / "v1" / fk.DESIGN).read_text(encoding="utf-8") == DESIGN.read_text(encoding="utf-8")
     capsys.readouterr()
     assert cli.main(["feasibility", "--check"]) == 0
-    assert "design.json unchanged" in capsys.readouterr().out
-    (tmp_path / "v1" / fk.DESIGN).write_text("{}\n", encoding="utf-8")
+    assert "unchanged: countries.json, design.json" in capsys.readouterr().out
+    design = json.loads((tmp_path / "v1" / fk.DESIGN).read_text(encoding="utf-8"))
+    design["planned"]["test"]["a"] = 41  # any other change: a plain difference, not D-025's
+    (tmp_path / "v1" / fk.DESIGN).write_text(json.dumps(design), encoding="utf-8")
+    assert cli.main(["feasibility", "--check"]) == 1
+    out = capsys.readouterr().out
+    assert "FAIL: design.json differs from a fresh run" in out
+    assert "D-025" not in out
+    design["e_frame_kinds"]["kinds"] = []
+    (tmp_path / "v1" / fk.DESIGN).write_text(json.dumps(design), encoding="utf-8")
+    assert cli.main(["feasibility", "--check"]) == 1
+    assert "logged deviation (D-025)" in capsys.readouterr().out
+    (tmp_path / "v1" / fk.DESIGN).write_text("[]\n", encoding="utf-8")  # not an object
     assert cli.main(["feasibility", "--check"]) == 1
     assert "logged deviation (D-025)" in capsys.readouterr().out

@@ -13,13 +13,16 @@ ruled on by a council ([D-024](DECISIONS.md), papers in
 It reads the committed tables, the organisation registry, the resolver's clusters, the frozen D-014 decisions,
 the census key, the document index, the gold dataset (`kglab.gold_dataset`) and the template pool in
 `eval/templates/`. It writes counts and ids to `data/feasibility/v1/`, **never an answer**, and `--check`
-recomputes everything and fails on any difference.
+recomputes everything and fails on any difference. `kglab feasibility` alone gives the country draw and
+`design.json`, which need no build; `--census` adds every other file and needs `kglab all` first (CI's graph job
+runs `--check --census`). `--write` never changes `countries.json` (the draw is never redone, D-023) nor (e)'s
+frame kinds in `design.json` (D-025): it refuses, and the difference goes to DECISIONS.md.
 
 | File | What it holds |
 |---|---|
 | `countries.json` | The dev-country draw (D-023). Written first, before any template existed. |
 | `gold-dataset.json` | The gold dataset's counts and hash. |
-| `design.json` | The seed, the rules as constants, the input hashes, the planned counts and (e)'s frame kinds. |
+| `design.json` | The seed, (e)'s frame kinds, the planned counts, the rules as constants and the SHA-256 of every committed input (the country draw aside: the same command writes it). |
 | `families.jsonl` | Per family: id, category, signature, split, the templates in it, tags. |
 | `instances.jsonl` | Per instance: family, slot values (ids), split, tags, required items, checks, reserve rank. |
 | `anchors.json` | The dev and test countries, the concept split, the pack B anchors in draw order with their rows. |
@@ -221,6 +224,13 @@ Three more readings are the tool's (`kglab.feasibility.run`), for the council:
   instance available. The table counts what the cut alone costs.
 - **R9.** Two templates of one family that bind the same slot values ask one question (the instance id is the
   family and the slot values): the template first by id keeps it, and the other is listed as unplaced.
+- **R11** (`kglab.feasibility.world`). An instance's country, the lane of its family's queue, is its country
+  slot's value; without one, the first in code order of the study countries of the records its slot entities
+  stand on (a project's record, an ADB project's activities, a document's projects, an organisation's
+  mentioning records); `none` when they name no record. Its source is those records' publisher, `mixed` for
+  several. A test instance *touches a dev entity* when its answer holds a dev-country entity, a dev country,
+  or an entity that spans both sides; a competency question's instance is its *full-graph instance* when its
+  gold query answers on the full build graph.
 - **R10.** A template crosses the taxonomies when its gold query reads `skos:closeMatch` or `skos:broadMatch`;
   F3's "cross-taxonomy set and count templates" are those that also answer a set or a count. A dropped template
   keeps its instances, which need decisions off the whitelist and so are available in no scenario.

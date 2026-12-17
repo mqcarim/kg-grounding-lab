@@ -23,7 +23,7 @@ The twin's log gives the instance's tags and required items (section 6).
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Literal
 
 import pyoxigraph as ox
@@ -85,6 +85,22 @@ class Sides:
         raise InstanceError(msg)
 
 
+def touches_dev(answer: frozenset[str], sides: Sides) -> bool:
+    """An answer holds an entity that is not on the test side alone: a dev-country entity, or one that spans
+    both sides (a spanning organisation, a mixed record), or a dev country."""
+    for a in answer:
+        if a.startswith("country-"):
+            if a.removeprefix("country-") in sides.dev_countries:
+                return True
+            continue
+        if a in sides.mixed:
+            return True
+        for side_of in (sides.records, sides.adb_projects, sides.documents, sides.organisations):
+            if side_of.get(a, TEST) != TEST:
+                return True
+    return False
+
+
 def concept_scheme(entity: str) -> tuple[str, str]:
     """A concept's scheme and code from its local id (``wb-sector-AB`` is ``wb-sector`` and ``AB``)."""
     for scheme in CONCEPT_SCHEMES:
@@ -127,6 +143,8 @@ class Outcome:
     failed: Check | None  # the first check that failed; None for an instance
     tags: tuple[str, ...] = ()
     items: tuple[str, ...] = ()  # layer:id
+    touches_dev: bool = False  # a test instance whose answer holds an entity on the dev side (F2's report)
+    full_graph: bool = False  # a competency question's instance that answers on the full build graph (F7.14)
 
     @property
     def ok(self) -> bool:
@@ -233,4 +251,7 @@ def evaluate(  # noqa: PLR0911 - one return per failed check, in order
         return out("split", need)
     if template.answer == "absent" and (ctx.full_graph is None or not ctx.full_graph(template.gold, bound)):
         return out("full-graph", need)
-    return out(None, need)
+    full = bool(template.cq) and ctx.full_graph is not None and not ctx.full_graph(template.gold, bound)
+    return replace(
+        out(None, need), touches_dev=family_side == TEST and touches_dev(gold, ctx.sides), full_graph=full
+    )

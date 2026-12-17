@@ -175,9 +175,11 @@ the files and look at the differences:
 1. `uv run kglab normalise`, then `git diff --stat data/normalised`.
 2. `uv run kglab all --offline`; the build report's hashes and counts will change. Then
    `uv run kglab gold-dataset --write`: the gold dataset's summary names the graph's hash (D-022).
-   `uv run kglab feasibility --check` will fail if the tables, the census key or the resolver's clusters
-   changed: the dev-country draw is never redone (D-022, D-023). Do not run `--write`; record in DECISIONS.md
-   which combinations' counts moved and whether the dev countries would still qualify.
+   `uv run kglab feasibility --check --census` will fail if the tables, the census key or the resolver's
+   clusters changed: the dev-country draw is never redone (D-022, D-023), and `--write` refuses to change
+   `countries.json` or (e)'s frame kinds in `design.json` (D-025). Record in DECISIONS.md which combinations'
+   counts moved and whether the dev countries would still qualify; once the draw is unchanged,
+   `kglab feasibility --write --census` refreshes `design.json`'s input hashes and the census files.
 3. `uv run --group er kglab er`, `kglab er --evaluate`, `kglab enrich --evaluate`; `git diff data/er data/enrich`.
    Entity-resolution clusters drawn from changed names can move, and the gold sets were labelled on the old ones.
 4. For documents: the index's chunk digests change for each changed document; run `uv run kglab overlap`.
@@ -255,7 +257,7 @@ version and SHA-256. A newer push cancels an older run of the same pull request,
 |---|---|
 | `lint` | `ruff check`, `ruff format --check`, `mypy` (strict, over src, tests and scripts) |
 | `test` (Ubuntu, Windows; Python 3.12 and 3.13) | the test suite, with branch coverage of at least 95%; the fixture validates through the command line |
-| `graph` (Ubuntu, Windows; Python 3.12 and 3.13) | `kglab all --offline` reproduces the committed build report byte for byte; `kglab er`, `er --evaluate` and `enrich --evaluate` reproduce `data/er` and `data/enrich`; `kglab gold-dataset --check` reproduces the gold dataset's summary; `kglab feasibility --check`, `census --check` and `addendum --check` reproduce their draws; the store answers a query |
+| `graph` (Ubuntu, Windows; Python 3.12 and 3.13) | `kglab all --offline` reproduces the committed build report byte for byte; `kglab er`, `er --evaluate` and `enrich --evaluate` reproduce `data/er` and `data/enrich`; `kglab gold-dataset --check` reproduces the gold dataset's summary; `kglab feasibility --check --census` reproduces the country draw, `design.json` and the census files; `census --check` and `addendum --check` reproduce their draws; the store answers a query |
 | `explorer` | the page's WebAssembly engine answers every competency question as pyoxigraph does; `kglab site`; headless Chrome (desktop and phone), Firefox and WebKit |
 | `ontology` | OWL 2 DL profile and the ROBOT quality report |
 | `mutation` | every shape mutant and every logic mutant is killed |

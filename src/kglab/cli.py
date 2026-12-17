@@ -639,9 +639,10 @@ def _gold_dataset(args: argparse.Namespace) -> int:
 
 
 def _feasibility(args: argparse.Namespace) -> int:
-    """D-022's feasibility census. So far: the dev-country draw and design.json, before any template."""
+    """D-022's feasibility census: the dev-country draw and design.json, and with ``--census`` (after
+    ``kglab all``) every template's instances, pack B, the whitelist and the table."""
     from kglab import feasibility  # noqa: PLC0415 (only this command needs it)
-    from kglab.feasibility import countries, frame_kinds  # noqa: PLC0415
+    from kglab.feasibility import countries, frame_kinds, run, templates, world  # noqa: PLC0415
 
     try:
         tabs = tables.read_tables()
@@ -651,15 +652,21 @@ def _feasibility(args: argparse.Namespace) -> int:
         result = countries.draw(tabs, organisations.load_registry(), load_scope(), countries.default_inputs())
     except FileNotFoundError as exc:
         raise InputError(f"{exc}; the census key and the resolver's clusters must be committed") from exc
-    target = feasibility.FEASIBILITY_DIR / countries.OUTPUT
+    try:
+        pool = templates.load_pool()
+    except templates.TemplateError as exc:
+        raise InputError(str(exc)) from exc
+    folder = feasibility.FEASIBILITY_DIR
+    target = folder / countries.OUTPUT
     text = countries.text(result)
-    design_target = feasibility.FEASIBILITY_DIR / frame_kinds.DESIGN
-    design = frame_kinds.design_text(
+    design_target = folder / frame_kinds.DESIGN
+    kinds = frame_kinds.design(
         {
             "documents_index": paths.REPO / "data" / "documents" / "worldbank.jsonl",
             "normalised_worldbank": paths.REPO / "data" / "normalised" / "worldbank.jsonl",
         }
     )
+    design = run.design_text(kinds, world.hashes(world.input_files(pool)))
     for c in result["combinations"]:
         if not c["fails"]:
             print(f"qualifies  {c['countries']}  {c['wholly_inside']:4d} records  {c['sha256'][:16]}")
@@ -669,22 +676,85 @@ def _feasibility(args: argparse.Namespace) -> int:
         f" rule 3: {result['failing_by_rule']['3']}); dev countries {result['dev']};"
         f" test countries {' '.join(result['test_countries'])}"
     )
-    if args.check:
-        same = target.is_file() and target.read_text(encoding="utf-8") == text
-        print(summary if same else f"FAIL: the country draw differs from {target.name}")
-        frozen = design_target.is_file() and design_target.read_text(encoding="utf-8") == design
-        print(
-            f"(e) frame kinds: {design_target.name} unchanged"
-            if frozen
-            else f"FAIL: {design_target.name} differs: a change to (e)'s list, rules or inputs is a logged"
-            " deviation (D-025)"
-        )
-        return 0 if same and frozen else 1
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(text, encoding="utf-8", newline="\n")
-    design_target.write_text(design, encoding="utf-8", newline="\n")
     print(summary)
+    files = {target: text, design_target: design}
+    if args.census:
+        files |= {folder / name: body for name, body in _feasibility_census(pool).items()}
+    if args.check:
+        return _feasibility_check(files, design_target, kinds)
+    _feasibility_write(files, target, design_target, kinds)
     return 0
+
+
+def _feasibility_check(files: Mapping[Path, str], design_target: Path, kinds: Mapping[str, Any]) -> int:
+    failed = [p.name for p, body in files.items() if not p.is_file() or p.read_text(encoding="utf-8") != body]
+    try:
+        committed = json.loads(design_target.read_text(encoding="utf-8")).get("e_frame_kinds")
+    except (FileNotFoundError, json.JSONDecodeError, AttributeError):
+        committed = None
+    if committed != kinds:
+        print(
+            f"FAIL: (e)'s frame kinds in {design_target.name} differ: a change to (e)'s list, rules or"
+            " inputs is a logged deviation (D-025)"
+        )
+    for name in failed:
+        print(f"FAIL: {name} differs from a fresh run; run `kglab feasibility --write`")
+    if not failed:  # design.json holds the frame kinds, so a change to them is in ``failed`` too
+        print(f"unchanged: {', '.join(sorted(p.name for p in files))}")
+    return 1 if failed else 0
+
+
+def _feasibility_write(
+    files: Mapping[Path, str], target: Path, design_target: Path, kinds: Mapping[str, Any]
+) -> None:
+    """Writes every file, but never a changed country draw or changed (e) frame kinds: both are frozen."""
+    if target.is_file() and target.read_text(encoding="utf-8") != files[target]:
+        raise InputError(
+            f"{target.name} differs from a fresh draw: the dev-country draw is never redone (D-022, D-023);"
+            " record in DECISIONS.md what moved"
+        )
+    if (
+        design_target.is_file()
+        and json.loads(design_target.read_text(encoding="utf-8")).get("e_frame_kinds") != kinds
+    ):
+        raise InputError(f"(e)'s frame kinds differ from {design_target.name}: a logged deviation (D-025)")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    for path, body in files.items():
+        path.write_text(body, encoding="utf-8", newline="\n")
+    print(f"wrote {', '.join(sorted(p.name for p in files))}")
+
+
+def _feasibility_census(pool: list[Any]) -> dict[str, str]:
+    """The census's files, from the build and the committed data."""
+    from kglab.feasibility import allocate, run, signature, world  # noqa: PLC0415
+
+    try:
+        families = allocate.families(
+            pool,
+            lambda t: (
+                signature.signature(
+                    t.gold,
+                    category=t.category,
+                    slot_types=[s.type for s in t.slots],
+                    answer=t.answer,
+                    qualifier=t.qualifier,
+                ).text
+            ),
+        )
+    except (allocate.AllocationError, signature.SignatureError) as exc:
+        raise InputError(str(exc)) from exc
+    try:
+        loaded = world.load(pool)
+    except FileNotFoundError as exc:
+        raise InputError(f"{exc}; run `kglab all` first") from exc
+    outcomes = run.evaluate_pool(pool, families, loaded.context)
+    found = run.census(pool, families, outcomes, lambda t, o: world.facts(t, o, loaded.maps), loaded.world)
+    print(
+        f"census: {len(pool)} templates in {len(families)} families; {len(found.placed)} instances drawn or"
+        f" in reserve; pack B {len(found.packb.anchors)} anchors ({found.packb.rows} rows,"
+        f" {len(found.packb.cut)} cut); whitelist {len(found.whitelist.concepts)}"
+    )
+    return run.files(found, dev=loaded.dev, test=loaded.test)
 
 
 def _census(args: argparse.Namespace) -> int:
@@ -986,12 +1056,18 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915 - one block per 
     how5.add_argument("--check", action="store_true", help="fail if it differs from the committed summary")
     gd.set_defaults(func=_gold_dataset)
     fz = sub.add_parser(
-        "feasibility", help="the feasibility census: the dev-country draw and design.json so far (D-022)"
+        "feasibility", help="the feasibility census: the dev-country draw, design.json and the census (D-022)"
     )
     how6 = fz.add_mutually_exclusive_group(required=True)
     how6.add_argument("--write", action="store_true", help="draw and write data/feasibility/v1")
     how6.add_argument(
         "--check", action="store_true", help="fail if a fresh draw differs from what is committed"
+    )
+    fz.add_argument(
+        "--census",
+        action="store_true",
+        help="also check every template and write the census (instances, anchors, whitelist, table); needs"
+        " `kglab all`",
     )
     fz.set_defaults(func=_feasibility)
     c = sub.add_parser("census", help="the cross-source project census (D-002, D-018)")

@@ -26,8 +26,6 @@ from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Any
 
-from kglab.feasibility import draw
-
 INVESTMENT = frozenset({"IPF", "SIL", "TAL", "APL", "LIL", "FIL", "ERL"})
 DEVELOPMENT_POLICY = frozenset({"DPL", "PRC", "SAL"})
 ESF = "2018-10-01"  # the Environmental and Social Framework: a PID from this date has its E&S section
@@ -364,9 +362,3 @@ def design(inputs: Mapping[str, Path]) -> dict[str, Any]:
 
 
 DESIGN = "design.json"
-
-
-def design_text(inputs: Mapping[str, Path]) -> str:
-    """``design.json`` as committed: the seed and (e)'s frame kinds, so far (FEASIBILITY.md section 1)."""
-    payload = {"seed": draw.SEED, "e_frame_kinds": design(inputs)}
-    return json.dumps(payload, indent=2, ensure_ascii=False) + "\n"

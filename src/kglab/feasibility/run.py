@@ -29,7 +29,7 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
-from kglab.feasibility import allocate, ladder, packb, table, tags
+from kglab.feasibility import allocate, draw, instances, ladder, packb, table, tags
 from kglab.feasibility import whitelist as wl
 from kglab.feasibility.allocate import Family, Split
 from kglab.feasibility.instances import Outcome
@@ -105,6 +105,58 @@ class Census:
     unplaced: dict[tuple[str, tuple[tuple[str, str], ...]], str] = field(
         default_factory=dict
     )  # why, by binding
+
+
+def rules() -> dict[str, Any]:
+    """The rules as constants, for ``design.json``."""
+    return {
+        "family_cap": allocate.FAMILY_CAP,
+        "dev_families": f"max({allocate.DEV_MINIMUM}, ceil(F / {allocate.DEV_SHARE}))",
+        "pack_b": {
+            "min_mentions": packb.MIN_MENTIONS,
+            "row_cap": packb.ROW_CAP,
+            "extra_round_countries": packb.EXTRA_ROUND_COUNTRIES,
+        },
+        "whitelist_cap": wl.CAP,
+        "ladder": {
+            "test_family_floor": ladder.TEST_FAMILY_FLOOR,
+            "dev_family_floor": ladder.DEV_FAMILY_FLOOR,
+            "margin_families": ladder.MARGIN_FAMILIES,
+            "dominant_share": ladder.DOMINANT_SHARE,
+            "reduced_at": "ceil(2 * planned / 3)",
+            "fill_tags": sorted(ladder.FILL_TAGS),
+        },
+        "scenarios": {s: list(p) for s, p in table.SCENARIOS.items()},
+        "pack_minutes": {p: list(m) for p, m in table.PACK_MINUTES.items()},
+    }
+
+
+def design_text(e_frame_kinds: Mapping[str, Any], inputs: Mapping[str, str]) -> str:
+    """``design.json``: the seed, (e)'s frame kinds (frozen by D-025), the planned counts, the rules and the
+    SHA-256 of every input file."""
+    payload = {
+        "seed": draw.SEED,
+        "e_frame_kinds": e_frame_kinds,
+        "planned": allocate.PLANNED,
+        "rules": rules(),
+        "inputs": dict(sorted(inputs.items())),
+    }
+    return json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
+
+
+def evaluate_pool(
+    pool: Sequence[Template], families: Sequence[Family], context: instances.Context
+) -> dict[str, list[Outcome]]:
+    """Every candidate binding of every template through the checks, on its family's side."""
+    split_of = allocate.split_families(families)
+    family_of = {t: f.id for f in families for t in f.templates}
+    return {
+        t.id: [
+            instances.evaluate(t, b, split_of[family_of[t.id]], context)
+            for b in instances.candidates(t, context)
+        ]
+        for t in pool
+    }
 
 
 def crosses(template: Template) -> bool:

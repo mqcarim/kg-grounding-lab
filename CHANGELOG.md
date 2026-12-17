@@ -157,6 +157,19 @@ equal by a test, which also requires a CHANGELOG entry.
   under the packs. `run.files` writes `families.jsonl`, `instances.jsonl` (every binding, with its failed
   check or why it was not placed), `anchors.json`, `whitelist.json`, `table.json` and `TABLE.md`. Readings
   R8 to R10 are listed for the council. 11 more logic mutants (754), all killed.
+- **`kglab feasibility --census` (FEASIBILITY.md section 1).** The command now loads the world from the build
+  and the committed data (`kglab.feasibility.world`: the gold dataset, the stand-ins and the layered store,
+  the `Links` accessor, the surfaces, each entity's side, the twins of `kglab.feasibility.goldpy`, the full
+  graph's separate path, pack B's clusters, the merge groups, the accepted pairs and the D-014 decisions),
+  checks every template's candidates and writes the census files; CI's graph job runs `--check --census`.
+  `design.json` gains the planned counts, the rules as constants and the SHA-256 of every input; its (e)
+  frame kinds are unchanged, and `--check` reports a change to them as D-025's deviation apart from any other
+  difference. `--write` refuses to redraw the countries or change the frame kinds. Each instance now records
+  whether a test answer touches a dev entity and whether a competency question's instance answers on the full
+  graph; the table crosses F2's concept split with D-014's own (65 and 158). With no template yet, the census
+  is empty but whole: 147 clusters in pack B's frame, the 19 fallback links on the whitelist. Reading R11 is
+  listed for the council. 17 more logic mutants (771), all killed; two older ones, stranded by the rewrite of
+  the command, are repointed.
 - **(e)'s frame kinds (D-025).** `kglab.feasibility.frame_kinds` holds the chair's list: 25 pairs over 14
   kinds, by stratum, with strata read only from a document's type and date and its project's
   `instrument_code`. Components and policy actions are not kinds, because the open text slice holds them.
