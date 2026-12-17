@@ -148,14 +148,17 @@ For each template the candidates query gives slot bindings. A binding is an inst
 3. a superlative has no tie; a sum keeps one currency and one measure;
 4. the answer is not the whole population it is drawn from;
 5. the SPARQL and Python answers are equal;
-6. its anchors are on one side of the split (section 5), matching the family's split; an organisation that spans
+6. every country slot holds one of the 13 study countries (`study-country`, D-027, B1: it reads that fixed
+   list, never the draw, and so is no split; the authoring runner counts a binding that fails it as failed, not
+   passing, and the table shows it apart from a wrong side);
+7. its anchors are on one side of the split (section 5), matching the family's split; an organisation that spans
    both sides never fills an organisation slot of an aggregate (F2: it appears only where the answer needs pack A
    alone).
 
 The failing check is recorded for every rejected binding; the counts go in the table. `kglab.feasibility.instances`
 runs them in this order, on S4 (every item stood in), with the guards of section 6 between checks 5 and 6 and
-(f)'s full-graph flag last: `surface`, `answer`, `tie-currency`, `population`, `agree`, `guard`, `split`,
-`full-graph`. Three readings, confirmed by D-026 (R5 and R4):
+(f)'s full-graph flag last: `surface`, `answer`, `tie-currency`, `population`, `agree`, `guard`,
+`study-country`, `split`, `full-graph`. Three readings, confirmed by D-026 (R5 and R4):
 - **Check 1's universe.** A printed surface is compared, with case and spacing folded, against every entity of
   the slot type's universe, a name against every `prefLabel` and `altLabel`; an entity that prints no value or
   several fails. Projects and ADB activities share one universe (`kgl:Project`), because a printed title cannot
@@ -181,9 +184,9 @@ runs them in this order, on S4 (every item stood in), with the guards of section
 - **Organisation:** dev if every project mentioning it is dev, test if every one is test; one that spans both
   anchors test only, scoped to a test country.
 - **Country:** dev or test as the country draw put it. A country outside the 13 study countries has no side,
-  and check 6 fails a slot that holds one: the graph holds such a country's records only where they also name a
-  study country, so a question about it would be answered from part of its records. (Set while the pool was
-  written, before the pool-complete marker; for the council's ratification with the pool.)
+  and the `study-country` check, just before the split, fails a slot that holds one: the graph holds such a
+  country's records only where they also name a study country, so a question about it would be answered from
+  part of its records. (Set while the pool was written; ratified by D-027, B1, which made it a check of its own.)
 - **Publishers and registry organisations** are glossary entities: they fill a slot only beside a country slot.
 - **Concepts:** beside a country slot, they follow it. A concept that is the only anchor is dev if the first 8
   hex digits of the SHA-256 of `20261216|concept|<scheme>:<code>`, read as an integer, are divisible by 5.

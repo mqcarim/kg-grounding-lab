@@ -38,7 +38,17 @@ from kglab.feasibility.standins import Item
 from kglab.feasibility.surfaces import Surfaces
 from kglab.feasibility.templates import GLOSSARY_TYPES, Template
 
-Check = Literal["surface", "answer", "tie-currency", "population", "agree", "guard", "split", "full-graph"]
+Check = Literal[
+    "surface",
+    "answer",
+    "tie-currency",
+    "population",
+    "agree",
+    "guard",
+    "study-country",
+    "split",
+    "full-graph",
+]
 CHECKS: tuple[Check, ...] = (
     "surface",
     "answer",
@@ -46,6 +56,7 @@ CHECKS: tuple[Check, ...] = (
     "population",
     "agree",
     "guard",
+    "study-country",
     "split",
     "full-graph",
 )
@@ -119,13 +130,20 @@ def concept_scheme(entity: str) -> tuple[str, str]:
     raise InstanceError(msg)
 
 
+def in_study(template: Template, slots: Mapping[str, str], study_countries: frozenset[str]) -> bool:
+    """The study-country check, just before the split (D-027, B1): every country slot holds one of the 13
+    study countries. A country outside them has no side, and the graph holds its records only where they also
+    name a study country, so a question about it would be answered from part of its records. It reads the
+    fixed list, never the draw."""
+    named = {slots[s.name].removeprefix("country-") for s in template.slots if s.type == "country"}
+    return named <= study_countries
+
+
 def side(template: Template, slots: Mapping[str, str], sides: Sides, family_side: Side) -> bool:
-    """Check 6: every anchor on the family's side; one that spans both sides anchors test questions only,
-    beside a test country, and never fills an organisation slot of an aggregate (F2)."""
+    """Check 7, the split: every anchor on the family's side; one that spans both sides anchors test
+    questions only, beside a test country, and never fills an organisation slot of an aggregate (F2). Every
+    country slot holds a study country (:func:`in_study` runs first)."""
     aggregate = template.answer in AGGREGATE_ANSWERS or bool(template.superlative)
-    named = [slots[s.name].removeprefix("country-") for s in template.slots if s.type == "country"]
-    if not set(named) <= sides.study_countries:
-        return False  # a country outside the study has no side, and the graph holds only part of its records
     countries = [sides.of("country", slots[s.name]) for s in template.slots if s.type == "country"]
     seen: list[Side] = list(countries)
     spanning = False
@@ -259,6 +277,8 @@ def evaluate(  # noqa: PLR0911 - one return per failed check, in order
         return out("guard", need)
     if ctx.sparql(template.gold, need.items, bound) != gold:
         return out("guard", need)
+    if not in_study(template, slots, ctx.sides.study_countries):
+        return out("study-country", need)
     if not side(template, slots, ctx.sides, family_side):
         return out("split", need)
     if template.answer == "absent" and (

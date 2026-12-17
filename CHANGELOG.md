@@ -286,6 +286,10 @@ equal by a test, which also requires a CHANGELOG entry.
   a query names, through any prefix, in paths, VALUES, filters and EXISTS. The census table counts d1
   families per side for C3's condition and prints the d2 count beside them. FEASIBILITY.md section 2 and the
   table's report are amended (marked). 15 more logic mutants (862), all killed.
+- **The study-country check is its own (D-027, B1).** A country slot outside the 13 study countries now fails
+  `study-country`, run just before `split`, rather than the split itself: it reads the fixed list, never the
+  draw. The authoring runner counts such a binding as failed, not passing, and the census record names it
+  apart from a wrong side. FEASIBILITY sections 3 and 5 cite the ruling. 2 more logic mutants (864), all killed.
 - **A country outside the study fails check 6.** A country slot that holds one of the 85 countries that are not
   study countries has no side, and the graph holds its records only where they also name a study country, so a
   question about it would be answered from part of its records. `Sides` carries the study countries, and asking

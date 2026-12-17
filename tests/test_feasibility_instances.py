@@ -271,11 +271,14 @@ def test_an_organisation_spanning_both_sides_never_fills_an_aggregates_slot() ->
     alone = replace(value, slots=(tp.Slot("org", "organisation", "name"),), frame="{org}")
     assert not fi.side(alone, {"org": "er/r-1"}, SIDES, "test")  # no test country to scope it
     assert fi.side(alone, {"org": "er/r-3"}, SIDES, "test")
-    # a country outside the study has no side: check 6 fails it on either side, whatever else the slots hold
+    # a country outside the study has no side: the study-country check fails it first (D-027, B1)
     third = replace(t, answer="value", slots=(tp.Slot("org", "organisation", "name"), *t.slots[1:]))
+    assert fi.in_study(third, {"org": "er/r-3", "country": "country-UGA"}, SIDES.study_countries)
     assert fi.side(third, {"org": "er/r-3", "country": "country-UGA"}, SIDES, "test")
-    assert not fi.side(third, {"org": "er/r-3", "country": "country-TZA"}, SIDES, "test")
-    assert not fi.side(third, {"org": "er/r-3", "country": "country-TZA"}, SIDES, "dev")
+    assert not fi.in_study(third, {"org": "er/r-3", "country": "country-TZA"}, SIDES.study_countries)
+    assert fi.in_study(alone, {"org": "er/r-1"}, SIDES.study_countries)  # no country slot: nothing to fail
+    with pytest.raises(fi.InstanceError, match="not a study country"):
+        fi.side(third, {"org": "er/r-3", "country": "country-TZA"}, SIDES, "dev")
 
 
 def test_a_concept_follows_its_country_or_splits_by_its_digest() -> None:
@@ -392,6 +395,33 @@ def test_a_record_naming_both_sides_anchors_test_questions_beside_a_test_country
         sides.of("year", "2019")
     with pytest.raises(fi.InstanceError, match="not a study country"):
         sides.of("country", "country-TZA")
+
+
+class _Printed:
+    """Every slot value prints uniquely: the test is about the checks after the surface."""
+
+    def unique(self, _type: str, _surface: str, _value: str) -> bool:
+        return True
+
+
+def test_a_country_outside_the_study_fails_its_own_check_just_before_the_split() -> None:
+    """D-027, B1: on either side; a study country goes on to the split, which places it."""
+    ctx = replace(_context({"cofinanciers": cofinanciers}), surfaces=_Printed())  # type: ignore[arg-type]
+    gold = HEAD + "SELECT ?project ?country ?answer WHERE { ?project kgl:coFinancedBy ?answer }"
+    t = tp.Template(
+        "b-x", "b-x", "b", "", "", "", "", False, "{project} {country}", "set", "", "", "", 3, True,
+        "cofinanciers", (tp.Slot("project", "project", "id"), tp.Slot("country", "country", "name")), "",
+        gold, Path("b-x.toml"),
+    )  # fmt: skip
+
+    def failed(country: str, family_side: str) -> str | None:
+        binding = {"project": n(PROJECT["wb-P1"]), "country": n(KGV[f"country-{country}"])}
+        return fi.evaluate(t, binding, family_side, ctx).failed  # type: ignore[arg-type]
+
+    assert failed("TZA", "dev") == failed("TZA", "test") == "study-country"
+    assert failed("KEN", "dev") is None
+    assert failed("UGA", "dev") == "split"
+    assert fi.CHECKS.index("study-country") == fi.CHECKS.index("split") - 1
 
 
 def test_an_answer_touches_the_dev_side_through_any_entity_not_on_the_test_side_alone() -> None:

@@ -1546,7 +1546,10 @@ MUTANTS = [
         T_FZN,
     ),
     Mutant(FZN, "    if not all(ctx.surfaces.unique(", "    if False and all(ctx.surfaces.unique(", T_FZN),
-    Mutant(FZN, "    if not set(named) <= sides.study_countries:", "    if False:", T_FZN),
+    # the study-country check, its own and just before the split (D-027, B1)
+    Mutant(FZN, "    return named <= study_countries", "    return True", T_FZN),
+    Mutant(FZN, '        return out("study-country", need)', '        return out("split", need)', T_FZN),
+    Mutant(FZN, "    if not in_study(template, slots, ctx.sides.study_countries):", "    if False:", T_FZN),
     Mutant(FZN, "            if code not in self.study_countries:", "            if False:", T_FZN),
     Mutant(
         FZN,
