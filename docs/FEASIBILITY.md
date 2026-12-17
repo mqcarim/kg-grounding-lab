@@ -214,7 +214,15 @@ Every run holds each (e) template's candidates equal to the documents its stratu
 fields, and stops on any difference (D-027, A1.2). A (document, kind) anchor is eligible only if the committed
 heading rule finds the kind's section in the local text (the `heading` check, section 4). Two replacement rules
 apply in draw order and are counted in `TABLE.md`: "section not found" (the gold-writer finds no body that bears
-on the question) and "slice-answerable" (every gold fact is stated in the project's open text slice).
+on the question) and "slice-answerable" (every gold fact is stated in the project's open text slice). The census
+computes each replacement (D-027, A1.6), line by line in the file's order. A line rejects a drawn (e) instance
+of its kind and document: it leaves the deal, unplaced with the reason "replaced at gold-writing", and is never
+offered again; the family's next instance in its own queue, its reserve instance of lowest rank, is drawn in its
+place. Nothing is dealt anew, so the cap of 8 still covers every anchor the family is ever offered. A family with
+none left is thin, and with no instance it counts toward no floor (R6). A line for an anchor never offered, for
+one still in reserve (an order skipped) or for one rejected before stops `--census`; the loader refuses a line
+twice, a line with no justification, and a document whose projects give different strata. *(Computed since
+2026-12-17, before the marker, after the method audit: the census had only counted the lines.)*
 
 Templates with one signature form one family; a pool that gives two templates one signature under two family
 names is refused. The normalisation is unit-tested before any template exists, because the family digest, and so
@@ -225,7 +233,9 @@ the split, depends on it. Within each category families are ordered by the diges
 
 For each template the candidates query gives slot bindings. A binding is an instance only if:
 1. each slot's printed surface names exactly one entity of its type (236 document titles repeat: a document slot
-   prints its id, or its project, type and date);
+   prints its reference, the id with its project id or ids and its date, as "wds-1 (project P123456;
+   2015-03-01)"; the check reads the id, and a document with no project or with two dates has no reference;
+   one with no date prints without it; *changed 2026-12-17, before the marker, D-027 A1.1*);
 2. the answer is not empty and is within the cap. (f) inverts this: both implementations must give nothing on
    the bare gold dataset and on the S4 stand-ins, and the query must give nothing on the full build graph too
    (D-024, Q6). The full graph is read through a separate path that takes the normalised gold answer in and
@@ -442,9 +452,8 @@ The rulings of D-026 on the census (`kglab.feasibility.run`, `kglab.feasibility.
   of each side's placed instances.
 - **(e) per family** (D-027, A1.5 and A1.6). Each (e) family's anchors eligible, drawn and in reserve, the
   replacements logged against its kind among its anchors (`data/feasibility/v1/e-replacements.jsonl`, one
-  line each, none before gold-writing), and "thin" when more were replaced than its reserve holds; then all
-  replacements by kind and by stratum. A replacement of an anchor the census never offered for that kind stops
-  `--census`.
+  line each, none before gold-writing), and "thin" when more were replaced than its reserve holds (section 3
+  says how the census computes each); then all replacements by kind and by stratum.
 - **Study country apart** (D-027, B1). Per category, the bindings that fail `study-country` and, beside them,
   those that fail `split` (the wrong side), so a binding outside the study is never read as a side's loss.
 

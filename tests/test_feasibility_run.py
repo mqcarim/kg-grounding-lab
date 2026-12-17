@@ -332,7 +332,9 @@ def test_a_concept_beside_a_country_slot_anchors_nothing_for_disjoint() -> None:
 def test_an_e_template_with_no_gold_query_goes_through_the_census() -> None:
     """D-027, A1: no step after the checks reads (e)'s missing gold query (R4's flag, G7's rerun)."""
     templates, _families, outcomes = pool()
-    templates.append(replace(tmpl("t-e", "f-e", category="e", answer="narrative", gold=""), cap=1))
+    templates.append(
+        replace(tmpl("t-e", "f-e", category="e", slot="document", answer="narrative", gold=""), cap=1)
+    )
     families = allocate.families(templates, lambda t: f"sig-{t.family}")
     outcomes["t-e"] = [ok("t-e", "wds-1"), ok("t-e", "wds-2")]
 
@@ -349,8 +351,8 @@ def test_the_census_reports_f_and_e_by_family_and_study_country_apart() -> None:
     templates, _families, outcomes = pool()
     f = replace(tmpl("t-f", "f-f", category="f", answer="absent"), cap=1, answerable="t-proj")
     f = replace(f, absence="absent-from-corpus")
-    e = replace(tmpl("t-e", "f-e", category="e", answer="narrative", gold=""), cap=1)
-    other = replace(tmpl("t-e2", "f-e2", category="e", answer="narrative", gold=""), cap=1)
+    e = replace(tmpl("t-e", "f-e", category="e", slot="document", answer="narrative", gold=""), cap=1)
+    other = replace(tmpl("t-e2", "f-e2", category="e", slot="document", answer="narrative", gold=""), cap=1)
     templates += [
         f,
         replace(e, doc_type="pad", kind="design-lessons"),
@@ -369,14 +371,7 @@ def test_the_census_reports_f_and_e_by_family_and_study_country_apart() -> None:
     outcomes["t-e"] = [ok("t-e", "wds-1"), ok("t-e", "wds-2"), Outcome("t-e", (("x", "wds-3"),), "heading")]
     outcomes["t-e2"] = [ok("t-e2", "wds-1"), ok("t-e2", "wds-2")]
     outcomes["t-proj"].append(Outcome("t-proj", (("x", "p6"),), "study-country"))
-    rejected = rn.Replacement("wds-1", "design-lessons", "pad/investment", "section not found", "no body")
-    elsewhere = [
-        rn.Replacement(d, "appraisal-risks", "pad/investment", "section not found", "")
-        for d in ("wds-1", "wds-2")
-    ]
-    again = replace(rejected, document="wds-2")  # as many rejected as in reserve: not thin
-    world = replace(WORLD, replacements=(rejected, again, *elsewhere))
-    found = rn.census(templates, families, outcomes, facts, world)
+    found = rn.census(templates, families, outcomes, facts, WORLD)
     rep = found.table["reports"]
     ff = rep["f_families"]["f-f"]
     assert (ff["kind"], ff["pending"], ff["hit"], ff["clear"]) == ("absent-from-corpus", 2, 1, 3)
@@ -386,23 +381,60 @@ def test_the_census_reports_f_and_e_by_family_and_study_country_apart() -> None:
     assert rep["study_country_apart_from_split"]["b"] == {"study-country": 1, "split": 0}
     assert rep["study_country_apart_from_split"]["f"] == {"study-country": 0, "split": 1}
     fe = rep["e_families"]["f-e"]
-    assert (fe["doc_type"], fe["kind"], fe["eligible"], fe["drawn"] + fe["reserve"]) == (
-        "pad",
-        "design-lessons",
-        2,
-        2,
+    assert (fe["doc_type"], fe["kind"], fe["eligible"]) == ("pad", "design-lessons", 2)
+    assert (fe["drawn"], fe["reserve"], fe["replaced"], fe["thin"]) == (0, 2, 0, False)
+    e2 = {p.rank is None: dict(p.outcome.slots)["x"] for p in found.placed if p.family == "f-e2"}
+    assert len(e2) == 2  # one drawn, one in reserve: rank 1, the category's rank 0 is f-e's
+    assert [p.rank for p in found.placed if p.family == "f-e2" and p.rank is not None] == [1]
+
+    def line(doc: str, kind: str = "appraisal-risks") -> rn.Replacement:
+        return rn.Replacement(doc, kind, "pad/investment", "section not found", "no section")
+
+    first, then = line(e2[True]), line(e2[False])
+    after = rn.census(templates, families, outcomes, facts, replace(WORLD, replacements=(first,)))
+    now = {dict(p.outcome.slots)["x"]: p for p in after.placed if p.family == "f-e2"}
+    assert list(now) == [e2[False]]  # the rejected anchor leaves the deal ...
+    assert (now[e2[False]].rank, now[e2[False]].outcome.items) == (None, ())  # ... and the next is drawn
+    assert (
+        after.unplaced["t-e2", (("x", e2[True]),)]
+        == "replaced at gold-writing: section not found (D-027, A1.6)"
     )
-    assert (fe["drawn"], fe["reserve"], fe["replaced"], fe["thin"]) == (0, 2, 2, False)
-    assert (rep["e_families"]["f-e2"]["replaced"], rep["e_families"]["f-e2"]["thin"]) == (2, True)
-    assert rep["e_replacements"] == {
-        "by_kind": {"appraisal-risks": 2, "design-lessons": 2},
-        "by_stratum": {"pad/investment": 4},
+    assert after.table["reports"]["e_families"]["f-e2"] | {"doc_type": ""} == {
+        "doc_type": "", "kind": "appraisal-risks", "eligible": 2, "drawn": 1, "reserve": 1, "replaced": 1,
+        "thin": False,
+    }  # fmt: skip
+    assert [p.rank for p in after.placed if p.family == "f-e"] == [
+        p.rank for p in found.placed if p.family == "f-e"
+    ]
+    rows = [json.loads(r) for r in rn.files(after, dev=(), test=())["instances.jsonl"].splitlines()]
+    assert [r.get("unplaced") for r in rows if r["template"] == "t-e2" and r["slots"]["x"] == e2[True]] == [
+        "replaced at gold-writing: section not found (D-027, A1.6)"
+    ]
+    both = rn.census(templates, families, outcomes, facts, replace(WORLD, replacements=(first, then)))
+    assert [p for p in both.placed if p.family == "f-e2"] == []  # none left
+    e_rep = both.table["reports"]["e_families"]["f-e2"]
+    assert (e_rep["replaced"], e_rep["thin"]) == (2, True)
+    assert both.table["reports"]["e_families"]["f-e"]["replaced"] == 0  # same documents, another kind
+    assert both.table["reports"]["e_replacements"] == {
+        "by_kind": {"appraisal-risks": 2},
+        "by_stratum": {"pad/investment": 2},
     }
+    for lines, why in (
+        ((then,), "in reserve, not drawn"),  # an order skipped
+        ((first, first), "rejected twice"),
+        ((line("wds-1", "design-lessons"),), "in reserve, not drawn"),  # f-e has no drawn instance
+    ):
+        with pytest.raises(rn.RunError, match=why):
+            rn.census(templates, families, outcomes, facts, replace(WORLD, replacements=lines))
 
 
 def test_a_replacement_of_an_anchor_never_offered_stops_the_census() -> None:
     templates, _families, outcomes = pool()
-    e = replace(tmpl("t-e", "f-e", category="e", answer="narrative", gold=""), cap=1, kind="design-lessons")
+    e = replace(
+        tmpl("t-e", "f-e", category="e", slot="document", answer="narrative", gold=""),
+        cap=1,
+        kind="design-lessons",
+    )
     templates.append(e)
     families = allocate.families(templates, lambda t: f"sig-{t.family}")
     outcomes["t-e"] = [ok("t-e", "wds-1")]
@@ -477,3 +509,36 @@ def test_a_pack_item_with_no_valid_instance_is_stale_not_an_error() -> None:
     assert (audit["audited"], audit["stated"]) == (1, 1)
     assert audit["status"] == "audit incomplete: 1 of 2 answered"
     assert "share" not in audit
+
+
+def test_an_e_instances_anchor_is_its_one_document_slot() -> None:
+    """D-027, A1.1: the replacement file names the document, whatever other slot the template has."""
+    two = replace(
+        tmpl("t-e", "f-e", category="e"), slots=(Slot("p", "project", "id"), Slot("x", "document", "id"))
+    )
+    assert rn._document_of(two, Outcome("t-e", (("p", "wb-P1"), ("x", "wds-1")), None)) == "wds-1"
+    with pytest.raises(rn.RunError, match="one document slot"):
+        rn._document_of(tmpl("t-e", "f-e", category="e"), ok("t-e", "wds-1"))
+
+
+def test_a_replacement_draws_the_familys_next_reserve_instance_by_its_own_queue() -> None:
+    """D-027, A1.6: the next is the family's reserve instance of lowest rank; another family is untouched."""
+    t = replace(tmpl("t-e", "f-e", category="e", slot="document"), kind="design-lessons")
+    by_id = {"t-e": t}
+    lane = rn.Facts(country="KEN")
+
+    def placed(doc: str, family: str, rank: int | None) -> rn.Placed:
+        return rn.Placed(ok("t-e", doc), family, "e", "test", lane, rank)
+
+    deal = [
+        placed("wds-1", "F", None),
+        placed("wds-2", "F", 3),
+        placed("wds-3", "F", 1),
+        placed("wds-4", "G", 0),
+    ]
+    line = rn.Replacement("wds-1", "design-lessons", "pad/investment", "section not found", "no section")
+    out, rejected = rn.apply_replacements(deal, by_id, [line])
+    assert {dict(p.outcome.slots)["x"]: p.rank for p in out} == {"wds-2": 3, "wds-3": None, "wds-4": 0}
+    assert rejected == {
+        ("t-e", (("x", "wds-1"),)): "replaced at gold-writing: section not found (D-027, A1.6)"
+    }

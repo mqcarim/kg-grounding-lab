@@ -8,6 +8,7 @@ from typing import Any
 
 import pytest
 
+from kglab.feasibility import ladder
 from kglab.feasibility import table as tb
 from kglab.feasibility.allocate import Split
 from kglab.feasibility.ladder import Entry, FamilyRow
@@ -117,6 +118,21 @@ def test_every_category_has_a_row_per_scenario_that_follows_its_items() -> None:
     assert table["categories"]["e"]["S4"]["status"] == "anchors eligible, gold pending"
     assert table["categories"]["a"]["S0"]["anchors_test"] == 3
     assert table["scenarios"]["S2"] == {"packs": ["A", "enrichment"], "items": 2}
+
+
+def test_c3s_sides_count_no_reserve_family() -> None:
+    """D-027, B3.4; D-026, R6: a reserve family the ladder's second rung draws on counts for no side."""
+    entries, families = world()
+    fam = FamilyRow("d-test-r", "d", "test", reserve=True, signature="sig-r", part="d1", side="dac")
+    families[fam.id] = fam
+    base = next(e for e in entries if e.family == "d-test-1")
+    entries += [
+        replace(base, id=f"d-test-r|{k}", family=fam.id, rank=k, anchors=(f"r{k}",)) for k in range(3)
+    ]
+    table = tb.build(entries, families, tb.Inputs(packs=PACKS, cqs=("CQ1",)), planned=PLANNED)
+    rung = ladder.climb("d", entries, families, tb.scenarios(PACKS)["S0"], planned=PLANNED)
+    assert "d-test-r" in {by.family for by in entries if by.id in rung.test}  # drawn on, yet ...
+    assert table["reports"]["d_sides"]["S0"] == {"dac": 2, "worldbank": 3, "d2": 0, "c3_assessed": False}
 
 
 def test_the_further_reports() -> None:

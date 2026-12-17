@@ -287,22 +287,30 @@ def replacements(
     index: Iterable[documents.DocumentRecord], codes: Mapping[str, str | None], path: Path = REPLACEMENTS
 ) -> tuple[run.Replacement, ...]:
     """(e)'s replacements, one committed line each: the document, the kind, the reason and the gold-writer's
-    one-line justification (D-027, A1.6). None until gold-writing."""
+    one-line justification (D-027, A1.6). None until gold-writing. A line twice, a line with no justification,
+    or a document whose index rows (one per project) give different strata is refused."""
     if not path.is_file():
         return ()
-    # Any row will do: every project of an (e) anchor is in one instrument group (the candidates query).
-    first: dict[str, documents.DocumentRecord] = {}
+    strata: dict[str, set[str]] = defaultdict(set)
     for r in index:
-        first.setdefault(r.id, r)
-    out = []
+        strata[r.id].add(frame_kinds.stratum(r.doc_type, r.date, codes.get(r.project)) or "none")
+    out: list[run.Replacement] = []
     for row in _jsonl(path):
-        doc, kind, reason = str(row["document"]), str(row["kind"]), str(row["reason"])
-        if doc not in first or kind not in frame_kinds.KINDS or reason not in frame_kinds.REPLACEMENT:
+        doc, kind, reason = str(row.get("document")), str(row.get("kind")), str(row.get("reason"))
+        if doc not in strata or kind not in frame_kinds.KINDS or reason not in frame_kinds.REPLACEMENT:
             msg = f"{path.name}: {doc}, {kind}, {reason!r} is not a document, kind and reason of the rules"
             raise ValueError(msg)
-        d = first[doc]
-        stratum = frame_kinds.stratum(d.doc_type, d.date, codes.get(d.project)) or "none"
-        out.append(run.Replacement(doc, kind, stratum, reason, str(row["justification"])))
+        justification = row.get("justification")
+        if not isinstance(justification, str) or not justification.strip():
+            msg = f"{path.name}: {doc}, {kind} has no one-line justification (D-027, A1.6)"
+            raise ValueError(msg)
+        if len(strata[doc]) != 1:
+            msg = f"{path.name}: {doc}'s projects give different strata: {sorted(strata[doc])} (D-027, A1.2)"
+            raise ValueError(msg)
+        if any((r.document, r.kind) == (doc, kind) for r in out):
+            msg = f"{path.name}: {doc}, {kind} is replaced twice (D-027, A1.6)"
+            raise ValueError(msg)
+        out.append(run.Replacement(doc, kind, next(iter(strata[doc])), reason, justification))
     return tuple(out)
 
 

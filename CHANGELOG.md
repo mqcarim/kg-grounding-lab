@@ -313,6 +313,18 @@ equal by a test, which also requires a CHANGELOG entry.
   full-graph instances over the 14 competency questions a template carries, naming the three; the empty pool's
   table is regenerated for that line. RESEARCH_NOTES marks (d)'s label post hoc. 3 more logic mutants (998),
   all killed.
+- **(e) replacements are computed; a document prints its reference; C3's sides follow R6 (D-027, A1.1, A1.6,
+  B3.4).** The census now applies `e-replacements.jsonl` line by line: a line rejects a drawn (e) instance of
+  its kind and document, which leaves the deal (unplaced, "replaced at gold-writing") and is never offered
+  again, and the family's next instance in its own queue (its reserve instance of lowest rank, not the
+  category's) is drawn in its place. Nothing is dealt anew, so the cap still covers every anchor offered; a
+  family with none left is thin and counts toward no floor. A line for an anchor never offered, still in
+  reserve (an order skipped) or rejected before stops `--census`; the loader refuses a line twice, a line
+  with no justification and a document whose projects give different strata. Before, the census only counted
+  the lines. A document slot's `reference` surface now prints "wds-1 (project P123456; 2015-03-01)": the id,
+  the project ids and the date; check 1 still reads the id, and a document with no project or two dates has
+  no reference. C3's count of d1 families per side no longer counts a reserve family the ladder's second rung
+  draws on (with one, S0 had read "assessed" on a fixture). 20 more logic mutants (1,053), all killed.
 - **Fixes after two audits of the build: the marker and the owner's (f) audit (D-027, M1, M2, A2.4).** Two
   independent audits (method and engineering) read the build before the marker. The marker now hashes
   `chunks.py`, `documents.py`, the (e) drop list and the first (f) patterns too, by fixed paths, so a test that

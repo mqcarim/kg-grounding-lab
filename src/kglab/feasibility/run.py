@@ -34,7 +34,7 @@ import json
 from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
-from typing import Any
+from typing import Any, cast
 
 from kglab.feasibility import allocate, draw, faudit, instances, ladder, packb, table, tags
 from kglab.feasibility import whitelist as wl
@@ -474,12 +474,9 @@ def census(  # noqa: PLR0913, PLR0915 - section 7, in its order
             unplaced[t.id, o.slots] = f"beyond the cap of {allocate.FAMILY_CAP} in family {family_of[t.id]}"
             beyond[t.category] += 1
 
-    offered = {
-        (by_id[p.outcome.template].kind, v) for p in placed if p.category == "e" for _, v in p.outcome.slots
-    }
-    if stray := sorted(r.document for r in world.replacements if (r.kind, r.document) not in offered):
-        msg = f"(e) replacements of anchors the census never offered: {stray[:5]} (D-027, A1.6)"
-        raise RunError(msg)
+    dealt_placed = placed
+    placed, rejected = apply_replacements(placed, by_id, world.replacements)
+    unplaced |= rejected
 
     digests = {f.id: allocate.digest_of(f) for f in families}
     needed: dict[str, set[str]] = defaultdict(set)
@@ -527,8 +524,10 @@ def census(  # noqa: PLR0913, PLR0915 - section 7, in its order
     }
     # R8's sensitivity: the same pool had the discarded instances been dealt and left unavailable
     every = _choose(valid, family_of)
-    alternative = _deal_all(
-        families, split_of, reserve, _by_family(every.kept, family_of, facts_of), world.planned
+    alternative, _ = apply_replacements(
+        _deal_all(families, split_of, reserve, _by_family(every.kept, family_of, facts_of), world.planned),
+        by_id,
+        world.replacements,
     )
     sensitivity = table.statuses(
         _entries(alternative, by_id, found.dropped), rows, items, disjoint, world.planned
@@ -542,7 +541,7 @@ def census(  # noqa: PLR0913, PLR0915 - section 7, in its order
         cut_cost={c: sum(k.get("cut", 0) for k in v.values()) for c, v in discards.items()},
         f_families=f_families(pool, families, outcomes, placed),
         late_failures=late_failures(pool, outcomes),
-        e_families=e_families(pool, families, outcomes, placed, world.replacements),
+        e_families=e_families(pool, families, outcomes, dealt_placed, world.replacements),
         e_replacements=e_replacements(world.replacements),
         f_audit=f_audit(placed, valid, world.audit_pack, world.audit_verdicts),
         cqs=world.cqs,
@@ -648,6 +647,55 @@ def e_families(
             "thin": family_rejected > reserve,
         }
     return out
+
+
+def _document_of(t: Template, o: Outcome) -> str:
+    documents = [v for s, (_, v) in zip(t.slots, o.slots, strict=True) if s.type == "document"]
+    if len(documents) != 1:
+        msg = f"{t.id}: an (e) instance has one document slot (D-027, A1.1)"
+        raise RunError(msg)
+    return documents[0]
+
+
+def apply_replacements(
+    placed: Sequence[Placed], by_id: Mapping[str, Template], replacements: Sequence[Replacement]
+) -> tuple[list[Placed], dict[Key, str]]:
+    """D-027, A1.6, line by line in the file's order. A line rejects a drawn (e) instance of its kind and
+    document: it leaves the deal, never offered again, and the family's next instance in its own queue (its
+    reserve instance of lowest rank) is drawn in its place. Nothing is dealt anew, so the cap still covers
+    every anchor the family is ever offered; a family with none left is thin, and with no instance it counts
+    toward no floor. A line for an anchor never offered, one still in reserve (an order skipped) or one
+    rejected before stops the census. Returns the placed instances, and the rejected ones with their
+    reason."""
+    out: list[Placed | None] = list(placed)
+    where = {
+        (by_id[p.outcome.template].kind, _document_of(by_id[p.outcome.template], p.outcome)): i
+        for i, p in enumerate(placed)
+        if p.category == "e"
+    }
+    rejected: dict[Key, str] = {}
+    for r in replacements:
+        i = where.get((r.kind, r.document))
+        if i is None:
+            msg = f"(e) replacement of an anchor the census never offered: {r.document}, {r.kind} (A1.6)"
+            raise RunError(msg)
+        p = out[i]
+        if p is None:
+            msg = f"(e) {r.document}, {r.kind} is rejected twice (D-027, A1.6)"
+            raise RunError(msg)
+        if p.rank is not None:
+            msg = (
+                f"(e) {r.document}, {r.kind} is in reserve, not drawn: a replacement is the family's next"
+                " instance, and no order is skipped (D-027, A1.6)"
+            )
+            raise RunError(msg)
+        out[i] = None
+        rejected[p.outcome.template, p.outcome.slots] = f"replaced at gold-writing: {r.reason} (D-027, A1.6)"
+        spare = [(q.rank, j) for j, q in enumerate(out) if q and q.family == p.family and q.rank is not None]
+        if spare:
+            nxt = min(spare)[1]
+            out[nxt] = replace(cast(Placed, out[nxt]), rank=None)
+    return [p for p in out if p is not None], rejected
 
 
 def _item_id(t: Template, o: Outcome) -> str:

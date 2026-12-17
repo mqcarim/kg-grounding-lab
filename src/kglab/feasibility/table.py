@@ -200,7 +200,10 @@ def build(
     d1: dict[str, str] = {}
     b_plain: dict[str, dict[str, Any]] = {}
     for s in SCENARIOS:
-        held = Counter(families[f].side for f in {by_id[i].family for i in rungs["d", s].test})
+        counted = {by_id[i].family for i in rungs["d", s].test} - {
+            f for f, r in families.items() if r.reserve
+        }
+        held = Counter(families[f].side for f in counted)  # a reserve family never counts (R6)
         sides[s] = {
             "dac": held["dac"],
             "worldbank": held["worldbank"],

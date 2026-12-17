@@ -1576,7 +1576,19 @@ MUTANTS = [
     Mutant(
         FZU, "return values[0] if len(values) == 1 else None", "return values[0] if values else None", T_FZU
     ),
-    Mutant(FZU, ".get(fold(text), set()) == {entity}", ".get(fold(text), set()) >= {entity}", T_FZU),
+    Mutant(FZU, ".get(fold(value), set()) == {entity})", ".get(fold(value), set()) >= {entity})", T_FZU),
+    # D-027 A1.1: an (e) document's reference.
+    Mutant(FZU, '        if value is None or surface != "reference":', "        if True:", T_FZU),
+    Mutant(FZU, "        if not projects or len(dates) > 1:", "        if len(dates) > 1:", T_FZU),
+    Mutant(FZU, "        if not projects or len(dates) > 1:", "        if not projects:", T_FZU),
+    Mutant(FZU, "project{'s' if len(projects) > 1 else ''}", "project{'s' if projects else ''}", T_FZU),
+    Mutant(FZU, "            and self.printed(slot_type, surface, entity) is not None\n", "", T_FZU),
+    Mutant(
+        FZU,
+        'for row in self.query(PREFIXES + (_PROJECTS if which == "projects" else _DATES)):',
+        "for row in self.query(PREFIXES + _PROJECTS):",
+        T_FZU,
+    ),
     Mutant(FZW, 'return frozenset() if out == {"0"} else frozenset(out)', "return frozenset(out)", T_FZW),
     Mutant(FZW, 'format(d.normalize(), "f")', 'format(d, "f")', T_FZW),
     Mutant(FZW, 'return "0" if text in ("-0", "") else text', "return text", T_FZW),
@@ -2542,7 +2554,23 @@ MUTANTS = [
     Mutant(FZO, "            faudit.PACK,  # (f)'s audit", "            # (f)'s audit", T_FZO),
     Mutant(FZO, "            REPLACEMENTS,  # (e)'s", "            # (e)'s", T_FZO),
     # D-027 A1.5, A1.6, A2.7, B1: the census's (f), (e) and study-country blocks.
-    Mutant(FZO, "if doc not in first or kind not in frame_kinds.KINDS or", "if doc not in first or", T_FZO),
+    Mutant(FZO, "if doc not in strata or kind not in frame_kinds.KINDS or", "if doc not in strata or", T_FZO),
+    Mutant(
+        FZO,
+        "        if not isinstance(justification, str) or not justification.strip():",
+        "        if not isinstance(justification, str):",
+        T_FZO,
+    ),
+    Mutant(FZO, "        if len(strata[doc]) != 1:", "        if not strata[doc]:", T_FZO),
+    Mutant(
+        FZO, "        if any((r.document, r.kind) == (doc, kind) for r in out):", "        if False:", T_FZO
+    ),
+    Mutant(
+        FZO,
+        "        if any((r.document, r.kind) == (doc, kind) for r in out):",
+        "        if any(r.document == doc for r in out):",
+        T_FZO,
+    ),
     Mutant(FZO, "or reason not in frame_kinds.REPLACEMENT:", ":", T_FZO),
     Mutant(
         FZX,
@@ -2579,12 +2607,52 @@ MUTANTS = [
         '"by_stratum": dict(sorted(Counter(r.kind for r',
         T_FZX,
     ),
+    # D-027 A1.6: (e) replacements, computed in the census.
     Mutant(
         FZX,
-        "for r in world.replacements if (r.kind, r.document) not in offered)",
-        "for r in world.replacements if r.document not in {d for _, d in offered})",
+        "    placed, rejected = apply_replacements(placed, by_id, world.replacements)\n",
+        "    rejected: dict[Key, str] = {}\n",
         T_FZX,
     ),
+    Mutant(FZX, "    unplaced |= rejected\n", "", T_FZX),
+    Mutant(
+        FZX,
+        "e_families(pool, families, outcomes, dealt_placed, world.replacements)",
+        "e_families(pool, families, outcomes, placed, world.replacements)",
+        T_FZX,
+    ),
+    Mutant(
+        FZX,
+        "        i = where.get((r.kind, r.document))",
+        "        i = next((i for (k, d), i in where.items() if d == r.document), None)",
+        T_FZX,
+    ),
+    Mutant(
+        FZX,
+        '        if p is None:\n            msg = f"(e) {r.document}',
+        '        if False:\n            msg = f"(e) {r.document}',
+        T_FZX,
+    ),
+    Mutant(
+        FZX,
+        "        if p.rank is not None:\n            msg = (",
+        "        if False:\n            msg = (",
+        T_FZX,
+    ),
+    Mutant(
+        FZX, "if q and q.family == p.family and q.rank is not None]", "if q and q.rank is not None]", T_FZX
+    ),
+    Mutant(FZX, "            nxt = min(spare)[1]", "            nxt = max(spare)[1]", T_FZX),
+    Mutant(
+        FZX, "            out[nxt] = replace(cast(Placed, out[nxt]), rank=None)", "            pass", T_FZX
+    ),
+    Mutant(
+        FZX,
+        '    documents = [v for s, (_, v) in zip(t.slots, o.slots, strict=True) if s.type == "document"]',
+        "    documents = [v for _, v in o.slots]",
+        T_FZX,
+    ),
+    Mutant(FZE, 'for i in rungs["d", s].test} - {', 'for i in rungs["d", s].test} - set() or {', T_FZE),
     Mutant(FZE, '            if v["twin_family_dev"]\n', "            if False\n", T_FZE),
     Mutant(FZE, '+ ("; thin." if v["thin"] else ".")', '+ "."', T_FZE),
     Mutant(
