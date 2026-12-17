@@ -65,6 +65,10 @@ class Entry:
     source: str  # the publisher of its anchor, or "mixed"
     country: str  # the study country (alpha-3) its split is decided by
     rank: int | None  # None: drawn; else its place in the reserve, or in its reserve families' deal
+    anchors: tuple[str, ...] = ()  # its slot entities (ids), for the table's anchor counts
+    touches_dev: bool = False  # a test answer that holds a dev-country entity (F2 asks for the count)
+    printed_name: bool = False  # its single answer is an unmerged organisation's printed name (D-024, Q3)
+    full_graph: bool = False  # (f): answerable on the full graph though absent from the gold dataset
 
 
 @dataclass(frozen=True)
@@ -73,6 +77,11 @@ class FamilyRow:
     category: str
     split: Split
     reserve: bool  # a family of reserve templates
+    signature: str = ""  # canonical JSON
+    part: str = ""  # (d): d1 or d2
+    side: str = ""  # (d): dac or worldbank
+    absence: str = ""  # (f): the kind of absence
+    cq: str = ""  # the competency question its templates instantiate, if any
 
 
 @dataclass(frozen=True)

@@ -162,6 +162,8 @@ FZH = "src/kglab/feasibility/whitelist.py"
 T_FZH = ("tests/test_feasibility_whitelist.py",)
 FZR = "src/kglab/feasibility/ladder.py"
 T_FZR = ("tests/test_feasibility_ladder.py",)
+FZE = "src/kglab/feasibility/table.py"
+T_FZE = ("tests/test_feasibility_table.py",)
 T_GOLD = ("tests/test_gold_dataset.py",)
 DOCTOR = "src/kglab/doctor.py"
 T_DOCTOR = ("tests/test_doctor.py",)
@@ -1665,6 +1667,41 @@ MUTANTS = [
         "    if unknown := sorted({e.family for e in mine} - set(families)):",
         "    if unknown := []:",
         T_FZR,
+    ),
+    # ------------------------------------------------------------------------------ the census table
+    Mutant(FZE, "if e.id not in had]", "]", T_FZE),
+    Mutant(
+        FZE, "last = _gain(every, full - packs[p], full)", "last = _gain(every, frozenset(), full)", T_FZE
+    ),
+    Mutant(FZE, "    if len(by_id) != len(every):", "    if False:", T_FZE),
+    Mutant(
+        FZE,
+        'held["dac"] >= C3_SIDE_FLOOR and held["worldbank"]',
+        'held["dac"] >= C3_SIDE_FLOOR or held["worldbank"]',
+        T_FZE,
+    ),
+    Mutant(FZE, 'and families[e.family].part == "d1"]', "]", T_FZE),
+    Mutant(FZE, 'and "er-verified" not in tags[e.family]]', "]", T_FZE),
+    Mutant(
+        FZE,
+        'if f.split == "dev" and f.signature in test_signatures)',
+        "if f.signature in test_signatures)",
+        T_FZE,
+    ),
+    Mutant(FZE, "for a in pb.anchors if not a.several}", "for a in pb.anchors}", T_FZE),
+    Mutant(FZE, 'for e in s4["f"] if e.split == "test")', 'for e in s4["f"])', T_FZE),
+    Mutant(
+        FZE,
+        'if stray := sorted(i for i in items if not i.startswith(f"{PACK_LAYER[p]}:")):',
+        "if stray := []:",
+        T_FZE,
+    ),
+    Mutant(FZE, '    "S2": ("A", "enrichment"),', '    "S2": ("A",),', T_FZE),
+    Mutant(
+        FZE,
+        'out["anchors_test"] = len({a for i in rung.test for a in by_id[i].anchors})',
+        'out["anchors_test"] = len([a for i in rung.test for a in by_id[i].anchors])',
+        T_FZE,
     ),
     # ------------------------------------------------------------------------- (e)'s frame kinds (D-025)
     Mutant(

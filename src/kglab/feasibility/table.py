@@ -1,0 +1,349 @@
+"""The census table: ``table.json`` and ``TABLE.md`` (D-022's outputs and F5; FEASIBILITY.md 1 and 8).
+
+* **Packs.** Pack A verifies the merge groups (layer ``er``), pack B the drawn anchors (``anchor``), the
+  enrichment pack the whitelist (``enrich``), the census pack the AI-accepted pairs (``census``). The owner
+  minutes are the estimates of Asks 3 to 5 of the Phase 2 close (pack A and pack B 45 to 60 each, the
+  enrichment pack 45 to 60, the census 30 to 45).
+* **Scenarios** are the presets of D-022: S0 nothing; S1 pack A; S2 pack A and the enrichment whitelist; S3
+  packs A and B; S4 every pack.
+* **Per category and scenario**, the ladder's rung (``kglab.feasibility.ladder``) and the anchors its
+  instances name. **Per pack**, the families and instances it unlocks alone (over S0) and last (over S4
+  without it), per estimated owner minute: every valid instance counts, drawn or reserve, both splits.
+* **The further reports** F2 and F5 ask for: (d)'s sides, (d1) alone, (b) without ``er-verified`` families,
+  dev families sharing a test signature, test answers touching a dev entity, the concept split, pack B
+  against its frame and what its cut costs, unmerged organisations, (f) by absence kind and one full-graph
+  instance per competency question.
+
+The table holds counts and ids, never an answer.
+"""
+
+from __future__ import annotations
+
+import json
+from collections import Counter, defaultdict
+from collections.abc import Iterable, Mapping
+from dataclasses import asdict, dataclass, field
+from typing import Any
+
+from kglab.feasibility import ladder
+from kglab.feasibility.allocate import PLANNED, Split
+from kglab.feasibility.ladder import Entry, FamilyRow
+from kglab.feasibility.packb import PackB
+from kglab.feasibility.templates import CATEGORIES
+
+PACKS = ("A", "B", "enrichment", "census")
+PACK_LAYER = {"A": "er", "B": "anchor", "enrichment": "enrich", "census": "census"}
+PACK_MINUTES = {"A": (45, 60), "B": (45, 60), "enrichment": (45, 60), "census": (30, 45)}
+SCENARIOS: dict[str, tuple[str, ...]] = {
+    "S0": (),
+    "S1": ("A",),
+    "S2": ("A", "enrichment"),
+    "S3": ("A", "B"),
+    "S4": PACKS,
+}
+C3_SIDE_FLOOR = 3  # C3 is assessed only with 3 test families on each side of (d) (F5)
+PACK_A_NOTE = (
+    "Pack A verifies that a registry cluster's merge is right, not that no mention of it was missed."
+)
+
+
+class TableError(ValueError):
+    """A pack item outside its layer, or a scenario the presets do not name."""
+
+
+def pack_items(
+    *, groups: Iterable[str], anchors: Iterable[str], whitelist: Iterable[str], pairs: Iterable[str]
+) -> dict[str, frozenset[str]]:
+    """Each pack's items as ``layer:id``."""
+    ids = {"A": groups, "B": anchors, "enrichment": whitelist, "census": pairs}
+    return {p: frozenset(f"{PACK_LAYER[p]}:{i}" for i in ids[p]) for p in PACKS}
+
+
+def scenarios(packs: Mapping[str, frozenset[str]]) -> dict[str, frozenset[str]]:
+    for p, items in packs.items():
+        if stray := sorted(i for i in items if not i.startswith(f"{PACK_LAYER[p]}:")):
+            msg = f"pack {p} holds items of another layer: {stray[:3]}"
+            raise TableError(msg)
+    return {s: frozenset().union(*(packs[p] for p in members)) for s, members in SCENARIOS.items()}
+
+
+def _available(entries: Iterable[Entry], items: frozenset[str]) -> list[Entry]:
+    return [e for e in entries if ladder.available(e, items)]
+
+
+def _gain(entries: list[Entry], before: frozenset[str], after: frozenset[str]) -> dict[str, int]:
+    had = {e.id for e in _available(entries, before)}
+    new = [e for e in _available(entries, after) if e.id not in had]
+    return {"instances": len(new), "families": len({e.family for e in new})}
+
+
+def unlocks(entries: Iterable[Entry], packs: Mapping[str, frozenset[str]]) -> dict[str, dict[str, Any]]:
+    """Per pack: what it unlocks alone (over S0) and last (over S4 without it), and per estimated minute."""
+    every = list(entries)
+    full = frozenset().union(*packs.values())
+    out: dict[str, dict[str, Any]] = {}
+    for p in PACKS:
+        alone = _gain(every, frozenset(), packs[p])
+        last = _gain(every, full - packs[p], full)
+        low, high = PACK_MINUTES[p]
+        out[p] = {
+            "items": len(packs[p]),
+            "minutes": [low, high],
+            "alone": alone,
+            "last": last,
+            "alone_instances_per_minute": [
+                round(alone["instances"] / high, 2),
+                round(alone["instances"] / low, 2),
+            ],
+        }
+    return out
+
+
+@dataclass(frozen=True)
+class Inputs:
+    """What the table reads besides the instances and families."""
+
+    packs: Mapping[str, frozenset[str]]
+    packb: PackB | None = None
+    concept_split: Mapping[str, Mapping[str, int]] = field(default_factory=dict)  # split -> D-014 class -> n
+    lost_to_unmerged: Mapping[str, int] = field(default_factory=dict)  # category -> slot instances lost
+    cut_cost: Mapping[str, int] = field(default_factory=dict)  # category -> instances lost to pack B's cut
+    answerable_twins: Mapping[str, int] = field(default_factory=dict)  # (f) absence kind -> answerable twins
+    cqs: tuple[str, ...] = ()  # every competency question
+
+
+def _row(rung: ladder.Rung, by_id: Mapping[str, Entry]) -> dict[str, Any]:
+    out = asdict(rung)
+    out["status"] = rung.status
+    out["by_source"] = dict(rung.by_source)
+    out["by_country"] = dict(rung.by_country)
+    out["anchors_test"] = len({a for i in rung.test for a in by_id[i].anchors})
+    out["anchors_dev"] = len({a for i in rung.dev for a in by_id[i].anchors})
+    out["test"] = len(rung.test)
+    out["dev"] = len(rung.dev)
+    out["reasons"] = list(rung.reasons)
+    return out
+
+
+def _tags(entries: Iterable[Entry]) -> dict[str, set[str]]:
+    out: dict[str, set[str]] = defaultdict(set)
+    for e in entries:
+        out[e.family].update(e.tags)
+    return out
+
+
+def build(
+    entries: Iterable[Entry],
+    families: Mapping[str, FamilyRow],
+    inputs: Inputs,
+    planned: Mapping[Split, Mapping[str, int]] = PLANNED,
+) -> dict[str, Any]:
+    """``table.json``'s content."""
+    every = list(entries)
+    by_id = {e.id: e for e in every}
+    if len(by_id) != len(every):
+        msg = "two instances share an id"
+        raise TableError(msg)
+    items = scenarios(inputs.packs)
+    rungs = {
+        (c, s): ladder.climb(c, every, families, items[s], planned=planned)
+        for c in CATEGORIES
+        for s in SCENARIOS
+    }
+    categories = {c: {s: _row(rungs[c, s], by_id) for s in SCENARIOS} for c in CATEGORIES}
+
+    tags = _tags(every)
+    sides: dict[str, dict[str, Any]] = {}
+    d1: dict[str, str] = {}
+    b_plain: dict[str, dict[str, Any]] = {}
+    for s in SCENARIOS:
+        held = Counter(families[f].side for f in {by_id[i].family for i in rungs["d", s].test})
+        sides[s] = {
+            "dac": held["dac"],
+            "worldbank": held["worldbank"],
+            "c3_assessed": held["dac"] >= C3_SIDE_FLOOR and held["worldbank"] >= C3_SIDE_FLOOR,
+        }
+        d1_entries = [e for e in every if e.category == "d" and families[e.family].part == "d1"]
+        d1[s] = ladder.climb("d", d1_entries, families, items[s], planned=planned).status
+        plain = [e for e in every if e.category == "b" and "er-verified" not in tags[e.family]]
+        rung = ladder.climb("b", plain, families, items[s], planned=planned)
+        b_plain[s] = {
+            "status": rung.status,
+            "test": len(rung.test),
+            "test_families": rung.drawn_test_families,
+        }
+
+    test_signatures = {f.signature for f in families.values() if f.split == "test" and f.signature}
+    shared = sorted(f.id for f in families.values() if f.split == "dev" and f.signature in test_signatures)
+    s4 = {c: [by_id[i] for i in (*rungs[c, "S4"].test, *rungs[c, "S4"].dev)] for c in CATEGORIES}
+    touching = {c: sum(e.touches_dev for e in s4[c] if e.split == "test") for c in CATEGORIES}
+    printed = {c: sum(e.printed_name for e in s4[c]) for c in CATEGORIES}
+    absence = Counter(families[e.family].absence for e in s4["f"] if e.split == "test")
+    full_graph = Counter(families[e.family].cq for e in every if e.full_graph and families[e.family].cq)
+
+    pack_b: dict[str, Any] = {}
+    if inputs.packb is not None:
+        pb = inputs.packb
+        several = {f"anchor:{a.organisation}" for a in pb.anchors if a.several}
+        one = {f"anchor:{a.organisation}" for a in pb.anchors if not a.several}
+        b_test = [by_id[i] for i in rungs["b", "S4"].test]
+        pack_b = {
+            "frame": pb.frame,
+            "frame_several": pb.frame_several,
+            "drawn": len(pb.anchors),
+            "drawn_several": sum(a.several for a in pb.anchors),
+            "rows": pb.rows,
+            "cut": [a.organisation for a in pb.cut],
+            "cut_rows": sum(a.rows for a in pb.cut),
+            "b_test_instances_by_stratum": {
+                "several": sum(bool(e.items & several) for e in b_test),
+                "one": sum(bool(e.items & one) for e in b_test),
+            },
+            "cut_cost": dict(sorted(inputs.cut_cost.items())),
+        }
+
+    reports = {
+        "d_sides": sides,
+        "d1_alone": d1,
+        "b_without_er_verified": b_plain,
+        "dev_families_sharing_a_test_signature": shared,
+        "test_instances_touching_a_dev_entity": touching,
+        "concept_split": {k: dict(sorted(v.items())) for k, v in sorted(inputs.concept_split.items())},
+        "pack_b": pack_b,
+        "printed_names": printed,
+        "slot_instances_lost_to_unmerged": dict(sorted(inputs.lost_to_unmerged.items())),
+        "pack_a": PACK_A_NOTE,
+        "f_by_absence": dict(sorted(absence.items())),
+        "f_answerable_twins": dict(sorted(inputs.answerable_twins.items())),
+        "full_graph_per_cq": {q: full_graph[q] for q in inputs.cqs},
+    }
+    return {
+        "scenarios": {s: {"packs": list(SCENARIOS[s]), "items": len(items[s])} for s in SCENARIOS},
+        "categories": categories,
+        "packs": unlocks(every, inputs.packs),
+        "reports": reports,
+    }
+
+
+def dump(table: Mapping[str, Any]) -> str:
+    return json.dumps(table, indent=2, sort_keys=True) + "\n"
+
+
+def _cell(counts: Mapping[str, int]) -> str:
+    return ", ".join(f"{k} {v}" for k, v in sorted(counts.items())) or "none"
+
+
+def _ladder_rows(categories: Mapping[str, Mapping[str, Any]]) -> list[str]:
+    out = [
+        "| Category | Scenario | Ladder (F5) | Test families (drawn) | Family status | Test | Dev"
+        " | Anchors (test, dev) | Flags |",
+        "|---|---|---|---|---|---|---|---|---|",
+    ]
+    for c in CATEGORIES:
+        for s in SCENARIOS:
+            r = categories[c][s]
+            flags = [r["flag"]] if r["flag"] else []
+            if r["dev_short"]:
+                flags.append("dev short")
+            flags += r["reasons"]
+            out.append(
+                f"| ({c}) | {s} | {r['status']} | {r['test_families']} ({r['drawn_test_families']})"
+                f" | {r['family_status']} | {r['test']} of {r['planned_test']} | {r['dev']}"
+                f" | {r['anchors_test']}, {r['anchors_dev']} | {'; '.join(flags)} |"
+            )
+    return out
+
+
+def _pack_rows(packs: Mapping[str, Mapping[str, Any]]) -> list[str]:
+    out = [
+        "| Pack | Items | Owner minutes | Alone: families, instances | Last: families, instances"
+        " | Alone: instances per minute |",
+        "|---|---|---|---|---|---|",
+    ]
+    for p in PACKS:
+        u = packs[p]
+        lo, hi = u["minutes"]
+        slow, fast = u["alone_instances_per_minute"]
+        alone, last = u["alone"], u["last"]
+        out.append(
+            f"| {p} | {u['items']} | {lo} to {hi} | {alone['families']}, {alone['instances']}"
+            f" | {last['families']}, {last['instances']} | {slow} to {fast} |"
+        )
+    return out
+
+
+def _report_lines(rep: Mapping[str, Any]) -> list[str]:
+    out = []
+    for s in SCENARIOS:
+        v = rep["d_sides"][s]
+        c3 = "assessed" if v["c3_assessed"] else "not assessed"
+        out.append(
+            f"- (d) test families under {s}: DAC side {v['dac']}, World Bank side {v['worldbank']}; C3 {c3}."
+        )
+    out.append(
+        "- (d1) through the ladder alone: " + "; ".join(f"{s} {rep['d1_alone'][s]}" for s in SCENARIOS) + "."
+    )
+    plain = [
+        f"{s} {v['status']} ({v['test']} test, {v['test_families']} families)"
+        for s in SCENARIOS
+        for v in [rep["b_without_er_verified"][s]]
+    ]
+    out.append("- (b) without `er-verified` families: " + "; ".join(plain) + ".")
+    shared = rep["dev_families_sharing_a_test_signature"]
+    out.append(
+        f"- Dev families sharing a test signature: {len(shared)}"
+        + (f" ({', '.join(shared)})." if shared else ".")
+    )
+    touching = _cell(rep["test_instances_touching_a_dev_entity"])
+    out.append(f"- Test instances whose answer touches a dev entity, under S4: {touching}.")
+    if rep["concept_split"]:
+        split = "; ".join(f"{k}: {_cell(v)}" for k, v in rep["concept_split"].items())
+        out.append(f"- The concept split against D-014's classes: {split}.")
+    if pb := rep["pack_b"]:
+        out.append(
+            f"- Pack B: {pb['drawn_several']} of {pb['drawn']} drawn anchors hold several records, against"
+            f" {pb['frame_several']} of {pb['frame']} in the frame; {pb['rows']} rows; the cut takes"
+            f" {len(pb['cut'])} anchors ({pb['cut_rows']} rows) and costs {_cell(pb['cut_cost'])}; (b) test"
+            f" instances under S4 by stratum: {_cell(pb['b_test_instances_by_stratum'])}."
+        )
+    out.append(
+        "- Instances answered with an unmerged organisation's printed name, under S4:"
+        f" {_cell(rep['printed_names'])}."
+    )
+    out.append(
+        f"- Slot instances lost to unmerged organisations: {_cell(rep['slot_instances_lost_to_unmerged'])}."
+    )
+    out.append(f"- {rep['pack_a']}")
+    twins = _cell(rep["f_answerable_twins"])
+    out.append(
+        f"- (f) test instances by absence kind, under S4: {_cell(rep['f_by_absence'])};"
+        f" answerable twins: {twins}."
+    )
+    out.append(f"- Full-graph instances per competency question: {_cell(rep['full_graph_per_cq'])}.")
+    return out
+
+
+def markdown(table: Mapping[str, Any]) -> str:
+    """``TABLE.md``: the same numbers, for reading."""
+    out = [
+        "# The feasibility census table",
+        "",
+        "Written by `kglab feasibility --write` with `table.json`; `--check` fails on any difference.",
+        "Counts and ids only: no answer is written (D-022). The rules are in",
+        "[FEASIBILITY.md](../../../docs/FEASIBILITY.md).",
+        "",
+        "## Each category under each scenario",
+        "",
+        *_ladder_rows(table["categories"]),
+        "",
+        "## Test instances by source and by country, under S4",
+        "",
+        "| Category | By source | By country |",
+        "|---|---|---|",
+    ]
+    for c in CATEGORIES:
+        r = table["categories"][c]["S4"]
+        out.append(f"| ({c}) | {_cell(r['by_source'])} | {_cell(r['by_country'])} |")
+    out += ["", "## What each pack unlocks", "", *_pack_rows(table["packs"])]
+    out += ["", "## Further reports (D-022 F2 and F5)", "", *_report_lines(table["reports"])]
+    return "\n".join(out) + "\n"

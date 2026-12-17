@@ -239,6 +239,12 @@ Two readings are the tool's (`kglab.feasibility.ladder`), for the council to con
 The ladder refuses entries the draw cannot have made (more drawn instances than planned, or a family the pool
 lacks).
 
+**The table** (`kglab.feasibility.table`). Pack A's items are the merge groups, pack B's the drawn anchors
+(after the cut), the enrichment pack's the whitelist, the census pack's the AI-accepted pairs; S0 to S4 are
+unions of them. What a pack unlocks is counted twice over every valid instance, drawn or reserve: *alone* (over
+S0) and *last* (over S4 without it), with the alone count per estimated owner minute at the estimates of Asks 3
+to 5 of the Phase 2 close (packs A and B and the enrichment pack 45 to 60 minutes each, the census 30 to 45).
+
 The table also reports what F2 and F5 ask for besides: (d)'s test families on the DAC side and on the World Bank
 side (C3 is assessed only with 3 or more on each); (d1) through the ladder alone; (b) with and without the
 `er-verified` families; that no few-shot example has a test signature; how many test answers touch a dev entity;

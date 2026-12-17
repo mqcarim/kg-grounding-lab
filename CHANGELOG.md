@@ -142,6 +142,14 @@ equal by a test, which also requires a CHANGELOG entry.
   at 12, no margin at 8 to 11, short), "source-dominated" above 60% from one source, (e) as "anchors eligible,
   gold pending" and "source-dominated (by construction)", counts by source and country, and "dev short".
   Readings R6 and R7 are listed in FEASIBILITY.md for the council. 21 more logic mutants, all killed.
+- **The census table (D-022's outputs; FEASIBILITY.md sections 1 and 8).** `kglab.feasibility.table` builds
+  `table.json` and `TABLE.md`: each category's rung under S0 to S4 with its anchors, test instances by source
+  and country, what each pack unlocks alone and last (and alone per estimated owner minute), and the further
+  reports of F2 and F5 ((d)'s sides and C3, (d1) alone, (b) without `er-verified`, shared signatures, answers
+  touching a dev entity, the concept split, pack B against its frame and its cut's cost, unmerged
+  organisations, pack A's scope, (f) by absence kind, full-graph instances per competency question). The page
+  renders in a fixed order, so it is the same from the JSON and from the build. 12 more logic mutants (743),
+  all killed.
 - **(e)'s frame kinds (D-025).** `kglab.feasibility.frame_kinds` holds the chair's list: 25 pairs over 14
   kinds, by stratum, with strata read only from a document's type and date and its project's
   `instrument_code`. Components and policy actions are not kinds, because the open text slice holds them.
