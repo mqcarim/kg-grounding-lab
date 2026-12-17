@@ -13,7 +13,7 @@ from kglab.feasibility import packb as pb
 from kglab.feasibility import run as rn
 from kglab.feasibility import whitelist as wl
 from kglab.feasibility.allocate import Split
-from kglab.feasibility.instances import Outcome
+from kglab.feasibility.instances import Check, Outcome
 from kglab.feasibility.templates import CATEGORIES, Slot, Template
 
 SKOS_CLOSE = "<http://www.w3.org/2004/02/skos/core#closeMatch>"
@@ -325,3 +325,86 @@ def test_a_concept_beside_a_country_slot_anchors_nothing_for_disjoint() -> None:
     assert rn.entity_anchors(two, found) == {"country:country-KEN"}
     alone = tmpl("t", "f", slot="concept:sector")
     assert rn.entity_anchors(alone, ok("t", "wb-sector-AB")) == {"concept:sector:wb-sector-AB"}
+
+
+def test_an_e_template_with_no_gold_query_goes_through_the_census() -> None:
+    """D-027, A1: no step after the checks reads (e)'s missing gold query (R4's flag, G7's rerun)."""
+    templates, _families, outcomes = pool()
+    templates.append(replace(tmpl("t-e", "f-e", category="e", answer="narrative", gold=""), cap=1))
+    families = allocate.families(templates, lambda t: f"sig-{t.family}")
+    outcomes["t-e"] = [ok("t-e", "wds-1"), ok("t-e", "wds-2")]
+
+    def rerun(_t: Template, _slots: object, _scenario: frozenset[str]) -> str:
+        return ""
+
+    found = rn.census(templates, families, outcomes, facts, WORLD, rerun=rerun)
+    assert sorted(dict(p.outcome.slots)["x"] for p in found.placed if p.category == "e") == ["wds-1", "wds-2"]
+
+
+def test_the_census_reports_f_and_e_by_family_and_study_country_apart() -> None:
+    """D-027: (f)'s pending, hit and clear with its twin (A2.7); (e)'s anchors, reserve and replacements
+    (A1.5, A1.6); a binding outside the study apart from one on the wrong side (B1)."""
+    templates, _families, outcomes = pool()
+    f = replace(tmpl("t-f", "f-f", category="f", answer="absent"), cap=1, answerable="t-proj")
+    f = replace(f, absence="absent-from-corpus")
+    e = replace(tmpl("t-e", "f-e", category="e", answer="narrative", gold=""), cap=1)
+    other = replace(tmpl("t-e2", "f-e2", category="e", answer="narrative", gold=""), cap=1)
+    templates += [
+        f,
+        replace(e, doc_type="pad", kind="design-lessons"),
+        replace(other, kind="appraisal-risks"),
+    ]
+    families = allocate.families(templates, lambda t: f"sig-{t.family}")
+    late: tuple[Check, ...] = (
+        "local-document",
+        "local-document",
+        "document",
+        "split",
+        "answer",
+        "full-graph",
+    )
+    outcomes["t-f"] = [Outcome("t-f", (("x", f"f{i}"),), x) for i, x in enumerate(late)] + [ok("t-f", "f9")]
+    outcomes["t-e"] = [ok("t-e", "wds-1"), ok("t-e", "wds-2"), Outcome("t-e", (("x", "wds-3"),), "heading")]
+    outcomes["t-e2"] = [ok("t-e2", "wds-1"), ok("t-e2", "wds-2")]
+    outcomes["t-proj"].append(Outcome("t-proj", (("x", "p6"),), "study-country"))
+    rejected = rn.Replacement("wds-1", "design-lessons", "pad/investment", "section not found", "no body")
+    elsewhere = [
+        rn.Replacement(d, "appraisal-risks", "pad/investment", "section not found", "")
+        for d in ("wds-1", "wds-2")
+    ]
+    again = replace(rejected, document="wds-2")  # as many rejected as in reserve: not thin
+    world = replace(WORLD, replacements=(rejected, again, *elsewhere))
+    found = rn.census(templates, families, outcomes, facts, world)
+    rep = found.table["reports"]
+    ff = rep["f_families"]["f-f"]
+    assert (ff["kind"], ff["pending"], ff["hit"], ff["clear"]) == ("absent-from-corpus", 2, 1, 3)
+    assert (ff["twins"], ff["twin_instances"]) == (["t-proj"], 2)
+    assert ff["twin_family_dev"] == (["f-proj"] if found.family_split["f-proj"] == "dev" else [])
+    assert ff["publishers"] == {"f": ["worldbank"], "twin": ["worldbank"]}
+    assert rep["study_country_apart_from_split"]["b"] == {"study-country": 1, "split": 0}
+    assert rep["study_country_apart_from_split"]["f"] == {"study-country": 0, "split": 1}
+    fe = rep["e_families"]["f-e"]
+    assert (fe["doc_type"], fe["kind"], fe["eligible"], fe["drawn"] + fe["reserve"]) == (
+        "pad",
+        "design-lessons",
+        2,
+        2,
+    )
+    assert (fe["drawn"], fe["reserve"], fe["replaced"], fe["thin"]) == (0, 2, 2, False)
+    assert (rep["e_families"]["f-e2"]["replaced"], rep["e_families"]["f-e2"]["thin"]) == (2, True)
+    assert rep["e_replacements"] == {
+        "by_kind": {"appraisal-risks": 2, "design-lessons": 2},
+        "by_stratum": {"pad/investment": 4},
+    }
+
+
+def test_a_replacement_of_an_anchor_never_offered_stops_the_census() -> None:
+    templates, _families, outcomes = pool()
+    e = replace(tmpl("t-e", "f-e", category="e", answer="narrative", gold=""), cap=1, kind="design-lessons")
+    templates.append(e)
+    families = allocate.families(templates, lambda t: f"sig-{t.family}")
+    outcomes["t-e"] = [ok("t-e", "wds-1")]
+    for doc, kind in (("wds-9", "design-lessons"), ("wds-1", "appraisal-risks")):
+        stray = rn.Replacement(doc, kind, "pad/investment", "slice-answerable", "stated in the abstract")
+        with pytest.raises(rn.RunError, match="never offered"):
+            rn.census(templates, families, outcomes, facts, replace(WORLD, replacements=(stray,)))

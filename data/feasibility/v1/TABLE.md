@@ -76,7 +76,11 @@ Counts and ids only: no answer is written (D-022). The rules are in
 - Slot instances lost to unmerged organisations: none.
 - Pack A verifies that a registry cluster's merge is right, not that no mention of it was missed.
 - The census pack's items are every pair it shows: the AI-accepted pairs, the review pairs and the near misses (D-026, R2). It verifies the pairs shown, not that no match was missed.
-- (f) test instances by absence kind, under S4: none; answerable twins: not computed.
+- (f) test instances by absence kind, under S4: none.
+- (f) families: none.
+- Bindings failing `study-country`, apart from the wrong side (D-027, B1): (a) 0, wrong side 0; (b) 0, wrong side 0; (c) 0, wrong side 0; (d) 0, wrong side 0; (e) 0, wrong side 0; (f) 0, wrong side 0.
+- (e) families: none.
+- (e) replacements by kind: none; by stratum: none.
 - (f) instances tagged `none` whose gold query names a link predicate (R4): none.
 - Full-graph instances per competency question (the full graph gives the gold answer): CQ01 0, CQ02 0, CQ03 0, CQ04 0, CQ05 0, CQ06 0, CQ07 0, CQ08 0, CQ09 0, CQ10 0, CQ11 0, CQ12 0, CQ13 0, CQ14 0, CQ15 0, CQ16 0, CQ17 0; the full graph gives a different answer: CQ01 0, CQ02 0, CQ03 0, CQ04 0, CQ05 0, CQ06 0, CQ07 0, CQ08 0, CQ09 0, CQ10 0, CQ11 0, CQ12 0, CQ13 0, CQ14 0, CQ15 0, CQ16 0, CQ17 0.
 - Instances discarded before the deal, their anchor not drawn or cut (R8): none.

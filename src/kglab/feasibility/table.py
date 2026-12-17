@@ -51,7 +51,6 @@ CENSUS_NOTE = (
 )
 
 
-NOT_COMPUTED = "not computed"
 OUTSIDE_SLOTS_NOTE = "such an instance survives only when its organisation was also drawn as a slot anchor"
 
 
@@ -116,9 +115,10 @@ class Inputs:
     concept_split: Mapping[str, Mapping[str, int]] = field(default_factory=dict)  # F2 side -> D-014 side -> n
     lost_to_unmerged: Mapping[str, int] = field(default_factory=dict)  # category -> slot instances lost
     cut_cost: Mapping[str, int] = field(default_factory=dict)  # category -> instances lost to pack B's cut
-    answerable_twins: Mapping[str, int] | None = (
-        None  # (f) absence kind -> answerable twins; None: not computed
-    )
+    f_families: Mapping[str, Mapping[str, Any]] = field(default_factory=dict)  # D-027, A2.7
+    late_failures: Mapping[str, Mapping[str, int]] = field(default_factory=dict)  # D-027, B1
+    e_families: Mapping[str, Mapping[str, Any]] = field(default_factory=dict)  # D-027, A1.5 and A1.6
+    e_replacements: Mapping[str, Mapping[str, int]] = field(default_factory=dict)
     cqs: tuple[str, ...] = ()  # every competency question
     discards: Mapping[str, Mapping[str, Mapping[str, int]]] = field(default_factory=dict)  # R8: kind, why
     sensitivity: Mapping[str, Mapping[str, str]] = field(
@@ -262,9 +262,10 @@ def build(
         "pack_a": PACK_A_NOTE,
         "census_pack": CENSUS_NOTE,
         "f_by_absence": dict(sorted(absence.items())),
-        "f_answerable_twins": (
-            NOT_COMPUTED if inputs.answerable_twins is None else dict(sorted(inputs.answerable_twins.items()))
-        ),
+        "f_families": {k: dict(v) for k, v in sorted(inputs.f_families.items())},
+        "study_country_apart_from_split": {k: dict(v) for k, v in sorted(inputs.late_failures.items())},
+        "e_families": {k: dict(v) for k, v in sorted(inputs.e_families.items())},
+        "e_replacements": {k: dict(v) for k, v in sorted(inputs.e_replacements.items())},
         "full_graph_per_cq": {q: full_graph["equal"][q] for q in inputs.cqs},
         "full_graph_different_per_cq": {q: full_graph["different"][q] for q in inputs.cqs},
         "anchor_discards": {
@@ -380,12 +381,16 @@ def _report_lines(rep: Mapping[str, Any]) -> list[str]:
     )
     out.append(f"- {rep['pack_a']}")
     out.append(f"- {rep['census_pack']}")
-    twins = rep["f_answerable_twins"]
-    twins = twins if isinstance(twins, str) else _cell(twins)
-    out.append(
-        f"- (f) test instances by absence kind, under S4: {_cell(rep['f_by_absence'])};"
-        f" answerable twins: {twins}."
+    out.append(f"- (f) test instances by absence kind, under S4: {_cell(rep['f_by_absence'])}.")
+    out += _f_lines(rep["f_families"])
+    late = "; ".join(
+        f"({c}) {v['study-country']}, wrong side {v['split']}"
+        for c, v in rep["study_country_apart_from_split"].items()
     )
+    out.append(
+        f"- Bindings failing `study-country`, apart from the wrong side (D-027, B1): {late or 'none'}."
+    )
+    out += _e_lines(rep["e_families"], rep["e_replacements"])
     out.append(
         f"- (f) instances tagged `none` whose gold query names a link predicate (R4):"
         f" {_cell(rep['f_none_reading_a_link_predicate'])}."
@@ -396,6 +401,36 @@ def _report_lines(rep: Mapping[str, Any]) -> list[str]:
         f" {_cell(rep['full_graph_different_per_cq'])}."
     )
     out += _d026_lines(rep)
+    return out
+
+
+def _f_lines(found: Mapping[str, Mapping[str, Any]]) -> list[str]:
+    """Per (f) family (D-027, A2.7): kind, the document check's pending, hit and clear, the twins."""
+    out = []
+    for fid, v in found.items():
+        dev = (
+            f"; twin family dev, so no test items: {', '.join(v['twin_family_dev'])}"
+            if v["twin_family_dev"]
+            else ""
+        )
+        out.append(
+            f"- (f) family {fid} ({v['kind']}): bindings pending the document check {v['pending']}, hit"
+            f" {v['hit']}, clear {v['clear']}; twin {', '.join(v['twins'])} with {v['twin_instances']}"
+            f" instances{dev}; publishers {', '.join(v['publishers']['f']) or 'none'}, the twin's"
+            f" {', '.join(v['publishers']['twin']) or 'none'}."
+        )
+    return out or ["- (f) families: none."]
+
+
+def _e_lines(found: Mapping[str, Mapping[str, Any]], replaced: Mapping[str, Mapping[str, int]]) -> list[str]:
+    """Per (e) family (D-027, A1.5 and A1.6): anchors eligible, drawn and in reserve; replacements; thin."""
+    out = [
+        f"- (e) family {fid}: {v['eligible']} anchors eligible, {v['drawn']} drawn, reserve {v['reserve']},"
+        f" replaced {v['replaced']}" + ("; thin." if v["thin"] else ".")
+        for fid, v in found.items()
+    ] or ["- (e) families: none."]
+    by_kind, by_stratum = replaced.get("by_kind", {}), replaced.get("by_stratum", {})
+    out.append(f"- (e) replacements by kind: {_cell(by_kind)}; by stratum: {_cell(by_stratum)}.")
     return out
 
 

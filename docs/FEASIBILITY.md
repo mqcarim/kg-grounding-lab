@@ -382,8 +382,17 @@ The rulings of D-026 on the census (`kglab.feasibility.run`, `kglab.feasibility.
   no ladder and no status; it takes no part in pack B's eligibility, the whitelist, a category's families or
   deal, or what a pack unlocks. The table gives it a block of its own under S4: families, instances, anchors,
   census pairs, by lane, and Uzbekistan's share.
-- **Not computed.** (f)'s answerable twins are named and checked by the loader (D-027, A2.7); until the table
-  prints them per (f) family it prints "not computed", never "none".
+- **(f) per family** (D-027, A2.7). Each (f) family's absence kind; its bindings pending the document check
+  (`local-document`), hit (`document`) and clear (past both checks); its answerable twins, their valid
+  instances, and any twin family on the dev side, which leaves the (f) family no test twin; and the publishers
+  of each side's placed instances.
+- **(e) per family** (D-027, A1.5 and A1.6). Each (e) family's anchors eligible, drawn and in reserve, the
+  replacements logged against its kind among its anchors (`data/feasibility/v1/e-replacements.jsonl`, one
+  line each, none before gold-writing), and "thin" when more were replaced than its reserve holds; then all
+  replacements by kind and by stratum. A replacement of an anchor the census never offered for that kind stops
+  `--census`.
+- **Study country apart** (D-027, B1). Per category, the bindings that fail `study-country` and, beside them,
+  those that fail `split` (the wrong side), so a binding outside the study is never read as a side's loss.
 
 ## 8. The ladder (F5)
 
@@ -428,8 +437,8 @@ family counted by R6's rule; D-027, B3); (d1) through the ladder alone; (b) with
 the concept split against D-014's 65 and 158; the 600-row cut and what it costs (b); pack B's draw against its
 frame (17 of 30 against 58 of 147) with (b)'s results per stratum; the instances answered with an unmerged
 organisation's printed name and the slot instances lost to unmerged organisations; that pack A verifies a
-registry cluster's merge, not that no mention was missed; (f) by absence kind, with answerable twins; and one
-full-graph instance per competency question.
+registry cluster's merge, not that no mention was missed; (f) by absence kind and per family, with its answerable twins; (e) per family, with its replacements;
+`study-country` apart from the wrong side; and one full-graph instance per competency question.
 
 ## 9. Errata (D-026, reviewer G8)
 

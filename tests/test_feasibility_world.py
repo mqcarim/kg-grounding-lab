@@ -9,6 +9,8 @@ import pyoxigraph as ox
 import pytest
 
 from kglab import build, cli, feasibility, paths
+from kglab.documents import DocumentRecord
+from kglab.feasibility import run as rn
 from kglab.feasibility import world as fw
 from kglab.feasibility.instances import Outcome
 from kglab.feasibility.split import concept_side
@@ -173,3 +175,19 @@ def test_write_never_redraws_the_countries_nor_changes_the_frame_kinds(
     (folder / "design.json").write_text(json.dumps(design), encoding="utf-8")
     assert cli.main(["feasibility", "--write"]) == 0  # the rest of design.json is rewritten
     assert json.loads((folder / "design.json").read_text(encoding="utf-8"))["planned"]["test"]["a"] == 40
+
+
+def test_e_replacements_are_read_with_their_stratum_and_checked_against_the_rules(tmp_path: Path) -> None:
+    """D-027, A1.6: one committed line per replacement; none before gold-writing."""
+    path = tmp_path / "e-replacements.jsonl"
+    index = [DocumentRecord("wds-1", "P1", "pad", "", "2010-01-01", "", "", "", "k", "0" * 64, 1, 0, "")]
+    assert fw.replacements(index, {"P1": "IPF"}, path) == ()
+    row = {"document": "wds-1", "kind": "design-lessons", "reason": "section not found", "justification": "x"}
+    path.write_text(json.dumps(row) + "\n", encoding="utf-8")
+    assert fw.replacements(index, {"P1": "IPF"}, path) == (
+        rn.Replacement("wds-1", "design-lessons", "pad/investment", "section not found", "x"),
+    )
+    for bad in ({"document": "wds-2"}, {"kind": "components"}, {"reason": "too long"}):
+        path.write_text(json.dumps(row | bad) + "\n", encoding="utf-8")
+        with pytest.raises(ValueError, match="not a document, kind and reason"):
+            fw.replacements(index, {"P1": "IPF"}, path)

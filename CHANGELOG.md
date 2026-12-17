@@ -301,6 +301,18 @@ equal by a test, which also requires a CHANGELOG entry.
   report); a test holds each template's list to contain its first list. 97 templates: (a) 17 families, (f) 7
   templates in 5. The authoring runner shows all ten touched templates done, with no agree or guard failure. 13
   more logic mutants (876), all killed; one on the replaced kind check is rewritten.
+- **The census reports (f) and (e) per family, and `study-country` apart (D-027, A1.5, A1.6, A2.7, B1).**
+  The table prints, per (f) family, its absence kind, its bindings pending the document check, hit and clear,
+  its answerable twins with their valid instances (and any twin family on the dev side, which leaves it no test
+  twin), and the publishers of either side; per (e) family, its anchors eligible, drawn and in reserve, its
+  replacements and whether it is thin, then the replacements by kind and by stratum; and per category the
+  bindings failing `study-country` beside those failing `split`. (e)'s replacements are read from
+  `data/feasibility/v1/e-replacements.jsonl` (none before gold-writing), each line checked against D-025's
+  kinds and reasons and given its document's stratum; a replacement of an anchor the census never offered for
+  that kind stops `--census`. The (e) runs no longer read a gold query that (e) does not have (R4's flag and
+  G7's rerun skip an empty one). The committed census of the empty pool is regenerated for the new lines only:
+  "answerable twins: not computed" gives way to the (f), (e) and study-country lines, every one "none" or 0.
+  15 more logic mutants (945; one table mutant of the removed "not computed" line goes), all killed.
 - **(e)'s path through the census, and its 25 templates (D-027, A1).** The loader takes an (e) template as one
   pair of D-025's list: `doc_type` and `kind`, the answer `narrative` (only (e) has it), `fact_sheet = false`,
   one `document` slot printed by the new `reference` surface (its id with its projects and date; check 1 reads

@@ -54,6 +54,8 @@ from kglab.feasibility.templates import Template
 from kglab.namespaces import KGL
 
 CQ_DIR = paths.REPO / "tests" / "cq"
+NORMALISED_WB = paths.REPO / "data" / "normalised" / "worldbank.jsonl"
+REPLACEMENTS = feasibility.FEASIBILITY_DIR / "e-replacements.jsonl"  # written at gold-writing time (A1.6)
 NO_COUNTRY = "none"
 _MENTION_NAME = str(KGL.mentionName)
 
@@ -248,6 +250,7 @@ def load(pool: Sequence[Template]) -> Loaded:
         fallback=wl.fallbacks(bases),
         cqs=competency_questions(),
         concept_split=concept_split(_jsonl(standins.Sources().enrich_dir / "concepts.jsonl")),
+        replacements=replacements(index, frame_kinds.instrument_codes(NORMALISED_WB)),
     )
     return Loaded(context, world, maps, dev2, test2, hashes(input_files(pool)))
 
@@ -267,8 +270,30 @@ def document_kinds(pool: Sequence[Template], index: tuple[documents.DocumentReco
     ``headings.json``, never local text (D-027, A1.4). A pool with no (e) reads no results file."""
     if not any(t.category == "e" for t in pool):
         return headings.Kinds({}, {})
-    codes = frame_kinds.instrument_codes(paths.REPO / "data" / "normalised" / "worldbank.jsonl")
-    return headings.load(index, codes)
+    return headings.load(index, frame_kinds.instrument_codes(NORMALISED_WB))
+
+
+def replacements(
+    index: Iterable[documents.DocumentRecord], codes: Mapping[str, str | None], path: Path = REPLACEMENTS
+) -> tuple[run.Replacement, ...]:
+    """(e)'s replacements, one committed line each: the document, the kind, the reason and the gold-writer's
+    one-line justification (D-027, A1.6). None until gold-writing."""
+    if not path.is_file():
+        return ()
+    # Any row will do: every project of an (e) anchor is in one instrument group (the candidates query).
+    first: dict[str, documents.DocumentRecord] = {}
+    for r in index:
+        first.setdefault(r.id, r)
+    out = []
+    for row in _jsonl(path):
+        doc, kind, reason = str(row["document"]), str(row["kind"]), str(row["reason"])
+        if doc not in first or kind not in frame_kinds.KINDS or reason not in frame_kinds.REPLACEMENT:
+            msg = f"{path.name}: {doc}, {kind}, {reason!r} is not a document, kind and reason of the rules"
+            raise ValueError(msg)
+        d = first[doc]
+        stratum = frame_kinds.stratum(d.doc_type, d.date, codes.get(d.project)) or "none"
+        out.append(run.Replacement(doc, kind, stratum, reason, str(row["justification"])))
+    return tuple(out)
 
 
 def _jsonl(path: Path) -> list[dict[str, object]]:

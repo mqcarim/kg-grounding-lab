@@ -1927,12 +1927,6 @@ MUTANTS = [
     ),
     Mutant(
         FZE,
-        "NOT_COMPUTED if inputs.answerable_twins is None else",
-        "{} if inputs.answerable_twins is None else",
-        T_FZE,
-    ),
-    Mutant(
-        FZE,
         'e.category == "f" and e.tags == {"none"} and e.link_read',
         'e.category == "f" and e.link_read',
         T_FZE,
@@ -2338,6 +2332,58 @@ MUTANTS = [
         T_FZN,
     ),
     Mutant(FZU, '    "reference": "dcterms:identifier",', '    "reference": "dcterms:title",', T_FZU),
+    # D-027 A1.5, A1.6, A2.7, B1: the census's (f), (e) and study-country blocks.
+    Mutant(FZO, "if doc not in first or kind not in frame_kinds.KINDS or", "if doc not in first or", T_FZO),
+    Mutant(FZO, "or reason not in frame_kinds.REPLACEMENT:", ":", T_FZO),
+    Mutant(
+        FZX,
+        '_CLEAR = frozenset({None, "study-country", "split", "full-graph"})',
+        "_CLEAR = frozenset({None})",
+        T_FZX,
+    ),
+    Mutant(FZX, '"pending": seen.count("local-document"),', '"pending": seen.count("document"),', T_FZX),
+    Mutant(FZX, '"hit": seen.count("document"),', '"hit": seen.count("local-document"),', T_FZX),
+    Mutant(
+        FZX,
+        'for o in outcomes.get(t, ())),\n            "twin_family_dev"',
+        'for o in outcomes.get(t, ()) if False),\n            "twin_family_dev"',
+        T_FZX,
+    ),
+    Mutant(FZX, '"twin": sorted(set().union(*(sources[t] for t in twin_families))),', '"twin": [],', T_FZX),
+    Mutant(FZX, '"split": seen.count("split")}', '"split": seen.count("study-country")}', T_FZX),
+    Mutant(
+        FZX,
+        "reserve = sum(p.rank is not None for p in mine)",
+        "reserve = sum(p.rank is None for p in mine)",
+        T_FZX,
+    ),
+    Mutant(
+        FZX,
+        "if r.kind == t.kind and r.document in _documents(mine))",
+        "if r.document in _documents(mine))",
+        T_FZX,
+    ),
+    Mutant(FZX, '"thin": family_rejected > reserve,', '"thin": family_rejected >= reserve,', T_FZX),
+    Mutant(
+        FZX,
+        '"by_stratum": dict(sorted(Counter(r.stratum for r',
+        '"by_stratum": dict(sorted(Counter(r.kind for r',
+        T_FZX,
+    ),
+    Mutant(
+        FZX,
+        "for r in world.replacements if (r.kind, r.document) not in offered)",
+        "for r in world.replacements if r.document not in {d for _, d in offered})",
+        T_FZX,
+    ),
+    Mutant(FZE, '            if v["twin_family_dev"]\n', "            if False\n", T_FZE),
+    Mutant(FZE, '+ ("; thin." if v["thin"] else ".")', '+ "."', T_FZE),
+    Mutant(
+        FZE,
+        'out.append(f"- (e) replacements by kind: {_cell(by_kind)}; by stratum: {_cell(by_stratum)}.")',
+        'out.append(f"- (e) replacements by kind: {_cell(by_kind)}.")',
+        T_FZE,
+    ),
 ]
 
 

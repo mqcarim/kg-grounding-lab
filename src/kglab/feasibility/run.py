@@ -40,7 +40,7 @@ from kglab.feasibility import allocate, draw, instances, ladder, packb, table, t
 from kglab.feasibility import whitelist as wl
 from kglab.feasibility.allocate import Family, Split
 from kglab.feasibility.instances import Outcome, Rerun
-from kglab.feasibility.templates import CATEGORIES, CROSS_SOURCE, GLOSSARY_TYPES, Template
+from kglab.feasibility.templates import CATEGORIES, CROSS_SOURCE, GLOSSARY_TYPES, NO_TWIN, Template
 
 ORGANISATION_SLOT = "organisation"
 UNCAPPED = 10**9  # category x has no planned count: each family deals up to its cap
@@ -83,6 +83,17 @@ class Placed:
 
 
 @dataclass(frozen=True)
+class Replacement:
+    """One (e) anchor rejected at gold-writing time and replaced by its family's next (D-027, A1.6)."""
+
+    document: str
+    kind: str
+    stratum: str
+    reason: str  # one of frame_kinds.REPLACEMENT
+    justification: str
+
+
+@dataclass(frozen=True)
 class World:
     """The inputs besides the pool and its outcomes."""
 
@@ -96,7 +107,7 @@ class World:
     fallback: frozenset[str]  # decisions labelled at a DAC category or group
     cqs: tuple[str, ...] = ()
     concept_split: Mapping[str, Mapping[str, int]] = field(default_factory=dict)
-    answerable_twins: Mapping[str, int] | None = None  # (f): None until computed; the table says so
+    replacements: Sequence[Replacement] = ()  # (e)'s, written at gold-writing time (D-027, A1.6)
     planned: Mapping[Split, Mapping[str, int]] = field(default_factory=lambda: allocate.PLANNED)
 
 
@@ -167,8 +178,13 @@ def evaluate_pool(
     }
 
 
+def _reads(template: Template, predicates: frozenset[str]) -> bool:
+    """Whether the gold query reads one of these predicates; (e) has no gold query and reads none."""
+    return bool(template.gold) and bool(tags.predicates(template.gold) & predicates)
+
+
 def crosses(template: Template) -> bool:
-    return bool(tags.predicates(template.gold) & _ENRICH_PREDICATES)
+    return _reads(template, _ENRICH_PREDICATES)
 
 
 def _items(o: Outcome, layer: str) -> list[str]:
@@ -320,7 +336,7 @@ def _entries(
             touches_dev=p.facts.touches_dev,
             printed_name=p.facts.printed_name,
             full_graph=p.facts.full_graph,
-            link_read=bool(tags.predicates(by_id[p.outcome.template].gold) & _LINK_PREDICATES),
+            link_read=_reads(by_id[p.outcome.template], _LINK_PREDICATES),
             dropped=p.outcome.template in gone,
         )
         for p in placed
@@ -354,7 +370,7 @@ def _rerun_negations(
     for p in placed:
         t = by_id[p.outcome.template]
         if t.id not in negating:
-            negating[t.id] = tags.negates(t.gold)
+            negating[t.id] = bool(t.gold) and tags.negates(t.gold)  # (e) has no gold query
         if not negating[t.id]:
             continue
         for s, scenario in items.items():
@@ -455,6 +471,13 @@ def census(  # noqa: PLR0913, PLR0915 - section 7, in its order
             unplaced[t.id, o.slots] = f"beyond the cap of {allocate.FAMILY_CAP} in family {family_of[t.id]}"
             beyond[t.category] += 1
 
+    offered = {
+        (by_id[p.outcome.template].kind, v) for p in placed if p.category == "e" for _, v in p.outcome.slots
+    }
+    if stray := sorted(r.document for r in world.replacements if (r.kind, r.document) not in offered):
+        msg = f"(e) replacements of anchors the census never offered: {stray[:5]} (D-027, A1.6)"
+        raise RunError(msg)
+
     digests = {f.id: allocate.digest_of(f) for f in families}
     needed: dict[str, set[str]] = defaultdict(set)
     for p in placed:
@@ -514,7 +537,10 @@ def census(  # noqa: PLR0913, PLR0915 - section 7, in its order
         concept_split=world.concept_split,
         lost_to_unmerged=lost,
         cut_cost={c: sum(k.get("cut", 0) for k in v.values()) for c, v in discards.items()},
-        answerable_twins=world.answerable_twins,
+        f_families=f_families(pool, families, outcomes, placed),
+        late_failures=late_failures(pool, outcomes),
+        e_families=e_families(pool, families, outcomes, placed, world.replacements),
+        e_replacements=e_replacements(world.replacements),
         cqs=world.cqs,
         discards={c: {k: dict(w) for k, w in v.items()} for c, v in discards.items()},
         sensitivity=sensitivity,
@@ -538,6 +564,98 @@ def census(  # noqa: PLR0913, PLR0915 - section 7, in its order
         table=table.build(_entries(placed, by_id, found.dropped), rows, inputs, planned=world.planned),
         unplaced=unplaced,
     )
+
+
+# ------------------------------------------------------------------------------- (e), (f) and the late checks
+
+_CLEAR = frozenset({None, "study-country", "split", "full-graph"})  # past (f)'s two document checks
+
+
+def f_families(
+    pool: Sequence[Template], families: Sequence[Family], outcomes: Mapping[str, list[Outcome]],
+    placed: Sequence[Placed],
+) -> dict[str, dict[str, Any]]:  # fmt: skip
+    """Per (f) family (D-027, A2.7): its kind; its bindings pending the document check, hit and clear; its
+    twins, their valid instances and whether their family is dev; the publishers of either side's placed
+    instances."""
+    by_id = {t.id: t for t in pool}
+    family_of = {t: f.id for f in families for t in f.templates}
+    split_of = allocate.split_families(families)
+    sources: dict[str, set[str]] = defaultdict(set)
+    for p in placed:
+        sources[p.family].update(p.facts.sources)
+    out: dict[str, dict[str, Any]] = {}
+    for f in families:
+        if f.category != "f":
+            continue
+        seen = [o.failed for t in f.templates for o in outcomes.get(t, ())]
+        twins = sorted({by_id[t].answerable for t in f.templates} - {NO_TWIN})
+        twin_families = sorted({family_of[t] for t in twins if t in family_of})
+        out[f.id] = {
+            "kind": by_id[f.templates[0]].absence,
+            "pending": seen.count("local-document"),
+            "hit": seen.count("document"),
+            "clear": sum(x in _CLEAR for x in seen),
+            "twins": twins or [NO_TWIN],
+            "twin_instances": sum(o.ok for t in twins for o in outcomes.get(t, ())),
+            "twin_family_dev": [t for t in twin_families if split_of[t] == "dev"],
+            "publishers": {
+                "f": sorted(sources[f.id]),
+                "twin": sorted(set().union(*(sources[t] for t in twin_families))),
+            },
+        }
+    return out
+
+
+def late_failures(
+    pool: Sequence[Template], outcomes: Mapping[str, list[Outcome]]
+) -> dict[str, dict[str, int]]:
+    """Per category, the bindings that fail ``study-country`` apart from those on the wrong side (D-027,
+    B1)."""
+    out: dict[str, dict[str, int]] = {}
+    for c in CATEGORIES:
+        seen = [o.failed for t in pool if t.category == c for o in outcomes.get(t.id, ())]
+        out[c] = {"study-country": seen.count("study-country"), "split": seen.count("split")}
+    return out
+
+
+def e_families(
+    pool: Sequence[Template], families: Sequence[Family], outcomes: Mapping[str, list[Outcome]],
+    placed: Sequence[Placed], replacements: Sequence[Replacement],
+) -> dict[str, dict[str, Any]]:  # fmt: skip
+    """Per (e) family (D-027, A1.5 and A1.6): its anchors eligible, drawn and in reserve, its replacements,
+    and whether it is thin (more anchors rejected than its reserve can replace)."""
+    by_id = {t.id: t for t in pool}
+    out: dict[str, dict[str, Any]] = {}
+    for f in families:
+        if f.category != "e":
+            continue
+        t = by_id[f.templates[0]]
+        mine = [p for p in placed if p.family == f.id]
+        reserve = sum(p.rank is not None for p in mine)
+        family_rejected = sum(1 for r in replacements if r.kind == t.kind and r.document in _documents(mine))
+        out[f.id] = {
+            "doc_type": t.doc_type,
+            "kind": t.kind,
+            "eligible": sum(o.ok for x in f.templates for o in outcomes.get(x, ())),
+            "drawn": len(mine) - reserve,
+            "reserve": reserve,
+            "replaced": family_rejected,
+            "thin": family_rejected > reserve,
+        }
+    return out
+
+
+def _documents(placed: Iterable[Placed]) -> frozenset[str]:
+    return frozenset(v for p in placed for _, v in p.outcome.slots)
+
+
+def e_replacements(replacements: Sequence[Replacement]) -> dict[str, dict[str, int]]:
+    """(e)'s replacements per kind and per stratum, as the table prints them (D-027, A1.6)."""
+    return {
+        "by_kind": dict(sorted(Counter(r.kind for r in replacements).items())),
+        "by_stratum": dict(sorted(Counter(r.stratum for r in replacements).items())),
+    }
 
 
 # ------------------------------------------------------------------------------------------------ the files

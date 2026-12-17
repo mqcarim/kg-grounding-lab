@@ -138,7 +138,7 @@ def test_the_further_reports() -> None:
     assert rep["full_graph_different_per_cq"] == {"CQ1": 0, "CQ2": 0}
     assert rep["pack_b"] == {}
     assert rep["pack_a"] == tb.PACK_A_NOTE
-    assert rep["f_answerable_twins"] == "not computed"  # reviewer G2: never "none" until computed
+    assert rep["f_families"] == rep["e_families"] == {}  # computed by the census, which passes none here
     assert rep["disjoint"] == dict.fromkeys(CATEGORIES, True)
     assert rep["cross_source"] == {}
 
@@ -206,7 +206,31 @@ def test_d026_reports_count_what_the_rulings_ask_and_the_page_shows_them() -> No
     inputs = tb.Inputs(
         packs=PACKS,
         cqs=("CQ1", "CQ2"),
-        answerable_twins={"no-record": 3},
+        f_families={
+            "f-x": {
+                "kind": "absent-from-corpus",
+                "pending": 4,
+                "hit": 1,
+                "clear": 9,
+                "twins": ["a-x"],
+                "twin_instances": 12,
+                "twin_family_dev": ["a-x"],
+                "publishers": {"f": ["worldbank"], "twin": ["worldbank"]},
+            }
+        },
+        late_failures={"b": {"study-country": 3, "split": 5}},
+        e_families={
+            "e-pad-design-lessons": {
+                "doc_type": "pad",
+                "kind": "design-lessons",
+                "eligible": 30,
+                "drawn": 2,
+                "reserve": 6,
+                "replaced": 7,
+                "thin": True,
+            }
+        },
+        e_replacements={"by_kind": {"design-lessons": 7}, "by_stratum": {"pad/investment": 7}},
         discards={"b": {"organisation slot": {"not drawn": 2, "cut": 1}, "other": {"not drawn": 1}}},
         sensitivity={"b": dict.fromkeys(tb.SCENARIOS, "reduced: runs at 6 of 8, dev short")},
         duplicates={"a": {"bindings": 2, "differing": 1}},
@@ -230,7 +254,7 @@ def test_d026_reports_count_what_the_rulings_ask_and_the_page_shows_them() -> No
     assert sum(rep["dropped_at_the_whitelist_cap"].values()) == rep["dropped_at_the_whitelist_cap"]["d"] > 0
     assert rep["full_graph_per_cq"] == {"CQ1": 0, "CQ2": 0}  # "different" is never a full-graph instance
     assert rep["full_graph_different_per_cq"] == {"CQ1": 2, "CQ2": 0}
-    assert rep["f_answerable_twins"] == {"no-record": 3}
+    assert rep["f_families"]["f-x"]["twins"] == ["a-x"]
     assert table["categories"]["c"]["S4"]["status"].startswith("not assessed")
     assert "anchors not disjoint" in table["categories"]["c"]["S4"]["reasons"]
     page = tb.markdown(table)
@@ -244,6 +268,12 @@ def test_d026_reports_count_what_the_rulings_ask_and_the_page_shows_them() -> No
         "- Anchors disjoint between dev and test: not in (c): project:wb-P9.",
         "Uzbekistan holds 25 of 28.",
         "| (b) | " + " | ".join(["reduced: runs at 6 of 8, dev short"] * 5) + " |",
+        "- (f) family f-x (absent-from-corpus): bindings pending the document check 4, hit 1, clear 9;"
+        " twin a-x with 12 instances; twin family dev, so no test items: a-x; publishers worldbank,"
+        " the twin's worldbank.",
+        "- Bindings failing `study-country`, apart from the wrong side (D-027, B1): (b) 3, wrong side 5.",
+        "- (e) family e-pad-design-lessons: 30 anchors eligible, 2 drawn, reserve 6, replaced 7; thin.",
+        "- (e) replacements by kind: design-lessons 7; by stratum: pad/investment 7.",
     ):
         assert line in page
 
