@@ -112,7 +112,8 @@ are hashed into every chunk id, so a bump changes every chunk id), `GUIDE_VERSIO
 
 ## 4. Mutation checks
 
-Two scripts prove the tests guard what they claim to; CI's `mutation` job runs both.
+Two scripts prove the tests guard what they claim to; CI's `mutation` job runs both, the logic mutants split over
+three runners (`--shard 1/3` to `3/3`), because one runner no longer finished both inside 45 minutes.
 
 - **Shape mutants** are generated from `ontology/shapes.ttl` (delete, weaken, flip each constraint):
   `uv run python scripts/shape_mutation.py --jobs 4`. A new constraint needs a test case that kills its
@@ -146,7 +147,8 @@ tests must pass on the unmutated copy first (the baseline). If the tests read a 
 ```bash
 uv run python scripts/logic_mutation.py --list            # every mutant
 uv run python scripts/logic_mutation.py --only robots     # those whose snippet or path contains "robots"
-uv run python scripts/logic_mutation.py --jobs 4          # all, as CI runs them; exit 1 if any survives
+uv run python scripts/logic_mutation.py --jobs 4          # all; exit 1 if any survives
+uv run python scripts/logic_mutation.py --shard 2/3       # every third, from the second, as one CI runner does
 ```
 
 A survivor means a missing test: write the test, do not delete the mutant. The README's Quality gates table

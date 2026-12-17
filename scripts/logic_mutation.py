@@ -1964,8 +1964,16 @@ def main() -> int:
     parser.add_argument(
         "--only", default="", help="run only the mutants whose snippet or file path contains TEXT"
     )
+    parser.add_argument(
+        "--shard",
+        default="1/1",
+        help="run every Nth mutant from the Kth, as K/N (CI splits the mutants over parallel runners)",
+    )
     args = parser.parse_args()
-    mutants = [m for m in MUTANTS if args.only in m.old or args.only in m.path]
+    k, _, n = args.shard.partition("/")
+    if not (k.isdigit() and n.isdigit() and 1 <= int(k) <= int(n)):
+        parser.error(f"--shard takes K/N with 1 <= K <= N, not {args.shard!r}")
+    mutants = [m for m in MUTANTS if args.only in m.old or args.only in m.path][int(k) - 1 :: int(n)]
     if args.list:
         for m in mutants:
             print(f"{m.path}: {m.old.strip()[:70]!r}")

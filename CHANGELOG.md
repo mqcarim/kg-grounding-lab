@@ -190,6 +190,9 @@ equal by a test, which also requires a CHANGELOG entry.
   by a commit or by the owner's word.
 
 ### Fixed
+- **CI's mutation job outgrew its 45 minutes** (771 logic mutants after the shapes). It is now a matrix: the
+  shape mutants on one runner and the logic mutants on three, each taking every third mutant
+  (`scripts/logic_mutation.py --shard K/N`).
 - **Two logic mutants had stopped running.** Their snippets no longer occurred exactly once (a second
   identical line in `cli.py` from the country draw; a reworded check in `Links.mentions_of`), so the script
   reported them as errors beside the kills. Both are repointed, a mutant now covers the country draw's

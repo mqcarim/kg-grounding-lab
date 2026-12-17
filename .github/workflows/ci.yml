@@ -200,9 +200,14 @@ jobs:
           if-no-files-found: ignore
 
   mutation:
-    name: mutation checks (SHACL shapes and core logic)
+    # The logic mutants are split over three runners: one runner took over 45 minutes for both scripts.
+    name: mutation checks (${{ matrix.part }})
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [SHACL shapes, core logic 1/3, core logic 2/3, core logic 3/3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -212,9 +217,13 @@ jobs:
           version: ${{ env.UV_VERSION }}
       - run: uv sync --locked --all-groups  # the er tests the mutants run need Splink installed
       - name: shape mutants (every constraint is load-bearing)
+        if: matrix.part == 'SHACL shapes'
         run: uv run python scripts/shape_mutation.py --jobs 4
       - name: logic mutants (every guarded branch is tested)
-        run: uv run python scripts/logic_mutation.py --jobs 4
+        if: matrix.part != 'SHACL shapes'
+        env:
+          PART: ${{ matrix.part }}
+        run: uv run python scripts/logic_mutation.py --jobs 4 --shard "${PART#core logic }"
 
   package:
     name: package (self-contained wheel, clean sdist)
