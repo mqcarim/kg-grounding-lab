@@ -1,0 +1,24 @@
+id = "b-document-project-status"
+family = "b-document-project-status"
+category = "b"
+frame = "What is the status of the project that document {document} belongs to?"
+answer = "set"
+datatype = "status"
+cap = 3
+fact_sheet = true
+python = "b_document_project_status"
+
+[[slots]]
+name = "document"
+type = "document"
+surface = "id"
+
+[sparql]
+candidates = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT DISTINCT ?document WHERE { ?document kgl:accessTier kgv:tier-local-use . ?p kgl:hasDocument ?document ; kgl:hasStatus ?s . }"""
+gold = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT ?document ?answer WHERE { ?p kgl:hasDocument ?document ; kgl:hasStatus ?answer . }"""

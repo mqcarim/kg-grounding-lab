@@ -1,0 +1,24 @@
+id = "b-adb-activity-siblings"
+family = "b-adb-activity-siblings"
+category = "b"
+frame = "Which other activities does ADB report under the same project as its activity {activity}?"
+answer = "set"
+datatype = "id"
+cap = 10
+fact_sheet = true
+python = "b_adb_activity_siblings"
+
+[[slots]]
+name = "activity"
+type = "adb-activity"
+surface = "id"
+
+[sparql]
+candidates = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT DISTINCT ?activity WHERE { ?activity kgl:partOfSourceProject ?s . ?other kgl:partOfSourceProject ?s . FILTER (?other != ?activity) }"""
+gold = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT ?activity ?answer WHERE { ?activity kgl:partOfSourceProject ?s . ?answer kgl:partOfSourceProject ?s . FILTER (?answer != ?activity) }"""

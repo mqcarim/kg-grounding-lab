@@ -1,0 +1,29 @@
+id = "b-shared-implementing"
+family = "b-shared-organisation"
+category = "b"
+frame = "Which other projects in {country} share an implementing agency with project {project}?"
+answer = "set"
+datatype = "id"
+cap = 10
+fact_sheet = true
+python = "b_shared_implementing"
+
+[[slots]]
+name = "project"
+type = "project"
+surface = "id"
+
+[[slots]]
+name = "country"
+type = "country"
+surface = "name"
+
+[sparql]
+candidates = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT DISTINCT ?project ?country WHERE { ?project kgl:implementedBy ?o ; kgl:locatedIn ?country . ?country a kgl:Country . ?other kgl:implementedBy ?o ; kgl:locatedIn ?country . FILTER (?other != ?project) }"""
+gold = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT DISTINCT ?project ?country ?answer WHERE { ?project kgl:implementedBy ?o . ?answer kgl:implementedBy ?o ; kgl:locatedIn ?country . FILTER (?answer != ?project) }"""

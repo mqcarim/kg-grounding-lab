@@ -18,6 +18,7 @@ import pyoxigraph as ox
 
 from kglab import build
 from kglab.documents import DocumentRecord
+from kglab.feasibility import answers
 from kglab.feasibility.countries import local_id
 from kglab.feasibility.draw import digest
 from kglab.namespaces import KGL
@@ -129,12 +130,14 @@ def document_projects(index: Iterable[DocumentRecord]) -> dict[str, frozenset[st
 
 
 def organisation_records(store: ox.Store) -> dict[str, frozenset[str]]:
-    """Each organisation's mentioning records, as the build resolves them (exact and resolver links)."""
+    """Each organisation's mentioning records, as the build resolves them (exact and resolver links). An
+    organisation is keyed by its local path, as answers and slots spell it (``er/r-...`` for a resolver
+    cluster), not by its last segment."""
     out: dict[str, set[str]] = {}
     rows = store.query(_MENTIONED_BY, use_default_graph_as_union=True)
     assert isinstance(rows, ox.QuerySolutions)
     for row in rows:
         org, project = row["org"], row["project"]
         assert isinstance(org, ox.NamedNode) and isinstance(project, ox.NamedNode)
-        out.setdefault(local_id(org.value), set()).add(local_id(project.value))
+        out.setdefault(answers.iri(org.value), set()).add(local_id(project.value))
     return {o: frozenset(rs) for o, rs in sorted(out.items())}

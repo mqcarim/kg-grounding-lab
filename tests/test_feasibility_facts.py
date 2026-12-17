@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+import re
 from datetime import date
 from decimal import Decimal
 
-from kglab import build, organisations, paths
+from kglab import build, organisations, paths, tables
 from kglab.documents import DocumentRecord
 from kglab.feasibility import facts
 from kglab.normalise import iati as ni
@@ -29,6 +30,25 @@ def test_every_milestone_kind_has_its_shortcut_in_the_ontology() -> None:
     for kind, predicate in facts.DATE_PREDICATES.items():
         block = text.split(f"kgv:milestone-{kind} a skos:Concept", 1)[1].split(" .\n", 1)[0]
         assert f"kgl:shortcutProperty kgl:{predicate}" in block
+
+
+def test_every_role_shortcut_is_the_vocabularys() -> None:
+    text = (paths.REPO / "ontology" / "vocab" / "schemes.ttl").read_text(encoding="utf-8")
+    for shortcut, role in facts.ROLE_SHORTCUTS.items():
+        block = text.split(f"kgv:role-{role} a skos:Concept", 1)[1].split(" .\n", 1)[0]
+        assert f"kgl:shortcutProperty kgl:{shortcut}" in block
+    assert text.count("kgl:shortcutProperty kgl:") == len(facts.ROLE_SHORTCUTS) + len(facts.DATE_PREDICATES)
+
+
+def test_the_study_regions_are_the_geography_vocabularys() -> None:
+    text = (paths.REPO / "ontology" / "vocab" / "geography.ttl").read_text(encoding="utf-8")
+    pairs = set(
+        re.findall(
+            r"kgv:(country-[A-Z]{3}) a skos:Concept[^.]*?kgl:inRegion kgv:(region-[a-z-]+)", text, re.S
+        )
+    )
+    assert pairs == set(facts.of(tables.read_tables()).regions.items())
+    assert len(pairs) == 13
 
 
 def test_a_publishers_organisation_id_is_its_source_id_and_the_world_banks_is_named() -> None:
@@ -162,3 +182,25 @@ def test_a_world_bank_document_of_several_projects_belongs_to_each() -> None:
     assert [r.id for r, _ in owners] == ["wb-P1", "wb-P2"]
     assert {(d.type, d.issued) for _, d in owners} == {("doctype-PAD", date(2021, 2, 3))}
     assert found.document("wds-8") == []  # a document of a project outside the tables is not in the graph
+
+
+def test_a_sector_label_is_its_most_common_name_ties_by_name_and_sectors_are_the_sector_schemes() -> None:
+    def shares(*named: tuple[str, str]) -> nw.SectorAssignment:
+        return nw.SectorAssignment(tuple(nw.SectorShare(c, n, Decimal(50)) for c, n in named), "sectordata")
+
+    theme = nw.ThemeShare("811", "Climate", Decimal(10), "8", "Env", "81", "Climate change")
+    rows = (
+        _wb("P1", sectors=shares(("TX", "Highways"), ("TY", "B"))),
+        _wb("P2", sectors=shares(("TX", "Roads"), ("TY", "A"))),
+        _wb("P3", sectors=shares(("TX", "Roads")), themes=(theme,)),
+    )
+    a = _iati(
+        "XM-1", sectors=(ni.Dac5Share("21020", Decimal(100)),), policy_markers=(ni.PolicyMarker("6", "2"),)
+    )
+    found = facts.of(Tables(rows, (a,), CODES, ""))
+    assert (found.concepts["wb-sector-TX"], found.concepts["wb-sector-TY"]) == ("Roads", "A")
+    # kgl:hasSector reads the World Bank's sectors and DAC purpose codes, never a theme or a policy marker
+    assert found.sectors(found.record("wb-P3")) == {"wb-sector-TX"}
+    assert found.sectors(found.record("iati-XM-1")) == {"dac5-21020"}
+    assert found.located("wb-P3", "country-KEN")
+    assert not found.located("wb-P3", "country-UGA")

@@ -235,7 +235,25 @@ equal by a test, which also requires a CHANGELOG entry.
   - FEASIBILITY.md states each ruling as implemented and carries the council's errata (section 9). 32 more
     logic mutants (825), 17 stale ones repointed, all killed.
 
+- **The (b) templates (D-022 step 4).** 23 templates in 15 families, each a two-hop question: a World Bank
+  document's project's country, region, status, approval or closing date, lender, implementing agency,
+  borrower or sector; a project's study region; an ADB project's country, sector, implementing agency,
+  accountable organisation, planned start or end, and its activities' siblings; the projects an organisation
+  implements, co-finances or borrows for in a country; the other projects that share a project's implementing
+  agency or borrower; and the co-financiers in a country that also lend there (CQ02). Each has a twin, and
+  `kglab feasibility --authoring` finds every binding's two answers equal and every template done. The twins'
+  reading gains the study regions, World Bank sector labels (the builder's rule: the most common name, ties by
+  name), a record's `hasSector` concepts and the role each shortcut property reads, the last two checked
+  against the vocabulary by a test. Document slots take local-use World Bank documents only, as (a)'s do: an
+  open-text document (an abstract) names its project in its id. 6 more logic mutants (831), all killed.
+
 ### Fixed
+- **Resolver clusters had no side in the split.** `split.organisation_records` keyed an organisation by its
+  IRI's last segment (`r-...`), while answers and slots spell it `er/r-...`. Check 6 could not place a
+  cluster in an organisation slot, and an answer holding one was read as test-only, so a cluster that spans
+  both sides could reach a test answer unflagged. It is keyed by the answer normalisation now. It came to light
+  when the first (b) template with an organisation slot stopped the authoring runner; no census had counted a
+  template. A test and a mutant hold the key.
 - **CI's mutation job outgrew its 45 minutes** (771 logic mutants after the shapes). It is now a matrix: the
   shape mutants on one runner and the logic mutants on three, each taking every third mutant
   (`scripts/logic_mutation.py --shard K/N`).

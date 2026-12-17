@@ -1,0 +1,24 @@
+id = "b-document-project-approval-date"
+family = "b-document-project-date"
+category = "b"
+frame = "When was the project that document {document} belongs to approved by the World Bank's board?"
+answer = "set"
+datatype = "date"
+cap = 3
+fact_sheet = true
+python = "b_document_project_date_approval"
+
+[[slots]]
+name = "document"
+type = "document"
+surface = "id"
+
+[sparql]
+candidates = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT DISTINCT ?document WHERE { ?document kgl:accessTier kgv:tier-local-use . ?p kgl:hasDocument ?document ; kgl:approvalDate ?d . }"""
+gold = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT ?document ?answer WHERE { ?p kgl:hasDocument ?document ; kgl:approvalDate ?answer . }"""

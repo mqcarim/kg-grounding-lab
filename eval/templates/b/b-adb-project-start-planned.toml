@@ -1,0 +1,24 @@
+id = "b-adb-project-start-planned"
+family = "b-adb-project-date"
+category = "b"
+frame = "On which dates are the activities of ADB project {project} planned to start?"
+answer = "set"
+datatype = "date"
+cap = 5
+fact_sheet = true
+python = "b_adb_project_start_planned"
+
+[[slots]]
+name = "project"
+type = "adb-project"
+surface = "id"
+
+[sparql]
+candidates = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT DISTINCT ?project WHERE { ?a kgl:partOfSourceProject ?project ; kgl:plannedStartDate ?d . }"""
+gold = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT DISTINCT ?project ?answer WHERE { ?a kgl:partOfSourceProject ?project ; kgl:plannedStartDate ?answer . }"""

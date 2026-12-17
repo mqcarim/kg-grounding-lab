@@ -1,0 +1,25 @@
+id = "b-cofinancier-also-lender"
+family = "b-cofinancier-also-lender"
+category = "b"
+cq = "CQ02"
+frame = "Which organisations co-finance a project in {country} while also being the lender on another project there?"
+answer = "set"
+datatype = "organisation"
+cap = 10
+fact_sheet = true
+python = "b_cofinancier_also_lender"
+
+[[slots]]
+name = "country"
+type = "country"
+surface = "name"
+
+[sparql]
+candidates = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT ?country WHERE { ?country a kgl:Country . }"""
+gold = """PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
+PREFIX kgv: <https://w3id.org/kg-grounding-lab/vocab/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT DISTINCT ?country ?answer WHERE { ?p1 kgl:coFinancedBy ?answer ; kgl:locatedIn ?country . ?p2 kgl:financedBy ?answer ; kgl:locatedIn ?country . FILTER (?p1 != ?p2) }"""

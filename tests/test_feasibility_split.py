@@ -14,7 +14,7 @@ from kglab.config import load_scope
 from kglab.feasibility import countries as fc
 from kglab.feasibility import split as fs
 from kglab.feasibility.draw import digest
-from kglab.namespaces import KGL
+from kglab.namespaces import ID, KGL
 from tests.test_build import tables as synthetic_tables
 
 DEV = frozenset({"RW", "PK", "KZ"})
@@ -102,17 +102,23 @@ def test_the_loaders_read_the_tables_the_index_and_the_build() -> None:
     two = dataclasses.replace(rec, project="P2")
     assert fs.document_projects([rec, two]) == {"wds-1": frozenset({"wb-P1", "wb-P2"})}
     store = ox.Store()
-    p, x, m, o = (
-        ox.NamedNode(f"https://example.org/{n}") for n in ("project/wb-P1", "x", "m", "organisation/org-1")
+    p, x, m, o, x2, m2, c = (
+        ox.NamedNode(f"{ID}{n}")
+        for n in ("project/wb-P1", "x", "m", "organisation/org-1", "x2", "m2", "organisation/er/r-1")
     )
     store.extend(
         [
             ox.Quad(p, ox.NamedNode(str(KGL.hasParticipation)), x),
             ox.Quad(x, ox.NamedNode(str(KGL.orgMention)), m),
             ox.Quad(m, ox.NamedNode(str(KGL.resolvedTo)), o),
+            ox.Quad(p, ox.NamedNode(str(KGL.hasParticipation)), x2),
+            ox.Quad(x2, ox.NamedNode(str(KGL.orgMention)), m2),
+            ox.Quad(m2, ox.NamedNode(str(KGL.resolvedTo)), c),
         ]
     )
-    assert fs.organisation_records(store) == {"org-1": frozenset({"wb-P1"})}
+    # keyed as answers and slots spell an organisation: a resolver cluster keeps its er/ path (it once lost
+    # it, and then no cluster had a side)
+    assert fs.organisation_records(store) == {"org-1": frozenset({"wb-P1"}), "er/r-1": frozenset({"wb-P1"})}
 
 
 def test_the_split_of_the_committed_data() -> None:

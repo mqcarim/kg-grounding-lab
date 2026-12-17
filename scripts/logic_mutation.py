@@ -2068,6 +2068,17 @@ MUTANTS = [
     Mutant(FZF, "issued = date.fromisoformat(d.date) if d.date else None", "issued = None", T_FZF),
     Mutant(FZF, '            broader[f"dac5-{code}"] = f"dac3-{row.parent}"', "            pass", T_FZF),
     Mutant(FZF, "if a.parent_project is not None else None,", "if False else None,", T_FZF),
+    Mutant(FZF, "key=lambda kv: (-kv[1], kv[0]))[0]", "key=lambda kv: (kv[1], kv[0]))[0]", T_FZF),
+    Mutant(FZF, "    labels |= _sector_labels(tables)\n", "", T_FZF),
+    Mutant(FZF, "c.concept.startswith(SECTOR_SCHEMES)", 'c.concept.startswith("wb-sector-")', T_FZF),
+    Mutant(FZF, "return country in self.records[record_id].countries", "return True", T_FZF),
+    Mutant(FZF, 'f"region-{r.id}"', 'f"{r.id}"', T_FZF),
+    Mutant(
+        FZS,
+        "out.setdefault(answers.iri(org.value), set())",
+        "out.setdefault(local_id(org.value), set())",
+        T_FZS,
+    ),
     Mutant(
         FZF,
         "return [(r, d) for r in self.records.values() for d in r.documents if d.id == doc_id]",

@@ -12,13 +12,14 @@ every link it reads is logged.
 
 from __future__ import annotations
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
 
 from kglab import build, documents
+from kglab.config import load_scope
 from kglab.documents import DocumentRecord
 from kglab.normalise.iati import IatiActivity
 from kglab.normalise.worldbank import WbProject
@@ -42,6 +43,14 @@ DATE_PREDICATES = {
     "end-actual": "actualEndDate",
 }
 WORLD_BANK = "world-bank"
+SECTOR_SCHEMES = ("wb-sector-", "dac5-")  # kgl:hasSector: the World Bank's sectors and DAC purpose codes
+ROLE_SHORTCUTS = {  # the role a shortcut property reads (one rule builds them from kgl:shortcutProperty)
+    "financedBy": "lender",
+    "implementedBy": "implementing",
+    "hasBorrower": "borrower",
+    "coFinancedBy": "cofinancier",
+    "accountableOrganisation": "accountable",
+}
 _HUNDRED = Decimal(100)
 
 
@@ -96,6 +105,14 @@ class Facts:
     concepts: Mapping[str, str]  # a defined concept's scheme-qualified id to its label
     broader: Mapping[str, str]  # a concept to its parent (a theme's, a DAC5 code's)
     adb_projects: Mapping[str, tuple[str, ...]]  # an ADB project to its activities' record ids
+    regions: Mapping[str, str] = field(default_factory=dict)  # a study country to its study region
+
+    def sectors(self, record: Record) -> frozenset[str]:
+        """The concepts a record is classified under in a sector scheme (``kgl:hasSector``)."""
+        return frozenset(c.concept for c in record.classifications if c.concept.startswith(SECTOR_SCHEMES))
+
+    def located(self, record_id: str, country: str) -> bool:
+        return country in self.records[record_id].countries
 
     def record(self, local_id: str) -> Record:
         return self.records[local_id]
@@ -212,8 +229,21 @@ def _documents(tables: Tables, index: tuple[DocumentRecord, ...]) -> dict[str, l
     return out
 
 
+def _sector_labels(tables: Tables) -> dict[str, str]:
+    """A World Bank sector's label: its most common name, ties by name, as the builder ranks them."""
+    names: dict[str, Counter[str]] = defaultdict(Counter)
+    for r in tables.worldbank:
+        for s in r.project.sectors.shares:
+            if s.code is not None and s.name is not None:
+                names[s.code][s.name] += 1
+    return {
+        f"wb-sector-{code}": min(counted.items(), key=lambda kv: (-kv[1], kv[0]))[0]
+        for code, counted in names.items()
+    }
+
+
 def _concepts(tables: Tables) -> tuple[dict[str, str], dict[str, str]]:
-    """Labels and parents of the concepts the twins name: World Bank themes and DAC codes."""
+    """Labels and parents of the concepts the twins name: World Bank sectors and themes, and DAC codes."""
     labels: dict[str, str] = {}
     broader: dict[str, str] = {}
     for r in tables.worldbank:
@@ -228,6 +258,7 @@ def _concepts(tables: Tables) -> tuple[dict[str, str], dict[str, str]]:
                     if parent is not None:
                         broader.setdefault(f"wb-theme-{code}", parent)
                 parent = f"wb-theme-{code}"
+    labels |= _sector_labels(tables)
     for code, row in tables.codes_of("Sector").items():
         labels[f"dac5-{code}"] = row.name
         if row.parent:
@@ -263,7 +294,13 @@ def of(tables: Tables, index: tuple[DocumentRecord, ...] = ()) -> Facts:
         if r.source_project is not None:
             adb[r.source_project].append(r.id)
     labels, broader = _concepts(tables)
-    facts = Facts(records, labels, broader, {k: tuple(sorted(v)) for k, v in adb.items()})
+    regions = {
+        f"country-{alpha3[c]}": f"region-{r.id}"
+        for r in load_scope().regions
+        for c in r.countries
+        if c in alpha3
+    }
+    facts = Facts(records, labels, broader, {k: tuple(sorted(v)) for k, v in adb.items()}, regions)
     _CACHE.clear()
     _CACHE[key] = (tables, index, facts)
     return facts
