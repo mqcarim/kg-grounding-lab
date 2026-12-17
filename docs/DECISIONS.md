@@ -1276,7 +1276,9 @@ competency question" reads "per competency question a template carries (14 of 17
 
 **What still needs the owner's own word.** (1) Sitting the packs (default at day 30: declined). (2) One line at
 the closing signature: "trigger rule ratified" or "widen" (default: the rule stands as "not ratified by the
-owner"; never widened). (3) Optionally, another expiry date.
+owner"; never widened). (3) Optionally, another expiry date. *(Added 2026-12-17 by D-027, A2.4 and A1:)* (4)
+The (f) audit: 30 items read in full, about 1.5 hours (default by the pack's expiry: "not audited by the
+owner", H-S2 not assessed). (5) The 20 (e) checks, each with the no-value question.
 
 ## D-023 The dev countries, as drawn: Rwanda, Pakistan and Kazakhstan. *Drawn 2026-12-16 by `kglab feasibility` under D-022 (resolution F2), before any template exists. No redraw.*
 
@@ -1566,6 +1568,17 @@ not independent evidence; the one human check the ruling adds is the owner's aud
   No committed template file was deleted before this ruling (`git log --diff-filter=D` over `eval/templates`).
 - *B7:* the resolver-cluster side defect is noted; every "done" is read from the final authoring run.
 
+**What the ruling asks the log to say** *(written out 2026-12-17, before the marker, after the method audit
+found them missing):*
+- *A2.5:* `f-iati-board-approval` is wider than CQ11's fixture: it asks the board approval date of every record
+  its candidates query binds, where the fixture asks it of one GCF record. ONTOLOGY's CQ11 row says so and gives
+  the kind as `absent-from-corpus`.
+- *B6, condition 2:* one template was dropped for having few passing bindings: `f-gcf-dac`, with none (check 2
+  rejected every binding). `f-wb-marker`'s first form had no binding pass the split ("done no"); it was dropped
+  in its second form under the fair-reader test, not for its count. No other was.
+- *B4.3:* the gold dataset drops 55 DAC concepts: 42 purpose codes and 13 categories that no record uses (330
+  quads; commit be37726).
+
 **M3, a departure from G6's letter.** The counts in the dossier and checks.md are counts by document type and
 by publisher over the whole corpus, made outside the authoring runner while the pool was written; none is a
 count of a template, binding, instance or split. They break the letter of G6 ("any count by ... source"); the
@@ -1579,6 +1592,26 @@ index, `gold-dataset.json`, `design.json` and every file of `src/kglab/feasibili
 `src/kglab/gold_dataset.py`; `--complete-pool` refuses unless every template is done with no `agree` or `guard`
 failure, (e) has a file or a listed drop for each pair, both results files agree with the index, B4's test
 passes, and every (f) file has its patterns, twin and neighbour. Each rule has a test and a mutant.
+
+**Implementation, after two audits of the build (2026-12-17, before the marker).** An independent audit of the
+method and one of the engineering, each by a model that had not built it, found gaps the ruling's letter left
+open. The maintainer closed them as follows; none changes a count, a threshold or a criterion, and none was
+informed by any count of the pool.
+- *A2.4, a stated item:* setting it aside before the deal let R9's sibling (another template of the family with
+  the same slot values) return the same question, and let the fill reach past the family's cap. The census now
+  keeps a stated item dealt and gives it, and each R9 sibling, the item `audit:stated`, which no scenario holds;
+  the ladder's usual category fill takes its place. The ruling's "the usual fill applies" is kept.
+- *A2.4, a partial audit:* it is "audit incomplete: k of n answered" and never scored; only a full pack gives a
+  share, an interval and a pass or fail. A failed audit heads `TABLE.md` and labels (f) in every table. A pack
+  item whose template a logged change drops is "stale", listed, and its verdict still counts. The draw refuses
+  unless a fresh census gives the committed `instances.jsonl`.
+- *M1:* the marker also hashes `chunks.py`, `documents.py`, the (e) drop list and the first (f) patterns, by
+  fixed paths; it refuses a file holding a carriage return; every log line is checked (one frozen file, or a
+  template of the marker by a drop or a defect fix; a hash or null; a DECISIONS entry that exists), and
+  `kglab feasibility --log-change` writes it.
+- *M2:* `--complete-pool` writes the marker once (it refuses if the marker or its log exists) and reruns the
+  two local checks before the authoring run.
+The audit reports are in the maintainer's working notes; FEASIBILITY.md sections 1 and 7 state the rules.
 
 **Dissents that remain.** Methodology: (f) should reach the floor by added families; documented anchors should
 stay under the pattern check; an interval on the twin difference. The reviewer: `f-wb-disbursement` and

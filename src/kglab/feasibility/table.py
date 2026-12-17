@@ -27,6 +27,7 @@ from typing import Any
 
 from kglab.feasibility import ladder
 from kglab.feasibility.allocate import PLANNED, Split
+from kglab.feasibility.faudit import FAILED
 from kglab.feasibility.ladder import Entry, FamilyRow
 from kglab.feasibility.packb import PackB
 from kglab.feasibility.templates import CATEGORIES, FIXTURE_ONLY_CQS
@@ -302,7 +303,12 @@ def _cell(counts: Mapping[str, int]) -> str:
     return ", ".join(f"{k} {v}" for k, v in sorted(counts.items())) or "none"
 
 
-def _ladder_rows(categories: Mapping[str, Mapping[str, Any]]) -> list[str]:
+def _label(c: str, failed: bool) -> str:
+    """A category's name in TABLE.md; (f)'s carries the failed audit wherever it is shown (D-027, A2.4)."""
+    return f"({c}), {FAILED}" if c == "f" and failed else f"({c})"
+
+
+def _ladder_rows(categories: Mapping[str, Mapping[str, Any]], failed: bool = False) -> list[str]:
     out = [
         "| Category | Scenario | Ladder (F5) | Test families counted (drawn) | Family status | Test | Dev"
         " | Anchors (test, dev) | Flags |",
@@ -315,8 +321,9 @@ def _ladder_rows(categories: Mapping[str, Mapping[str, Any]]) -> list[str]:
             if r["dev_short"] and ladder.DEV_SHORT not in r["status"]:  # (e): its status is fixed (D-024 Q6)
                 flags.append(ladder.DEV_SHORT)
             flags += r["reasons"]
+            counted = f"{r['test_families']} ({r['drawn_test_families']})"
             out.append(
-                f"| ({c}) | {s} | {r['status']} | {r['test_families']} ({r['drawn_test_families']})"
+                f"| {_label(c, failed)} | {s} | {r['status']} | {counted}"
                 f" | {r['family_status']} | {r['test']} of {r['planned_test']} | {r['dev']}"
                 f" | {r['anchors_test']}, {r['anchors_dev']} | {'; '.join(flags)} |"
             )
@@ -433,17 +440,19 @@ def _audit_line(audit: Mapping[str, Any]) -> str:
     head = "- The owner's audit of (f) (D-027, A2.4):"
     if not audit:
         return f"{head} not drawn; it is drawn after the first counted census."
-    filled = len(audit["not_audited"])
-    if not audit["audited"]:
-        return (
-            f"{head} {audit['drawn']} items drawn; {audit['status']}; drawn instances not audited {filled}."
-        )
-    low, high = audit["wilson95"]
-    return (
-        f"{head} {audit['status']}: {audit['audited']} of {audit['drawn']} audited, {audit['stated']} stated"
-        f" (share {audit['share']:.1%}, Wilson 95% {low:.1%} to {high:.1%}); drawn instances not audited"
-        f" {filled}."
+    tail = (
+        f"placed (f) instances outside the pack, not audited, {len(audit['not_audited'])}; stale items"
+        f" {len(audit['stale'])}."
     )
+    if "wilson95" in audit:
+        low, high = audit["wilson95"]
+        return (
+            f"{head} {audit['status']}: {audit['audited']} of {audit['drawn']} audited, {audit['stated']}"
+            f" stated (share {audit['share']:.1%}, Wilson 95% {low:.1%} to {high:.1%}); {tail}"
+        )
+    if audit["audited"]:  # incomplete: never scored
+        return f"{head} {audit['status']}, {audit['stated']} stated so far, not scored; {tail}"
+    return f"{head} {audit['drawn']} items drawn; {audit['status']}; {tail}"
 
 
 def _e_lines(found: Mapping[str, Mapping[str, Any]], replaced: Mapping[str, Mapping[str, int]]) -> list[str]:
@@ -509,6 +518,7 @@ def _d026_lines(rep: Mapping[str, Any]) -> list[str]:
 
 def markdown(table: Mapping[str, Any]) -> str:
     """``TABLE.md``: the same numbers, for reading."""
+    failed = table["reports"]["f_audit"].get("status") == FAILED
     out = [
         "# The feasibility census table",
         "",
@@ -516,9 +526,13 @@ def markdown(table: Mapping[str, Any]) -> str:
         "Counts and ids only: no answer is written (D-022). The rules are in",
         "[FEASIBILITY.md](../../../docs/FEASIBILITY.md).",
         "",
+    ]
+    if failed:
+        out += [f"**(f): {FAILED} (D-027, A2.4). H-S2 is not assessed; nothing is retuned or rerun.**", ""]
+    out += [
         "## Each category under each scenario",
         "",
-        *_ladder_rows(table["categories"]),
+        *_ladder_rows(table["categories"], failed),
         "",
         "## Test instances by source and by country, under S4",
         "",
@@ -527,7 +541,7 @@ def markdown(table: Mapping[str, Any]) -> str:
     ]
     for c in CATEGORIES:
         r = table["categories"][c]["S4"]
-        out.append(f"| ({c}) | {_cell(r['by_source'])} | {_cell(r['by_country'])} |")
+        out.append(f"| {_label(c, failed)} | {_cell(r['by_source'])} | {_cell(r['by_country'])} |")
     out += ["", "## What each pack unlocks", "", *_pack_rows(table["packs"])]
     out += ["", "## Further reports (D-022 F2 and F5)", "", *_report_lines(table["reports"])]
     if sensitivity := table["reports"]["anchor_discard_sensitivity"]:
@@ -540,7 +554,7 @@ def markdown(table: Mapping[str, Any]) -> str:
             "| Category | " + " | ".join(SCENARIOS) + " |",
             "|---|" + "---|" * len(SCENARIOS),
             *(
-                f"| ({c}) | " + " | ".join(by_s[s] for s in SCENARIOS) + " |"
+                f"| {_label(c, failed)} | " + " | ".join(by_s[s] for s in SCENARIOS) + " |"
                 for c, by_s in sensitivity.items()
             ),
         ]

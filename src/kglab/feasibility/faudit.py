@@ -10,8 +10,13 @@ reads the whole of the text the check read and says whether it states the asked 
   id>``. One item is taken per template per turn until 30, or until none is left.
 - **Pack.** ``f-audit-pack.json`` holds ids only, and is drawn once: a second draw is refused.
 - **Verdicts.** ``f-audit-verdicts.json`` holds, per item id, "stated", "not stated" or "unsure"; no text.
-  "Unsure" counts as "stated". A stated item is a gold error: the census sets it aside before the deal (the
-  usual fill applies), and a drawn (f) instance outside the pack is "not audited".
+  "Unsure" counts as "stated". A stated item is a gold error. The census keeps it dealt and gives it, and
+  every other template's binding of the same family and slot values (R9's siblings), the item
+  ``audit:stated``, which no scenario holds: it is never available, the ladder's usual fill takes its place,
+  and no sibling returns it as the same question. A placed (f) instance outside the pack is "not audited".
+- **Scored** only once every item has its verdict; until then the status is "audit incomplete". A pack item
+  that is no longer a valid (f) instance (its template dropped by a logged change) is "stale": listed, and its
+  verdict still counts, since it judged the check's reading of that text.
 - **Threshold.** More than one in ten stated (more than 3 of 30) heads every (f) table "the document check
   failed its audit", and H-S2 is not assessed. Nothing is retuned and nothing is rerun.
 - **Default.** No verdicts by the pack's expiry: (f) is "absent by rule and by committed patterns; not audited
@@ -48,6 +53,8 @@ VERDICT_KEYS: dict[str, Verdict] = {"s": "stated", "n": "not stated", "u": "unsu
 Z95 = 1.959963984540054
 FAILED = "the document check failed its audit"
 NOT_AUDITED = "absent by rule and by committed patterns; not audited by the owner"
+STATED_ITEM = "audit:stated"  # no pack verifies it, so no scenario holds it
+SEPARATOR = "|"
 
 
 class AuditError(ValueError):
@@ -61,11 +68,23 @@ class Item:
 
     @property
     def id(self) -> str:
-        return "|".join((self.template, *(v for _, v in self.slots)))
+        return SEPARATOR.join((self.template, *(v for _, v in self.slots)))
 
 
 def item_of(template: Template, slots: Mapping[str, str]) -> Item:
-    return Item(template.id, tuple((s.name, slots[s.name]) for s in template.slots))
+    """The item of one binding; a value holding the separator would make two bindings one id, so it is
+    refused."""
+    values = tuple((s.name, slots[s.name]) for s in template.slots)
+    if bad := [v for _, v in values if SEPARATOR in v]:
+        msg = f"{template.id}: a slot value holds {SEPARATOR!r}: {bad[0]!r}"
+        raise AuditError(msg)
+    return Item(template.id, values)
+
+
+def _unique(ids: Sequence[str], what: str) -> None:
+    if len(set(ids)) != len(ids):
+        msg = f"{what}: an item appears twice"
+        raise AuditError(msg)
 
 
 def drawn(rows: Iterable[Mapping[str, Any]], pool: Mapping[str, Template]) -> list[Item]:
@@ -106,33 +125,77 @@ def pack(items: Sequence[Item]) -> dict[str, Any]:
     }
 
 
-def write_pack(items: Sequence[Item], path: Path = PACK) -> None:
+def write_pack(items: Sequence[Item], path: Path | None = None) -> None:
     """Write the pack once: the draw is never redone."""
+    path = PACK if path is None else path
     if path.exists():
         msg = f"{path.name} exists: the (f) audit is drawn once, never redone (D-027, A2.4)"
         raise AuditError(msg)
     if not items:
         msg = "no drawn (f) instance: the audit is drawn after the first counted census (D-027, A2.4)"
         raise AuditError(msg)
+    _unique([i.id for i in items], "the draw")
     path.write_bytes((json.dumps(pack(items), indent=2, ensure_ascii=False) + "\n").encode())
 
 
-def read_pack(path: Path = PACK) -> list[Item]:
+def _json(path: Path, key: str) -> Any:
+    try:
+        found = json.loads(path.read_text(encoding="utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        msg = f"{path.name}: not JSON ({exc})"
+        raise AuditError(msg) from exc
+    if not isinstance(found, dict) or key not in found:
+        msg = f"{path.name}: no {key!r}"
+        raise AuditError(msg)
+    return found[key]
+
+
+def read_pack(path: Path | None = None) -> list[Item]:
+    """The pack, refused if an item is malformed, appears twice, or its id is not its template and slot
+    values."""
+    path = PACK if path is None else path
     if not path.is_file():
         return []
-    rows = json.loads(path.read_text(encoding="utf-8"))["items"]
-    items = [Item(str(r["template"]), tuple((str(k), str(v)) for k, v in r["slots"].items())) for r in rows]
+    rows = _json(path, "items")
+    good = isinstance(rows, list) and all(
+        isinstance(r, dict)
+        and isinstance(r.get("id"), str)
+        and isinstance(r.get("template"), str)
+        and isinstance(r.get("slots"), dict)
+        and all(isinstance(v, str) for v in r["slots"].values())
+        for r in rows
+    )
+    if not good:
+        msg = f"{path.name}: each item is an id, a template and its slot values, all text"
+        raise AuditError(msg)
+    items = [Item(r["template"], tuple(r["slots"].items())) for r in rows]
     if [r["id"] for r in rows] != [i.id for i in items]:
         msg = f"{path.name}: an item's id is not its template and slot values"
         raise AuditError(msg)
+    _unique([i.id for i in items], path.name)
     return items
 
 
-def read_verdicts(items: Sequence[Item], path: Path = VERDICTS) -> dict[str, Verdict]:
+def check_pack(items: Sequence[Item], pool: Mapping[str, Template]) -> list[str]:
+    """The pack's items whose template is no longer an (f) template of the pool, or whose slots are not
+    the template's: stale, never silently matched to another binding."""
+    stale = []
+    for i in items:
+        t = pool.get(i.template)
+        if t is None or t.category != "f" or [n for n, _ in i.slots] != [s.name for s in t.slots]:
+            stale.append(i.id)
+    return stale
+
+
+def read_verdicts(items: Sequence[Item], path: Path | None = None) -> dict[str, Verdict]:
     """The owner's verdicts, refused if one is not of the pack or not one of the three answers."""
+    path = VERDICTS if path is None else path
     if not path.is_file():
         return {}
-    found = json.loads(path.read_text(encoding="utf-8"))["verdicts"]
+    found = _json(path, "verdicts")
+    if not isinstance(found, dict):
+        msg = f"{path.name}: the verdicts are not a mapping of item id to verdict"
+        raise AuditError(msg)
     ids = {i.id for i in items}
     for k, v in found.items():
         if k not in ids or v not in get_args(Verdict):
@@ -141,9 +204,13 @@ def read_verdicts(items: Sequence[Item], path: Path = VERDICTS) -> dict[str, Ver
     return {k: cast(Verdict, v) for k, v in found.items()}
 
 
-def write_verdicts(verdicts: Mapping[str, Verdict], path: Path = VERDICTS) -> None:
+def write_verdicts(verdicts: Mapping[str, Verdict], path: Path | None = None) -> None:
+    """Write through a temporary file, so a sitting stopped mid-write leaves the last saved verdicts."""
+    path = VERDICTS if path is None else path
     payload = {"decision": "D-027, A2.4", "verdicts": dict(sorted(verdicts.items()))}
-    path.write_bytes((json.dumps(payload, indent=2, ensure_ascii=False) + "\n").encode())
+    temporary = path.with_name(path.name + ".tmp")
+    temporary.write_bytes((json.dumps(payload, indent=2, ensure_ascii=False) + "\n").encode())
+    temporary.replace(path)
 
 
 def gold_errors(verdicts: Mapping[str, Verdict]) -> frozenset[str]:
@@ -153,8 +220,8 @@ def gold_errors(verdicts: Mapping[str, Verdict]) -> frozenset[str]:
 
 def wilson(k: int, n: int, z: float = Z95) -> tuple[float, float]:
     """The Wilson score interval for k of n."""
-    if n == 0:
-        msg = "no item audited"
+    if not 0 <= k <= n or n == 0:
+        msg = f"no interval for {k} of {n}"
         raise AuditError(msg)
     p = k / n
     centre = (p + z * z / (2 * n)) / (1 + z * z / n)
@@ -163,9 +230,15 @@ def wilson(k: int, n: int, z: float = Z95) -> tuple[float, float]:
 
 
 def report(
-    items: Sequence[Item], verdicts: Mapping[str, Verdict], drawn_ids: Iterable[str]
+    items: Sequence[Item],
+    verdicts: Mapping[str, Verdict],
+    placed_ids: Iterable[str],
+    stale: Iterable[str] = (),
 ) -> dict[str, Any]:
-    """What the table prints beside every (f) result."""
+    """What the table prints beside every (f) result. The audit is scored only once every item of the pack
+    has its verdict: until then it is "incomplete", and with no verdict at all it is the ruling's default.
+    A placed (f) instance outside the pack is "not audited" (one the fill takes in is among them); a pack
+    item that is no longer an instance is "stale"."""
     audited = len(verdicts)
     stated = len(gold_errors(verdicts))
     packed = {i.id for i in items}
@@ -173,10 +246,13 @@ def report(
         "drawn": len(items),
         "audited": audited,
         "stated": stated,
-        "not_audited": sorted(set(drawn_ids) - packed),
+        "not_audited": sorted(set(placed_ids) - packed),
+        "stale": sorted(stale),
     }
     if not audited:
         return out | {"status": NOT_AUDITED}
+    if audited < len(items):
+        return out | {"status": f"audit incomplete: {audited} of {len(items)} answered"}
     low, high = wilson(stated, audited)
     failed = stated * 10 > audited
     return out | {

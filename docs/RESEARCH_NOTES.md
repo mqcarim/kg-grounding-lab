@@ -160,8 +160,8 @@ authoritative graph (2502.11371, 2506.05690), while KG-QA studies test executabl
 (2311.07509). Earlier IATI linked-data work (VU Amsterdam, ~2013) built a triple store but evaluated no LLMs.
 This lab runs **vector RAG, LLM-written SPARQL and a hybrid on the same facts**: a SHACL-validated RDF graph
 built from several sources with measured entity resolution, plus the project documents those facts come from.
-Results are reported **per question type** (including definitional questions where two taxonomies disagree, and
-unanswerable questions) with pre-registered thresholds, access-control leakage and judge validation. We found no
+Results are reported **per question type** (including taxonomy and code-list questions where two taxonomies
+disagree, and unanswerable questions; *"definitional" renamed post hoc, D-027 A3*) with pre-registered thresholds, access-control leakage and judge validation. We found no
 published benchmark doing this in the sources we checked, though absence cannot be proven.
 
 Sources: `https://arxiv.org/html/2502.11371`, `https://arxiv.org/html/2506.05690`,

@@ -26,18 +26,30 @@ nothing is added before `feasibility-v1`.
 
 **What the marker holds and when it is written (D-027, M1 and M2; `kglab.feasibility.marker`).** Besides each
 template's hash it holds the SHA-256 of `headings.json`, `document-check.json`, the document index,
-`gold-dataset.json`, `design.json`, each file of `src/kglab/feasibility/` and `src/kglab/gold_dataset.py`.
-`design.json` hashes the written templates as well as the census's other inputs, so the first counted census
-leaves it as the marker found it. Every run after the marker checks the pool and these files against it, and a
-module added to the package is a difference too. A file or template may differ only through a line of
-`eval/templates/POOL-log.jsonl` that names it, gives its new SHA-256 (null for one taken away) and cites the
-DECISIONS entry that allows the change; the last line for a file holds. A change that a decision provides for,
-such as the (f) audit's pack (D-027, A2.4), is logged the same way. `--complete-pool` runs the authoring run,
-prints its lines (the marker commit's message carries them, M7), and refuses unless every template is done with
-no `agree` or `guard` failure; (e) has a file or a listed drop for each of its 25 pairs; both results files
-exist and agree with the index; the build's gold dataset, which refuses a DAC concept no record uses (B4), is
-the committed `gold-dataset.json`; `design.json` is what `--write` would write; and every (f) file has its
-patterns, `answerable`, `neighbour` and `neighbour_reason`. It never refuses for a family count.
+`gold-dataset.json`, `design.json`, each module of `src/kglab/feasibility/` (sub-packages included) and of the
+files the census also rests on: `src/kglab/gold_dataset.py`, `chunks.py` and `documents.py`, the (e) drop list
+and the first (f) patterns. The list is fixed by path in the marker module, never read from a constant a test
+can patch. `design.json` hashes the written templates as well as the census's other inputs, so the first
+counted census leaves it as the marker found it. Every run after the marker checks the pool and these files
+against it, and a module added to the package is a difference too. Hashes are of the bytes as git checks them
+out (LF): a file holding a carriage return is refused, not hashed. A file or template may differ only through
+a line of `eval/templates/POOL-log.jsonl`, and each line is checked: it names one frozen file, or one template
+of the marker with `change` "drop" (SHA-256 null) or "defect fix" (G6 stage 2); its `sha256` is 64 hex digits
+or null; and its `decision` cites an entry that exists in DECISIONS.md. The last line for a name holds. A
+refusal names each differing file with the hash found now. `kglab feasibility --log-change <file or template>
+--decision "D-027, A2.4" [--change drop|"defect fix"]` writes the line, with the hash computed, and refuses one
+that breaks a rule or comes before the marker. A change a decision provides for is logged the same way: after
+the (f) audit's pack, its verdicts or an (e) replacement, run `kglab feasibility --write` and then
+`--log-change data/feasibility/v1/design.json --decision "D-027, A2.4"` (or A1.6), and commit the three files
+together. `--complete-pool` refuses if `POOL.json` or its log exists (the marker is written once); it then
+reruns the two local checks (`--headings --local-check` and `--document-check --local-check`) and the
+authoring run, prints the authoring lines (the marker commit's message carries them, M7), and refuses unless
+every template is done with no `agree` or `guard` failure; (e) has a file or a listed drop for each of its 25
+pairs; both results files exist and agree with the index; the build's gold dataset, which refuses a DAC
+concept no record uses (B4), is the committed `gold-dataset.json`; `design.json` is what `--write` would
+write; and every (f) file has its patterns, `answerable`, `neighbour` and `neighbour_reason`. It never refuses
+for a family count. *(The checked log lines, the wider file list, the CRLF refusal, `--log-change` and the
+write-once rule were added 2026-12-17, before the marker, after the engineering audit.)*
 *(Added 2026-12-17, D-027.)*
 
 ## 1. What the tool reads and writes
@@ -79,7 +91,7 @@ absence = ""                       # (f): "false-premise" or "absent-from-corpus
 cq = ""                            # the competency question this template instantiates, if any
 reserve = false                    # a reserve template (the ladder may draw on it)
 frame = "How many activities does ADB report for its project {project}?"
-answer = "count"                   # value | set | count | sum | absent
+answer = "count"                   # value | set | count | sum | absent | narrative
 datatype = "integer"               # of a value; a sum also names its unit
 superlative = ""                   # "max" or "min" when the answer is the top of an ordering
 cap = 1                            # at most 10 for a set
@@ -355,14 +367,24 @@ Every draw orders by the SHA-256 of `20261216|<purpose>|<stable id>` (`kglab.fea
   item per template per turn until 30, or until none is left. The pack holds ids only. For each item the local
   command prints the question (the frame with each printed surface) and the whole of the text the check read:
   the anchor's open text fields, other records' open-text chunks that name it, and the chunks of local
-  documents that name it, each document read once and only with the index's hash. "Unsure" counts as
-  "stated". A stated item is a gold error: the census sets it aside before the deal with the reason "stated, in
-  the owner's audit", the usual fill applies, and a drawn (f) instance outside the pack is counted "not
-  audited". A verdict on no valid (f) instance stops `--census`. The table prints beside (f) the number drawn,
-  audited and stated, the share with its Wilson 95% interval, and the status: "the document check failed its
-  audit" when more than one in ten are stated (more than 3 of 30), and H-S2 is then not assessed; with no
-  verdicts, "absent by rule and by committed patterns; not audited by the owner". Nothing is retuned and
-  nothing is rerun.
+  documents that name it, each document read once and only with the index's hash. The draw refuses unless a
+  fresh census gives the committed `instances.jsonl`, and refuses a slot value holding `|` (two bindings would
+  share an id) or an item twice; the pack is read back only if every item is an id, a template and text slot
+  values whose id they make. A pack item whose template has left the pool is "stale": not asked, listed in the
+  table, and its verdict still counts. "Unsure" counts as "stated". A stated item is a gold error. The census
+  keeps it dealt and gives it, and every other template's binding of the same family and slot values (R9's
+  siblings), the item `audit:stated`, which no scenario holds: it is never available, the ladder's usual
+  category fill takes its place, and no sibling returns the same question. A placed (f) instance, drawn or
+  reserve, outside the pack is counted "not audited". The table prints beside (f) the number drawn, audited and
+  stated, and the status. The audit is scored only when every item of the pack has its verdict: then the share
+  with its Wilson 95% interval, and "the document check failed its audit" when more than one in ten are stated
+  (more than 3 of 30), and H-S2 is then not assessed. That status heads `TABLE.md` in bold and labels (f) in the
+  ladder, by-source and sensitivity rows. Before then the status is "audit incomplete: k of n answered", never
+  scored; with no verdicts, "absent by rule and by committed patterns; not audited by the owner". Nothing is
+  retuned and nothing is rerun. The sitting saves each answer as it is given (through a temporary file); an
+  answer is not revised by the command, and a name is matched only as the whole ASCII token, so the read is
+  strict. *(Changed 2026-12-17, before the marker, after the method audit: the stated item was set aside before
+  the deal, which let an R9 sibling return the same question beyond the cap; a partial audit was scored.)*
 - **Whitelist:** the closure of section 6 over dev and test, reserves included; all 62 sector decisions once a
   cross-taxonomy template survives; above 110, theme-crossing templates are dropped by highest family digest
   and among templates of one family, the one with the highest SHA-256 of `20261216|template|<template id>`

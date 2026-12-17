@@ -657,7 +657,9 @@ def _feasibility(args: argparse.Namespace) -> int:  # noqa: PLR0911, PLR0912 - o
     except templates.TemplateError as exc:
         raise InputError(str(exc)) from exc
     if args.complete_pool:
-        return _feasibility_complete_pool(written)
+        return _feasibility_complete_pool(written, tabs)
+    if args.log_change:
+        return _feasibility_log_change(written, args.log_change, args.decision or "", args.change or "")
     if args.authoring:
         return _feasibility_authoring(written, args.only or [])
     if args.document_check:
@@ -833,14 +835,22 @@ def _feasibility_design(written: list[Any]) -> tuple[Path, dict[str, Any], str]:
     return target, kinds, run.design_text(kinds, world.hashes(world.input_files(written)))
 
 
-def _feasibility_complete_pool(written: list[Any]) -> int:
+def _feasibility_complete_pool(written: list[Any], tabs: tables.Tables) -> int:
     """D-026 G6 and D-027 M2: write the pool-complete marker, or refuse with the first rule the pool breaks.
-    The authoring run's lines are printed, as the marker commit's message carries them (M7)."""
+    It runs on the machine that holds the texts: both local results files are recomputed first and must be
+    the committed ones. The authoring run's lines are printed, as the marker commit's message carries them
+    (M7)."""
     from kglab.feasibility import allocate, authoring, frame_kinds, marker, signature, templates, world  # noqa: PLC0415
 
+    for name in (marker.MARKER, marker.LOG):
+        if (templates.TEMPLATES_DIR / name).exists():
+            raise InputError(f"{name} exists: the marker is written once; a change after it is logged (G6)")
+    if _feasibility_headings(check=True) or _feasibility_document_check(written, tabs, check=True):
+        raise InputError("the pool is not complete: a local results file is not what the texts give (M2)")
     try:
         families = allocate.families(written, _signature_of)
         loaded = world.load(written)  # assembles the gold dataset, which refuses an unused DAC concept (B4)
+        e_dropped = templates.e_dropped()
     except (allocate.AllocationError, signature.SignatureError, ValueError) as exc:
         raise InputError(str(exc)) from exc
     except FileNotFoundError as exc:
@@ -850,7 +860,7 @@ def _feasibility_complete_pool(written: list[Any]) -> int:
         print(line, flush=True)
     ready = marker.Ready(
         authoring_done=done,
-        e_dropped=templates.e_dropped(),
+        e_dropped=e_dropped,
         index=tuple(documents.read_index()),
         codes=frame_kinds.instrument_codes(paths.REPO / "data" / "normalised" / "worldbank.jsonl"),
         gold=loaded.gold,
@@ -859,29 +869,46 @@ def _feasibility_complete_pool(written: list[Any]) -> int:
     if why := marker.refusal(written, ready):
         raise InputError(f"the pool is not complete: {why} (D-027, M2)")
     try:
-        body = marker.text(written)
+        target = marker.write(marker.text(written))
     except marker.MarkerError as exc:
         raise InputError(str(exc)) from exc
-    target = templates.TEMPLATES_DIR / marker.MARKER
-    target.write_text(body, encoding="utf-8", newline="\n")
     print(f"pool complete: {len(written)} templates and the files of D-027 M1 hashed in {target.name}")
     return 0
 
 
+def _feasibility_log_change(written: list[Any], name: str, decision: str, change: str) -> int:
+    """G6 stage 2: one line of POOL-log.jsonl for a frozen file or a template, with the hash computed here."""
+    from kglab.feasibility import marker  # noqa: PLC0415
+
+    try:
+        row = marker.log_change(name, decision, written, change=change)
+    except marker.MarkerError as exc:
+        raise InputError(str(exc)) from exc
+    print(f"logged in {marker.LOG}: {json.dumps(row, sort_keys=True)}")
+    return 0
+
+
 def _feasibility_audit_draw(pool: list[Any]) -> int:
-    """D-027, A2.4: draw the owner's (f) audit from the committed census's drawn (f) instances, once."""
+    """D-027, A2.4: draw the owner's (f) audit from the committed census's drawn (f) instances, once, and only
+    when a fresh census gives the committed ``instances.jsonl``: the pack is drawn from what the table
+    counts."""
     from kglab import feasibility  # noqa: PLC0415
     from kglab.feasibility import faudit  # noqa: PLC0415
 
     if not pool:
         raise InputError("no pool-complete marker: the (f) audit is drawn after the first counted census")
-    rows = [
-        json.loads(line)
-        for line in (feasibility.FEASIBILITY_DIR / "instances.jsonl").read_text(encoding="utf-8").splitlines()
-        if line.strip()
-    ]
-    items = faudit.draw(faudit.drawn(rows, {t.id: t for t in pool}))
+    committed = feasibility.FEASIBILITY_DIR / "instances.jsonl"
+    if not committed.is_file():
+        raise InputError(f"{committed.name} is missing: commit the first counted census before the draw")
+    fresh = _feasibility_census(pool)["instances.jsonl"]
+    if committed.read_bytes() != fresh.encode():
+        raise InputError(
+            f"{committed.name} differs from a fresh census: commit the counted census"
+            " (`kglab feasibility --census --write`) before the draw"
+        )
     try:
+        rows = [json.loads(line) for line in fresh.splitlines() if line.strip()]
+        items = faudit.draw(faudit.drawn(rows, {t.id: t for t in pool}))
         faudit.write_pack(items)
     except faudit.AuditError as exc:
         raise InputError(str(exc)) from exc
@@ -903,12 +930,16 @@ def _feasibility_audit(pool: list[Any], tabs: tables.Tables) -> int:
     if not items:
         raise InputError(f"{faudit.PACK.name} is missing: run `kglab feasibility --f-audit-draw` first")
     by_id = {t.id: t for t in pool}
+    stale = set(faudit.check_pack(items, by_id))
+    if stale:
+        print(f"{len(stale)} items stale (their template left the pool), not asked: {sorted(stale)}")
+    asked = [i for i in items if i.id not in stale]
     loaded = world.load(pool)
     check = loaded.context.document_check
     assert check is not None
     index = tuple(documents.read_index())
     printed = doccheck.unlisted(facts.of(tabs, index))
-    wanted = {a for i in items for a in doccheck.anchors(by_id[i.template], dict(i.slots))}
+    wanted = {a for i in asked for a in doccheck.anchors(by_id[i.template], dict(i.slots))}
     cache = _document_cache()
     try:
         local = faudit.local_naming(
@@ -921,8 +952,8 @@ def _feasibility_audit(pool: list[Any], tabs: tables.Tables) -> int:
 
     def view(item: faudit.Item) -> str:
         t, slots = by_id[item.template], dict(item.slots)
-        asked = faudit.question(t, slots, loaded.context.surfaces)
-        return faudit.show(item, asked, faudit.texts(t, slots, check, local))
+        question = faudit.question(t, slots, loaded.context.surfaces)
+        return faudit.show(item, question, faudit.texts(t, slots, check, local))
 
     def answer(prompt: str) -> str:
         try:
@@ -930,8 +961,11 @@ def _feasibility_audit(pool: list[Any], tabs: tables.Tables) -> int:
         except EOFError:
             return "q"
 
-    left = faudit.sit(items, verdicts, view, answer, faudit.write_verdicts)
-    print(f"{len(items) - left} of {len(items)} answered; {faudit.VERDICTS.name} holds ids and verdicts only")
+    try:
+        left = faudit.sit(asked, verdicts, view, answer, faudit.write_verdicts)
+    except faudit.AuditError as exc:
+        raise InputError(f"{exc}; the verdicts given so far are saved") from exc
+    print(f"{len(asked) - left} of {len(asked)} answered; {faudit.VERDICTS.name} holds ids and verdicts only")
     return 0
 
 
@@ -945,9 +979,11 @@ def _feasibility_census(pool: list[Any]) -> dict[str, str]:
         raise InputError(str(exc)) from exc
     try:
         loaded = world.load(pool)
+        outcomes = run.evaluate_pool(pool, families, loaded.context)
     except FileNotFoundError as exc:
         raise InputError(f"{exc}; run `kglab all` first") from exc
-    outcomes = run.evaluate_pool(pool, families, loaded.context)
+    except ValueError as exc:  # a results file refused, a stratum that differs (A1.2), a replacement refused
+        raise InputError(str(exc)) from exc
     try:
         found = run.census(
             pool,
@@ -1299,6 +1335,11 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915 - one block per 
         help="the owner reads the (f) audit's items locally and answers each (D-027, A2.4)",
     )
     how6.add_argument(
+        "--log-change",
+        metavar="FILE_OR_TEMPLATE",
+        help="after the marker: log a frozen file's or a template's new hash in POOL-log.jsonl (D-026, G6)",
+    )
+    how6.add_argument(
         "--complete-pool",
         action="store_true",
         help="write eval/templates/POOL.json, the pool-complete marker the census needs (D-026, G6)",
@@ -1309,6 +1350,10 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915 - one block per 
         help="with --document-check or --headings: recompute from the local text, fail on a difference",
     )
     fz.add_argument("--only", nargs="*", help="with --authoring: templates whose id contains one of these")
+    fz.add_argument(
+        "--decision", help="with --log-change: the DECISIONS entry that allows it, e.g. 'D-027, A2.4'"
+    )
+    fz.add_argument("--change", choices=("drop", "defect fix"), help="with --log-change of a template")
     fz.add_argument(
         "--census",
         action="store_true",

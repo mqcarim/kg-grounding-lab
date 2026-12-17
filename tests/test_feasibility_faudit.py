@@ -2,17 +2,19 @@
 
 from __future__ import annotations
 
+import builtins
 import json
 from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest
 
-from kglab import chunks, cli
+from kglab import chunks, cli, documents, feasibility
+from kglab.feasibility import doccheck, marker, world
 from kglab.feasibility import draw as d
 from kglab.feasibility import faudit as fa
-from kglab.feasibility import marker
 from kglab.feasibility.doccheck import DocumentCheck, Piece
 from kglab.feasibility.surfaces import Surfaces
 from tests.test_feasibility_doccheck import RAW, row, template
@@ -25,6 +27,8 @@ def item(t: str, project: str, currency: str = "USD") -> fa.Item:
 def test_an_items_id_is_its_template_and_slot_values_in_the_templates_order() -> None:
     t = template("f-x")
     assert fa.item_of(t, {"currency": "EUR", "project": "wb-P1"}).id == "f-x|wb-P1|EUR"
+    with pytest.raises(fa.AuditError, match="holds '\\|'"):
+        fa.item_of(t, {"currency": "EUR", "project": "wb-P1|x"})
 
 
 def test_the_pool_is_the_drawn_f_instances_of_both_splits() -> None:
@@ -78,6 +82,45 @@ def test_the_pack_is_ids_only_and_drawn_once(tmp_path: Path) -> None:
     with pytest.raises(fa.AuditError, match="not its template and slot values"):
         fa.read_pack(path)
     assert fa.read_pack(tmp_path / "none.json") == []
+    with pytest.raises(fa.AuditError, match="appears twice"):
+        fa.write_pack([items[0], items[0]], tmp_path / "twice.json")
+    assert not (tmp_path / "twice.json").exists()
+
+
+@pytest.mark.parametrize(
+    ("body", "match"),
+    [
+        ("not json", "not JSON"),
+        ('["items"]', "no 'items'"),
+        ('{"items": {}}', "all text"),
+        ('{"items": [{"id": "f-x|p", "template": "f-x"}]}', "all text"),
+        ('{"items": [{"id": "f-x|p", "template": "f-x", "slots": {"project": 1}}]}', "all text"),
+        ('{"items": [{"id": 1, "template": "f-x", "slots": {}}]}', "all text"),
+        ('{"items": [{"id": "f-x", "template": 2, "slots": {}}]}', "all text"),
+        ('{"items": ["f-x"]}', "all text"),
+        (
+            '{"items": [{"id": "f-x|p", "template": "f-x", "slots": {"project": "p"}},'
+            ' {"id": "f-x|p", "template": "f-x", "slots": {"project": "p"}}]}',
+            "appears twice",
+        ),
+    ],
+)
+def test_a_malformed_pack_is_refused(tmp_path: Path, body: str, match: str) -> None:
+    path = tmp_path / "f-audit-pack.json"
+    path.write_text(body, encoding="utf-8")
+    with pytest.raises(fa.AuditError, match=match):
+        fa.read_pack(path)
+
+
+def test_a_pack_item_whose_template_left_the_pool_or_whose_slots_differ_is_stale() -> None:
+    pool = {"f-x": template("f-x"), "b-z": template("b-z", category="b")}
+    items = [
+        item("f-x", "wb-P1"),
+        item("f-gone", "wb-P2"),
+        item("b-z", "wb-P3"),
+        fa.Item("f-x", (("currency", "USD"), ("project", "wb-P4"))),
+    ]
+    assert fa.check_pack(items, pool) == [i.id for i in items[1:]]
 
 
 def test_verdicts_are_one_of_three_on_items_of_the_pack_and_unsure_counts_as_stated(tmp_path: Path) -> None:
@@ -96,6 +139,23 @@ def test_verdicts_are_one_of_three_on_items_of_the_pack_and_unsure_counts_as_sta
         path.write_text(json.dumps({"verdicts": bad}), encoding="utf-8")
         with pytest.raises(fa.AuditError, match="not a verdict on an item of the pack"):
             fa.read_verdicts(items, path)
+    path.write_text(json.dumps({"verdicts": ["stated"]}), encoding="utf-8")
+    with pytest.raises(fa.AuditError, match="not a mapping"):
+        fa.read_verdicts(items, path)
+    path.write_text("{", encoding="utf-8")
+    with pytest.raises(fa.AuditError, match="not JSON"):
+        fa.read_verdicts(items, path)
+
+
+def test_verdicts_are_written_whole_through_a_temporary_file(tmp_path: Path) -> None:
+    path = tmp_path / "f-audit-verdicts.json"
+    fa.write_verdicts({"f-x|b": "stated", "f-x|a": "not stated"}, path)
+    assert [p.name for p in tmp_path.iterdir()] == [path.name]
+    assert json.loads(path.read_bytes()) == {
+        "decision": "D-027, A2.4",
+        "verdicts": {"f-x|a": "not stated", "f-x|b": "stated"},
+    }
+    assert path.read_bytes().index(b"f-x|a") < path.read_bytes().index(b"f-x|b")  # sorted
 
 
 def test_the_wilson_interval() -> None:
@@ -105,8 +165,9 @@ def test_the_wilson_interval() -> None:
     assert low == 0.0
     assert round(high, 4) == 0.1135
     assert round(fa.wilson(30, 30)[1], 12) == 1.0
-    with pytest.raises(fa.AuditError):
-        fa.wilson(0, 0)
+    for k, n in ((0, 0), (4, 3), (-1, 3)):
+        with pytest.raises(fa.AuditError, match="no interval"):
+            fa.wilson(k, n)
 
 
 @pytest.mark.parametrize(
@@ -114,9 +175,9 @@ def test_the_wilson_interval() -> None:
     [(3, 30, False), (4, 30, True), (1, 10, False), (2, 15, True), (0, 1, False), (1, 1, True)],
 )
 def test_more_than_one_in_ten_stated_fails_the_audit(stated: int, audited: int, failed: bool) -> None:
-    items = [item("f-x", f"p{i}") for i in range(30)]
+    items = [item("f-x", f"p{i}") for i in range(audited)]
     verdicts: dict[str, fa.Verdict] = {
-        i.id: ("stated" if n < stated else "not stated") for n, i in enumerate(items[:audited])
+        i.id: ("stated" if n < stated else "not stated") for n, i in enumerate(items)
     }
     found = fa.report(items, verdicts, [i.id for i in items])
     assert (found["audited"], found["stated"]) == (audited, stated)
@@ -132,8 +193,25 @@ def test_the_report_before_verdicts_and_the_filled_items_not_audited() -> None:
         "audited": 0,
         "stated": 0,
         "not_audited": [filled],
+        "stale": [],
         "status": fa.NOT_AUDITED,
     }
+
+
+def test_a_partial_audit_is_incomplete_never_scored() -> None:
+    items = [item("f-x", f"p{i}") for i in range(30)]
+    verdicts: dict[str, fa.Verdict] = {i.id: "stated" for i in items[:29]}
+    found = fa.report(items, verdicts, [], stale=[items[3].id])
+    assert found == {
+        "drawn": 30,
+        "audited": 29,
+        "stated": 29,
+        "not_audited": [],
+        "stale": [items[3].id],
+        "status": "audit incomplete: 29 of 30 answered",
+    }
+    verdicts[items[29].id] = "not stated"
+    assert fa.report(items, verdicts, [])["status"] == fa.FAILED
 
 
 # ------------------------------------------------------------------------------------- the owner's local read
@@ -217,5 +295,91 @@ def test_the_commands_refuse_before_the_counted_census_and_without_a_pack(
     assert cli.main(["feasibility", "--f-audit-draw"]) == 2
     assert "drawn after the first counted census" in capsys.readouterr().err
     monkeypatch.setattr(fa, "read_pack", lambda: [])
+    monkeypatch.setattr(fa, "read_verdicts", lambda _items: {})
     assert cli.main(["feasibility", "--f-audit"]) == 2
     assert "run `kglab feasibility --f-audit-draw` first" in capsys.readouterr().err
+
+
+def _instances(rows: list[dict[str, Any]]) -> str:
+    return "".join(json.dumps(r, sort_keys=True) + "\n" for r in rows)
+
+
+def test_the_draw_needs_the_committed_census_to_be_a_fresh_one(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    pool = [template("f-x")]
+    rows: list[dict[str, Any]] = [
+        {"template": "f-x", "slots": {"project": f"wb-P{i}", "currency": "USD"}, "drawn": True}
+        for i in range(3)
+    ]
+    fresh = _instances(rows)
+    seen: list[list[Any]] = []
+    monkeypatch.setattr(marker, "counted", lambda _written: pool)
+    monkeypatch.setattr(feasibility, "FEASIBILITY_DIR", tmp_path)
+    monkeypatch.setattr(fa, "PACK", tmp_path / "f-audit-pack.json")
+
+    def census(p: list[Any]) -> dict[str, str]:
+        seen.append(p)
+        return {"instances.jsonl": fresh}
+
+    monkeypatch.setattr(cli, "_feasibility_census", census)
+    assert cli.main(["feasibility", "--f-audit-draw"]) == 2
+    assert "instances.jsonl is missing" in capsys.readouterr().err
+    (tmp_path / "instances.jsonl").write_bytes(_instances(rows[:2]).encode())
+    assert cli.main(["feasibility", "--f-audit-draw"]) == 2
+    assert "differs from a fresh census" in capsys.readouterr().err
+    assert not fa.PACK.exists()
+    (tmp_path / "instances.jsonl").write_bytes(fresh.encode())
+    assert cli.main(["feasibility", "--f-audit-draw"]) == 0
+    assert "wrote f-audit-pack.json: 3 items" in capsys.readouterr().out
+    assert seen == [pool, pool]  # the census of the counted pool
+    assert fa.read_pack() == fa.draw(fa.drawn(rows, {"f-x": pool[0]}))
+    assert cli.main(["feasibility", "--f-audit-draw"]) == 2
+    assert "drawn once" in capsys.readouterr().err
+
+
+def test_the_sitting_shows_every_text_skips_stale_items_and_saves_each_answer(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    pool = [template("f-x")]
+    check = DocumentCheck(local=frozenset(), own={"wb-P1": ("Its abstract.",)}, naming={}, local_hits={})
+    named: list[dict[str, str]] = []
+
+    def local_naming(_index: Any, _read: Any, identifiers: dict[str, str]) -> dict[str, list[Piece]]:
+        named.append(dict(identifiers))
+        return {"wb-P1": [Piece("wds-1", "c3", "A local chunk naming P1.")]}
+
+    monkeypatch.setattr(marker, "counted", lambda _written: pool)
+    monkeypatch.setattr(fa, "PACK", tmp_path / "f-audit-pack.json")
+    monkeypatch.setattr(fa, "VERDICTS", tmp_path / "f-audit-verdicts.json")
+    loaded = SimpleNamespace(context=SimpleNamespace(document_check=check, surfaces=_Printed()))
+    monkeypatch.setattr(world, "load", lambda _pool: loaded)
+    monkeypatch.setattr(documents, "read_index", lambda: [])
+    monkeypatch.setattr(doccheck, "unlisted", lambda _facts: {"wb-P1": "P1", "wb-P9": "P9", "wb-P5": "P5"})
+    monkeypatch.setattr("kglab.feasibility.facts.of", lambda *_a: None)
+    monkeypatch.setattr(cli, "_document_cache", dict)
+    monkeypatch.setattr(fa, "local_naming", local_naming)
+    replies = iter(["s"])
+    pages: list[str] = []
+
+    def answer(prompt: str) -> str:
+        pages.append(prompt)
+        return next(replies)
+
+    monkeypatch.setattr(builtins, "input", answer)
+    fa.write_pack([item("f-x", "wb-P1"), item("f-gone", "wb-P5"), item("f-x", "wb-P9")])
+    assert cli.main(["feasibility", "--f-audit"]) == 2  # wb-P9 has no printed surface
+    out = capsys.readouterr()
+    assert "1 items stale" in out.out
+    assert "f-gone|wb-P5|USD" in out.out
+    assert len(pages) == 1
+    assert "Its abstract." in pages[0]
+    assert "A local chunk naming P1." in pages[0]
+    assert "no single printed" in out.err
+    assert "the verdicts given so far are saved" in out.err
+    assert named == [{"wb-P1": "P1", "wb-P9": "P9"}]  # the anchors of the items asked, never the stale one
+    assert fa.read_verdicts(fa.read_pack()) == {"f-x|wb-P1|USD": "stated"}
+    fa.PACK.unlink()
+    fa.write_pack([item("f-x", "wb-P1"), item("f-gone", "wb-P5")])
+    assert cli.main(["feasibility", "--f-audit"]) == 0  # answered items are never asked again
+    assert "1 of 1 answered" in capsys.readouterr().out

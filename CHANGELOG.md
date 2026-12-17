@@ -313,6 +313,26 @@ equal by a test, which also requires a CHANGELOG entry.
   full-graph instances over the 14 competency questions a template carries, naming the three; the empty pool's
   table is regenerated for that line. RESEARCH_NOTES marks (d)'s label post hoc. 3 more logic mutants (998),
   all killed.
+- **Fixes after two audits of the build: the marker and the owner's (f) audit (D-027, M1, M2, A2.4).** Two
+  independent audits (method and engineering) read the build before the marker. The marker now hashes
+  `chunks.py`, `documents.py`, the (e) drop list and the first (f) patterns too, by fixed paths, so a test that
+  patches a module's constant cannot change what is frozen; it refuses a file holding a carriage return (git
+  checks out LF, so a CRLF copy would hash otherwise); it is written once; and every log line is checked: one
+  frozen file, or one template of the marker by a drop (hash null) or a defect fix, a hash of 64 hex digits or
+  null, and a decision that exists in DECISIONS.md. `kglab feasibility --log-change` writes a line with the hash
+  computed; a refusal names each differing file with its hash now. `--complete-pool` reruns both local checks
+  first, and the census gives one `error:` line for a refused input. The (f) audit: a stated item stays dealt
+  with the item `audit:stated`, as do its R9 siblings, so it is never available and the ladder's fill takes its
+  place (setting it aside before the deal let a sibling return the same question); a partial audit is "audit
+  incomplete: k of n answered", never scored; a failed audit heads `TABLE.md` and labels (f) in every table; a
+  pack item whose template is dropped is "stale" and listed; the draw refuses unless a fresh census gives the
+  committed `instances.jsonl`; the pack is checked for duplicates, `|` in a value and malformed items; the
+  verdicts are written through a temporary file; `--f-audit` skips stale items and ends with one error line,
+  the answers so far saved. DECISIONS records the changes under D-027 and adds the (f) audit and the 20 (e)
+  checks to D-022's owner's-word list, with A2.5's, B6's and B4.3's statements; EVAL_DESIGN section 3 states
+  (f) apart; ONTOLOGY marks CQ05 and CQ06 fixture only. The mutation copy now holds DECISIONS.md. 35 more logic
+  mutants (1,033; the stale ones are rewritten and two equivalent ones go with the code they tested), all
+  killed.
 - **What the pool-complete marker holds, and when `--complete-pool` refuses (D-027, M1, M2).** The marker
   moves to `kglab.feasibility.marker`. Besides each template's hash, `POOL.json` now hashes `headings.json`,
   `document-check.json`, the document index, `gold-dataset.json`, `design.json`, each file of

@@ -48,8 +48,8 @@ materialised store.
 | [02](../tests/cq/cq02-multi-hop-cofinancier.rq) | (b) multi-hop | Which organisations co-finance a project in Eastern Africa while being the lender on another project in that region? | Role shortcuts after entity resolution; country → region |
 | [03](../tests/cq/cq03-aggregation-commitments.rq) | (c) aggregation | Total commitments for projects in Kenya, by currency | Sums only within one currency |
 | [04](../tests/cq/cq04-taxonomy-climate.rq) | (d) taxonomy | Which projects, in any source, target a theme under "Climate change"? | Theme hierarchy plus a cross-taxonomy mapping; a marker reported as "not targeted" is excluded |
-| [05](../tests/cq/cq05-traceability-chunks.rq) | (e) traceability | Every chunk supporting P000001, with source URL, licence, tier and location | Chunk → document → licence |
-| [06](../tests/cq/cq06-provenance.rq) | provenance | Which source file, under which licence, asserts that P000001 is in Kenya? | Named graph → source file |
+| [05](../tests/cq/cq05-traceability-chunks.rq) | (e) traceability (fixture only) | Every chunk supporting P000001, with source URL, licence, tier and location | Chunk → document → licence. No template carries it: it is a check of the build, kept as a fixture test (D-027, A3) |
+| [06](../tests/cq/cq06-provenance.rq) | provenance (fixture only) | Which source file, under which licence, asserts that P000001 is in Kenya? | Named graph → source file. No template carries it: it is a check of the build, kept as a fixture test (D-027, A3) |
 | [07](../tests/cq/cq07-entity-resolution.rq) | entity resolution | Under which names does the World Bank appear, with what probability and method? | Mentions kept beside the resolved organisation |
 | [08](../tests/cq/cq08-cross-source.rq) | cross-source | Which records in other sources correspond to AfDB record 46002-XX-0001? | Only accepted matches; a rejected match must not appear |
 | [09](../tests/cq/cq09-unanswerable.rq) | (f) unanswerable | What is P000001's disbursed amount? | An empty result, not an error |

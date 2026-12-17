@@ -115,6 +115,10 @@ provider's own pricing page, among models that:
   is printed beside the same arm's abstention rate on the twins' test items, each with a Wilson interval. The
   difference is printed with no interval and no test. Beside every (f) result: the number of items the owner
   audited, the number stated, and the share with its Wilson 95% interval.
+- **(f) apart** (D-027, the (f) shortfall ruling). (f)'s hallucination rate is printed in a row of its own and
+  never pooled with (a)–(e); its abstention rate is printed per family with each family's counts; and every (f)
+  result carries the sentence "(f) is N questions in M families; descriptive only", N and M from the counted
+  census. *(Written out 2026-12-17, before the pool-complete marker; the ruling gave it.)*
 - **How abstentions and failures are scored:**
   - Abstaining on an answerable question scores 0.
   - Malformed output or a pipeline failure scores 0 everywhere, including on (f). Broken SPARQL earns no refusal

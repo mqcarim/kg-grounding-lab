@@ -12,6 +12,7 @@ from kglab.feasibility import allocate
 from kglab.feasibility import faudit as fa
 from kglab.feasibility import packb as pb
 from kglab.feasibility import run as rn
+from kglab.feasibility import table as tb
 from kglab.feasibility import whitelist as wl
 from kglab.feasibility.allocate import Split
 from kglab.feasibility.instances import Check, Outcome
@@ -411,40 +412,68 @@ def test_a_replacement_of_an_anchor_never_offered_stops_the_census() -> None:
             rn.census(templates, families, outcomes, facts, replace(WORLD, replacements=(stray,)))
 
 
-def test_a_stated_f_item_leaves_f_before_the_deal_and_the_audit_is_reported() -> None:
-    """D-027, A2.4: a stated (or unsure) item is a gold error; the usual fill applies, and a filled item is
-    "not audited"."""
+def test_a_stated_f_item_stays_dealt_unavailable_with_its_siblings_and_the_audit_is_reported() -> None:
+    """D-027, A2.4: a stated (or unsure) item is a gold error. It stays dealt with the item audit:stated, as
+    does R9's sibling (the other template's binding of the same slot values), so the ladder's usual fill takes
+    its place and no sibling returns it; a placed instance outside the pack is "not audited"."""
     templates, _families, outcomes = pool()
     f = replace(tmpl("t-f", "f-f", category="f", answer="absent"), cap=1, answerable="t-proj")
-    templates.append(replace(f, absence="absent-from-corpus"))
+    templates += [
+        replace(f, absence="absent-from-corpus"),
+        replace(f, id="t-f2", absence="absent-from-corpus"),
+    ]
     families = allocate.families(templates, lambda t: f"sig-{t.family}")
-    outcomes["t-f"] = [ok("t-f", "f1"), ok("t-f", "f2"), ok("t-f", "f3")]
+    for t in ("t-f", "t-f2"):
+        outcomes[t] = [ok(t, "f1"), ok(t, "f2"), ok(t, "f3")]
     before = rn.census(templates, families, outcomes, facts, WORLD)
     first = [p for p in before.placed if p.category == "f" and p.rank is None]
     assert len(first) == 1
-    gone = fa.Item("t-f", first[0].outcome.slots)
+    gone = fa.Item(first[0].outcome.template, first[0].outcome.slots)
     world = replace(WORLD, audit_pack=(gone,), audit_verdicts={gone.id: "unsure"})
     after = rn.census(templates, families, outcomes, facts, world)
-    filled = [p for p in after.placed if p.category == "f" and p.rank is None]
-    assert len(filled) == 1
-    assert filled[0].outcome.slots != gone.slots
-    assert all(p.outcome.slots != gone.slots for p in after.placed if p.category == "f")
-    assert after.unplaced["t-f", gone.slots] == "stated, in the owner's audit (D-027, A2.4)"
+    assert [(p.id, p.rank) for p in after.placed] == [(p.id, p.rank) for p in before.placed]
+    dealt = {p.outcome.slots: p.outcome.items for p in after.placed if p.category == "f"}
+    assert dealt[gone.slots] == (fa.STATED_ITEM,)
+    assert all(items == () for slots, items in dealt.items() if slots != gone.slots)
+    marked = {(t, o.slots) for t in ("t-f", "t-f2") for o in after.outcomes[t] if fa.STATED_ITEM in o.items}
+    assert marked == {("t-f", gone.slots), ("t-f2", gone.slots)}  # the sibling too
+    assert not any(fa.STATED_ITEM in o.items for os in before.outcomes.values() for o in os)
+    for s in tb.SCENARIOS:
+        was, now = before.table["categories"]["f"][s], after.table["categories"]["f"][s]
+        assert (was["filled"], now["filled"], now["dev"]) == (0, 1, was["dev"])
     audit = after.table["reports"]["f_audit"]
     assert (audit["drawn"], audit["audited"], audit["stated"], audit["status"]) == (1, 1, 1, fa.FAILED)
-    assert audit["not_audited"] == [fa.Item("t-f", filled[0].outcome.slots).id]
+    placed_f = sorted(
+        fa.Item(p.outcome.template, p.outcome.slots).id for p in after.placed if p.category == "f"
+    )
+    assert audit["not_audited"] == sorted(set(placed_f) - {gone.id})
+    assert len(audit["not_audited"]) == 2  # a reserve instance counts too
+    assert audit["stale"] == []
     assert before.table["reports"]["f_audit"] == {}  # no pack, nothing reported
     unread = replace(WORLD, audit_pack=(gone,))
     assert rn.census(templates, families, outcomes, facts, unread).table["reports"]["f_audit"]["status"] == (
         fa.NOT_AUDITED
     )
-    strays: list[dict[str, fa.Verdict]] = [{"t-f|f9": "stated"}, {"t-proj|p1": "stated"}]
-    for verdicts in strays:
-        stray = replace(WORLD, audit_pack=(gone,), audit_verdicts=verdicts)
-        with pytest.raises(rn.RunError, match="on no valid"):
-            rn.census(templates, families, outcomes, facts, stray)
     kept = rn.census(
         templates, families, outcomes, facts, replace(world, audit_verdicts={gone.id: "not stated"})
     )
-    assert [p.outcome.slots for p in kept.placed if p.category == "f" and p.rank is None] == [gone.slots]
+    assert all(fa.STATED_ITEM not in p.outcome.items for p in kept.placed)
     assert kept.table["reports"]["f_audit"]["status"] == "audited"
+
+
+def test_a_pack_item_with_no_valid_instance_is_stale_not_an_error() -> None:
+    """D-027, A2.4: a pack item whose instance is gone (a template dropped by a logged change) is reported
+    stale; its verdict still counts, and a pack of two with one verdict is incomplete."""
+    templates, _families, outcomes = pool()
+    f = replace(tmpl("t-f", "f-f", category="f", answer="absent"), cap=1, answerable="t-proj")
+    templates.append(replace(f, absence="absent-from-corpus"))
+    families = allocate.families(templates, lambda t: f"sig-{t.family}")
+    outcomes["t-f"] = [ok("t-f", "f1"), ok("t-f", "f2")]
+    gone = fa.Item("t-f", (("x", "f9"),))
+    other = fa.Item("t-proj", (("x", "p1"),))
+    world = replace(WORLD, audit_pack=(gone, other), audit_verdicts={gone.id: "stated"})
+    audit = rn.census(templates, families, outcomes, facts, world).table["reports"]["f_audit"]
+    assert audit["stale"] == sorted([gone.id, other.id])
+    assert (audit["audited"], audit["stated"]) == (1, 1)
+    assert audit["status"] == "audit incomplete: 1 of 2 answered"
+    assert "share" not in audit

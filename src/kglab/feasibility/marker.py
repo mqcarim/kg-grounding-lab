@@ -3,13 +3,17 @@
 Until the marker exists the census counts no template (:func:`counted`), so no split, draw or ladder figure
 can be read while the pool is written. The marker holds (M1):
 - every template id with the SHA-256 of its file;
-- the SHA-256 of ``headings.json`` and ``document-check.json``, of the document index, ``gold-dataset.json``
-  and ``design.json``, and of each file of ``src/kglab/feasibility/`` and of ``src/kglab/gold_dataset.py``.
+- the SHA-256 of each of :data:`FIXED` (``headings.json``, ``document-check.json``, the document index,
+  ``gold-dataset.json``, ``design.json``, the (e) drop list, the first (f) patterns, and the modules for the
+  gold dataset, the chunks and the open text) and of each module of ``src/kglab/feasibility/``.
+Hashes are of LF bytes: a file holding a carriage return is refused, not hashed.
 
 Once it exists every run checks the pool and those files against it. A file may differ only through a line of
-``POOL-log.jsonl`` beside it that names the file (or the template), its new SHA-256 (null for one taken away)
-and the DECISIONS entry that allows the change (G6 stage 2): a template's logged drop or defect fix, or a
-change a decision provides for, such as the (f) audit's pack (D-027, A2.4). The last line for a file holds.
+``POOL-log.jsonl`` beside it (:func:`check_line`): one frozen file, or one template of the marker by a "drop"
+(SHA-256 null) or a "defect fix" (G6 stage 2); the new SHA-256, or null for a file taken away; and an entry of
+DECISIONS.md that allows it. A change a decision provides for, such as the (f) audit's pack (D-027, A2.4),
+goes through ``design.json`` the same way. The last line for a name holds. :func:`log_change` writes a line
+with the hash computed. The marker is written once (:func:`write`).
 
 ``kglab feasibility --complete-pool`` writes the marker, and refuses (M2) unless the authoring run finds
 every template done with no ``agree`` or ``guard`` failure; (e) has a file or a listed drop for each of its
@@ -29,13 +33,31 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from kglab import documents, feasibility, gold_dataset, paths
-from kglab.feasibility import doccheck, frame_kinds, headings
-from kglab.feasibility.templates import TEMPLATES_DIR, Template, check_e_pairs, file_hashes
+from kglab import documents, gold_dataset, paths
+from kglab.feasibility import doccheck, headings, templates
+from kglab.feasibility.templates import Template, check_e_pairs, file_hashes
 
 MARKER = "POOL.json"
 LOG = "POOL-log.jsonl"
-DECISION = re.compile(r"D-\d{3}\b")
+VERSION = 1
+DECISION = re.compile(r"(D-\d{3,})\b")
+CHANGES = ("drop", "defect fix")  # the only changes a template may take after the marker (G6 stage 2)
+SHA256 = re.compile(r"[0-9a-f]{64}")
+CODE = "src/kglab/feasibility"
+# M1's files, and those the census also rests on (the drop list, the first patterns, the chunker and the
+# open text), by their path in the repository: fixed here, never read from a module's (patchable) constant.
+FIXED = (
+    "data/documents/worldbank.jsonl",
+    "data/feasibility/v1/design.json",
+    "data/feasibility/v1/document-check.json",
+    "data/feasibility/v1/gold-dataset.json",
+    "data/feasibility/v1/headings.json",
+    "eval/templates/e/dropped.json",
+    "eval/templates/f/patterns-first.json",
+    "src/kglab/chunks.py",
+    "src/kglab/documents.py",
+    "src/kglab/gold_dataset.py",
+)
 
 
 class MarkerError(ValueError):
@@ -43,22 +65,36 @@ class MarkerError(ValueError):
 
 
 def frozen_files(root: Path = paths.REPO) -> list[str]:
-    """M1's files besides the templates, by their path in the repository."""
-    fixed = [
-        headings.RESULTS,
-        doccheck.RESULTS,
-        documents.INDEX,
-        gold_dataset.SUMMARY_FILE,
-        feasibility.FEASIBILITY_DIR / frame_kinds.DESIGN,
-    ]
-    named = [p.relative_to(paths.REPO).as_posix() for p in fixed]
-    code = sorted((root / "src" / "kglab" / "feasibility").glob("*.py"))
-    return sorted({*named, "src/kglab/gold_dataset.py", *(p.relative_to(root).as_posix() for p in code)})
+    """Every file the marker hashes besides the templates: :data:`FIXED` and each module of the package,
+    sub-packages included."""
+    code = (root / CODE).rglob("*.py")  # a cache holds .pyc files only
+    return sorted({*FIXED, *(p.relative_to(root).as_posix() for p in code)})
+
+
+def _frozen_name(name: str) -> bool:
+    return name in FIXED or (name.startswith(f"{CODE}/") and name.endswith(".py"))
 
 
 def file_sha256(root: Path, name: str) -> str | None:
+    """The SHA-256 of a file's bytes, or None if it is not there. A carriage return is refused: git checks the
+    file out with LF on every OS, so a CRLF copy would hash differently from CI's."""
     path = root / name
-    return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
+    if not path.is_file():
+        return None
+    data = path.read_bytes()
+    if b"\r" in data:
+        msg = f"{name} holds a carriage return; renormalise it to LF (git add --renormalize) before hashing"
+        raise MarkerError(msg)
+    return hashlib.sha256(data).hexdigest()
+
+
+def template_hashes(pool: Iterable[Template]) -> dict[str, str]:
+    """Each template's SHA-256, refusing a carriage return as :func:`file_sha256` does."""
+    for t in pool:
+        if b"\r" in t.path.read_bytes():
+            msg = f"{t.path.name} holds a carriage return; renormalise it to LF before hashing"
+            raise MarkerError(msg)
+    return file_hashes(list(pool))
 
 
 def text(pool: Sequence[Template], root: Path = paths.REPO) -> str:
@@ -66,28 +102,93 @@ def text(pool: Sequence[Template], root: Path = paths.REPO) -> str:
     if missing := sorted(n for n, h in files.items() if h is None):
         msg = f"the marker hashes files that do not exist: {missing} (D-027, M1)"
         raise MarkerError(msg)
-    body = {"complete": True, "templates": file_hashes(list(pool)), "files": files}
+    body = {"complete": True, "version": VERSION, "templates": template_hashes(pool), "files": files}
     return json.dumps(body, indent=2, sort_keys=True) + "\n"
 
 
-def _log(path: Path) -> list[dict[str, Any]]:
+def write(body: str, directory: Path | None = None) -> Path:
+    """Write the marker once: a second marker, or one beside an old log, would re-baseline every hash."""
+    folder = directory or templates.TEMPLATES_DIR
+    if there := [n for n in (MARKER, LOG) if (folder / n).exists()]:
+        msg = f"{there} already exist: the marker is written once; a change after it is a logged one (G6)"
+        raise MarkerError(msg)
+    target = folder / MARKER
+    target.write_bytes(body.encode())
+    return target
+
+
+def decisions(root: Path = paths.REPO) -> frozenset[str]:
+    """The DECISIONS entries a log line may cite."""
+    path = root / "docs" / "DECISIONS.md"
+    found = re.findall(r"^## (D-\d{3,})\b", path.read_text(encoding="utf-8"), re.MULTILINE)
+    return frozenset(found)
+
+
+def _read_marker(directory: Path) -> dict[str, Any]:
+    try:
+        body = json.loads((directory / MARKER).read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise MarkerError(f"{MARKER} is not JSON: {exc}") from exc
+    if (
+        not isinstance(body, dict)
+        or body.get("complete") is not True
+        or body.get("version") != VERSION
+        or not isinstance(body.get("templates"), dict)
+        or not isinstance(body.get("files"), dict)
+    ):
+        msg = f"{MARKER} is not a version-{VERSION} marker with its templates and files"
+        raise MarkerError(msg)
+    return body
+
+
+def check_line(row: object, listed: Mapping[str, object], known: frozenset[str]) -> None:
+    """One log line: a frozen file, or a template of the marker by a drop or a defect fix; its new SHA-256
+    (null for one taken away, and for every drop); and a DECISIONS entry that exists."""
+    if not isinstance(row, dict) or ("template" in row) == ("file" in row):
+        msg = f"{row}: a log line names one file or one template"
+        raise MarkerError(msg)
+    sha, decision = row.get("sha256", ""), DECISION.match(str(row.get("decision", "")))
+    if not (sha is None or (isinstance(sha, str) and SHA256.fullmatch(sha))):  # a missing one reads as ""
+        msg = f"{row}: sha256 is the new SHA-256 (64 hex digits), or null for a file taken away"
+        raise MarkerError(msg)
+    if decision is None or decision.group(1) not in known:
+        msg = f"{row}: decision must cite an entry of DECISIONS.md, such as 'D-027, A2.4'"
+        raise MarkerError(msg)
+    if "file" in row:
+        if not _frozen_name(str(row["file"])):
+            msg = f"{row}: {row['file']} is not a file the marker freezes"
+            raise MarkerError(msg)
+        return
+    change = row.get("change")
+    if row["template"] not in listed or change not in CHANGES or (change == "drop") != (sha is None):
+        msg = f"{row}: a template of the marker changes only by a drop (sha256 null) or a defect fix (G6)"
+        raise MarkerError(msg)
+
+
+def _log(directory: Path, root: Path, listed: Mapping[str, object]) -> list[dict[str, Any]]:
+    path = directory / LOG
     if not path.is_file():
         return []
-    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
-    for r in rows:
-        named = ("template" in r) != ("file" in r)
-        if not named or "sha256" not in r or not DECISION.match(str(r.get("decision", ""))):
-            msg = f"{path.name}: {r} names no file or template, new SHA-256 and DECISIONS entry (D-026, G6)"
-            raise MarkerError(msg)
+    known = decisions(root)
+    rows = []
+    for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError as exc:
+            raise MarkerError(f"{LOG} line {n} is not JSON: {exc}") from exc
+        check_line(row, listed, known)
+        rows.append(row)
     return rows
 
 
-def expected(directory: Path) -> tuple[dict[str, str | None], dict[str, str | None]]:
-    """The templates' and files' hashes the marker and its log hold now."""
-    marker = json.loads((directory / MARKER).read_text(encoding="utf-8"))
+def expected(directory: Path, root: Path = paths.REPO) -> tuple[dict[str, str | None], dict[str, str | None]]:
+    """The templates' and files' hashes the marker and its log hold now: the last line for each holds."""
+    marker = _read_marker(directory)
     want_t: dict[str, str | None] = dict(marker["templates"])
     want_f: dict[str, str | None] = dict(marker["files"])
-    for r in _log(directory / LOG):
+    for r in _log(directory, root, marker["templates"]):
         if "template" in r:
             want_t[str(r["template"])] = r["sha256"]
         else:
@@ -96,18 +197,24 @@ def expected(directory: Path) -> tuple[dict[str, str | None], dict[str, str | No
 
 
 def _differing(want: Mapping[str, str | None], have: Mapping[str, str | None]) -> list[str]:
-    return sorted(k for k in set(want) | set(have) if want.get(k) != have.get(k))
+    """Each name whose hash differs, with the hash found now (what a log line would give)."""
+    return [
+        f"{k}: now {have.get(k) or 'absent'}"
+        for k in sorted(set(want) | set(have))
+        if want.get(k) != have.get(k)
+    ]
 
 
-def counted(pool: list[Template], directory: Path = TEMPLATES_DIR, root: Path = paths.REPO) -> list[Template]:
+def counted(pool: list[Template], directory: Path | None = None, root: Path = paths.REPO) -> list[Template]:
     """The templates the census counts: none before the marker; after it, the whole pool, which with every
     frozen file must match the marker and its log."""
-    if not (directory / MARKER).is_file():
+    folder = directory or templates.TEMPLATES_DIR
+    if not (folder / MARKER).is_file():
         return []
-    want_t, want_f = expected(directory)
-    have_t: dict[str, str | None] = dict(file_hashes(pool))
+    want_t, want_f = expected(folder, root)
+    have_t: dict[str, str | None] = dict(template_hashes(pool))
     if changed := _differing(want_t, have_t):  # a logged drop (null) matches a template not there
-        msg = f"the pool differs from {MARKER} in {changed}; a change after it is a logged one (D-026, G6)"
+        msg = f"the pool differs from {MARKER} and its log: {changed}; log each change (D-026, G6)"
         raise MarkerError(msg)
     names = set(want_f) | set(frozen_files(root))
     have_f = {n: file_sha256(root, n) for n in names}
@@ -115,6 +222,29 @@ def counted(pool: list[Template], directory: Path = TEMPLATES_DIR, root: Path = 
         msg = f"files differ from {MARKER} and its log: {changed}; log each with its DECISIONS entry (M1)"
         raise MarkerError(msg)
     return pool
+
+
+def log_change(  # noqa: PLR0913 - the line, and where it goes
+    name: str, decision: str, pool: Sequence[Template], *, change: str = "", directory: Path | None = None,
+    root: Path = paths.REPO,
+) -> dict[str, Any]:  # fmt: skip
+    """Append one log line, with the hash computed here: for a template of the marker (``change`` is "drop"
+    or "defect fix") or for a frozen file. Refused before the marker, or if the line breaks a rule."""
+    folder = directory or templates.TEMPLATES_DIR
+    marker = _read_marker(folder) if (folder / MARKER).is_file() else None
+    if marker is None:
+        msg = f"no {MARKER}: before the marker nothing is logged"
+        raise MarkerError(msg)
+    if name in marker["templates"]:
+        found = {t.id: t for t in pool}
+        sha = template_hashes([found[name]])[name] if name in found else None
+        row: dict[str, Any] = {"template": name, "change": change, "sha256": sha, "decision": decision}
+    else:
+        row = {"file": name, "sha256": file_sha256(root, name), "decision": decision}
+    check_line(row, marker["templates"], decisions(root))
+    with (folder / LOG).open("a", encoding="utf-8", newline="\n") as f:
+        f.write(json.dumps(row, sort_keys=True, ensure_ascii=False) + "\n")
+    return row
 
 
 # ------------------------------------------------------------------------------------------- M2's refusals
@@ -142,14 +272,14 @@ def refusal(pool: Iterable[Template], ready: Ready, root: Path = paths.REPO) -> 
     except ValueError as exc:
         return str(exc)
     try:
-        doccheck.load(ready.index, pool, root / doccheck.RESULTS.relative_to(paths.REPO))
-        headings.load(ready.index, ready.codes, root / headings.RESULTS.relative_to(paths.REPO))
+        doccheck.load(ready.index, pool, root / "data/feasibility/v1/document-check.json")
+        headings.load(ready.index, ready.codes, root / "data/feasibility/v1/headings.json")
     except ValueError as exc:
         return str(exc)
-    gold = root / gold_dataset.SUMMARY_FILE.relative_to(paths.REPO)
+    gold = root / "data/feasibility/v1/gold-dataset.json"
     if not gold.is_file() or gold.read_text(encoding="utf-8") != gold_dataset.summary_text(dict(ready.gold)):
         return f"{gold.name} is not the build's gold dataset; run `kglab gold-dataset --write`"
-    design = root / (feasibility.FEASIBILITY_DIR / frame_kinds.DESIGN).relative_to(paths.REPO)
+    design = root / "data/feasibility/v1/design.json"
     if not design.is_file() or design.read_text(encoding="utf-8") != ready.design:
         return f"{design.name} is stale; run `kglab feasibility --write`"
     fields = ("document_patterns", "answerable", "neighbour", "neighbour_reason")

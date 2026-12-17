@@ -33,7 +33,7 @@ from __future__ import annotations
 import json
 from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 from kglab.feasibility import allocate, draw, faudit, instances, ladder, packb, table, tags
@@ -429,6 +429,7 @@ def census(  # noqa: PLR0913, PLR0915 - section 7, in its order
     split_of = allocate.split_families(families)
     reserve = _reserve_families(families, by_id)
     family_of = {t: f.id for f in families for t in f.templates}
+    outcomes = mark_stated(by_id, family_of, outcomes, world.audit_verdicts)
 
     drawn_b = packb.draw(
         world.clusters,
@@ -448,14 +449,7 @@ def census(  # noqa: PLR0913, PLR0915 - section 7, in its order
     )
     outside: dict[str, dict[str, int]] = defaultdict(lambda: {"instances": 0, "survive": 0})
     kept: list[tuple[Template, Outcome]] = []
-    errors = faudit.gold_errors(world.audit_verdicts)
-    if stray := sorted(errors - {faudit.item_of(t, dict(o.slots)).id for t, o in valid if t.category == "f"}):
-        msg = f"(f) audit verdicts on no valid (f) instance: {stray[:5]} (D-027, A2.4)"
-        raise RunError(msg)
-    for t, o in valid:  # a stated (f) item leaves (f) (D-027, A2.4), then R8, then R1's count
-        if t.category == "f" and faudit.item_of(t, dict(o.slots)).id in errors:
-            unplaced[t.id, o.slots] = "stated, in the owner's audit (D-027, A2.4)"
-            continue
+    for t, o in valid:  # R8, then R1's count
         needs = set(_items(o, "anchor"))
         if needs - {v for _, v in o.slots}:
             outside[t.category]["instances"] += 1
@@ -550,7 +544,7 @@ def census(  # noqa: PLR0913, PLR0915 - section 7, in its order
         late_failures=late_failures(pool, outcomes),
         e_families=e_families(pool, families, outcomes, placed, world.replacements),
         e_replacements=e_replacements(world.replacements),
-        f_audit=f_audit(placed, by_id, world.audit_pack, world.audit_verdicts),
+        f_audit=f_audit(placed, valid, world.audit_pack, world.audit_verdicts),
         cqs=world.cqs,
         discards={c: {k: dict(w) for k, w in v.items()} for c, v in discards.items()},
         sensitivity=sensitivity,
@@ -656,19 +650,54 @@ def e_families(
     return out
 
 
+def _item_id(t: Template, o: Outcome) -> str:
+    try:
+        return faudit.item_of(t, dict(o.slots)).id
+    except faudit.AuditError as exc:
+        raise RunError(str(exc)) from exc
+
+
+def mark_stated(
+    by_id: Mapping[str, Template], family_of: Mapping[str, str], outcomes: Mapping[str, list[Outcome]],
+    verdicts: Mapping[str, faudit.Verdict],
+) -> dict[str, list[Outcome]]:  # fmt: skip
+    """D-027, A2.4: a stated (f) item, and every other template's binding of its family and slot values
+    (R9's siblings), gets the item ``audit:stated``, which no scenario holds. It is dealt as usual and never
+    available, so the ladder's usual fill takes its place and no sibling returns it as the same question."""
+    errors = faudit.gold_errors(verdicts)
+    stated = {
+        (family_of[t], o.slots)
+        for t, found in outcomes.items()
+        if by_id[t].category == "f"
+        for o in found
+        if o.ok and _item_id(by_id[t], o) in errors
+    }
+    return {
+        t: [
+            replace(o, items=(*o.items, faudit.STATED_ITEM))
+            if o.ok and (family_of[t], o.slots) in stated
+            else o
+            for o in found
+        ]
+        for t, found in outcomes.items()
+    }
+
+
 def f_audit(
-    placed: Sequence[Placed], by_id: Mapping[str, Template], pack: Sequence[faudit.Item],
+    placed: Sequence[Placed], valid: Sequence[tuple[Template, Outcome]], pack: Sequence[faudit.Item],
     verdicts: Mapping[str, faudit.Verdict],
 ) -> dict[str, Any]:  # fmt: skip
-    """The owner's audit beside every (f) result (D-027, A2.4); empty until the pack is drawn."""
+    """The owner's audit beside every (f) result (D-027, A2.4); empty until the pack is drawn. A placed (f)
+    instance, drawn or reserve, outside the pack is not audited; a pack item with no valid (f) instance now
+    is stale."""
     if not pack:
         return {}
-    drawn = [
-        faudit.item_of(by_id[p.outcome.template], dict(p.outcome.slots)).id
-        for p in placed
-        if p.category == "f" and p.rank is None
+    by_key = {(t.id, o.slots): t for t, o in valid}
+    placed_ids = [
+        _item_id(by_key[p.outcome.template, p.outcome.slots], p.outcome) for p in placed if p.category == "f"
     ]
-    return faudit.report(pack, verdicts, drawn)
+    instances_ = {_item_id(t, o) for t, o in valid if t.category == "f"}
+    return faudit.report(pack, verdicts, placed_ids, [i.id for i in pack if i.id not in instances_])
 
 
 def _documents(placed: Iterable[Placed]) -> frozenset[str]:
