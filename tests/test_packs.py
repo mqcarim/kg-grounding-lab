@@ -975,3 +975,38 @@ def test_a_file_that_is_not_an_export_is_refused_not_crashed_on(tmp_path: Path, 
     with pytest.raises(packs.PackError):
         packs.ingest(text, today=TODAY, out=tmp_path / "gold-links")
     assert not (tmp_path / "gold-links").exists()
+
+
+def test_project_pairs_that_contradict_each_other_are_left_unverified(tmp_path: Path) -> None:
+    """The re-audit's N4, by the chair's B3: a project pair called *different* whose two projects the owner's
+    *same* pairs join into one operation stays unverified, and so does every *same* pair of that operation;
+    the trigger counts neither. The committed census pack holds such a triangle."""
+    k = entries("census")
+    real = [i for i in ITEMS["census"] if not k[i["id"]]["decoy"]]
+    odd = next(
+        i
+        for i in real
+        if (
+            j := packs._Joined(
+                (k[x["id"]]["units"][0], k[x["id"]]["units"][1], True) for x in real if x is not i
+            )
+        )
+        and j.find(k[i["id"]]["units"][0]) == j.find(k[i["id"]]["units"][1])
+    )
+    rest = [i for i in real if i is not odd]
+    log = _ingest(tmp_path, [_line("census", odd, verdict="different")])
+    assert {x["pack_item"]: x["state"] for x in _read(tmp_path, "verified")} == {odd["id"]: "verified"}
+    log = _ingest(  # an export holds every verdict given so far
+        tmp_path,
+        [_line("census", odd, verdict="different")] + [_line("census", i, verdict="same") for i in rest],
+    )
+    state = {x["pack_item"]: x for x in _read(tmp_path, "verified") if x["pack"] == "census"}
+    assert state[odd["id"]]["state"] == "unverified" and "join its two projects" in state[odd["id"]]["reason"]
+    joined = packs._Joined((k[i["id"]]["units"][0], k[i["id"]]["units"][1], True) for i in rest)
+    root = joined.find(k[odd["id"]]["units"][0])
+    inside = {i["id"] for i in rest if joined.find(k[i["id"]]["units"][0]) == root}
+    assert inside and all(
+        state[i]["state"] == "unverified" and odd["id"] in state[i]["reason"] for i in inside
+    )
+    assert all(state[i["id"]]["state"] == "verified" for i in rest if i["id"] not in inside)
+    assert log["trigger"]["project_pairs_same"] == len(rest) - len(inside)

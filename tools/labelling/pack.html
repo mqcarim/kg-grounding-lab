@@ -119,7 +119,7 @@
 "use strict";
 const EXPORT_EVERY = 25;   // verdicts between reminders to export a copy
 const VISIT_CAP = 300;     // seconds counted for one visit to an item, at most
-const LOCKOUT_MS = 400;    // a verdict key pressed this soon after an item appears is ignored: no answer unseen
+const LOCKOUT_MS = 400;    // a verdict, by key or click, this soon after an item appears is ignored: no answer unseen
 const PUBLISHERS = { "world-bank": "World Bank", afdb: "African Development Bank", adb: "Asian Development Bank",
                      ebrd: "EBRD", gcf: "Green Climate Fund",
                      registry: "Lab registry (the lab's own list of institutions, with their usual names)" };
@@ -311,7 +311,8 @@ function openPack(text) {
   }
   $("empty").hidden = true; $("work").hidden = false; $("export").disabled = false;
   $("title").textContent = p.title;
-  pos = firstOpen(); rowPos = 0;
+  stale = false;  // read afresh from this browser's storage: nothing here is behind another tab
+  pos = firstOpen(); rowPos = startRow(items()[pos]);
   render();
   const done = allItems(p).filter((it) => isDone(it, verdicts[it.id])).length;
   status(allItems(p).length + " items loaded" + (done ? "; " + done + " already answered in this browser" : "")
@@ -466,8 +467,24 @@ function afterChange(it, wasDone) {  // undefined when the verdicts could not be
   return text;
 }
 
+// Every verdict passes here, by key or by click: not in a stale tab, and not on an item shown a moment ago (a
+// double press or double click would otherwise answer the next item unseen).
+function blocked() {
+  if (stale) { status(STALE); return true; }
+  if (Date.now() - shownMs < LOCKOUT_MS) { status("Shown just now: read it, then answer again."); return true; }
+  return false;
+}
+
+// The row an anchor starts on: its first unmarked row, or none (-1) once every row is marked, so that a key
+// pressed to move on cannot change a row unseen (the re-audit's N1). J, K or a click selects a row to change.
+function startRow(it) {
+  if (it.kind !== "anchor" || !it.rows.length) return 0;
+  const v = verdicts[it.id];
+  return it.rows.findIndex((r) => !(v && v.rows && v.rows[r.id]));
+}
+
 function choose(val) {
-  if (stale) { status(STALE); return; }
+  if (blocked()) return;
   const it = items()[pos], wasDone = isDone(it, verdicts[it.id]);
   const v = touch(it);
   v.verdict = val;
@@ -482,7 +499,7 @@ function choose(val) {
 }
 
 function tick(n) {
-  if (stale) { status(STALE); return; }
+  if (blocked()) return;
   const it = items()[pos];
   if (it.kind !== "group" || n < 1 || n > it.names.length) return;
   const wasDone = isDone(it, verdicts[it.id]);
@@ -496,28 +513,32 @@ function tick(n) {
 }
 
 function markRow(val) {
-  if (stale) { status(STALE); return; }
   const it = items()[pos];
   if (it.kind !== "anchor" || !it.rows.length) return;
+  if (rowPos < 0) { status("Every row is marked. Next: Enter (or →). To change a row, select it with J or K, or click its mark."); return; }
+  if (blocked()) return;
   const wasDone = isDone(it, verdicts[it.id]);
-  const v = touch(it);
-  v.rows = { ...v.rows, [it.rows[rowPos].id]: val };
+  const v = touch(it), row = rowPos, before = v.rows[it.rows[row].id];
+  v.rows = { ...v.rows, [it.rows[row].id]: val };
   verdicts[it.id] = v;
   const text = afterChange(it, wasDone);
-  const next = it.rows.findIndex((r, i) => i > rowPos && !v.rows[r.id]);
+  const next = it.rows.findIndex((r, i) => i > row && !v.rows[r.id]);
   const anyOpen = it.rows.findIndex((r) => !v.rows[r.id]);
-  rowPos = next >= 0 ? next : (anyOpen >= 0 ? anyOpen : rowPos);
+  rowPos = next >= 0 ? next : anyOpen;  // -1 once every row is marked
   render();
-  status(text || (isDone(it, v) ? "Every row marked. Next: Enter (or →)." : (it.rows.length - Object.keys(v.rows).length) + " rows left."));
+  const label = (x) => ROW_MARKS.find((m) => m[0] === x)[1].toLowerCase();
+  const changed = before && before !== val ? "Row " + (row + 1) + " changed from " + label(before) + " to " + label(val) + ". " : "";
+  status(text || changed + (isDone(it, v) ? "Every row marked. Next: Enter (or →)." : (it.rows.length - Object.keys(v.rows).length) + " rows left."));
 }
 
 function go(to) {
   const it = items()[pos];
   if (verdicts[it.id]) { verdicts[it.id] = addSeconds(verdicts[it.id], shownAt || Date.now(), Date.now()); save(); }
-  pos = Math.max(0, Math.min(items().length - 1, to)); rowPos = 0; render();
+  pos = Math.max(0, Math.min(items().length - 1, to)); rowPos = startRow(items()[pos]); render();
 }
 
 function exportVerdicts() {
+  if (stale) { status(STALE); return; }  // an export from here could miss what the other tab saved
   const it = items()[pos];
   if (verdicts[it.id]) verdicts[it.id] = addSeconds(verdicts[it.id], shownAt || Date.now(), Date.now());
   shownAt = Date.now();
@@ -533,8 +554,9 @@ function exportVerdicts() {
 }
 
 function importVerdicts(text) {
+  if (stale) { status(STALE); return; }
   const result = mergeVerdicts(verdicts, parseJsonl(text), pack, packSha);
-  verdicts = result.verdicts; save(); pos = firstOpen(); render();
+  verdicts = result.verdicts; save(); pos = firstOpen(); rowPos = startRow(items()[pos]); render();
   status(result.added + " verdicts added, " + result.replaced + " replaced by later ones"
     + (result.keptHere ? "; " + result.keptHere + " that differ but are no later kept as they are here" : "") + ".");
 }
@@ -547,7 +569,7 @@ function readFile(input, then) {
 $("open").addEventListener("change", (e) => readFile(e.target, openPack));
 $("import").addEventListener("change", (e) => { if (!pack) { status("Open the pack first."); return; } readFile(e.target, importVerdicts); });
 $("export").addEventListener("click", () => { exportVerdicts(); $("export").blur(); });
-$("sitting").addEventListener("change", (e) => { sitting = Number(e.target.value); pos = firstOpen(); rowPos = 0; render(); e.target.blur(); });
+$("sitting").addEventListener("change", (e) => { sitting = Number(e.target.value); pos = firstOpen(); rowPos = startRow(items()[pos]); render(); e.target.blur(); });
 // a clicked button keeps no focus, so that Enter or Space does not press it again
 $("prev").addEventListener("click", (e) => { go(pos - 1); e.currentTarget.blur(); });
 $("next").addEventListener("click", (e) => { go(pos + 1); e.currentTarget.blur(); });
@@ -564,23 +586,20 @@ document.addEventListener("keydown", (e) => {
   const it = items()[pos], k = e.key.toLowerCase();
   let act = { b: () => go(pos - 1), arrowleft: () => go(pos - 1), n: () => go(pos + 1), arrowright: () => go(pos + 1),
     f: () => go(firstOpen()), e: () => exportVerdicts(), "/": () => $("note").focus() }[k];
-  let verdict = false;  // a key that gives a verdict, as against one that moves or exports
   if (it.kind === "anchor") {
     const rows = { y: () => markRow("yes"), n: () => markRow("no"), u: () => markRow("unsure"),
       j: () => { rowPos = Math.min(it.rows.length - 1, rowPos + 1); render(); },
       k: () => { rowPos = Math.max(0, rowPos - 1); render(); } };
-    if (rows[k] && it.rows.length) { act = rows[k]; verdict = "ynu".includes(k); }
-    if (k === "s" && !it.rows.length) { act = () => choose("seen"); verdict = true; }
+    if (rows[k] && it.rows.length) act = rows[k];
+    if (k === "s" && !it.rows.length) act = () => choose("seen");
     if (k === "enter") act = () => go(pos + 1);
   } else {
     const c = CHOICES[it.kind].find((x) => x[2].toLowerCase() === k);
-    if (c) { act = () => choose(c[0]); verdict = true; }
-    if (it.kind === "group" && /^[1-9]$/.test(e.key)) { act = () => tick(Number(e.key)); verdict = true; }
+    if (c) act = () => choose(c[0]);
+    if (it.kind === "group" && /^[1-9]$/.test(e.key)) act = () => tick(Number(e.key));
   }
   if (!act) return;
   e.preventDefault();
-  if (verdict && stale) { status(STALE); return; }
-  if (verdict && Date.now() - shownMs < LOCKOUT_MS) { status("Shown just now: read it, then press again."); return; }
   act();
 });
 document.addEventListener("visibilitychange", () => {  // time away from the page is not counted

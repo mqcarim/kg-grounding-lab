@@ -1012,7 +1012,9 @@ def settle(
     records, no more, and the owner calls no two of them different: a confirmed miss that joins a merge group
     to another record leaves the group's mention set incomplete, and gold must not read it. Nor is it verified
     while the owner has left open (:func:`_open`) whether one of its records goes with a record it was not
-    judged with (the chair's B3; the pre-tag audit's M3)."""
+    judged with (the chair's B3; the pre-tag audit's M3). A project pair is verified unless the owner's
+    verdicts on project pairs contradict each other (:func:`_torn`)."""
+    torn = _torn(verdicts.get("census", ()), keys.get("census", {}))
     said = [
         s
         for pack in ("pack-a", "pack-b")
@@ -1057,9 +1059,10 @@ def settle(
                 out.append({**line, "state": state, "verdict": v.verdict, "label": e["label"]})
                 continue
             elif pack == "census" and v.verdict in ("same", "different"):
-                out.append(
-                    {**line, "state": "verified", "verdict": v.verdict, "as_proposed": e["ai"] == v.verdict}
-                )
+                line |= {"state": "verified", "verdict": v.verdict, "as_proposed": e["ai"] == v.verdict}
+                if reason := torn.get(v.item):
+                    line |= {"state": "unverified", "reason": reason}
+                out.append(line)
                 continue
             else:
                 continue
@@ -1068,6 +1071,27 @@ def settle(
                 line |= {"state": "unverified", "reason": reason}
             out.append(line)
     return sorted(out, key=lambda x: (x["item"], x["pack"]))
+
+
+def _torn(verdicts: Sequence[Verdict], keys: Mapping[str, Any]) -> dict[str, str]:
+    """The project pairs whose verdicts contradict each other, with the reason (the re-audit's N4, by the
+    chair's B3: never guess a winner): a pair called *different* whose two projects the owner's *same* pairs
+    join into one operation, and every *same* pair of that operation."""
+    units = {v.item: keys[v.item]["units"] for v in verdicts if not keys[v.item]["decoy"]}
+    same = [v.item for v in verdicts if v.item in units and v.verdict == "same"]
+    joined = _Joined((units[i][0], units[i][1], True) for i in same)
+    split = {
+        v.item: joined.find(units[v.item][0])
+        for v in verdicts
+        if v.item in units
+        and v.verdict == "different"
+        and joined.find(units[v.item][0]) == joined.find(units[v.item][1])
+    }
+    out = dict.fromkeys(split, "the owner's same verdicts on other project pairs join its two projects")
+    for i in same:
+        if joined.find(units[i][0]) in split.values():
+            out[i] = f"the owner calls a pair of this operation different: {sorted(split)}"
+    return out
 
 
 def _unsettled(

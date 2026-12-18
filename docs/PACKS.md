@@ -6,7 +6,9 @@ unedited in [reviews/2026-12-18-packs-design/](reviews/2026-12-18-packs-design/)
 below. Where a rule narrows D-020's text it is marked **narrowed**; nothing departs from it. The record is
 D-028. An audit of the build before the tag (Fable 5.2, [audit.md](reviews/2026-12-18-packs-design/audit.md))
 found the page, the ingest and this text short of the chair's B3 and M4 in places, and a page key that could
-overwrite a verdict; every change it led to is marked **after the pre-tag audit**. No pack file changed.*
+overwrite a verdict; every change it led to is marked **after the pre-tag audit**. A second audit of the fixes
+(Fable 5.2, [reaudit.md](reviews/2026-12-18-packs-design/reaudit.md)) found them ready, with three page faults
+and one census case still open; their changes are marked **after the re-audit**. No pack file changed.*
 
 ## 1. What the owner gets
 
@@ -70,6 +72,12 @@ one tab: a second tab on the same pack that sees the first give a verdict stops,
 (the audit found two tabs lost a verdict). An export is named `<pack>-verdicts-<date>-<count>.jsonl`, so an
 older copy is not returned by mistake. The date is the local one; a clicked button keeps no focus.
 
+**After the re-audit.** Once every row of an anchor is marked, no row is selected: Y, N and U change nothing
+until J, K or a click selects a row, and a row marked again is named in the status line ("Row 3 changed from
+is it to is not"), so N pressed out of habit to move on cannot change a row unseen (its N1). The 0.4-second
+guard covers a click as well as a key, so a double click answers nothing unseen (N2). A tab that has gone
+stale exports and imports nothing either, and opening the pack again in it reads the current verdicts (N3).
+
 ## 3. Decoys
 
 D-020: built to be wrong by a rule that needs no judgment, drawn with the seed, shown as ordinary proposals.
@@ -130,8 +138,8 @@ figures leave them out. A test derives the 9 from the guide; the other guides qu
 file that is not an export, a pack or pack hash that is not the committed one, an item the pack does not hold,
 an item twice, an unknown verdict, names ticked on a verdict other than *not one*, rows that are not the
 anchor's, an anchor with neither rows nor *seen* as its case needs, a date that is not a calendar date, seconds
-that are not a whole number. A group called *not one* with no name or every name ticked is kept as given and
-counted unfinished, as an anchor with rows still to mark is: it says nothing and settles nothing (**after the
+that are not a whole number. A group called *not one* with no name or every name ticked is kept, stored as
+the verdict `unfinished` with its ticks, and counted unfinished, as an anchor with rows still to mark is: it says nothing and settles nothing (**after the
 pre-tag audit**, its M1: the page exports unfinished verdicts, and one of them refused the whole file). An
 export that lacks a verdict an earlier one held is refused unless `--allow-drop` (the chair's M6), and every
 log line counts what was added, changed and dropped.
@@ -158,12 +166,17 @@ It writes `data/gold-links/v1/<pack>.jsonl` (the verdicts) and, from every pack'
     row marked *unsure* likewise. Unanswered pack B rows are candidates, not doubts: an anchor itself verifies
     only with every row marked.
 
+  A census pair stays unverified when the owner's census verdicts contradict each other: a pair called
+  *different* whose two projects the owner's *same* pairs join into one operation, and every *same* pair of
+  that operation (**after the re-audit**, its N4; the committed pack holds one such triangle, a review pair
+  across an operation its accepted pairs already form).
+
   **After the pre-tag audit** (its M3): the built cross-check had dropped *unsure* pairs, unsettled groups
   and the anchor rules of the third point. It now covers each case of the chair's B3, and widens "a pair the
   owner calls *unsure*" to an unanswered one, as the audit asked; each case has a test. Measured on the key:
   41 records under more than one anchor; of the 231 rows that are not their anchor's cluster, 86 inside pack A
-  groups and 5 inside another anchor's cluster; 3 records of the D-019 misses among pack B rows (the chair
-  counted 13 for the second figure, by another reading). One consequence: a merge group that a D-019 or D-013
+  groups and 13 (8 records, under 5 anchors) inside another anchor's cluster, the chair's figure; 3 records of
+  the D-019 misses among pack B rows. One consequence: a merge group that a D-019 or D-013
   pair touches verifies only once that pair is answered *same* or *different*.
 
 An *unsure* or unanswered item gives no line and stays unverified ("dropped, not guessed", D-020).
@@ -176,7 +189,8 @@ pack the items the guide names, apart (section 4); the states settled; and **D-0
 recomputed at every ingest from every pack's settled items (**after the pre-tag audit**, its M2: they were
 written per pack, counted groups the cross-check had left unverified, and went stale when a later pack
 unsettled an item). They are the organisation pairs verified (D-018: pairs of distinct name records inside a
-merge group verified as one organisation; 575 if all 115 are), the census pairs verified as the same (the
+merge group verified as one organisation; at most 574, as the one group of two registry records has no
+stand-in item), the census pairs verified as the same (the
 trigger counts 40), and the operations those pairs form (D-018 reports both; the chair's M4). The last log
 line's counts are the ones the day-30 "scenario in force" commit reads; the earlier lines are the per-pack
 record.
@@ -215,10 +229,12 @@ fields of `census.describe`, as the committed census sheets do.
   answered further and exported again; both exports ingested in order into a scratch `gold-links`. On the way
   (after the pre-tag audit): on each anchor it presses the key the status line names and requires the item
   to move on and the exported rows to be the keys pressed; it exports a group left unfinished; it requires a
-  double key press to answer nothing unseen, and a second tab to stop rather than overwrite. Each of these
+  double key press to answer nothing unseen, and a second tab to stop rather than overwrite. After the
+  re-audit: N on a fully marked anchor changes no row, a row changed after K is named, a double click answers
+  nothing unseen, and a stale tab neither exports nor imports until the pack is opened again. Each of these
   checks was shown to fail on a page with the fault put back. CI runs it in the explorer job; locally the test
   runs it when the explorer's Playwright is installed.
-- Logic mutation: 37 mutants of `packs.py`, all killed. One (a union-find root written without `find`) makes
+- Logic mutation: 40 mutants of `packs.py`, all killed. One (a union-find root written without `find`) makes
   the code loop forever; the runner gives each mutant five times the baseline's time and counts a hang as
   killed.
 

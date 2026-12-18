@@ -329,8 +329,8 @@ equal by a test, which also requires a CHANGELOG entry.
   time is corrected to about 4.5 hours. Tests: 59 in `tests/test_packs.py`, and
   `tools/labelling/tests/pack-browser.mjs`, which in Chrome opens each committed pack from the file system,
   answers part of it by keyboard, exports, reloads, resumes and exports again, the exports then ingested (CI's
-  explorer job). `kglab packs --check` runs in CI on every system; the sdist carries `data/packs`. 37 more
-  logic mutants (1117), all killed.
+  explorer job). `kglab packs --check` runs in CI on every system; the sdist carries `data/packs`. 40 more
+  logic mutants (1120), all killed.
   - *After the pre-tag audit* (Fable 5.2, `docs/reviews/2026-12-18-packs-design/audit.md`; the first build was
     not tagged). On a pack B anchor the page named N to move on, and N marks a row *is not*: it now names Enter,
     and the browser test presses the key the status line names and compares the exported rows with the keys
@@ -344,6 +344,12 @@ equal by a test, which also requires a CHANGELOG entry.
     `scripts/logic_mutation.py` now gives each mutant five times the baseline's time (at least two minutes)
     and kills its whole process tree when that runs out, counting the hang as killed: the union-find mutant
     loops forever, and on the first build it would have held each mutation shard to CI's 45-minute limit.
+  - *After the re-audit* (Fable 5.2, `docs/reviews/2026-12-18-packs-design/reaudit.md`: ready to tag, with
+    conditions). On a fully marked anchor no key changes a row until J, K or a click selects one, and a changed
+    row is named; the 0.4-second guard covers clicks as well as keys; a stale tab neither exports nor imports,
+    and opening the pack again clears it. A census pair called *different* whose projects the owner's *same*
+    pairs join stays unverified, with every *same* pair of that operation (the committed pack holds one such
+    triangle). PACKS.md's 575 is 574 and its 5 is the chair's 13.
 - **The pool-complete marker and the first counted census (D-026, G6; D-027, step 15; D-022, plan step 5).**
   `kglab feasibility --complete-pool` on `a0cb25e` (CI green, after four rounds of audits) wrote
   `eval/templates/POOL.json` (122 templates and the files of D-027 M1, hashed), committed alone as `4bfc459`

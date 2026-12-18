@@ -2833,6 +2833,10 @@ MUTANTS = [
         T_PKS,
     ),
     Mutant(PKS, "self.up[self.find(a)] = self.find(b)", "self.up[a] = b", T_PKS),
+    # the census's contradictions (the re-audit's N4)
+    Mutant(PKS, "if reason := torn.get(v.item):", "if reason := None:", T_PKS),
+    Mutant(PKS, "if joined.find(units[i][0]) in split.values():", "if False:", T_PKS),
+    Mutant(PKS, 'and v.verdict == "different"\n', 'and v.verdict != "unsure"\n', T_PKS),
 ]
 
 

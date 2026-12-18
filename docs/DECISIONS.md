@@ -1702,6 +1702,14 @@ trigger counts are recomputed from all packs at every ingest; the last log line'
 day 30. The frozen enrichment guide names 9 concepts of its pack (11 items, 2 decoys): disclosed, and reported
 apart in the log.
 
+**After the re-audit** (2026-12-18, Fable 5.2, [reaudit.md](reviews/2026-12-18-packs-design/reaudit.md); not
+independent evidence either). The fixes (`ba9266c`) were found ready to tag once CI was green. Its remaining
+findings were fixed before the tag all the same: on a fully marked anchor no key changes a row until one is
+selected, and a changed row is named; the 0.4-second guard covers clicks; a stale tab neither exports nor
+imports; and, by B3's rule of never guessing a winner, a census pair called *different* whose projects the
+owner's *same* pairs join stays unverified, with every *same* pair of that operation (the committed census pack
+holds one such triangle). No pack file and no D-020 rule changed.
+
 ## Proposed for the owner's decision (Phase 3 pre-registration)
 
 The figures below are the reviewer's original proposals. [EVAL_DESIGN.md](EVAL_DESIGN.md) develops them and

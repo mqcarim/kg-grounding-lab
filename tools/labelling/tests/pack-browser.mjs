@@ -12,8 +12,12 @@
 // - on an anchor it marks the rows, then presses the key the status line names to move on, and requires the
 //   item to move on and the exported rows to be the keys pressed (B1);
 // - a group left "not one" with no name ticked is exported, for the ingest to keep as unfinished (M1);
-// - a verdict key pressed at once after the page moves on answers nothing (minor 1);
-// - a second tab on the same pack stops, rather than overwrite what the first one gave (minor 5).
+// - a verdict key pressed at once after the page moves on answers nothing (minor 1), nor does a double click
+//   (the re-audit's N2);
+// - once every row of an anchor is marked, N (the old key to move on) changes no row; a row selected with K
+//   and marked again is named as changed (the re-audit's N1);
+// - a second tab on the same pack stops, rather than overwrite what the first one gave (minor 5), and neither
+//   exports nor imports until the pack is opened again (the re-audit's N3).
 // It fails on any console error, uncaught exception or request that is not the page's own file, and prints one
 // JSON report.
 import { createRequire } from "node:module";
@@ -88,6 +92,14 @@ async function answer(n) {
         await page.keyboard.press(mark[0]);
         pressed[id][rows[i]] = mark;
       }
+      await page.keyboard.press("n");  // every row is marked: N must change none of them
+      const now = await page.evaluate(() => verdicts[items()[pos].id].rows);
+      if (JSON.stringify(Object.entries(now).sort()) !== JSON.stringify(Object.entries(pressed[id]).sort()))
+        report.errors.push("anchor " + id + ": N changed a row after every row was marked");
+      await page.keyboard.press("k"); await page.keyboard.press("u");  // select a row, and change it
+      pressed[id][rows[0]] = "unsure";
+      if (!/Row 1 changed from is it to unsure/.test(await status()))
+        report.errors.push("anchor " + id + ": a changed row was not named: " + await status());
       await followNext(id);
     }
   }
@@ -108,16 +120,19 @@ async function exportTo(name) {
   return lines.length;
 }
 
-// Two verdict keys at once: the second must answer nothing, as the next item has only just appeared.
-async function doubleKey() {
+// Two verdicts at once, by key or by a double click: the second must answer nothing, as the next item has only
+// just appeared.
+async function doubleAnswer(how) {
   await lockout();
-  const at = await page.evaluate(() => items().findIndex((it, i, all) => i > pos && it.kind === "pair"
-    && all[i + 1].kind === "pair" && !verdicts[all[i + 1].id]));  // S would answer the next one too
+  const at = await page.evaluate(() => items().findIndex((it, i, all) => it.kind === "pair" && i + 1 < all.length
+    && all[i + 1].kind === "pair" && !verdicts[it.id] && !verdicts[all[i + 1].id]));  // the next is open too
   await page.evaluate((i) => go(i), at);
   await lockout();
-  await page.keyboard.press("s"); await page.keyboard.press("s");
+  if (how === "key") { await page.keyboard.press("s"); await page.keyboard.press("s"); }
+  else await page.locator("#choices button").first().dblclick();
   const [moved, nextDone] = await page.evaluate(() => [pos, !!verdicts[items()[pos].id]]);
-  if (moved !== at + 1 || nextDone) report.errors.push("a second key at once answered the next item unseen");
+  if (at < 0) report.errors.push("no two open pairs in a row to answer twice " + how);
+  else if (moved !== at + 1 || nextDone) report.errors.push("a second " + how + " at once answered the next item unseen");
 }
 
 // A second tab on the same pack: once the first gives a verdict, the second stops and keeps nothing of its own.
@@ -136,9 +151,22 @@ async function twoTabs(file) {
   await other.keyboard.press("o"); await other.keyboard.press("s"); await other.keyboard.press("y");
   if (await other.evaluate(() => JSON.stringify(verdicts)) !== before) report.errors.push("the stale tab took a verdict");
   if (!/another tab/.test(await other.locator("#status").textContent())) report.errors.push("the stale tab did not say why");
+  await other.locator("#choices button").first().click();  // nor by mouse
+  if (await other.evaluate(() => JSON.stringify(verdicts)) !== before) report.errors.push("the stale tab took a click");
+  const download = other.waitForEvent("download", { timeout: 1500 }).then(() => true, () => false);
+  await other.keyboard.press("e");
+  if (await download) report.errors.push("the stale tab exported");
+  await other.setInputFiles("#import", join(out, "pack-a-first.jsonl"));
+  await other.waitForTimeout(300);
+  if (await other.evaluate(() => JSON.stringify(verdicts)) !== before || !/another tab/.test(await other.locator("#status").textContent()))
+    report.errors.push("the stale tab imported");
   await other.evaluate(() => window.dispatchEvent(new Event("beforeunload")));
   const kept = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem(storageKey()))).length);
   if (kept !== await page.evaluate(() => Object.keys(verdicts).length)) report.errors.push("the stale tab overwrote the first");
+  await other.setInputFiles("#open", file);  // opened again, it reads what the first tab saved and may go on
+  await other.waitForFunction(() => /items loaded/.test(document.getElementById("status").textContent), null, { timeout: 5000 })
+    .catch(() => report.errors.push("the second tab did not open the pack again"));
+  if (await other.evaluate(() => stale || Object.keys(verdicts).length) !== kept) report.errors.push("the reopened tab is not current");
   await other.close();
 }
 
@@ -174,7 +202,8 @@ for (const pack of PACKS) {
     await page.evaluate((i) => go(i), at);
     await lockout();
     await page.keyboard.press("x"); await page.keyboard.press("n");
-    await doubleKey();
+    await doubleAnswer("key");
+    await doubleAnswer("click");
   }
   const first = await exportTo(pack + "-first.jsonl");
   await page.reload();
