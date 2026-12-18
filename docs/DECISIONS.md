@@ -1649,6 +1649,47 @@ stay under the pattern check; an interval on the twin difference. The reviewer: 
 `f-wb-actual-start` should go; B4 should be a recorded limit; frames should name the lab's corpus; d2 should
 carry a computed side. The chair's own doubt on `f-wb-dac` (the crosswalk gives a code of the same type).
 
+## D-028 The verification packs, as built. *Adopted 2026-12-18 by a council under the owner's delegation, after `feasibility-v1` and before any pack was tagged or any verdict existed. It implements D-020 as amended by D-022, D-024 and D-027; two of D-020's decoy rules are narrowed (marked), nothing departs from it, and the owner-time estimate is corrected.*
+
+**Papers.** The design draft went to a chair (Fable 5.2) and a reviewer (Sonnet 5.5), each blind to the other;
+their papers are unedited in [docs/reviews/2026-12-18-packs-design/](reviews/2026-12-18-packs-design/). The chair
+ruled; both are Claude-family models, so their agreement is not independent evidence. The design as built is
+[PACKS.md](PACKS.md); its text governs where this summary is shorter.
+
+**What exists.** `kglab packs --write` builds `data/packs/v1/` (four pack files and `key.json`) from the frozen
+inputs; `--check` rebuilds it in CI; `--ingest` reads an export of `tools/labelling/pack.html` into
+`data/gold-links/v1/`. Pack A 154 items (the 14 D-019 pairs first); the enrichment pack 131 (whitelist sitting 91
+with the decoys, random 40); pack B 30 anchors and 302 rows, no cut; the census pack 98.
+
+**The chair's rulings on the draft's choices.**
+1. Pack A's decoys exclude AfDB with the African Development Fund (a bank and its own fund): 14 pairs, 10 drawn.
+2. *Narrowed:* enrichment decoys are sectors, as D-020 says, shown a second time with a code wrong by a
+   stated rule (families 1 to 3 only, none its decision or either round reached, the same level, no category a
+   related sector links to, no shared content word). The draft's theme decoys were overruled: theme links
+   reach multisector families, so a theme decoy is not wrong without judgment.
+3. All 10 enrichment decoys sit in the whitelist sitting, at least 11 places from their sector's real item.
+4. Pack B has no decoys (D-020 names none).
+5. Pack A's decoys sit after the 14 D-019 pairs.
+
+**Findings applied** (the chair's B1 to B3 and M1 to M9, and the reviewer's): every pack B row must be marked,
+and an anchor with no row asks for *seen*; verdicts settle as verified, refuted or unverified, never a refuted
+item as truth; a cross-check over the owner's own *same* and *different* statements leaves an organisation
+unverified when they join it to a record outside it or split it (a confirmed miss makes a merge group's mention
+set incomplete); the page names each pack's guide; the 17 several-record anchors, shown as pack A groups two
+sittings earlier, are disclosed and pack B's disagreement is reported by stratum; the one merge group of two
+registry records stands in for no item (114 of 115); the log counts the census pairs confirmed as the same;
+an export that drops verdicts is refused without `--allow-drop`; a test keeps `gold-links` unread by any module
+until the gold step; *narrowed:* a census decoy's dates are read on every date shown (the later unit's first
+date more than ten calendar years after the earlier one's last); an unsure decoy is not caught; export
+reminders every 25 answers and at a sitting's end.
+
+**The owner's time, corrected.** About 4.5 hours, not 3 to 3.75 (both reviewers; estimates, not measured):
+pack A 60 to 75 minutes, enrichment 30 plus 15, pack B 45 to 60, the census 60 to 90. The expiry of D-022
+(day 30) is unchanged.
+
+**What the owner does.** Sits the packs in the order of F6, exports after each sitting and returns the files;
+`kglab packs --ingest` reads them. Unanswered by day 30: declined, as D-022 says.
+
 ## Proposed for the owner's decision (Phase 3 pre-registration)
 
 The figures below are the reviewer's original proposals. [EVAL_DESIGN.md](EVAL_DESIGN.md) develops them and

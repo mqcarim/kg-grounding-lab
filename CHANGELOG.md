@@ -313,6 +313,23 @@ equal by a test, which also requires a CHANGELOG entry.
   full-graph instances over the 14 competency questions a template carries, naming the three; the empty pool's
   table is regenerated for that line. RESEARCH_NOTES marks (d)'s label post hoc. 3 more logic mutants (998),
   all killed.
+- **The owner's verification packs (D-020; D-022, plan step 6; D-028).** `src/kglab/packs.py` and `kglab packs
+  --write | --check | --ingest FILE [--allow-drop]` build `data/packs/v1/` from the frozen inputs: pack A (154
+  items, the 14 D-019 pairs first), the enrichment pack (131: the whitelist sitting with 10 decoys, then the
+  random 40), pack B (30 anchors, 302 rows, no cut) and the census pack (98), with `key.json`, which the page
+  never reads. One offline page, `tools/labelling/pack.html`, opens any pack: keyboard verdicts, seconds on
+  screen, export reminders, import and resume; its Content-Security-Policy forbids every request. No pack shows a
+  record id, a cluster, a score or a rater's field, and ids are opaque. Decoys follow D-020, two rules narrowed by
+  the council (sector decoys with a code of another family by a stated rule; census decoys more than ten
+  calendar years apart on every date shown). The ingest refuses a bad export whole, refuses one that drops
+  earlier verdicts unless told, writes the verdicts, `verified.jsonl` (verified, refuted or unverified, with a
+  cross-check over the owner's own statements) and the verification log D-020 asks for. The design went to a
+  chair (Fable 5.2) and a reviewer (Sonnet 5.5) before the build; their papers are in
+  `docs/reviews/2026-12-18-packs-design/` and every ruling is applied ([PACKS.md](docs/PACKS.md)). The owner's
+  time is corrected to about 4.5 hours. Tests: 47 in `tests/test_packs.py`, and
+  `tools/labelling/tests/pack-browser.mjs`, which in Chrome opens each committed pack from the file system,
+  answers part of it by keyboard, exports, reloads, resumes and exports again, the exports then ingested (CI's
+  explorer job). `kglab packs --check` runs in CI on every system. 27 more logic mutants (1107), all killed.
 - **The pool-complete marker and the first counted census (D-026, G6; D-027, step 15; D-022, plan step 5).**
   `kglab feasibility --complete-pool` on `a0cb25e` (CI green, after four rounds of audits) wrote
   `eval/templates/POOL.json` (122 templates and the files of D-027 M1, hashed), committed alone as `4bfc459`

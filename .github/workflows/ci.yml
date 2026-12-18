@@ -113,6 +113,8 @@ jobs:
         run: uv run kglab census --check
       - name: the recall addendum draw reproduces its committed pairs and rater sheets (D-019)
         run: uv run kglab addendum --check
+      - name: the owner's verification packs and their key reproduce from the frozen inputs (D-020)
+        run: uv run kglab packs --check
       - name: the store answers a query
         run: |
           uv run kglab query "SELECT (COUNT(*) AS ?projects) WHERE { ?p a <https://w3id.org/kg-grounding-lab/ont#Project> }"
@@ -155,6 +157,12 @@ jobs:
         run: node site/tests/browser.mjs --dir _site --shots shots
       - name: the same on a phone profile (390x844, 4x slower CPU, 20 Mbit/s)
         run: node site/tests/browser.mjs --dir _site --phone --shots shots
+      - name: each verification pack opens offline in Chrome, saves, resumes and exports; the exports ingest (D-020)
+        run: |
+          node tools/labelling/tests/pack-browser.mjs --out pack-exports --shots shots/packs
+          uv run pytest -q -p no:randomly tests/test_packs.py -k saves_resumes
+        env:
+          KGLAB_PACK_EXPORTS: pack-exports
       - name: install Firefox and WebKit (Safari's engine) at the versions the lockfile's Playwright pins
         run: npx --no-install playwright install --with-deps firefox webkit
         working-directory: site

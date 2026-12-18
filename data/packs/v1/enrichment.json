@@ -1,0 +1,3734 @@
+{
+ "pack": "enrichment",
+ "version": "packs-1",
+ "title": "Enrichment pack: sector and theme links",
+ "instructions": [
+  "Judge by docs/ENRICHMENT_GUIDE.md (version 2), the guide the AI labellers followed. Read it first.",
+  "Each item is a World Bank sector or theme and the DAC purpose code proposed for it, or no code.",
+  "Correct: the code covers what the concept means (a broad match covers it from above). Wrong: it does not, or a code fits where none is proposed. A wrong strength of match (close for broad) is wrong; say so in the note."
+ ],
+ "verdicts": {
+  "group": [
+   "one",
+   "not-one",
+   "unsure"
+  ],
+  "pair": [
+   "same",
+   "different",
+   "unsure"
+  ],
+  "row": [
+   "yes",
+   "no",
+   "unsure"
+  ],
+  "anchor": [
+   "seen"
+  ],
+  "link": [
+   "correct",
+   "wrong",
+   "unsure"
+  ],
+  "project-pair": [
+   "same",
+   "different",
+   "unsure"
+  ]
+ },
+ "sittings": [
+  {
+   "name": "whitelist",
+   "items": [
+    {
+     "id": "E-bfa38361b9",
+     "kind": "link",
+     "concept": {
+      "name": "Health Facilities and Construction",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 3,
+      "example_projects": [
+       "Additional Financing for the Socio-economic Inclusion of Refugees and Host Communities in Rwanda",
+       "Rural Infrastructure Development Project",
+       "Socio-economic Inclusion of Refugees & Host Communities in Rwanda Project"
+      ]
+     },
+     "proposal": {
+      "code": "120",
+      "name": "I.2. Health",
+      "relation": "broad match",
+      "category": "",
+      "codes_under": [
+       "12110 Health policy and administrative management",
+       "12181 Medical education/training",
+       "12182 Medical research",
+       "12191 Medical services",
+       "12196 Health statistics and data",
+       "12220 Basic health care",
+       "12230 Basic health infrastructure",
+       "12240 Basic nutrition",
+       "12250 Infectious disease control",
+       "12261 Health education",
+       "12262 Malaria control",
+       "12263 Tuberculosis control",
+       "12264 COVID-19 control",
+       "12281 Health personnel development",
+       "12310 NCDs control, general",
+       "12320 Tobacco use control",
+       "12330 Control of harmful use of alcohol and drugs",
+       "12340 Promotion of mental health and well-being",
+       "12350 Other prevention and treatment of NCDs",
+       "12382 Research for prevention and control of NCDs"
+      ]
+     }
+    },
+    {
+     "id": "E-ae8934658e",
+     "kind": "link",
+     "concept": {
+      "name": "Law and Justice",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 5,
+      "example_projects": [
+       "Development Support Credit",
+       "Economic and Public Sector Reform Credit Project",
+       "Programmatic Structural Adjustment Credit CR.no.3379-TA"
+      ]
+     },
+     "proposal": {
+      "code": "33130",
+      "name": "Regional trade agreements (RTAs)",
+      "relation": "close match",
+      "category": "III.3.a. Trade Policies and Regulations",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-4c1176f420",
+     "kind": "link",
+     "concept": {
+      "name": "Other Water Supply, Sanitation and Waste Management",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 103,
+      "example_projects": [
+       "AJK-Community Infrastructure and Services Project (AJK-CISP) - Earthquake Additional Financing",
+       "Additional Financing for Coastal Region Water Security and Climate Resilience Project",
+       "Additional Financing for Rehabilitating Earthquake Affected Communities"
+      ]
+     },
+     "proposal": {
+      "code": "232",
+      "name": "II.3.b. Energy generation, renewable sources",
+      "relation": "broad match",
+      "category": "",
+      "codes_under": [
+       "23210 Energy generation, renewable sources - multiple technologies",
+       "23220 Hydro-electric power plants",
+       "23230 Solar energy for centralised grids",
+       "23231 Solar energy for isolated grids and standalone systems",
+       "23232 Solar energy - thermal applications",
+       "23240 Wind energy",
+       "23250 Marine energy",
+       "23260 Geothermal energy",
+       "23270 Biofuel-fired power plants"
+      ]
+     }
+    },
+    {
+     "id": "E-07a9e6bc50",
+     "kind": "link",
+     "concept": {
+      "name": "Banking Institutions",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 20,
+      "example_projects": [
+       "A Private-Sector Led and More Sustainable Economic Recovery DPF",
+       "Bangladesh First Recovery and Resilience DPC",
+       "Boosting Green Finance, Investment and Trade in Rwanda"
+      ]
+     },
+     "proposal": {
+      "code": "24030",
+      "name": "Formal sector financial intermediaries",
+      "relation": "close match",
+      "category": "II.4. Banking and financial services",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-c468df87a7",
+     "kind": "link",
+     "concept": {
+      "name": "Public Administration - Information and Communications Technologies",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 3,
+      "example_projects": [
+       "Energy for Rural Transformation Project",
+       "Tajikistan's Fifth Programmatic Development Policy Grant",
+       "Uganda: Energy for Rural Transformation APL-2"
+      ]
+     },
+     "proposal": {
+      "code": "22010",
+      "name": "Communications policy and administrative management",
+      "relation": "close match",
+      "category": "II.2. Communications",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-6f62a2973f",
+     "kind": "link",
+     "concept": {
+      "name": "Sewerage",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 1,
+      "example_projects": [
+       "PPIAF: NEPAL: Setting Baseline of Kathmandu Valley Water Services"
+      ]
+     },
+     "proposal": {
+      "code": "31391",
+      "name": "Fishery services",
+      "relation": "close match",
+      "category": "III.1.c. Fishing",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-f1691c3084",
+     "kind": "link",
+     "concept": {
+      "name": "Other Energy and Extractives",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 84,
+      "example_projects": [
+       "A Private-Sector Led and More Sustainable Economic Recovery DPF",
+       "AFR RI-3A Tanzania-Zambia Transmission Interconnector",
+       "Accelerating Reforms for an Inclusive and Resilient Recovery DPF"
+      ]
+     },
+     "proposal": null
+    },
+    {
+     "id": "E-4d6dc2a01e",
+     "kind": "link",
+     "concept": {
+      "name": "Public Administration - Health",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 2,
+      "example_projects": [
+       "Nepal: Community Action for Nutrition Project (Sunaula Hazar Din)",
+       "Tajikistan PDPG6"
+      ]
+     },
+     "proposal": {
+      "code": "12110",
+      "name": "Health policy and administrative management",
+      "relation": "close match",
+      "category": "I.2.a. Health, general",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-4999a1a188",
+     "kind": "link",
+     "concept": {
+      "name": "Water Supply",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 88,
+      "example_projects": [
+       "AF - BISHKEK &OSH URBAN",
+       "Accelerating Reforms for an Inclusive and Resilient Recovery DPF",
+       "Accelerating Reforms for an Inclusive and Resilient Recovery DPF 2"
+      ]
+     },
+     "proposal": {
+      "code": "140",
+      "name": "I.4. Water supply and sanitation",
+      "relation": "broad match",
+      "category": "",
+      "codes_under": [
+       "14010 Water sector policy and administrative management",
+       "14015 Water resources conservation (including data collection)",
+       "14020 Water supply and sanitation - large systems",
+       "14021 Water supply - large systems",
+       "14022 Sanitation - large systems",
+       "14030 Basic drinking water supply and basic sanitation",
+       "14031 Basic drinking water supply",
+       "14032 Basic sanitation",
+       "14040 River basins development",
+       "14050 Waste management/disposal",
+       "14081 Education and training in water supply and sanitation"
+      ]
+     }
+    },
+    {
+     "id": "E-73b60a9169",
+     "kind": "link",
+     "concept": {
+      "name": "Domestic Revenue Administration",
+      "kind": "theme",
+      "broader": [
+       "Public Sector Management",
+       "Public Finance Management"
+      ],
+      "projects_using_it": 14,
+      "example_projects": [
+       "Accelerating Reforms for an Inclusive and Resilient Recovery DPF",
+       "Accelerating Reforms for an Inclusive and Resilient Recovery DPF 2",
+       "Bangladesh First Recovery and Resilience DPC"
+      ]
+     },
+     "proposal": {
+      "code": "15114",
+      "name": "Domestic revenue mobilisation",
+      "relation": "close match",
+      "category": "I.5.a. Government and civil society, general",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-8fd7bcc555",
+     "kind": "link",
+     "concept": {
+      "name": "Social Protection",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 66,
+      "example_projects": [
+       "AJK-Community Infrastructure and Services Project (AJK-CISP) - Earthquake Additional Financing",
+       "Accelerated Electricity Access (Rural) Expansion",
+       "Additional Financing for Rehabilitating Earthquake Affected Communities"
+      ]
+     },
+     "proposal": {
+      "code": "16010",
+      "name": "Social Protection",
+      "relation": "close match",
+      "category": "I.6. Other social infrastructure and services",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-4882dc2a15",
+     "kind": "link",
+     "concept": {
+      "name": "Aviation",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 14,
+      "example_projects": [
+       "Kenya Transport Sector Support Project",
+       "Nepal Economic Reform TA (NERTA)",
+       "Northern Corridor Transport Improvement Project"
+      ]
+     },
+     "proposal": {
+      "code": "21050",
+      "name": "Air transport",
+      "relation": "close match",
+      "category": "II.1. Transport and storage",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-41e7347c1f",
+     "kind": "link",
+     "concept": {
+      "name": "Other Non-bank Financial Institutions",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 13,
+      "example_projects": [
+       "Competitiveness and Enterprise Development Project",
+       "Economic Reform Technical Assistance Project",
+       "Investment Promotion and Financing Facility"
+      ]
+     },
+     "proposal": {
+      "code": "240",
+      "name": "II.4. Banking and financial services",
+      "relation": "broad match",
+      "category": "",
+      "codes_under": [
+       "24010 Financial policy and administrative management",
+       "24020 Monetary institutions",
+       "24030 Formal sector financial intermediaries",
+       "24040 Informal/semi-formal financial intermediaries",
+       "24050 Remittance facilitation, promotion and optimisation",
+       "24081 Education/training in banking and financial services"
+      ]
+     }
+    },
+    {
+     "id": "E-c32600f11d",
+     "kind": "link",
+     "concept": {
+      "name": "Early Childhood Education",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 2,
+      "example_projects": [
+       "Rural Infrastructure Development Project",
+       "Sindh Enhancing Response to Reduce Stunting"
+      ]
+     },
+     "proposal": {
+      "code": "11240",
+      "name": "Early childhood education",
+      "relation": "close match",
+      "category": "I.1.b. Basic education",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-dfbca67e5f",
+     "kind": "link",
+     "concept": {
+      "name": "Public Assets and Investment Management",
+      "kind": "theme",
+      "broader": [
+       "Public Sector Management",
+       "Public Administration"
+      ],
+      "projects_using_it": 5,
+      "example_projects": [
+       "Accelerating Reforms for an Inclusive and Resilient Recovery DPF",
+       "Accelerating Reforms for an Inclusive and Resilient Recovery DPF 2",
+       "First Green and Climate Resilient Development Credit"
+      ]
+     },
+     "proposal": {
+      "code": "151",
+      "name": "I.5.a. Government and civil society, general",
+      "relation": "broad match",
+      "category": "",
+      "codes_under": [
+       "15110 Public sector policy and administrative management",
+       "15111 Public finance management (PFM)",
+       "15112 Decentralisation and support to subnational government",
+       "15113 Anti-corruption organisations and institutions",
+       "15114 Domestic revenue mobilisation",
+       "15116 Tax collection",
+       "15117 Budget planning",
+       "15118 National audit",
+       "15119 Debt and aid management",
+       "15121 Foreign affairs",
+       "15122 Diplomatic missions",
+       "15123 Administration of developing countries' foreign aid",
+       "15124 General personnel services",
+       "15125 Public Procurement",
+       "15126 Other general public services",
+       "15127 National monitoring and evaluation",
+       "15128 Local government finance",
+       "15129 Other central transfers to institutions",
+       "15130 Legal and judicial development",
+       "15131 Justice, law and order policy, planning and administration",
+       "15132 Police",
+       "15133 Fire and rescue services",
+       "15134 Judicial affairs",
+       "15135 Ombudsman",
+       "15136 Immigration",
+       "15137 Prisons",
+       "15142 Macroeconomic policy",
+       "15143 Meteorological services",
+       "15144 National standards development",
+       "15150 Democratic participation and civil society",
+       "15151 Elections",
+       "15152 Legislatures and political parties",
+       "15153 Media and free flow of information",
+       "15154 Executive office",
+       "15155 Tax policy and administration support",
+       "15156 Other non-tax revenue mobilisation",
+       "15160 Human rights",
+       "15170 Women's rights organisations and movements, and government institutions",
+       "15180 Ending violence against women and girls",
+       "15185 Local government administration",
+       "15190 Facilitation of orderly, safe, regular and responsible migration and mobility",
+       "15196 Government and civil society statistics and data"
+      ]
+     }
+    },
+    {
+     "id": "E-7c8bfdeb7e",
+     "kind": "link",
+     "concept": {
+      "name": "Renewable Energy Hydro",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 30,
+      "example_projects": [
+       "Additional Financing For Dasu Hydropower Stage I Project (Transmission Line)",
+       "Additional Financing to Nurek Phase 2",
+       "Additional Financing to PK: Tarbela 4th Extension Hydropower Project"
+      ]
+     },
+     "proposal": {
+      "code": "23220",
+      "name": "Hydro-electric power plants",
+      "relation": "close match",
+      "category": "II.3.b. Energy generation, renewable sources",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-680fa91888",
+     "kind": "link",
+     "concept": {
+      "name": "ICT Infrastructure",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 22,
+      "example_projects": [
+       "A Private-Sector Led and More Sustainable Economic Recovery DPF",
+       "Accelerating Transport and Trade Connectivity in Eastern South Asia – Bangladesh Phase 1 Project",
+       "Accelerating Transport and Trade Connectivity in Eastern South Asia – Nepal Phase 1 Project"
+      ]
+     },
+     "proposal": {
+      "code": "220",
+      "name": "II.2. Communications",
+      "relation": "broad match",
+      "category": "",
+      "codes_under": [
+       "22010 Communications policy and administrative management",
+       "22011 Communications policy, planning and administration",
+       "22012 Postal services",
+       "22013 Information services",
+       "22020 Telecommunications",
+       "22030 Radio, television, print and online media",
+       "22040 Information and communication technology (ICT)",
+       "22081 Education and training in ICT, telecommunications and media"
+      ]
+     }
+    },
+    {
+     "id": "E-738189f58f",
+     "kind": "link",
+     "concept": {
+      "name": "Standards, Curriculum and Textbooks",
+      "kind": "theme",
+      "broader": [
+       "Human Development and Gender",
+       "Education"
+      ],
+      "projects_using_it": 2,
+      "example_projects": [
+       "Seventh Poverty Reduction Support Grant",
+       "Uganda: Albertine Region Sustainable Development Project"
+      ]
+     },
+     "proposal": {
+      "code": "11110",
+      "name": "Education policy and administrative management",
+      "relation": "close match",
+      "category": "I.1.a. Education, level nnspecified",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-cca518a33e",
+     "kind": "link",
+     "concept": {
+      "name": "Urban Transport",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 26,
+      "example_projects": [
+       "AF - BISHKEK &OSH URBAN",
+       "Accelerating Transport and Trade Connectivity in Eastern South Asia – Nepal Phase 1 Project",
+       "Bishkek and Osh Urban Infrastructure Project"
+      ]
+     },
+     "proposal": {
+      "code": "210",
+      "name": "II.1. Transport and storage",
+      "relation": "broad match",
+      "category": "",
+      "codes_under": [
+       "21010 Transport policy and administrative management",
+       "21011 Transport policy, planning and administration",
+       "21012 Public transport services",
+       "21013 Transport regulation",
+       "21020 Road transport",
+       "21021 Feeder road construction",
+       "21022 Feeder road maintenance",
+       "21023 National road construction",
+       "21024 National road maintenance",
+       "21030 Rail transport",
+       "21040 Water transport",
+       "21050 Air transport",
+       "21061 Storage",
+       "21081 Education and training in transport and storage"
+      ]
+     }
+    },
+    {
+     "id": "E-9e3994ac55",
+     "kind": "link",
+     "concept": {
+      "name": "Oil and Gas",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 17,
+      "example_projects": [
+       "Bangladesh Food Crisis Development Support Credit",
+       "Consolidated Technical Assistance (TA) Project",
+       "Energy Loss Reduction Project"
+      ]
+     },
+     "proposal": null
+    },
+    {
+     "id": "E-78fd9a20f2",
+     "kind": "link",
+     "concept": {
+      "name": "Non-Renewable Energy Generation",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 11,
+      "example_projects": [
+       "A Private-Sector Led and More Sustainable Economic Recovery DPF",
+       "Additional Financing for Energy Access Project",
+       "District Heating Energy Efficiency Project"
+      ]
+     },
+     "proposal": {
+      "code": "150",
+      "name": "I.5. Government and civil society",
+      "relation": "broad match",
+      "category": "",
+      "codes_under": [
+       "15110 Public sector policy and administrative management",
+       "15111 Public finance management (PFM)",
+       "15112 Decentralisation and support to subnational government",
+       "15113 Anti-corruption organisations and institutions",
+       "15114 Domestic revenue mobilisation",
+       "15116 Tax collection",
+       "15117 Budget planning",
+       "15118 National audit",
+       "15119 Debt and aid management",
+       "15121 Foreign affairs",
+       "15122 Diplomatic missions",
+       "15123 Administration of developing countries' foreign aid",
+       "15124 General personnel services",
+       "15125 Public Procurement",
+       "15126 Other general public services",
+       "15127 National monitoring and evaluation",
+       "15128 Local government finance",
+       "15129 Other central transfers to institutions",
+       "15130 Legal and judicial development",
+       "15131 Justice, law and order policy, planning and administration",
+       "15132 Police",
+       "15133 Fire and rescue services",
+       "15134 Judicial affairs",
+       "15135 Ombudsman",
+       "15136 Immigration",
+       "15137 Prisons",
+       "15142 Macroeconomic policy",
+       "15143 Meteorological services",
+       "15144 National standards development",
+       "15150 Democratic participation and civil society",
+       "15151 Elections",
+       "15152 Legislatures and political parties",
+       "15153 Media and free flow of information",
+       "15154 Executive office",
+       "15155 Tax policy and administration support",
+       "15156 Other non-tax revenue mobilisation",
+       "15160 Human rights",
+       "15170 Women's rights organisations and movements, and government institutions",
+       "15180 Ending violence against women and girls",
+       "15185 Local government administration",
+       "15190 Facilitation of orderly, safe, regular and responsible migration and mobility",
+       "15196 Government and civil society statistics and data",
+       "15210 Security system management and reform",
+       "15220 Civilian peace-building, conflict prevention and resolution",
+       "15230 Participation in international peacekeeping operations",
+       "15240 Reintegration and SALW control",
+       "15250 Removal of land mines and explosive remnants of war",
+       "15261 Child soldiers (prevention and demobilisation)"
+      ]
+     }
+    },
+    {
+     "id": "E-0a8bfab8a1",
+     "kind": "link",
+     "concept": {
+      "name": "ICT Services",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 3,
+      "example_projects": [
+       "Electricity Sector Modernization and Sustainability Project",
+       "Energy for Rural Transformation Project",
+       "Operation for Supporting Rural Bridges (SupRB)"
+      ]
+     },
+     "proposal": {
+      "code": "22040",
+      "name": "Information and communication technology (ICT)",
+      "relation": "close match",
+      "category": "II.2. Communications",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-d2426f223c",
+     "kind": "link",
+     "concept": {
+      "name": "Social protection delivery systems",
+      "kind": "theme",
+      "broader": [
+       "Social Development and Protection",
+       "Social Protection"
+      ],
+      "projects_using_it": 6,
+      "example_projects": [
+       "Bangladesh First Recovery and Resilience DPC",
+       "Electricity Sector Modernization and Sustainability Project",
+       "First Inclusive and Resilient Market Economy Development Policy Operation"
+      ]
+     },
+     "proposal": {
+      "code": "16011",
+      "name": "Social protection and welfare services policy, planning and administration",
+      "relation": "close match",
+      "category": "I.6. Other social infrastructure and services",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-4240a6b99e",
+     "kind": "link",
+     "concept": {
+      "name": "Sanitation",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 63,
+      "example_projects": [
+       "AF - BISHKEK &OSH URBAN",
+       "Accelerating Reforms for an Inclusive and Resilient Recovery DPF",
+       "Accelerating Reforms for an Inclusive and Resilient Recovery DPF 2"
+      ]
+     },
+     "proposal": {
+      "code": "140",
+      "name": "I.4. Water supply and sanitation",
+      "relation": "broad match",
+      "category": "",
+      "codes_under": [
+       "14010 Water sector policy and administrative management",
+       "14015 Water resources conservation (including data collection)",
+       "14020 Water supply and sanitation - large systems",
+       "14021 Water supply - large systems",
+       "14022 Sanitation - large systems",
+       "14030 Basic drinking water supply and basic sanitation",
+       "14031 Basic drinking water supply",
+       "14032 Basic sanitation",
+       "14040 River basins development",
+       "14050 Waste management/disposal",
+       "14081 Education and training in water supply and sanitation"
+      ]
+     }
+    },
+    {
+     "id": "E-824bda7c5b",
+     "kind": "link",
+     "concept": {
+      "name": "Rural and Inter-Urban Roads",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 108,
+      "example_projects": [
+       "AJK Community Infrastructure and Services Project",
+       "AJK-Community Infrastructure and Services Project (AJK-CISP) - Earthquake Additional Financing",
+       "Accelerating Transport and Trade Connectivity in Eastern South Asia – Bangladesh Phase 1 Project"
+      ]
+     },
+     "proposal": {
+      "code": "21020",
+      "name": "Road transport",
+      "relation": "close match",
+      "category": "II.1. Transport and storage",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-73cfbe2687",
+     "kind": "link",
+     "concept": {
+      "name": "Transparency, Accountability and Good Governance",
+      "kind": "theme",
+      "broader": [
+       "Public Sector Management",
+       "Public Administration"
+      ],
+      "projects_using_it": 58,
+      "example_projects": [
+       "A Private-Sector Led and More Sustainable Economic Recovery DPF",
+       "Accelerating Reforms for an Inclusive and Resilient Recovery DPF",
+       "Accelerating Reforms for an Inclusive and Resilient Recovery DPF 2"
+      ]
+     },
+     "proposal": {
+      "code": "151",
+      "name": "I.5.a. Government and civil society, general",
+      "relation": "broad match",
+      "category": "",
+      "codes_under": [
+       "15110 Public sector policy and administrative management",
+       "15111 Public finance management (PFM)",
+       "15112 Decentralisation and support to subnational government",
+       "15113 Anti-corruption organisations and institutions",
+       "15114 Domestic revenue mobilisation",
+       "15116 Tax collection",
+       "15117 Budget planning",
+       "15118 National audit",
+       "15119 Debt and aid management",
+       "15121 Foreign affairs",
+       "15122 Diplomatic missions",
+       "15123 Administration of developing countries' foreign aid",
+       "15124 General personnel services",
+       "15125 Public Procurement",
+       "15126 Other general public services",
+       "15127 National monitoring and evaluation",
+       "15128 Local government finance",
+       "15129 Other central transfers to institutions",
+       "15130 Legal and judicial development",
+       "15131 Justice, law and order policy, planning and administration",
+       "15132 Police",
+       "15133 Fire and rescue services",
+       "15134 Judicial affairs",
+       "15135 Ombudsman",
+       "15136 Immigration",
+       "15137 Prisons",
+       "15142 Macroeconomic policy",
+       "15143 Meteorological services",
+       "15144 National standards development",
+       "15150 Democratic participation and civil society",
+       "15151 Elections",
+       "15152 Legislatures and political parties",
+       "15153 Media and free flow of information",
+       "15154 Executive office",
+       "15155 Tax policy and administration support",
+       "15156 Other non-tax revenue mobilisation",
+       "15160 Human rights",
+       "15170 Women's rights organisations and movements, and government institutions",
+       "15180 Ending violence against women and girls",
+       "15185 Local government administration",
+       "15190 Facilitation of orderly, safe, regular and responsible migration and mobility",
+       "15196 Government and civil society statistics and data"
+      ]
+     }
+    },
+    {
+     "id": "E-152cb3497d",
+     "kind": "link",
+     "concept": {
+      "name": "Renewable Energy Wind",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 20,
+      "example_projects": [
+       "Additional Financing - Energy Development and Access Expansion Project",
+       "ENERGY ACCESS PROJECT",
+       "Electricity Access (Rural) Expansion Project Phase II"
+      ]
+     },
+     "proposal": {
+      "code": "23240",
+      "name": "Wind energy",
+      "relation": "close match",
+      "category": "II.3.b. Energy generation, renewable sources",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-7822a0958e",
+     "kind": "link",
+     "concept": {
+      "name": "Sewerage",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 1,
+      "example_projects": [
+       "PPIAF: NEPAL: Setting Baseline of Kathmandu Valley Water Services"
+      ]
+     },
+     "proposal": {
+      "code": "14022",
+      "name": "Sanitation - large systems",
+      "relation": "close match",
+      "category": "I.4. Water supply and sanitation",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-4baed68a11",
+     "kind": "link",
+     "concept": {
+      "name": "Economic Policy",
+      "kind": "theme",
+      "broader": [],
+      "projects_using_it": 66,
+      "example_projects": [
+       "A Private-Sector Led and More Sustainable Economic Recovery DPF",
+       "ADDITIONAL FINANCING - TRADE LOGISTICS PROJECT",
+       "Accelerating Transport and Trade Connectivity in Eastern South Asia – Bangladesh Phase 1 Project"
+      ]
+     },
+     "proposal": {
+      "code": "151",
+      "name": "I.5.a. Government and civil society, general",
+      "relation": "broad match",
+      "category": "",
+      "codes_under": [
+       "15110 Public sector policy and administrative management",
+       "15111 Public finance management (PFM)",
+       "15112 Decentralisation and support to subnational government",
+       "15113 Anti-corruption organisations and institutions",
+       "15114 Domestic revenue mobilisation",
+       "15116 Tax collection",
+       "15117 Budget planning",
+       "15118 National audit",
+       "15119 Debt and aid management",
+       "15121 Foreign affairs",
+       "15122 Diplomatic missions",
+       "15123 Administration of developing countries' foreign aid",
+       "15124 General personnel services",
+       "15125 Public Procurement",
+       "15126 Other general public services",
+       "15127 National monitoring and evaluation",
+       "15128 Local government finance",
+       "15129 Other central transfers to institutions",
+       "15130 Legal and judicial development",
+       "15131 Justice, law and order policy, planning and administration",
+       "15132 Police",
+       "15133 Fire and rescue services",
+       "15134 Judicial affairs",
+       "15135 Ombudsman",
+       "15136 Immigration",
+       "15137 Prisons",
+       "15142 Macroeconomic policy",
+       "15143 Meteorological services",
+       "15144 National standards development",
+       "15150 Democratic participation and civil society",
+       "15151 Elections",
+       "15152 Legislatures and political parties",
+       "15153 Media and free flow of information",
+       "15154 Executive office",
+       "15155 Tax policy and administration support",
+       "15156 Other non-tax revenue mobilisation",
+       "15160 Human rights",
+       "15170 Women's rights organisations and movements, and government institutions",
+       "15180 Ending violence against women and girls",
+       "15185 Local government administration",
+       "15190 Facilitation of orderly, safe, regular and responsible migration and mobility",
+       "15196 Government and civil society statistics and data"
+      ]
+     }
+    },
+    {
+     "id": "E-f9ba7703a1",
+     "kind": "link",
+     "concept": {
+      "name": "Fisheries",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 6,
+      "example_projects": [
+       "Avian Influenza Control Project",
+       "LVEMP Supplemental",
+       "Lake Victoria Environmental Management Project - Supplemental Credit"
+      ]
+     },
+     "proposal": {
+      "code": "313",
+      "name": "III.1.c. Fishing",
+      "relation": "broad match",
+      "category": "",
+      "codes_under": [
+       "31310 Fishing policy and administrative management",
+       "31320 Fishery development",
+       "31381 Fishery education/training",
+       "31382 Fishery research",
+       "31391 Fishery services"
+      ]
+     }
+    },
+    {
+     "id": "E-cf282fd3f5",
+     "kind": "link",
+     "concept": {
+      "name": "Public Administration - Agriculture, Fishing & Forestry",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 8,
+      "example_projects": [
+       "Bangladesh Weather and Climate Services Regional Project",
+       "Ferghana Valley Water Resources Management - Phase II",
+       "Kenya Agricultural Productivity and Agribusiness Project"
+      ]
+     },
+     "proposal": {
+      "code": "310",
+      "name": "III.1. Agriculture, forestry, fishing",
+      "relation": "broad match",
+      "category": "",
+      "codes_under": [
+       "31110 Agricultural policy and administrative management",
+       "31120 Agricultural development",
+       "31130 Agricultural land resources",
+       "31140 Agricultural water resources",
+       "31150 Agricultural inputs",
+       "31161 Food crop production",
+       "31162 Industrial crops/export crops",
+       "31163 Livestock",
+       "31164 Agrarian reform",
+       "31165 Agricultural alternative development",
+       "31166 Agricultural extension",
+       "31181 Agricultural education/training",
+       "31182 Agricultural research",
+       "31191 Agricultural services",
+       "31192 Plant and post-harvest protection and pest control",
+       "31193 Agricultural financial services",
+       "31194 Agricultural co-operatives",
+       "31195 Livestock/veterinary services",
+       "31210 Forestry policy and administrative management",
+       "31220 Forestry development",
+       "31261 Fuelwood/charcoal",
+       "31281 Forestry education/training",
+       "31282 Forestry research",
+       "31291 Forestry services",
+       "31310 Fishing policy and administrative management",
+       "31320 Fishery development",
+       "31381 Fishery education/training",
+       "31382 Fishery research",
+       "31391 Fishery services"
+      ]
+     }
+    },
+    {
+     "id": "E-b10707acf4",
+     "kind": "link",
+     "concept": {
+      "name": "Public Administration - Energy and Extractives",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 61,
+      "example_projects": [
+       "AFR RI-3A Tanzania-Zambia Transmission Interconnector",
+       "Access to Distributed Electricity and Lighting in Ethiopia (ADELE)",
+       "Additional Financing For Dasu Hydropower Stage I Project (Transmission Line)"
+      ]
+     },
+     "proposal": null
+    },
+    {
+     "id": "E-b9f05895cf",
+     "kind": "link",
+     "concept": {
+      "name": "Irrigation and Drainage",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 35,
+      "example_projects": [
+       "Accelerating Reforms for an Inclusive and Resilient Recovery DPF",
+       "Accelerating Reforms for an Inclusive and Resilient Recovery DPF 2",
+       "Climate Resilient Water Services Project"
+      ]
+     },
+     "proposal": {
+      "code": "31140",
+      "name": "Agricultural water resources",
+      "relation": "close match",
+      "category": "III.1.a. Agriculture",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-0efbac10ad",
+     "kind": "link",
+     "concept": {
+      "name": "Child Health",
+      "kind": "theme",
+      "broader": [
+       "Human Development and Gender",
+       "Health Systems and Policies"
+      ],
+      "projects_using_it": 11,
+      "example_projects": [
+       "AJK Community Infrastructure and Services Project",
+       "Dar es Salaam Water Supply and Sanitation Project",
+       "NP: AF Second Rural Water Sup.& San."
+      ]
+     },
+     "proposal": {
+      "code": "122",
+      "name": "I.2.b. Basic health",
+      "relation": "broad match",
+      "category": "",
+      "codes_under": [
+       "12220 Basic health care",
+       "12230 Basic health infrastructure",
+       "12240 Basic nutrition",
+       "12250 Infectious disease control",
+       "12261 Health education",
+       "12262 Malaria control",
+       "12263 Tuberculosis control",
+       "12264 COVID-19 control",
+       "12281 Health personnel development"
+      ]
+     }
+    },
+    {
+     "id": "E-16c6d0257d",
+     "kind": "link",
+     "concept": {
+      "name": "Housing Construction",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 4,
+      "example_projects": [
+       "Additional Financing for Rehabilitating Earthquake Affected Communities",
+       "Integrated Flood Resilience and Adaptation Project",
+       "Low Income Community Housing Support Project"
+      ]
+     },
+     "proposal": {
+      "code": "31195",
+      "name": "Livestock/veterinary services",
+      "relation": "close match",
+      "category": "III.1.a. Agriculture",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-ae82faae4a",
+     "kind": "link",
+     "concept": {
+      "name": "Mining",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 8,
+      "example_projects": [
+       "Disaster Hazard Mitigation Project",
+       "Economic Recovery Support Operation",
+       "Ethiopia: Support to Artisan Miners (JSDF)"
+      ]
+     },
+     "proposal": {
+      "code": "322",
+      "name": "III.2.b. Mineral resources and mining",
+      "relation": "broad match",
+      "category": "",
+      "codes_under": [
+       "32210 Mineral/mining policy and administrative management",
+       "32220 Mineral prospection and exploration",
+       "32261 Coal",
+       "32262 Oil and gas (upstream)",
+       "32263 Ferrous metals",
+       "32264 Nonferrous metals",
+       "32265 Precious metals/materials",
+       "32266 Industrial minerals",
+       "32267 Fertilizer minerals",
+       "32268 Offshore minerals"
+      ]
+     }
+    },
+    {
+     "id": "E-b1992ba6f9",
+     "kind": "link",
+     "concept": {
+      "name": "Renewable Energy Solar",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 53,
+      "example_projects": [
+       "Access to Distributed Electricity and Lighting in Ethiopia (ADELE)",
+       "Additional Financing - Energy Development and Access Expansion Project",
+       "Additional Financing II for Rural Electrification and Renewable Energy Development Project"
+      ]
+     },
+     "proposal": {
+      "code": "232",
+      "name": "II.3.b. Energy generation, renewable sources",
+      "relation": "broad match",
+      "category": "",
+      "codes_under": [
+       "23210 Energy generation, renewable sources - multiple technologies",
+       "23220 Hydro-electric power plants",
+       "23230 Solar energy for centralised grids",
+       "23231 Solar energy for isolated grids and standalone systems",
+       "23232 Solar energy - thermal applications",
+       "23240 Wind energy",
+       "23250 Marine energy",
+       "23260 Geothermal energy",
+       "23270 Biofuel-fired power plants"
+      ]
+     }
+    },
+    {
+     "id": "E-dd8e533b0e",
+     "kind": "link",
+     "concept": {
+      "name": "Public Administration - Industry, Trade and Services",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 8,
+      "example_projects": [
+       "ADDITIONAL FINANCING - TRADE LOGISTICS PROJECT",
+       "BD Private Sector Development",
+       "Nepal-India Regional Trade And Transport Project"
+      ]
+     },
+     "proposal": null
+    },
+    {
+     "id": "E-20237c401e",
+     "kind": "link",
+     "concept": {
+      "name": "MSME Finance",
+      "kind": "theme",
+      "broader": [
+       "Finance",
+       "Financial Infrastructure and Access"
+      ],
+      "projects_using_it": 13,
+      "example_projects": [
+       "Additional Financing for the Socio-economic Inclusion of Refugees and Host Communities in Rwanda",
+       "BD Private Sector Development",
+       "Boosting Green Finance, Investment and Trade in Rwanda"
+      ]
+     },
+     "proposal": {
+      "code": "240",
+      "name": "II.4. Banking and financial services",
+      "relation": "broad match",
+      "category": "",
+      "codes_under": [
+       "24010 Financial policy and administrative management",
+       "24020 Monetary institutions",
+       "24030 Formal sector financial intermediaries",
+       "24040 Informal/semi-formal financial intermediaries",
+       "24050 Remittance facilitation, promotion and optimisation",
+       "24081 Education/training in banking and financial services"
+      ]
+     }
+    },
+    {
+     "id": "E-bce30a5af5",
+     "kind": "link",
+     "concept": {
+      "name": "Agricultural Extension, Research, and Other Support Activities",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 14,
+      "example_projects": [
+       "Avian Influenza Control Project",
+       "Community Agriculture & Watershed Management Project",
+       "Ferghana Valley Water Resources Management Project"
+      ]
+     },
+     "proposal": {
+      "code": "311",
+      "name": "III.1.a. Agriculture",
+      "relation": "broad match",
+      "category": "",
+      "codes_under": [
+       "31110 Agricultural policy and administrative management",
+       "31120 Agricultural development",
+       "31130 Agricultural land resources",
+       "31140 Agricultural water resources",
+       "31150 Agricultural inputs",
+       "31161 Food crop production",
+       "31162 Industrial crops/export crops",
+       "31163 Livestock",
+       "31164 Agrarian reform",
+       "31165 Agricultural alternative development",
+       "31166 Agricultural extension",
+       "31181 Agricultural education/training",
+       "31182 Agricultural research",
+       "31191 Agricultural services",
+       "31192 Plant and post-harvest protection and pest control",
+       "31193 Agricultural financial services",
+       "31194 Agricultural co-operatives",
+       "31195 Livestock/veterinary services"
+      ]
+     }
+    },
+    {
+     "id": "E-a3235be917",
+     "kind": "link",
+     "concept": {
+      "name": "Other Industry, Trade and Services",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 34,
+      "example_projects": [
+       "BD Private Sector Development",
+       "Bangladesh Food Crisis Development Support Credit",
+       "Bangladesh Second Programmatic Jobs Development Policy Credit"
+      ]
+     },
+     "proposal": null
+    },
+    {
+     "id": "E-9b4c233ba7",
+     "kind": "link",
+     "concept": {
+      "name": "Air quality management",
+      "kind": "theme",
+      "broader": [
+       "Environment and Natural Resource Management",
+       "Environmental Health and Pollution Management"
+      ],
+      "projects_using_it": 40,
+      "example_projects": [
+       "A Private-Sector Led and More Sustainable Economic Recovery DPF",
+       "Additional Financing for the Dushanbe Water Supply Project",
+       "Alat and Karakul Water Supply Project"
+      ]
+     },
+     "proposal": {
+      "code": "410",
+      "name": "IV.1. General Environment Protection",
+      "relation": "broad match",
+      "category": "",
+      "codes_under": [
+       "41010 Environmental policy and administrative management",
+       "41020 Biosphere protection",
+       "41030 Biodiversity",
+       "41040 Site preservation",
+       "41081 Environmental education/training",
+       "41082 Environmental research"
+      ]
+     }
+    },
+    {
+     "id": "E-314fd7cf0d",
+     "kind": "link",
+     "concept": {
+      "name": "Renewable energy",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 12,
+      "example_projects": [
+       "BEIA- Promotion of Charcoal Briquettes in Tanzania",
+       "BEIA-Promotion of Biolectricity in Uganda",
+       "BEIA-Promotion of Charcoal Producers' Organization in Rwanda"
+      ]
+     },
+     "proposal": {
+      "code": "232",
+      "name": "II.3.b. Energy generation, renewable sources",
+      "relation": "broad match",
+      "category": "",
+      "codes_under": [
+       "23210 Energy generation, renewable sources - multiple technologies",
+       "23220 Hydro-electric power plants",
+       "23230 Solar energy for centralised grids",
+       "23231 Solar energy for isolated grids and standalone systems",
+       "23232 Solar energy - thermal applications",
+       "23240 Wind energy",
+       "23250 Marine energy",
+       "23260 Geothermal energy",
+       "23270 Biofuel-fired power plants"
+      ]
+     }
+    },
+    {
+     "id": "E-cd78e28e45",
+     "kind": "link",
+     "concept": {
+      "name": "Renewable Energy Geothermal",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 23,
+      "example_projects": [
+       "Additional Financing - Energy Development and Access Expansion Project",
+       "Additional Financing for Energy Access Project",
+       "ENERGY ACCESS PROJECT"
+      ]
+     },
+     "proposal": {
+      "code": "23260",
+      "name": "Geothermal energy",
+      "relation": "close match",
+      "category": "II.3.b. Energy generation, renewable sources",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-6b06ee7450",
+     "kind": "link",
+     "concept": {
+      "name": "Non-Renewable Energy Generation",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 11,
+      "example_projects": [
+       "A Private-Sector Led and More Sustainable Economic Recovery DPF",
+       "Additional Financing for Energy Access Project",
+       "District Heating Energy Efficiency Project"
+      ]
+     },
+     "proposal": {
+      "code": "233",
+      "name": "II.3.c. Energy generation, non-renewable sources",
+      "relation": "broad match",
+      "category": "",
+      "codes_under": [
+       "23310 Energy generation, non-renewable sources, unspecified",
+       "23320 Coal-fired electric power plants",
+       "23330 Oil-fired electric power plants",
+       "23340 Natural gas-fired electric power plants",
+       "23350 Fossil fuel electric power plants with carbon capture and storage (CCS)",
+       "23360 Non-renewable waste-fired electric power plants"
+      ]
+     }
+    },
+    {
+     "id": "E-db6042c310",
+     "kind": "link",
+     "concept": {
+      "name": "Agricultural markets, commercialization and agri-business",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 13,
+      "example_projects": [
+       "EMERGENCY DROUGHT RECOVERY PROJECT",
+       "First Inclusive and Resilient Market Economy Development Policy Operation",
+       "Fiscal Sustainability and Inclusive Green Growth (FIGG) Development Policy Operation"
+      ]
+     },
+     "proposal": null
+    },
+    {
+     "id": "E-88b018b5d6",
+     "kind": "link",
+     "concept": {
+      "name": "Primary Education",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 13,
+      "example_projects": [
+       "Ethiopia Promoting Basic Services Program Phase III Project",
+       "Ethiopia: Social Rehabilitation and Development Fund I Project - Supplemental",
+       "First Poverty Reduction Support Credit"
+      ]
+     },
+     "proposal": {
+      "code": "11220",
+      "name": "Primary education",
+      "relation": "close match",
+      "category": "I.1.b. Basic education",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-97e9d9cbc1",
+     "kind": "link",
+     "concept": {
+      "name": "Sub-National Government",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 76,
+      "example_projects": [
+       "A Private-Sector Led and More Sustainable Economic Recovery DPF",
+       "AJK-Community Infrastructure and Services Project (AJK-CISP) - Earthquake Additional Financing",
+       "Additional Financing for the Small Town Infrastructure & Capacity Building Project"
+      ]
+     },
+     "proposal": {
+      "code": "15112",
+      "name": "Decentralisation and support to subnational government",
+      "relation": "close match",
+      "category": "I.5.a. Government and civil society, general",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-f3c9cc79bc",
+     "kind": "link",
+     "concept": {
+      "name": "Power",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 6,
+      "example_projects": [
+       "CF Kengen, Sondu Miriu, Kipevu",
+       "Competitiveness and Enterprise Development Project",
+       "Emergency Recovery and Rehab. Project"
+      ]
+     },
+     "proposal": {
+      "code": "230",
+      "name": "II.3. Energy",
+      "relation": "broad match",
+      "category": "",
+      "codes_under": [
+       "23110 Energy policy and administrative management",
+       "23111 Energy sector policy, planning and administration",
+       "23112 Energy regulation",
+       "23181 Energy education/training",
+       "23182 Energy research",
+       "23183 Energy conservation and demand-side efficiency",
+       "23210 Energy generation, renewable sources - multiple technologies",
+       "23220 Hydro-electric power plants",
+       "23230 Solar energy for centralised grids",
+       "23231 Solar energy for isolated grids and standalone systems",
+       "23232 Solar energy - thermal applications",
+       "23240 Wind energy",
+       "23250 Marine energy",
+       "23260 Geothermal energy",
+       "23270 Biofuel-fired power plants",
+       "23310 Energy generation, non-renewable sources, unspecified",
+       "23320 Coal-fired electric power plants",
+       "23330 Oil-fired electric power plants",
+       "23340 Natural gas-fired electric power plants",
+       "23350 Fossil fuel electric power plants with carbon capture and storage (CCS)",
+       "23360 Non-renewable waste-fired electric power plants",
+       "23410 Hybrid energy electric power plants",
+       "23510 Nuclear energy electric power plants and nuclear safety",
+       "23610 Heat plants",
+       "23620 District heating and cooling",
+       "23630 Electric power transmission and distribution (centralised grids)",
+       "23631 Electric power transmission and distribution (isolated mini-grids)",
+       "23640 Retail gas distribution",
+       "23641 Retail distribution of liquid or solid fossil fuels",
+       "23642 Electric mobility infrastructures"
+      ]
+     }
+    },
+    {
+     "id": "E-ab7b1c76b3",
+     "kind": "link",
+     "concept": {
+      "name": "Ports/Waterways",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 9,
+      "example_projects": [
+       "ADDITIONAL FINANCING - TRADE LOGISTICS PROJECT",
+       "Bangladesh Regional Waterway Transport Project 1",
+       "Bangladesh Trade and Transport Studies"
+      ]
+     },
+     "proposal": {
+      "code": "21040",
+      "name": "Water transport",
+      "relation": "close match",
+      "category": "II.1. Transport and storage",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-e477256692",
+     "kind": "link",
+     "concept": {
+      "name": "Public Administration - Social Protection",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 8,
+      "example_projects": [
+       "Additional Financing for the Socio-economic Inclusion of Refugees and Host Communities in Rwanda",
+       "Emergency Multi-Sector Rohingya Crisis Response Project",
+       "Emergency Multi-Sector Rohingya Crisis Response Project Additional Financing"
+      ]
+     },
+     "proposal": {
+      "code": "16011",
+      "name": "Social protection and welfare services policy, planning and administration",
+      "relation": "close match",
+      "category": "I.6. Other social infrastructure and services",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-77ca895e3f",
+     "kind": "link",
+     "concept": {
+      "name": "Social Safety Nets",
+      "kind": "theme",
+      "broader": [
+       "Social Development and Protection",
+       "Social Protection"
+      ],
+      "projects_using_it": 35,
+      "example_projects": [
+       "AJK-Community Infrastructure and Services Project (AJK-CISP) - Earthquake Additional Financing",
+       "Access to Distributed Electricity and Lighting in Ethiopia (ADELE)",
+       "Additional Financing for the Socio-economic Inclusion of Refugees and Host Communities in Rwanda"
+      ]
+     },
+     "proposal": {
+      "code": "16010",
+      "name": "Social Protection",
+      "relation": "close match",
+      "category": "I.6. Other social infrastructure and services",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-f314676f15",
+     "kind": "link",
+     "concept": {
+      "name": "Other Information and Communications Technologies",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 2,
+      "example_projects": [
+       "Competitiveness and Enterprise Development Project",
+       "Energy for Rural Transformation Project"
+      ]
+     },
+     "proposal": {
+      "code": "220",
+      "name": "II.2. Communications",
+      "relation": "broad match",
+      "category": "",
+      "codes_under": [
+       "22010 Communications policy and administrative management",
+       "22011 Communications policy, planning and administration",
+       "22012 Postal services",
+       "22013 Information services",
+       "22020 Telecommunications",
+       "22030 Radio, television, print and online media",
+       "22040 Information and communication technology (ICT)",
+       "22081 Education and training in ICT, telecommunications and media"
+      ]
+     }
+    },
+    {
+     "id": "E-445f2306b6",
+     "kind": "link",
+     "concept": {
+      "name": "Fiscal Policy",
+      "kind": "theme",
+      "broader": [
+       "Economic Policy"
+      ],
+      "projects_using_it": 21,
+      "example_projects": [
+       "Consolidated Technical Assistance (TA) Project",
+       "Consolidation Structural Adjustment Credit (CSAC)",
+       "Development Support Credit II"
+      ]
+     },
+     "proposal": {
+      "code": "151",
+      "name": "I.5.a. Government and civil society, general",
+      "relation": "broad match",
+      "category": "",
+      "codes_under": [
+       "15110 Public sector policy and administrative management",
+       "15111 Public finance management (PFM)",
+       "15112 Decentralisation and support to subnational government",
+       "15113 Anti-corruption organisations and institutions",
+       "15114 Domestic revenue mobilisation",
+       "15116 Tax collection",
+       "15117 Budget planning",
+       "15118 National audit",
+       "15119 Debt and aid management",
+       "15121 Foreign affairs",
+       "15122 Diplomatic missions",
+       "15123 Administration of developing countries' foreign aid",
+       "15124 General personnel services",
+       "15125 Public Procurement",
+       "15126 Other general public services",
+       "15127 National monitoring and evaluation",
+       "15128 Local government finance",
+       "15129 Other central transfers to institutions",
+       "15130 Legal and judicial development",
+       "15131 Justice, law and order policy, planning and administration",
+       "15132 Police",
+       "15133 Fire and rescue services",
+       "15134 Judicial affairs",
+       "15135 Ombudsman",
+       "15136 Immigration",
+       "15137 Prisons",
+       "15142 Macroeconomic policy",
+       "15143 Meteorological services",
+       "15144 National standards development",
+       "15150 Democratic participation and civil society",
+       "15151 Elections",
+       "15152 Legislatures and political parties",
+       "15153 Media and free flow of information",
+       "15154 Executive office",
+       "15155 Tax policy and administration support",
+       "15156 Other non-tax revenue mobilisation",
+       "15160 Human rights",
+       "15170 Women's rights organisations and movements, and government institutions",
+       "15180 Ending violence against women and girls",
+       "15185 Local government administration",
+       "15190 Facilitation of orderly, safe, regular and responsible migration and mobility",
+       "15196 Government and civil society statistics and data"
+      ]
+     }
+    },
+    {
+     "id": "E-470b0b61fa",
+     "kind": "link",
+     "concept": {
+      "name": "Public Administration - Financial Sector",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 1,
+      "example_projects": [
+       "Kenya Infrastructure Finance/PPP project"
+      ]
+     },
+     "proposal": {
+      "code": "24010",
+      "name": "Financial policy and administrative management",
+      "relation": "close match",
+      "category": "II.4. Banking and financial services",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-3d7189d4d3",
+     "kind": "link",
+     "concept": {
+      "name": "Banking Institutions",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 20,
+      "example_projects": [
+       "A Private-Sector Led and More Sustainable Economic Recovery DPF",
+       "Bangladesh First Recovery and Resilience DPC",
+       "Boosting Green Finance, Investment and Trade in Rwanda"
+      ]
+     },
+     "proposal": {
+      "code": "15126",
+      "name": "Other general public services",
+      "relation": "close match",
+      "category": "I.5.a. Government and civil society, general",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-711ffa3709",
+     "kind": "link",
+     "concept": {
+      "name": "Trade",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 12,
+      "example_projects": [
+       "ADDITIONAL FINANCING - TRADE LOGISTICS PROJECT",
+       "Accelerating Transport and Trade Connectivity in Eastern South Asia – Bangladesh Phase 1 Project",
+       "Accelerating Transport and Trade Connectivity in Eastern South Asia – Nepal Phase 1 Project"
+      ]
+     },
+     "proposal": {
+      "code": "331",
+      "name": "III.3.a. Trade Policies and Regulations",
+      "relation": "broad match",
+      "category": "",
+      "codes_under": [
+       "33110 Trade policy and administrative management",
+       "33120 Trade facilitation",
+       "33130 Regional trade agreements (RTAs)",
+       "33140 Multilateral trade negotiations",
+       "33150 Trade-related adjustment",
+       "33181 Trade education/training"
+      ]
+     }
+    },
+    {
+     "id": "E-b1d29d227a",
+     "kind": "link",
+     "concept": {
+      "name": "Renewable Energy Biomass",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 26,
+      "example_projects": [
+       "Additional Financing - Energy Development and Access Expansion Project",
+       "Additional Financing II for Rural Electrification and Renewable Energy Development Project",
+       "Additional Financing for Energy Access Project"
+      ]
+     },
+     "proposal": {
+      "code": "23270",
+      "name": "Biofuel-fired power plants",
+      "relation": "close match",
+      "category": "II.3.b. Energy generation, renewable sources",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-925902a35b",
+     "kind": "link",
+     "concept": {
+      "name": "Housing Construction",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 4,
+      "example_projects": [
+       "Additional Financing for Rehabilitating Earthquake Affected Communities",
+       "Integrated Flood Resilience and Adaptation Project",
+       "Low Income Community Housing Support Project"
+      ]
+     },
+     "proposal": {
+      "code": "16040",
+      "name": "Low-cost housing",
+      "relation": "close match",
+      "category": "I.6. Other social infrastructure and services",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-a6bd91f3fb",
+     "kind": "link",
+     "concept": {
+      "name": "Other Agriculture, Fishing and Forestry",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 40,
+      "example_projects": [
+       "AdditionalFianncing-LSMS-ISA Ethiopia Rural Socioeconomic Survey",
+       "Avian Influenza Preparedness and Response Project",
+       "Bangladesh Weather and Climate Services Regional Project"
+      ]
+     },
+     "proposal": {
+      "code": "310",
+      "name": "III.1. Agriculture, forestry, fishing",
+      "relation": "broad match",
+      "category": "",
+      "codes_under": [
+       "31110 Agricultural policy and administrative management",
+       "31120 Agricultural development",
+       "31130 Agricultural land resources",
+       "31140 Agricultural water resources",
+       "31150 Agricultural inputs",
+       "31161 Food crop production",
+       "31162 Industrial crops/export crops",
+       "31163 Livestock",
+       "31164 Agrarian reform",
+       "31165 Agricultural alternative development",
+       "31166 Agricultural extension",
+       "31181 Agricultural education/training",
+       "31182 Agricultural research",
+       "31191 Agricultural services",
+       "31192 Plant and post-harvest protection and pest control",
+       "31193 Agricultural financial services",
+       "31194 Agricultural co-operatives",
+       "31195 Livestock/veterinary services",
+       "31210 Forestry policy and administrative management",
+       "31220 Forestry development",
+       "31261 Fuelwood/charcoal",
+       "31281 Forestry education/training",
+       "31282 Forestry research",
+       "31291 Forestry services",
+       "31310 Fishing policy and administrative management",
+       "31320 Fishery development",
+       "31381 Fishery education/training",
+       "31382 Fishery research",
+       "31391 Fishery services"
+      ]
+     }
+    },
+    {
+     "id": "E-f50c863aaf",
+     "kind": "link",
+     "concept": {
+      "name": "Disaster Risk Reduction",
+      "kind": "theme",
+      "broader": [
+       "Urban and Rural Development",
+       "Disaster Risk Management"
+      ],
+      "projects_using_it": 36,
+      "example_projects": [
+       "AJK-Community Infrastructure and Services Project (AJK-CISP) - Earthquake Additional Financing",
+       "Addl Financing - Kenya Water Security and Climate Resilience Project",
+       "Avian Influenza Control Project"
+      ]
+     },
+     "proposal": {
+      "code": "43060",
+      "name": "Disaster Risk Reduction",
+      "relation": "close match",
+      "category": "IV.2. Other Multisector",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-145a353845",
+     "kind": "link",
+     "concept": {
+      "name": "Non-communicable diseases",
+      "kind": "theme",
+      "broader": [
+       "Human Development and Gender",
+       "Disease Control"
+      ],
+      "projects_using_it": 1,
+      "example_projects": [
+       "Highways Rehabilitation"
+      ]
+     },
+     "proposal": {
+      "code": "123",
+      "name": "I.2.c. Non-communicable diseases (NCDs)",
+      "relation": "broad match",
+      "category": "",
+      "codes_under": [
+       "12310 NCDs control, general",
+       "12320 Tobacco use control",
+       "12330 Control of harmful use of alcohol and drugs",
+       "12340 Promotion of mental health and well-being",
+       "12350 Other prevention and treatment of NCDs",
+       "12382 Research for prevention and control of NCDs"
+      ]
+     }
+    },
+    {
+     "id": "E-d30f3bb949",
+     "kind": "link",
+     "concept": {
+      "name": "Livestock",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 6,
+      "example_projects": [
+       "Avian Influenza Control Project",
+       "First Nepal Green, Resilient and Inclusive Programmatic DPC",
+       "LVEMP Supplemental"
+      ]
+     },
+     "proposal": {
+      "code": "31163",
+      "name": "Livestock",
+      "relation": "close match",
+      "category": "III.1.a. Agriculture",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-ace743c83f",
+     "kind": "link",
+     "concept": {
+      "name": "External Finance",
+      "kind": "theme",
+      "broader": [
+       "Economic Policy",
+       "Macro-financial policies"
+      ],
+      "projects_using_it": 2,
+      "example_projects": [
+       "Emergency Recovery and Rehab. Project",
+       "Tajikistan's Fifth Programmatic Development Policy Grant"
+      ]
+     },
+     "proposal": {
+      "code": "151",
+      "name": "I.5.a. Government and civil society, general",
+      "relation": "broad match",
+      "category": "",
+      "codes_under": [
+       "15110 Public sector policy and administrative management",
+       "15111 Public finance management (PFM)",
+       "15112 Decentralisation and support to subnational government",
+       "15113 Anti-corruption organisations and institutions",
+       "15114 Domestic revenue mobilisation",
+       "15116 Tax collection",
+       "15117 Budget planning",
+       "15118 National audit",
+       "15119 Debt and aid management",
+       "15121 Foreign affairs",
+       "15122 Diplomatic missions",
+       "15123 Administration of developing countries' foreign aid",
+       "15124 General personnel services",
+       "15125 Public Procurement",
+       "15126 Other general public services",
+       "15127 National monitoring and evaluation",
+       "15128 Local government finance",
+       "15129 Other central transfers to institutions",
+       "15130 Legal and judicial development",
+       "15131 Justice, law and order policy, planning and administration",
+       "15132 Police",
+       "15133 Fire and rescue services",
+       "15134 Judicial affairs",
+       "15135 Ombudsman",
+       "15136 Immigration",
+       "15137 Prisons",
+       "15142 Macroeconomic policy",
+       "15143 Meteorological services",
+       "15144 National standards development",
+       "15150 Democratic participation and civil society",
+       "15151 Elections",
+       "15152 Legislatures and political parties",
+       "15153 Media and free flow of information",
+       "15154 Executive office",
+       "15155 Tax policy and administration support",
+       "15156 Other non-tax revenue mobilisation",
+       "15160 Human rights",
+       "15170 Women's rights organisations and movements, and government institutions",
+       "15180 Ending violence against women and girls",
+       "15185 Local government administration",
+       "15190 Facilitation of orderly, safe, regular and responsible migration and mobility",
+       "15196 Government and civil society statistics and data"
+      ]
+     }
+    },
+    {
+     "id": "E-abab6bf048",
+     "kind": "link",
+     "concept": {
+      "name": "Road Safety",
+      "kind": "theme",
+      "broader": [
+       "Urban and Rural Development"
+      ],
+      "projects_using_it": 20,
+      "example_projects": [
+       "Accelerating Transport and Trade Connectivity in Eastern South Asia – Bangladesh Phase 1 Project",
+       "Accelerating Transport and Trade Connectivity in Eastern South Asia – Nepal Phase 1 Project",
+       "Bangladesh Road Safety Project"
+      ]
+     },
+     "proposal": {
+      "code": "210",
+      "name": "II.1. Transport and storage",
+      "relation": "broad match",
+      "category": "",
+      "codes_under": [
+       "21010 Transport policy and administrative management",
+       "21011 Transport policy, planning and administration",
+       "21012 Public transport services",
+       "21013 Transport regulation",
+       "21020 Road transport",
+       "21021 Feeder road construction",
+       "21022 Feeder road maintenance",
+       "21023 National road construction",
+       "21024 National road maintenance",
+       "21030 Rail transport",
+       "21040 Water transport",
+       "21050 Air transport",
+       "21061 Storage",
+       "21081 Education and training in transport and storage"
+      ]
+     }
+    },
+    {
+     "id": "E-55ac407cb4",
+     "kind": "link",
+     "concept": {
+      "name": "Public Administration - Transportation",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 49,
+      "example_projects": [
+       "Accelerating Transport and Trade Connectivity in Eastern South Asia – Bangladesh Phase 1 Project",
+       "Accelerating Transport and Trade Connectivity in Eastern South Asia – Nepal Phase 1 Project",
+       "Additional Financing for Second Rural Transport Improvement Project"
+      ]
+     },
+     "proposal": {
+      "code": "21010",
+      "name": "Transport policy and administrative management",
+      "relation": "close match",
+      "category": "II.1. Transport and storage",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-6786e35ab9",
+     "kind": "link",
+     "concept": {
+      "name": "Crops",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 8,
+      "example_projects": [
+       "Bangladesh Food Crisis Development Support Credit",
+       "Economic and Public Sector Reform Credit Project",
+       "Ferghana Valley Water Resources Management - Phase II"
+      ]
+     },
+     "proposal": {
+      "code": "311",
+      "name": "III.1.a. Agriculture",
+      "relation": "broad match",
+      "category": "",
+      "codes_under": [
+       "31110 Agricultural policy and administrative management",
+       "31120 Agricultural development",
+       "31130 Agricultural land resources",
+       "31140 Agricultural water resources",
+       "31150 Agricultural inputs",
+       "31161 Food crop production",
+       "31162 Industrial crops/export crops",
+       "31163 Livestock",
+       "31164 Agrarian reform",
+       "31165 Agricultural alternative development",
+       "31166 Agricultural extension",
+       "31181 Agricultural education/training",
+       "31182 Agricultural research",
+       "31191 Agricultural services",
+       "31192 Plant and post-harvest protection and pest control",
+       "31193 Agricultural financial services",
+       "31194 Agricultural co-operatives",
+       "31195 Livestock/veterinary services"
+      ]
+     }
+    },
+    {
+     "id": "E-a2ac260637",
+     "kind": "link",
+     "concept": {
+      "name": "Irrigation and Drainage",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 35,
+      "example_projects": [
+       "Accelerating Reforms for an Inclusive and Resilient Recovery DPF",
+       "Accelerating Reforms for an Inclusive and Resilient Recovery DPF 2",
+       "Climate Resilient Water Services Project"
+      ]
+     },
+     "proposal": {
+      "code": "15135",
+      "name": "Ombudsman",
+      "relation": "close match",
+      "category": "I.5.a. Government and civil society, general",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-0d490618b9",
+     "kind": "link",
+     "concept": {
+      "name": "Law and Justice",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 5,
+      "example_projects": [
+       "Development Support Credit",
+       "Economic and Public Sector Reform Credit Project",
+       "Programmatic Structural Adjustment Credit CR.no.3379-TA"
+      ]
+     },
+     "proposal": {
+      "code": "15130",
+      "name": "Legal and judicial development",
+      "relation": "close match",
+      "category": "I.5.a. Government and civil society, general",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-6dc600b299",
+     "kind": "link",
+     "concept": {
+      "name": "Other Education",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 25,
+      "example_projects": [
+       "AdditionalFianncing-LSMS-ISA Ethiopia Rural Socioeconomic Survey",
+       "EMERGENCY DROUGHT RECOVERY PROJECT",
+       "Economic and Public Sector Reform Credit Project"
+      ]
+     },
+     "proposal": {
+      "code": "110",
+      "name": "I.1. Education",
+      "relation": "broad match",
+      "category": "",
+      "codes_under": [
+       "11110 Education policy and administrative management",
+       "11120 Education facilities and training",
+       "11130 Teacher training",
+       "11182 Educational research",
+       "11220 Primary education",
+       "11230 Basic life skills for adults",
+       "11231 Basic life skills for youth",
+       "11232 Primary education equivalent for adults",
+       "11240 Early childhood education",
+       "11250 School feeding",
+       "11260 Lower secondary education",
+       "11320 Upper Secondary Education (modified and includes data from 11322)",
+       "11330 Vocational training",
+       "11420 Higher education",
+       "11430 Advanced technical and managerial training"
+      ]
+     }
+    },
+    {
+     "id": "E-77ba6a8f2c",
+     "kind": "link",
+     "concept": {
+      "name": "Other Non-bank Financial Institutions",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 13,
+      "example_projects": [
+       "Competitiveness and Enterprise Development Project",
+       "Economic Reform Technical Assistance Project",
+       "Investment Promotion and Financing Facility"
+      ]
+     },
+     "proposal": {
+      "code": "122",
+      "name": "I.2.b. Basic health",
+      "relation": "broad match",
+      "category": "",
+      "codes_under": [
+       "12220 Basic health care",
+       "12230 Basic health infrastructure",
+       "12240 Basic nutrition",
+       "12250 Infectious disease control",
+       "12261 Health education",
+       "12262 Malaria control",
+       "12263 Tuberculosis control",
+       "12264 COVID-19 control",
+       "12281 Health personnel development"
+      ]
+     }
+    },
+    {
+     "id": "E-07d06b78b4",
+     "kind": "link",
+     "concept": {
+      "name": "Credit Infrastructure",
+      "kind": "theme",
+      "broader": [
+       "Finance",
+       "Financial Infrastructure and Access"
+      ],
+      "projects_using_it": 10,
+      "example_projects": [
+       "A Private-Sector Led and More Sustainable Economic Recovery DPF",
+       "Bangladesh First Recovery and Resilience DPC",
+       "Boosting Green Finance, Investment and Trade in Rwanda"
+      ]
+     },
+     "proposal": {
+      "code": "240",
+      "name": "II.4. Banking and financial services",
+      "relation": "broad match",
+      "category": "",
+      "codes_under": [
+       "24010 Financial policy and administrative management",
+       "24020 Monetary institutions",
+       "24030 Formal sector financial intermediaries",
+       "24040 Informal/semi-formal financial intermediaries",
+       "24050 Remittance facilitation, promotion and optimisation",
+       "24081 Education/training in banking and financial services"
+      ]
+     }
+    },
+    {
+     "id": "E-fb99d3563d",
+     "kind": "link",
+     "concept": {
+      "name": "Capital Markets",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 6,
+      "example_projects": [
+       "Bangladesh First Recovery and Resilience DPC",
+       "Boosting Green Finance, Investment and Trade in Rwanda",
+       "First Inclusive and Resilient Market Economy Development Policy Operation"
+      ]
+     },
+     "proposal": {
+      "code": "240",
+      "name": "II.4. Banking and financial services",
+      "relation": "broad match",
+      "category": "",
+      "codes_under": [
+       "24010 Financial policy and administrative management",
+       "24020 Monetary institutions",
+       "24030 Formal sector financial intermediaries",
+       "24040 Informal/semi-formal financial intermediaries",
+       "24050 Remittance facilitation, promotion and optimisation",
+       "24081 Education/training in banking and financial services"
+      ]
+     }
+    },
+    {
+     "id": "E-471ba3499e",
+     "kind": "link",
+     "concept": {
+      "name": "Central Government (Central Agencies)",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 94,
+      "example_projects": [
+       "A Private-Sector Led and More Sustainable Economic Recovery DPF",
+       "Accelerating Reforms for an Inclusive and Resilient Recovery DPF",
+       "Accelerating Reforms for an Inclusive and Resilient Recovery DPF 2"
+      ]
+     },
+     "proposal": {
+      "code": "151",
+      "name": "I.5.a. Government and civil society, general",
+      "relation": "broad match",
+      "category": "",
+      "codes_under": [
+       "15110 Public sector policy and administrative management",
+       "15111 Public finance management (PFM)",
+       "15112 Decentralisation and support to subnational government",
+       "15113 Anti-corruption organisations and institutions",
+       "15114 Domestic revenue mobilisation",
+       "15116 Tax collection",
+       "15117 Budget planning",
+       "15118 National audit",
+       "15119 Debt and aid management",
+       "15121 Foreign affairs",
+       "15122 Diplomatic missions",
+       "15123 Administration of developing countries' foreign aid",
+       "15124 General personnel services",
+       "15125 Public Procurement",
+       "15126 Other general public services",
+       "15127 National monitoring and evaluation",
+       "15128 Local government finance",
+       "15129 Other central transfers to institutions",
+       "15130 Legal and judicial development",
+       "15131 Justice, law and order policy, planning and administration",
+       "15132 Police",
+       "15133 Fire and rescue services",
+       "15134 Judicial affairs",
+       "15135 Ombudsman",
+       "15136 Immigration",
+       "15137 Prisons",
+       "15142 Macroeconomic policy",
+       "15143 Meteorological services",
+       "15144 National standards development",
+       "15150 Democratic participation and civil society",
+       "15151 Elections",
+       "15152 Legislatures and political parties",
+       "15153 Media and free flow of information",
+       "15154 Executive office",
+       "15155 Tax policy and administration support",
+       "15156 Other non-tax revenue mobilisation",
+       "15160 Human rights",
+       "15170 Women's rights organisations and movements, and government institutions",
+       "15180 Ending violence against women and girls",
+       "15185 Local government administration",
+       "15190 Facilitation of orderly, safe, regular and responsible migration and mobility",
+       "15196 Government and civil society statistics and data"
+      ]
+     }
+    },
+    {
+     "id": "E-cfdb64bc3a",
+     "kind": "link",
+     "concept": {
+      "name": "Primary Education",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 13,
+      "example_projects": [
+       "Ethiopia Promoting Basic Services Program Phase III Project",
+       "Ethiopia: Social Rehabilitation and Development Fund I Project - Supplemental",
+       "First Poverty Reduction Support Credit"
+      ]
+     },
+     "proposal": {
+      "code": "23250",
+      "name": "Marine energy",
+      "relation": "close match",
+      "category": "II.3.b. Energy generation, renewable sources",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-68076bd572",
+     "kind": "link",
+     "concept": {
+      "name": "Health",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 42,
+      "example_projects": [
+       "AJK-Community Infrastructure and Services Project (AJK-CISP) - Earthquake Additional Financing",
+       "Accelerating Reforms for an Inclusive and Resilient Recovery DPF",
+       "Accelerating Reforms for an Inclusive and Resilient Recovery DPF 2"
+      ]
+     },
+     "proposal": {
+      "code": "120",
+      "name": "I.2. Health",
+      "relation": "broad match",
+      "category": "",
+      "codes_under": [
+       "12110 Health policy and administrative management",
+       "12181 Medical education/training",
+       "12182 Medical research",
+       "12191 Medical services",
+       "12196 Health statistics and data",
+       "12220 Basic health care",
+       "12230 Basic health infrastructure",
+       "12240 Basic nutrition",
+       "12250 Infectious disease control",
+       "12261 Health education",
+       "12262 Malaria control",
+       "12263 Tuberculosis control",
+       "12264 COVID-19 control",
+       "12281 Health personnel development",
+       "12310 NCDs control, general",
+       "12320 Tobacco use control",
+       "12330 Control of harmful use of alcohol and drugs",
+       "12340 Promotion of mental health and well-being",
+       "12350 Other prevention and treatment of NCDs",
+       "12382 Research for prevention and control of NCDs"
+      ]
+     }
+    },
+    {
+     "id": "E-447915f93a",
+     "kind": "link",
+     "concept": {
+      "name": "Tourism",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 4,
+      "example_projects": [
+       "Boosting Inclusive Growth for Zanzibar: Integrated Development Project",
+       "PK: Punjab Tourism for Economic Growth Project",
+       "Tanzania: Resilient Natural Resource Management for Tourism and Growth"
+      ]
+     },
+     "proposal": {
+      "code": "332",
+      "name": "III.3.b. Tourism",
+      "relation": "broad match",
+      "category": "",
+      "codes_under": [
+       "33210 Tourism policy and administrative management"
+      ]
+     }
+    },
+    {
+     "id": "E-19eb967f4e",
+     "kind": "link",
+     "concept": {
+      "name": "State-owned Enterprise Reform and Privatization",
+      "kind": "theme",
+      "broader": [
+       "Public Sector Management",
+       "Public Administration"
+      ],
+      "projects_using_it": 26,
+      "example_projects": [
+       "A Private-Sector Led and More Sustainable Economic Recovery DPF",
+       "Boosting Green Finance, Investment and Trade in Rwanda",
+       "Canceled-UG-Bujagali Hydropower GU(FY02)"
+      ]
+     },
+     "proposal": {
+      "code": "25020",
+      "name": "Privatisation",
+      "relation": "close match",
+      "category": "II.5. Business and other services",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-29f017a479",
+     "kind": "link",
+     "concept": {
+      "name": "Energy Transmission and Distribution",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 83,
+      "example_projects": [
+       "AFR RI-3A Tanzania-Zambia Transmission Interconnector",
+       "Accelerated Electricity Access (Rural) Expansion",
+       "Accelerating Reforms for an Inclusive and Resilient Recovery DPF"
+      ]
+     },
+     "proposal": {
+      "code": "23630",
+      "name": "Electric power transmission and distribution (centralised grids)",
+      "relation": "close match",
+      "category": "II.3.f. Energy distribution",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-10f41dbbf3",
+     "kind": "link",
+     "concept": {
+      "name": "Public Administration - Water, Sanitation and Waste Management",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 59,
+      "example_projects": [
+       "Additional Financing for Bukhara and Samarkand Sewerage Project",
+       "Additional Financing for Coastal Region Water Security and Climate Resilience Project",
+       "Alat and Karakul Water Supply Project"
+      ]
+     },
+     "proposal": {
+      "code": "14010",
+      "name": "Water sector policy and administrative management",
+      "relation": "close match",
+      "category": "I.4. Water supply and sanitation",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-ad2f43962e",
+     "kind": "link",
+     "concept": {
+      "name": "Waste Management",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 30,
+      "example_projects": [
+       "Additional Financing for the Small Town Infrastructure & Capacity Building Project",
+       "Avian Influenza Control Project",
+       "Avian Influenza Preparedness and Response Project"
+      ]
+     },
+     "proposal": {
+      "code": "14050",
+      "name": "Waste management/disposal",
+      "relation": "close match",
+      "category": "I.4. Water supply and sanitation",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-6a53c0c77d",
+     "kind": "link",
+     "concept": {
+      "name": "Forestry",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 11,
+      "example_projects": [
+       "Boosting Green Finance, Investment and Trade in Rwanda",
+       "Coastal Embankment Improvement Project - Phase I (CEIP-I)",
+       "ENERGY ACCESS PROJECT"
+      ]
+     },
+     "proposal": {
+      "code": "312",
+      "name": "III.1.b. Forestry",
+      "relation": "broad match",
+      "category": "",
+      "codes_under": [
+       "31210 Forestry policy and administrative management",
+       "31220 Forestry development",
+       "31261 Fuelwood/charcoal",
+       "31281 Forestry education/training",
+       "31282 Forestry research",
+       "31291 Forestry services"
+      ]
+     }
+    },
+    {
+     "id": "E-43a7eb21cd",
+     "kind": "link",
+     "concept": {
+      "name": "Services",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 1,
+      "example_projects": [
+       "Private Sector Competitiveness"
+      ]
+     },
+     "proposal": null
+    },
+    {
+     "id": "E-08c4dc4395",
+     "kind": "link",
+     "concept": {
+      "name": "Workforce Development/Skills",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 4,
+      "example_projects": [
+       "Additional Financing for Rehabilitating Earthquake Affected Communities",
+       "Fifth Poverty Reduction Support Grant",
+       "Socio-economic Inclusion of Refugees & Host Communities in Rwanda Project"
+      ]
+     },
+     "proposal": {
+      "code": "11330",
+      "name": "Vocational training",
+      "relation": "close match",
+      "category": "I.1.c. Upper secondary education",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-94c34aadd3",
+     "kind": "link",
+     "concept": {
+      "name": "Public Administration - Financial Sector",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 1,
+      "example_projects": [
+       "Kenya Infrastructure Finance/PPP project"
+      ]
+     },
+     "proposal": {
+      "code": "11182",
+      "name": "Educational research",
+      "relation": "close match",
+      "category": "I.1.a. Education, level nnspecified",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-985f19c3d1",
+     "kind": "link",
+     "concept": {
+      "name": "Railways",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 6,
+      "example_projects": [
+       "ADDITIONAL FINANCING - TRADE LOGISTICS PROJECT",
+       "Dar es Salaam Maritime Gateway Project",
+       "First Inclusive and Resilient Market Economy Development Policy Operation"
+      ]
+     },
+     "proposal": {
+      "code": "21030",
+      "name": "Rail transport",
+      "relation": "close match",
+      "category": "II.1. Transport and storage",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-d825fadf55",
+     "kind": "link",
+     "concept": {
+      "name": "Pandemic Response",
+      "kind": "theme",
+      "broader": [
+       "Human Development and Gender",
+       "Disease Control"
+      ],
+      "projects_using_it": 19,
+      "example_projects": [
+       "Accelerating Reforms for an Inclusive and Resilient Recovery DPF",
+       "Accelerating Reforms for an Inclusive and Resilient Recovery DPF 2",
+       "Additional Financing for the Socio-economic Inclusion of Refugees and Host Communities in Rwanda"
+      ]
+     },
+     "proposal": {
+      "code": "122",
+      "name": "I.2.b. Basic health",
+      "relation": "broad match",
+      "category": "",
+      "codes_under": [
+       "12220 Basic health care",
+       "12230 Basic health infrastructure",
+       "12240 Basic nutrition",
+       "12250 Infectious disease control",
+       "12261 Health education",
+       "12262 Malaria control",
+       "12263 Tuberculosis control",
+       "12264 COVID-19 control",
+       "12281 Health personnel development"
+      ]
+     }
+    },
+    {
+     "id": "E-3a0186b8f6",
+     "kind": "link",
+     "concept": {
+      "name": "Other Water Supply, Sanitation and Waste Management",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 103,
+      "example_projects": [
+       "AJK-Community Infrastructure and Services Project (AJK-CISP) - Earthquake Additional Financing",
+       "Additional Financing for Coastal Region Water Security and Climate Resilience Project",
+       "Additional Financing for Rehabilitating Earthquake Affected Communities"
+      ]
+     },
+     "proposal": {
+      "code": "140",
+      "name": "I.4. Water supply and sanitation",
+      "relation": "broad match",
+      "category": "",
+      "codes_under": [
+       "14010 Water sector policy and administrative management",
+       "14015 Water resources conservation (including data collection)",
+       "14020 Water supply and sanitation - large systems",
+       "14021 Water supply - large systems",
+       "14022 Sanitation - large systems",
+       "14030 Basic drinking water supply and basic sanitation",
+       "14031 Basic drinking water supply",
+       "14032 Basic sanitation",
+       "14040 River basins development",
+       "14050 Waste management/disposal",
+       "14081 Education and training in water supply and sanitation"
+      ]
+     }
+    },
+    {
+     "id": "E-8cbfc9176b",
+     "kind": "link",
+     "concept": {
+      "name": "Other Public Administration",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 64,
+      "example_projects": [
+       "A Private-Sector Led and More Sustainable Economic Recovery DPF",
+       "Accelerating Reforms for an Inclusive and Resilient Recovery DPF",
+       "Accelerating Reforms for an Inclusive and Resilient Recovery DPF 2"
+      ]
+     },
+     "proposal": {
+      "code": "151",
+      "name": "I.5.a. Government and civil society, general",
+      "relation": "broad match",
+      "category": "",
+      "codes_under": [
+       "15110 Public sector policy and administrative management",
+       "15111 Public finance management (PFM)",
+       "15112 Decentralisation and support to subnational government",
+       "15113 Anti-corruption organisations and institutions",
+       "15114 Domestic revenue mobilisation",
+       "15116 Tax collection",
+       "15117 Budget planning",
+       "15118 National audit",
+       "15119 Debt and aid management",
+       "15121 Foreign affairs",
+       "15122 Diplomatic missions",
+       "15123 Administration of developing countries' foreign aid",
+       "15124 General personnel services",
+       "15125 Public Procurement",
+       "15126 Other general public services",
+       "15127 National monitoring and evaluation",
+       "15128 Local government finance",
+       "15129 Other central transfers to institutions",
+       "15130 Legal and judicial development",
+       "15131 Justice, law and order policy, planning and administration",
+       "15132 Police",
+       "15133 Fire and rescue services",
+       "15134 Judicial affairs",
+       "15135 Ombudsman",
+       "15136 Immigration",
+       "15137 Prisons",
+       "15142 Macroeconomic policy",
+       "15143 Meteorological services",
+       "15144 National standards development",
+       "15150 Democratic participation and civil society",
+       "15151 Elections",
+       "15152 Legislatures and political parties",
+       "15153 Media and free flow of information",
+       "15154 Executive office",
+       "15155 Tax policy and administration support",
+       "15156 Other non-tax revenue mobilisation",
+       "15160 Human rights",
+       "15170 Women's rights organisations and movements, and government institutions",
+       "15180 Ending violence against women and girls",
+       "15185 Local government administration",
+       "15190 Facilitation of orderly, safe, regular and responsible migration and mobility",
+       "15196 Government and civil society statistics and data"
+      ]
+     }
+    },
+    {
+     "id": "E-c1975a5e24",
+     "kind": "link",
+     "concept": {
+      "name": "Other Transportation",
+      "kind": "sector",
+      "broader": [],
+      "projects_using_it": 51,
+      "example_projects": [
+       "Accelerated Electricity Access (Rural) Expansion",
+       "Addl Financing - Kenya Water Security and Climate Resilience Project",
+       "BD Chittagong Water Supply Improvement and Sanitation Project"
+      ]
+     },
+     "proposal": {
+      "code": "210",
+      "name": "II.1. Transport and storage",
+      "relation": "broad match",
+      "category": "",
+      "codes_under": [
+       "21010 Transport policy and administrative management",
+       "21011 Transport policy, planning and administration",
+       "21012 Public transport services",
+       "21013 Transport regulation",
+       "21020 Road transport",
+       "21021 Feeder road construction",
+       "21022 Feeder road maintenance",
+       "21023 National road construction",
+       "21024 National road maintenance",
+       "21030 Rail transport",
+       "21040 Water transport",
+       "21050 Air transport",
+       "21061 Storage",
+       "21081 Education and training in transport and storage"
+      ]
+     }
+    },
+    {
+     "id": "E-21ccd62e93",
+     "kind": "link",
+     "concept": {
+      "name": "Active Labor Market Programs",
+      "kind": "theme",
+      "broader": [
+       "Human Development and Gender",
+       "Labor Market Policy and Programs"
+      ],
+      "projects_using_it": 5,
+      "example_projects": [
+       "Bangladesh Second Programmatic Jobs Development Policy Credit",
+       "Ethiopia: Social Rehabilitation and Development Fund I Project - Supplemental",
+       "PK PRSC II"
+      ]
+     },
+     "proposal": {
+      "code": "16020",
+      "name": "Employment creation",
+      "relation": "close match",
+      "category": "I.6. Other social infrastructure and services",
+      "codes_under": []
+     }
+    }
+   ]
+  },
+  {
+   "name": "random-40",
+   "items": [
+    {
+     "id": "E-36545fb1ab",
+     "kind": "link",
+     "concept": {
+      "name": "Infrastructure Finance",
+      "kind": "theme",
+      "broader": [
+       "Finance",
+       "Finance for Development"
+      ],
+      "projects_using_it": 21,
+      "example_projects": [
+       "A Private-Sector Led and More Sustainable Economic Recovery DPF",
+       "Access to Distributed Electricity and Lighting in Ethiopia (ADELE)",
+       "Additional Financing to PK: Tarbela 4th Extension Hydropower Project"
+      ]
+     },
+     "proposal": null
+    },
+    {
+     "id": "E-39932ad916",
+     "kind": "link",
+     "concept": {
+      "name": "Labor Market Policy and Programs",
+      "kind": "theme",
+      "broader": [
+       "Human Development and Gender"
+      ],
+      "projects_using_it": 12,
+      "example_projects": [
+       "Bangladesh Second Programmatic Jobs Development Policy Credit",
+       "Boosting Inclusive Growth for Zanzibar: Integrated Development Project",
+       "Ethiopia: Social Rehabilitation and Development Fund I Project - Supplemental"
+      ]
+     },
+     "proposal": {
+      "code": "16020",
+      "name": "Employment creation",
+      "relation": "close match",
+      "category": "I.6. Other social infrastructure and services",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-39b284287a",
+     "kind": "link",
+     "concept": {
+      "name": "Tax policy",
+      "kind": "theme",
+      "broader": [
+       "Economic Policy",
+       "Fiscal Policy"
+      ],
+      "projects_using_it": 10,
+      "example_projects": [
+       "Consolidated Technical Assistance (TA) Project",
+       "Consolidation Structural Adjustment Credit (CSAC)",
+       "Development Support Credit II"
+      ]
+     },
+     "proposal": {
+      "code": "15155",
+      "name": "Tax policy and administration support",
+      "relation": "close match",
+      "category": "I.5.a. Government and civil society, general",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-5e3f616716",
+     "kind": "link",
+     "concept": {
+      "name": "Post-conflict reconstruction",
+      "kind": "theme",
+      "broader": [
+       "Social Development and Protection",
+       "Fragility, Conflict and Violence"
+      ],
+      "projects_using_it": 9,
+      "example_projects": [
+       "Economic Recovery Support Operation",
+       "Emergency Recovery and Rehab. Project",
+       "Fiscal Sustainability and Inclusive Green Growth (FIGG) Development Policy Operation"
+      ]
+     },
+     "proposal": {
+      "code": "73010",
+      "name": "Immediate post-emergency reconstruction and rehabilitation",
+      "relation": "close match",
+      "category": "VIII.2. Reconstruction and Rehabilitation",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-7d345f9e37",
+     "kind": "link",
+     "concept": {
+      "name": "Education Facilities",
+      "kind": "theme",
+      "broader": [
+       "Human Development and Gender",
+       "Education"
+      ],
+      "projects_using_it": 1,
+      "example_projects": [
+       "Sustainable Rural Water Supply and Sanitation Project"
+      ]
+     },
+     "proposal": {
+      "code": "11120",
+      "name": "Education facilities and training",
+      "relation": "close match",
+      "category": "I.1.a. Education, level nnspecified",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-1f7bd64e2f",
+     "kind": "link",
+     "concept": {
+      "name": "Financial inclusion",
+      "kind": "theme",
+      "broader": [
+       "Finance",
+       "Financial Infrastructure and Access"
+      ],
+      "projects_using_it": 5,
+      "example_projects": [
+       "Bangladesh First Recovery and Resilience DPC",
+       "Fiscal Sustainability and Inclusive Green Growth (FIGG) Development Policy Operation",
+       "Nepal Programmatic Fiscal Policy for Growth, Recovery and Resilience DPC"
+      ]
+     },
+     "proposal": {
+      "code": "240",
+      "name": "II.4. Banking and financial services",
+      "relation": "broad match",
+      "category": "",
+      "codes_under": [
+       "24010 Financial policy and administrative management",
+       "24020 Monetary institutions",
+       "24030 Formal sector financial intermediaries",
+       "24040 Informal/semi-formal financial intermediaries",
+       "24050 Remittance facilitation, promotion and optimisation",
+       "24081 Education/training in banking and financial services"
+      ]
+     }
+    },
+    {
+     "id": "E-0faa7ece9f",
+     "kind": "link",
+     "concept": {
+      "name": "Subnational Fiscal Policies",
+      "kind": "theme",
+      "broader": [
+       "Economic Policy",
+       "Fiscal Policy"
+      ],
+      "projects_using_it": 5,
+      "example_projects": [
+       "NWFP Structural Adjustment Credit Project",
+       "Second Fiscal Policy for Growth, Recovery and Resilience Development Policy Credit",
+       "Structural Adjustment Credit II"
+      ]
+     },
+     "proposal": {
+      "code": "15128",
+      "name": "Local government finance",
+      "relation": "close match",
+      "category": "I.5.a. Government and civil society, general",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-ad4b245da5",
+     "kind": "link",
+     "concept": {
+      "name": "Coastal Zone Management",
+      "kind": "theme",
+      "broader": [
+       "Environment and Natural Resource Management",
+       "Renewable Natural Resources Asset Management"
+      ],
+      "projects_using_it": 1,
+      "example_projects": [
+       "Water and Sanitation Development Project"
+      ]
+     },
+     "proposal": null
+    },
+    {
+     "id": "E-64ac7da7ae",
+     "kind": "link",
+     "concept": {
+      "name": "Water Institutions, Policies and Reform",
+      "kind": "theme",
+      "broader": [
+       "Environment and Natural Resource Management",
+       "Water Resource Management"
+      ],
+      "projects_using_it": 71,
+      "example_projects": [
+       "Accelerating Reforms for an Inclusive and Resilient Recovery DPF",
+       "Accelerating Reforms for an Inclusive and Resilient Recovery DPF 2",
+       "Additional Financing for Coastal Region Water Security and Climate Resilience Project"
+      ]
+     },
+     "proposal": {
+      "code": "14010",
+      "name": "Water sector policy and administrative management",
+      "relation": "close match",
+      "category": "I.4. Water supply and sanitation",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-ae39aaf571",
+     "kind": "link",
+     "concept": {
+      "name": "Macroeconomic & Structural Policy Modelling",
+      "kind": "theme",
+      "broader": [
+       "Economic Policy",
+       "Economic Growth and Planning"
+      ],
+      "projects_using_it": 2,
+      "example_projects": [
+       "Bangladesh Second Programmatic Jobs Development Policy Credit",
+       "Technical Assistance for Financing Framework for Rogun Hydropower Project"
+      ]
+     },
+     "proposal": {
+      "code": "15142",
+      "name": "Macroeconomic policy",
+      "relation": "close match",
+      "category": "I.5.a. Government and civil society, general",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-5d4a6fb9ea",
+     "kind": "link",
+     "concept": {
+      "name": "Green Growth",
+      "kind": "theme",
+      "broader": [
+       "Economic Policy",
+       "Economic Growth and Planning"
+      ],
+      "projects_using_it": 6,
+      "example_projects": [
+       "A Private-Sector Led and More Sustainable Economic Recovery DPF",
+       "Boosting Green Finance, Investment and Trade in Rwanda",
+       "First Green and Climate Resilient Development Credit"
+      ]
+     },
+     "proposal": null
+    },
+    {
+     "id": "E-088fcb3242",
+     "kind": "link",
+     "concept": {
+      "name": "Public Private Partnerships",
+      "kind": "theme",
+      "broader": [
+       "Private Sector Development"
+      ],
+      "projects_using_it": 61,
+      "example_projects": [
+       "Accelerating Reforms for an Inclusive and Resilient Recovery DPF 2",
+       "BD Chittagong Water Supply Improvement and Sanitation Project",
+       "BD Private Sector Development"
+      ]
+     },
+     "proposal": null
+    },
+    {
+     "id": "E-7d009f836d",
+     "kind": "link",
+     "concept": {
+      "name": "Data production, accessibility and use",
+      "kind": "theme",
+      "broader": [
+       "Public Sector Management",
+       "Data Development and Capacity Building"
+      ],
+      "projects_using_it": 17,
+      "example_projects": [
+       "Accelerating Transport and Trade Connectivity in Eastern South Asia – Nepal Phase 1 Project",
+       "Bangladesh Road Safety Project",
+       "Climate Resilient Water Services Project"
+      ]
+     },
+     "proposal": {
+      "code": "16062",
+      "name": "Statistical capacity building",
+      "relation": "close match",
+      "category": "I.6. Other social infrastructure and services",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-c2ab347411",
+     "kind": "link",
+     "concept": {
+      "name": "Administrative and Civil Service Reform",
+      "kind": "theme",
+      "broader": [
+       "Public Sector Management",
+       "Public Administration"
+      ],
+      "projects_using_it": 40,
+      "example_projects": [
+       "Advanced Electricity Metering Project",
+       "Bishkek and Osh Urban Infrastructure Project",
+       "Dar es Salaam Metropolitan Development Project"
+      ]
+     },
+     "proposal": {
+      "code": "15110",
+      "name": "Public sector policy and administrative management",
+      "relation": "close match",
+      "category": "I.5.a. Government and civil society, general",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-4b6a48338e",
+     "kind": "link",
+     "concept": {
+      "name": "Innovation and Technology Policy",
+      "kind": "theme",
+      "broader": [
+       "Private Sector Development",
+       "Business Enabling Environment"
+      ],
+      "projects_using_it": 2,
+      "example_projects": [
+       "Jamuna River Sustainable Management Project 1",
+       "RURAL SECTOR SUPPORT PROJECT"
+      ]
+     },
+     "proposal": null
+    },
+    {
+     "id": "E-e5a30619b5",
+     "kind": "link",
+     "concept": {
+      "name": "Regional Integration",
+      "kind": "theme",
+      "broader": [
+       "Private Sector Development"
+      ],
+      "projects_using_it": 20,
+      "example_projects": [
+       "AFR RI-3A Tanzania-Zambia Transmission Interconnector",
+       "Accelerating Transport and Trade Connectivity in Eastern South Asia – Bangladesh Phase 1 Project",
+       "Bangladesh Regional Waterway Transport Project 1"
+      ]
+     },
+     "proposal": null
+    },
+    {
+     "id": "E-e5506840d2",
+     "kind": "link",
+     "concept": {
+      "name": "Fiscal sustainability",
+      "kind": "theme",
+      "broader": [
+       "Economic Policy",
+       "Fiscal Policy"
+      ],
+      "projects_using_it": 13,
+      "example_projects": [
+       "Consolidation Structural Adjustment Credit (CSAC)",
+       "Emergency Recovery and Rehab. Project",
+       "First Green and Climate Resilient Development Credit"
+      ]
+     },
+     "proposal": {
+      "code": "15111",
+      "name": "Public finance management (PFM)",
+      "relation": "close match",
+      "category": "I.5.a. Government and civil society, general",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-d1c3ffd089",
+     "kind": "link",
+     "concept": {
+      "name": "Landscape Management",
+      "kind": "theme",
+      "broader": [
+       "Environment and Natural Resource Management",
+       "Renewable Natural Resources Asset Management"
+      ],
+      "projects_using_it": 9,
+      "example_projects": [
+       "Community Agriculture & Watershed Management Project",
+       "Lake Victoria Environmental Management Project Second Supplemental Credit",
+       "Seventh Poverty Reduction Support Grant"
+      ]
+     },
+     "proposal": null
+    },
+    {
+     "id": "E-63a4cbec36",
+     "kind": "link",
+     "concept": {
+      "name": "Business Enabling Environment",
+      "kind": "theme",
+      "broader": [
+       "Private Sector Development"
+      ],
+      "projects_using_it": 67,
+      "example_projects": [
+       "A Private-Sector Led and More Sustainable Economic Recovery DPF",
+       "Additional Financing - Energy Development and Access Expansion Project",
+       "BD Private Sector Development"
+      ]
+     },
+     "proposal": {
+      "code": "25010",
+      "name": "Business policy and administration",
+      "relation": "close match",
+      "category": "II.5. Business and other services",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-d5c0a867a3",
+     "kind": "link",
+     "concept": {
+      "name": "Forests Policies and institutions",
+      "kind": "theme",
+      "broader": [
+       "Environment and Natural Resource Management",
+       "Renewable Natural Resources Asset Management"
+      ],
+      "projects_using_it": 1,
+      "example_projects": [
+       "First Nepal Green, Resilient and Inclusive Programmatic DPC"
+      ]
+     },
+     "proposal": {
+      "code": "31210",
+      "name": "Forestry policy and administrative management",
+      "relation": "close match",
+      "category": "III.1.b. Forestry",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-2070bb6c8b",
+     "kind": "link",
+     "concept": {
+      "name": "Water Resource Management",
+      "kind": "theme",
+      "broader": [
+       "Environment and Natural Resource Management"
+      ],
+      "projects_using_it": 73,
+      "example_projects": [
+       "Accelerating Reforms for an Inclusive and Resilient Recovery DPF",
+       "Accelerating Reforms for an Inclusive and Resilient Recovery DPF 2",
+       "Additional Financing for Coastal Region Water Security and Climate Resilience Project"
+      ]
+     },
+     "proposal": {
+      "code": "140",
+      "name": "I.4. Water supply and sanitation",
+      "relation": "broad match",
+      "category": "",
+      "codes_under": [
+       "14010 Water sector policy and administrative management",
+       "14015 Water resources conservation (including data collection)",
+       "14020 Water supply and sanitation - large systems",
+       "14021 Water supply - large systems",
+       "14022 Sanitation - large systems",
+       "14030 Basic drinking water supply and basic sanitation",
+       "14031 Basic drinking water supply",
+       "14032 Basic sanitation",
+       "14040 River basins development",
+       "14050 Waste management/disposal",
+       "14081 Education and training in water supply and sanitation"
+      ]
+     }
+    },
+    {
+     "id": "E-3446f88fe4",
+     "kind": "link",
+     "concept": {
+      "name": "Services and Housing for the Poor",
+      "kind": "theme",
+      "broader": [
+       "Urban and Rural Development",
+       "Urban Development"
+      ],
+      "projects_using_it": 47,
+      "example_projects": [
+       "AJK Community Infrastructure and Services Project",
+       "AJK-Community Infrastructure and Services Project (AJK-CISP) - Earthquake Additional Financing",
+       "Additional Financing for the Small Town Infrastructure & Capacity Building Project"
+      ]
+     },
+     "proposal": {
+      "code": "43030",
+      "name": "Urban development and management",
+      "relation": "close match",
+      "category": "IV.2. Other Multisector",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-06ba8bcd52",
+     "kind": "link",
+     "concept": {
+      "name": "Public Finance Management",
+      "kind": "theme",
+      "broader": [
+       "Public Sector Management"
+      ],
+      "projects_using_it": 60,
+      "example_projects": [
+       "A Private-Sector Led and More Sustainable Economic Recovery DPF",
+       "Accelerating Reforms for an Inclusive and Resilient Recovery DPF",
+       "Accelerating Reforms for an Inclusive and Resilient Recovery DPF 2"
+      ]
+     },
+     "proposal": {
+      "code": "15111",
+      "name": "Public finance management (PFM)",
+      "relation": "close match",
+      "category": "I.5.a. Government and civil society, general",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-4867ccf470",
+     "kind": "link",
+     "concept": {
+      "name": "Finance",
+      "kind": "theme",
+      "broader": [],
+      "projects_using_it": 96,
+      "example_projects": [
+       "A Private-Sector Led and More Sustainable Economic Recovery DPF",
+       "AJK-Community Infrastructure and Services Project (AJK-CISP) - Earthquake Additional Financing",
+       "Access to Distributed Electricity and Lighting in Ethiopia (ADELE)"
+      ]
+     },
+     "proposal": {
+      "code": "240",
+      "name": "II.4. Banking and financial services",
+      "relation": "broad match",
+      "category": "",
+      "codes_under": [
+       "24010 Financial policy and administrative management",
+       "24020 Monetary institutions",
+       "24030 Formal sector financial intermediaries",
+       "24040 Informal/semi-formal financial intermediaries",
+       "24050 Remittance facilitation, promotion and optimisation",
+       "24081 Education/training in banking and financial services"
+      ]
+     }
+    },
+    {
+     "id": "E-41dced9baf",
+     "kind": "link",
+     "concept": {
+      "name": "Disaster Preparedness",
+      "kind": "theme",
+      "broader": [
+       "Urban and Rural Development",
+       "Disaster Risk Management"
+      ],
+      "projects_using_it": 42,
+      "example_projects": [
+       "AJK-Community Infrastructure and Services Project (AJK-CISP) - Earthquake Additional Financing",
+       "Accelerating Transport and Trade Connectivity in Eastern South Asia – Bangladesh Phase 1 Project",
+       "Addl Financing - Kenya Water Security and Climate Resilience Project"
+      ]
+     },
+     "proposal": {
+      "code": "74020",
+      "name": "Multi-hazard response preparedness",
+      "relation": "close match",
+      "category": "VIII.3. Disaster Preparedness",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-94d13c1d4c",
+     "kind": "link",
+     "concept": {
+      "name": "Environmental Health and Pollution Management",
+      "kind": "theme",
+      "broader": [
+       "Environment and Natural Resource Management"
+      ],
+      "projects_using_it": 42,
+      "example_projects": [
+       "A Private-Sector Led and More Sustainable Economic Recovery DPF",
+       "Additional Financing for the Dushanbe Water Supply Project",
+       "Alat and Karakul Water Supply Project"
+      ]
+     },
+     "proposal": null
+    },
+    {
+     "id": "E-1482046597",
+     "kind": "link",
+     "concept": {
+      "name": "Public Administration",
+      "kind": "theme",
+      "broader": [
+       "Public Sector Management"
+      ],
+      "projects_using_it": 121,
+      "example_projects": [
+       "A Private-Sector Led and More Sustainable Economic Recovery DPF",
+       "AJK Community Infrastructure and Services Project",
+       "Accelerating Reforms for an Inclusive and Resilient Recovery DPF"
+      ]
+     },
+     "proposal": {
+      "code": "15110",
+      "name": "Public sector policy and administrative management",
+      "relation": "close match",
+      "category": "I.5.a. Government and civil society, general",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-3590bfd2ea",
+     "kind": "link",
+     "concept": {
+      "name": "Rural Development",
+      "kind": "theme",
+      "broader": [
+       "Urban and Rural Development"
+      ],
+      "projects_using_it": 235,
+      "example_projects": [
+       "A Private-Sector Led and More Sustainable Economic Recovery DPF",
+       "AJK Community Infrastructure and Services Project",
+       "AJK-Community Infrastructure and Services Project (AJK-CISP) - Earthquake Additional Financing"
+      ]
+     },
+     "proposal": {
+      "code": "43040",
+      "name": "Rural development",
+      "relation": "close match",
+      "category": "IV.2. Other Multisector",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-bfcaf657cd",
+     "kind": "link",
+     "concept": {
+      "name": "Environment and Natural Resource Management",
+      "kind": "theme",
+      "broader": [],
+      "projects_using_it": 246,
+      "example_projects": [
+       "A Private-Sector Led and More Sustainable Economic Recovery DPF",
+       "ADDITIONAL FINANCING - TRADE LOGISTICS PROJECT",
+       "AFR RI-3A Tanzania-Zambia Transmission Interconnector"
+      ]
+     },
+     "proposal": null
+    },
+    {
+     "id": "E-7ca9123e5c",
+     "kind": "link",
+     "concept": {
+      "name": "Urban Infrastructure and Service Delivery",
+      "kind": "theme",
+      "broader": [
+       "Urban and Rural Development",
+       "Urban Development"
+      ],
+      "projects_using_it": 142,
+      "example_projects": [
+       "Accelerated Electricity Access (Rural) Expansion",
+       "Access to Distributed Electricity and Lighting in Ethiopia (ADELE)",
+       "Additional Financing for the Dushanbe Water Supply Project"
+      ]
+     },
+     "proposal": {
+      "code": "43032",
+      "name": "Urban development",
+      "relation": "close match",
+      "category": "IV.2. Other Multisector",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-6090fff82c",
+     "kind": "link",
+     "concept": {
+      "name": "Flood and Drought Risk Management",
+      "kind": "theme",
+      "broader": [
+       "Urban and Rural Development",
+       "Disaster Risk Management"
+      ],
+      "projects_using_it": 49,
+      "example_projects": [
+       "Accelerating Reforms for an Inclusive and Resilient Recovery DPF 2",
+       "Accelerating Transport and Trade Connectivity in Eastern South Asia – Bangladesh Phase 1 Project",
+       "Accelerating Transport and Trade Connectivity in Eastern South Asia – Nepal Phase 1 Project"
+      ]
+     },
+     "proposal": {
+      "code": "43060",
+      "name": "Disaster Risk Reduction",
+      "relation": "close match",
+      "category": "IV.2. Other Multisector",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-3d7c9d6394",
+     "kind": "link",
+     "concept": {
+      "name": "Social Development and Protection",
+      "kind": "theme",
+      "broader": [],
+      "projects_using_it": 97,
+      "example_projects": [
+       "AJK Community Infrastructure and Services Project",
+       "AJK-Community Infrastructure and Services Project (AJK-CISP) - Earthquake Additional Financing",
+       "Access to Distributed Electricity and Lighting in Ethiopia (ADELE)"
+      ]
+     },
+     "proposal": null
+    },
+    {
+     "id": "E-9feacb3e39",
+     "kind": "link",
+     "concept": {
+      "name": "Human Development and Gender",
+      "kind": "theme",
+      "broader": [],
+      "projects_using_it": 140,
+      "example_projects": [
+       "A Private-Sector Led and More Sustainable Economic Recovery DPF",
+       "AJK Community Infrastructure and Services Project",
+       "Accelerating Reforms for an Inclusive and Resilient Recovery DPF"
+      ]
+     },
+     "proposal": null
+    },
+    {
+     "id": "E-bb7c69bf9d",
+     "kind": "link",
+     "concept": {
+      "name": "Spatial Growth",
+      "kind": "theme",
+      "broader": [
+       "Economic Policy",
+       "Economic Growth and Planning"
+      ],
+      "projects_using_it": 1,
+      "example_projects": [
+       "Third Phase of the Central Asia Regional Links Program (CARs-3)"
+      ]
+     },
+     "proposal": null
+    },
+    {
+     "id": "E-2947670edd",
+     "kind": "link",
+     "concept": {
+      "name": "Public Expenditure Policy",
+      "kind": "theme",
+      "broader": [
+       "Economic Policy",
+       "Fiscal Policy"
+      ],
+      "projects_using_it": 2,
+      "example_projects": [
+       "Emergency Recovery and Rehab. Project",
+       "Tajikistan's Fifth Programmatic Development Policy Grant"
+      ]
+     },
+     "proposal": {
+      "code": "15111",
+      "name": "Public finance management (PFM)",
+      "relation": "close match",
+      "category": "I.5.a. Government and civil society, general",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-abca22dcc0",
+     "kind": "link",
+     "concept": {
+      "name": "E-Government, incl. e-services",
+      "kind": "theme",
+      "broader": [
+       "Public Sector Management",
+       "Public Administration"
+      ],
+      "projects_using_it": 9,
+      "example_projects": [
+       "Accelerating Reforms for an Inclusive and Resilient Recovery DPF",
+       "Accelerating Reforms for an Inclusive and Resilient Recovery DPF 2",
+       "Bangladesh First Recovery and Resilience DPC"
+      ]
+     },
+     "proposal": {
+      "code": "15110",
+      "name": "Public sector policy and administrative management",
+      "relation": "close match",
+      "category": "I.5.a. Government and civil society, general",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-be4dc13af8",
+     "kind": "link",
+     "concept": {
+      "name": "Disease Control",
+      "kind": "theme",
+      "broader": [
+       "Human Development and Gender"
+      ],
+      "projects_using_it": 28,
+      "example_projects": [
+       "Accelerating Reforms for an Inclusive and Resilient Recovery DPF",
+       "Accelerating Reforms for an Inclusive and Resilient Recovery DPF 2",
+       "Additional Financing for the Socio-economic Inclusion of Refugees and Host Communities in Rwanda"
+      ]
+     },
+     "proposal": null
+    },
+    {
+     "id": "E-51b45ab9cc",
+     "kind": "link",
+     "concept": {
+      "name": "Biodiversity",
+      "kind": "theme",
+      "broader": [
+       "Environment and Natural Resource Management",
+       "Renewable Natural Resources Asset Management"
+      ],
+      "projects_using_it": 13,
+      "example_projects": [
+       "Boosting Green Finance, Investment and Trade in Rwanda",
+       "Community Agriculture & Watershed Management Project",
+       "First Nepal Green, Resilient and Inclusive Programmatic DPC"
+      ]
+     },
+     "proposal": {
+      "code": "41030",
+      "name": "Biodiversity",
+      "relation": "close match",
+      "category": "IV.1. General Environment Protection",
+      "codes_under": []
+     }
+    },
+    {
+     "id": "E-fc86e71e06",
+     "kind": "link",
+     "concept": {
+      "name": "Trade Logistics",
+      "kind": "theme",
+      "broader": [
+       "Economic Policy",
+       "Trade"
+      ],
+      "projects_using_it": 11,
+      "example_projects": [
+       "ADDITIONAL FINANCING - TRADE LOGISTICS PROJECT",
+       "Accelerating Transport and Trade Connectivity in Eastern South Asia – Bangladesh Phase 1 Project",
+       "Accelerating Transport and Trade Connectivity in Eastern South Asia – Nepal Phase 1 Project"
+      ]
+     },
+     "proposal": null
+    },
+    {
+     "id": "E-28886fe1ef",
+     "kind": "link",
+     "concept": {
+      "name": "Land Administration and Management",
+      "kind": "theme",
+      "broader": [
+       "Urban and Rural Development",
+       "Rural Development"
+      ],
+      "projects_using_it": 16,
+      "example_projects": [
+       "Accelerating Reforms for an Inclusive and Resilient Recovery DPF 2",
+       "Community Agriculture & Watershed Management Project",
+       "Ferghana Valley Water Resources Management Project"
+      ]
+     },
+     "proposal": {
+      "code": "43041",
+      "name": "Rural land policy and management",
+      "relation": "close match",
+      "category": "IV.2. Other Multisector",
+      "codes_under": []
+     }
+    }
+   ]
+  }
+ ]
+}

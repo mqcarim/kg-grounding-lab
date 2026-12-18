@@ -320,8 +320,9 @@ About 280 judgements in total:
   stated). About 3 minutes an item, 1.5 hours in all. If the pack is not returned by its expiry, (f) is
   reported as "absent by rule and by committed patterns; not audited by the owner", and H-S2 stays not assessed.
 
-Separately, the verification packs of D-020 (entity resolution, enrichment, the project census): about 3 to
-3.75 hours, with a 30-day expiry (D-022). The entity-resolution gold itself is AI-labelled (D-012).
+Separately, the verification packs of D-020 (entity resolution, enrichment, the project census): about 4.5
+hours in five sittings, with a 30-day expiry (D-022; corrected from 3 to 3.75 hours by D-028, an estimate, not
+measured; [PACKS.md](PACKS.md)). The entity-resolution gold itself is AI-labelled (D-012).
 
 ## Changes to this design
 
@@ -336,6 +337,7 @@ Separately, the verification packs of D-020 (entity resolution, enrichment, the 
 | 2026-12-16 | Section 1 gives the corpus as built; PC2's reason corrected; section 8 notes what the larger corpus changes | The D-016 data audit (finding 6): PC2 said the KG holds no narrative text, but it holds the open text slice (D-015); the corpus is 1,512 documents, not about 200 |
 | 2026-12-17 | Section 2 states (e)'s scope; PC2 names the removed kinds, the no-value rule and the slice check | D-025 |
 | 2026-12-17 | Section 1: one instruction to answer or abstain for every arm. Section 2: (f)'s gold is absent by rule and by committed patterns, audited by the owner; (f) is short by construction; (d) is "taxonomy and code lists"; three (a) templates are (f)'s answerable twins; the owner's (e) checks ask the no-value question. Section 3: (f) scored on the structured field, with its twins as descriptive controls. Section 4: C3's condition; C4 and C5 also over (a)–(d); H-S2 not assessed; the wording of claims (M8). Section 9: the (f) audit's 1.5 hours | D-027 (M6), before the pool-complete marker |
+| 2026-12-18 | Section 9: the packs' time is about 4.5 hours, not 3 to 3.75 | D-028: both council members' estimates for the packs as built; not measured |
 
 ### Open before `prereg-v1`
 
@@ -345,7 +347,9 @@ Listed after the Phase 2 audit (finding 6); each closes with a commit, or with t
    kinds are fixed (D-025). *Closed 2026-12-18: the marker (`pool-complete`), the first counted census and the
    freeze (`feasibility-v1`); [TABLE.md](../data/feasibility/v1/TABLE.md) gives every category a status under
    each scenario, (f) short as D-027 ruled.*
-2. The packs (`packs-v1`, D-020) and the scenario in force at day 30. The owner sits the packs.
+2. The packs (`packs-v1`, D-020) and the scenario in force at day 30. The owner sits the packs. *Built
+   2026-12-18 (D-028, [PACKS.md](PACKS.md)); the tag and the delivery note close the build, the owner's
+   verdicts the item.*
 3. The D-002 trigger, read from the census and pack A (D-022). The owner's line at the closing signature.
 4. Gold for tagged instances, from `gold-links`; the sealed test file.
 5. The SPARQL floor, measured once on the final dev set (section 5).

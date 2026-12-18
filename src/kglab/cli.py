@@ -1047,6 +1047,42 @@ def _census(args: argparse.Namespace) -> int:
     return 0
 
 
+def _packs(args: argparse.Namespace) -> int:
+    """The owner's verification packs (D-020; docs/PACKS.md): build, check, or ingest an export."""
+    from kglab import packs  # noqa: PLC0415 (the build reads the resolver and the census, heavy to import)
+
+    if args.ingest:
+        try:
+            line = packs.ingest(
+                args.ingest.read_text(encoding="utf-8"),
+                today=datetime.now(tz=UTC).date().isoformat(),
+                allow_drop=args.allow_drop,
+            )
+        except packs.PackError as exc:
+            raise InputError(f"{args.ingest}: {exc}; nothing was written") from exc
+        print(json.dumps(line, ensure_ascii=False, indent=1))
+        return 0
+    if args.allow_drop:
+        raise InputError("--allow-drop goes with --ingest")
+    try:
+        files = packs.build()
+    except packs.PackError as exc:
+        raise InputError(str(exc)) from exc
+    if args.check:
+        changed = packs.differences(files)
+        for name in changed:
+            print(f"differs: data/packs/v1/{name}", file=sys.stderr)
+        print("FAIL: the packs differ from what is committed" if changed else "packs: unchanged")
+        return 1 if changed else 0
+    if any(packs.GOLD_LINKS_DIR.glob("*.jsonl")):
+        print("error: verdicts have been ingested; the packs are frozen (D-020)", file=sys.stderr)
+        return 1
+    packs.write(files)
+    counts = json.loads(files[packs.KEY])["counts"]
+    print(", ".join(f"{p}: {c}" for p, c in counts.items()))
+    return 0
+
+
 def _addendum_key() -> int:
     """D-019's key and estimates from the two rounds' answers: labels.jsonl and evaluation.json, post hoc."""
     from kglab import er_addendum  # noqa: PLC0415 (only this command needs it)
@@ -1388,6 +1424,17 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915 - one block per 
         "--key", action="store_true", help="build the AI key from the two rounds' answers (D-018)"
     )
     c.set_defaults(func=_census)
+    pk = sub.add_parser("packs", help="the owner's verification packs: build, check, ingest (D-020)")
+    how5 = pk.add_mutually_exclusive_group(required=True)
+    how5.add_argument("--write", action="store_true", help="build data/packs/v1/ from the frozen inputs")
+    how5.add_argument("--check", action="store_true", help="fail if a fresh build differs from data/packs/v1")
+    how5.add_argument(
+        "--ingest", type=Path, metavar="FILE", help="check an export of pack.html; write data/gold-links/v1/"
+    )
+    pk.add_argument(
+        "--allow-drop", action="store_true", help="with --ingest: accept an export lacking earlier verdicts"
+    )
+    pk.set_defaults(func=_packs)
     ad = sub.add_parser("addendum", help="the recall addendum to D-013: draw, check and key (D-019)")
     how4 = ad.add_mutually_exclusive_group(required=True)
     how4.add_argument("--draw", action="store_true", help="draw the pairs and the rater sheets")

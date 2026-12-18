@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Offline by construction: no request of any kind can leave this page. -->
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>kg-grounding-lab · verification packs</title>
+<style>
+  :root {
+    --bg: #f6f5f1; --card: #ffffff; --ink: #1d1d1b; --muted: #5f5d57; --line: #dedbd2; --soft: #efede6;
+    --yes: #1f6f43; --no: #9b2c2c; --unsure: #7a5c00; --focus: #2b59c3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161614; --card: #22221f; --ink: #f0eee8; --muted: #a9a69c; --line: #3a3934; --soft: #2b2a26;
+            --yes: #5cc08a; --no: #f08080; --unsure: #e2b84a; --focus: #8fb0ff; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
+  header { display: flex; gap: 1rem; align-items: center; justify-content: space-between; padding: .8rem 1.4rem;
+           border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  header h1 { font-size: 1rem; margin: 0; font-weight: 600; letter-spacing: .01em; }
+  header .tools { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+  main { max-width: 1180px; margin: 0 auto; padding: 1.2rem 1.4rem 3rem; }
+  button, label.file, select { font: inherit; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+           border-radius: 8px; padding: .45rem .8rem; cursor: pointer; }
+  button:focus-visible, textarea:focus-visible, select:focus-visible, label.file:focus-within,
+  .row:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  button[disabled] { opacity: .45; cursor: default; }
+  label.file input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .progress { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin: .2rem 0 1rem; }
+  .progress > div { height: 100%; background: var(--focus); width: 0; transition: width .2s; }
+  .meta { color: var(--muted); font-size: .9rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+  .intro { background: var(--soft); border-radius: 10px; padding: .7rem 1rem; margin: .6rem 0 1rem; font-size: .95rem; }
+  .intro p { margin: .25rem 0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+  .stack { display: grid; gap: .6rem; margin: 1rem 0; }
+  @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.2rem; }
+  .card.ticked { border-color: var(--no); border-width: 2px; }
+  .card .side { font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .card .name { font-size: 1.25rem; font-weight: 650; margin: .2rem 0 .6rem; overflow-wrap: anywhere; }
+  .card .name.none { color: var(--muted); font-style: italic; font-weight: 400; }
+  .card.small .name { font-size: 1.05rem; margin-bottom: .3rem; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: .25rem .9rem; margin: 0; font-size: .93rem; }
+  dt { color: var(--muted); }
+  dd { margin: 0; overflow-wrap: anywhere; }
+  dd ul { margin: 0; padding-left: 1.1rem; }
+  code { font: .9em ui-monospace, "Cascadia Mono", Consolas, monospace; }
+  .row { display: grid; grid-template-columns: 2.2rem 1fr auto; gap: .8rem; align-items: start; }
+  .row .num { font-weight: 700; color: var(--muted); padding-top: .2rem; }
+  .row .marks { display: flex; gap: .35rem; }
+  .row .marks button { padding: .3rem .6rem; font-size: .9rem; }
+  .row.current { box-shadow: 0 0 0 3px var(--focus); }
+  .actions { display: flex; gap: .7rem; flex-wrap: wrap; align-items: center; margin-top: .5rem; }
+  .actions button.choice { font-weight: 600; padding: .7rem 1.2rem; border-width: 2px; }
+  .yes { border-color: var(--yes) !important; color: var(--yes); }
+  .no { border-color: var(--no) !important; color: var(--no); }
+  .unsure { border-color: var(--unsure) !important; color: var(--unsure); }
+  .chosen { color: var(--card) !important; }
+  .yes.chosen { background: var(--yes); } .no.chosen { background: var(--no); } .unsure.chosen { background: var(--unsure); }
+  kbd { font: .8em ui-monospace, Consolas, monospace; border: 1px solid var(--line); border-bottom-width: 2px;
+        border-radius: 4px; padding: 0 .3em; margin-left: .35em; }
+  textarea { width: 100%; min-height: 3.2rem; margin-top: .8rem; font: inherit; padding: .5rem .7rem; border-radius: 8px;
+             border: 1px solid var(--line); background: var(--card); color: var(--ink); resize: vertical; }
+  .empty { max-width: 760px; margin: 2rem auto; color: var(--muted); }
+  .empty strong, .empty h2 { color: var(--ink); }
+  .empty ol li { margin: .3rem 0; }
+  .status { min-height: 1.4em; font-size: .9rem; color: var(--muted); }
+  #export.due { border-color: var(--focus); border-width: 2px; font-weight: 600; }
+  .proposal { border-left: 4px solid var(--focus); }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Verification packs</h1>
+  <div class="tools">
+    <label class="file" title="a pack file from data/packs/v1/">Open pack…
+      <input type="file" id="open" accept=".json,application/json"></label>
+    <select id="sitting" aria-label="Sitting" disabled></select>
+    <label class="file" title="verdicts exported earlier, to resume on another machine or browser">Import verdicts…
+      <input type="file" id="import" accept=".jsonl,application/json"></label>
+    <button id="export" disabled>Export verdicts<kbd>E</kbd></button>
+  </div>
+</header>
+<main>
+  <section id="empty" class="empty">
+    <h2>Four packs, five sittings</h2>
+    <p>Sit them in this order (D-022). Open the pack file named in each step from <code>data/packs/v1/</code>.</p>
+    <ol>
+      <li><strong>pack-a.json</strong>: merge groups and pairs of organisation names (the first 14 items are pairs).</li>
+      <li><strong>enrichment.json</strong>, sitting “whitelist”: World Bank sectors and themes and their DAC codes.</li>
+      <li><strong>pack-b.json</strong>: for each organisation, the names that are it.</li>
+      <li><strong>census.json</strong>: pairs of projects from different publishers.</li>
+      <li><strong>enrichment.json</strong>, sitting “random-40”.</li>
+    </ol>
+    <p>Verdicts are kept in this browser as you give them. <strong>Export</strong> when you pause, when the page
+       reminds you, and when a sitting ends; return the exported files. Do not open the pack files or
+       <code>key.json</code> outside this page: some items are checks of attention.</p>
+  </section>
+  <section id="work" hidden>
+    <div class="meta"><span id="position"></span><span id="counts"></span></div>
+    <div class="progress" aria-hidden="true"><div id="bar"></div></div>
+    <div class="intro" id="intro"></div>
+    <div id="item"></div>
+    <div class="actions" role="group" aria-label="Your verdict" id="choices"></div>
+    <div class="actions">
+      <button id="prev">← Back<kbd>B</kbd></button>
+      <button id="next">Next →<kbd>N</kbd></button>
+      <button id="first">First unanswered<kbd>F</kbd></button>
+    </div>
+    <textarea id="note" aria-label="Note" placeholder="Note (optional; / to write, Esc to leave). Say what decided it, or why you are unsure."></textarea>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+  </section>
+</main>
+<script>
+"use strict";
+const EXPORT_EVERY = 25;   // verdicts between reminders to export a copy
+const VISIT_CAP = 300;     // seconds counted for one visit to an item, at most
+const PUBLISHERS = { "world-bank": "World Bank", afdb: "African Development Bank", adb: "Asian Development Bank",
+                     ebrd: "EBRD", gcf: "Green Climate Fund",
+                     registry: "Lab registry (the lab's own list of institutions, with their usual names)" };
+const COUNTRIES = { BGD: "Bangladesh", ETH: "Ethiopia", KAZ: "Kazakhstan", KEN: "Kenya", KGZ: "Kyrgyz Republic",
+  LKA: "Sri Lanka", NPL: "Nepal", PAK: "Pakistan", RWA: "Rwanda", SOM: "Somalia", TJK: "Tajikistan", TZA: "Tanzania",
+  UGA: "Uganda", UZB: "Uzbekistan", multi: "several countries", none: "no country given",
+  any: "any country (an institution, not tied to one country)" };
+const ROLES = { lender: "lender", cofinancier: "co-financier", borrower: "borrower", implementing: "implementing agency",
+  accountable: "accountable organisation" };
+const CHOICES = {
+  group: [["one", "One organisation", "O", "yes"], ["not-one", "Not one (tick the odd names: 1–9)", "X", "no"],
+          ["unsure", "Unsure", "U", "unsure"]],
+  pair: [["same", "Same organisation", "S", "yes"], ["different", "Different", "D", "no"], ["unsure", "Unsure", "U", "unsure"]],
+  link: [["correct", "Correct", "C", "yes"], ["wrong", "Wrong", "W", "no"], ["unsure", "Unsure", "U", "unsure"]],
+  "project-pair": [["same", "Same operation", "S", "yes"], ["different", "Different", "D", "no"], ["unsure", "Unsure", "U", "unsure"]],
+  anchor: [["seen", "Seen: no other record is shown", "S", "yes"]],  // only for an anchor with no row to mark
+};
+const ROW_MARKS = [["yes", "Is it", "Y", "yes"], ["no", "Is not", "N", "no"], ["unsure", "Unsure", "U", "unsure"]];
+
+let pack = null;       // the parsed pack file
+let packSha = "";      // SHA-256 of the file as opened: ties every verdict to this version of the pack
+let sitting = 0;       // index into pack.sittings
+let verdicts = {};     // item id -> {verdict, ticked, rows, note, date, seconds}
+let drafts = {};       // item id -> a note typed before a verdict
+let meta = { sinceExport: 0, lastExport: "" };
+let pos = 0, rowPos = 0, shownAt = null;
+const $ = (id) => document.getElementById(id);
+const today = () => new Date().toISOString().slice(0, 10);  // the date only: no time of day is kept
+
+// ------------------------------------------------------------------ pure functions (tested under Node)
+
+function sha256Hex(text) {
+  const bytes = new TextEncoder().encode(text);
+  const K = [0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1,
+    0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d,
+    0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc,
+    0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3,
+    0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3,
+    0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb,
+    0xbef9a3f7, 0xc67178f2];
+  const H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+  const len = bytes.length, total = Math.ceil((len + 9) / 64) * 64;
+  const m = new Uint8Array(total); m.set(bytes); m[len] = 0x80;
+  const bits = len * 8;
+  for (let i = 0; i < 8; i++) m[total - 1 - i] = Math.floor(bits / 2 ** (8 * i)) & 0xff;
+  const w = new Uint32Array(64), rotr = (x, n) => (x >>> n) | (x << (32 - n));
+  for (let off = 0; off < total; off += 64) {
+    for (let i = 0; i < 16; i++) w[i] = (m[off + 4 * i] << 24) | (m[off + 4 * i + 1] << 16) | (m[off + 4 * i + 2] << 8) | m[off + 4 * i + 3];
+    for (let i = 16; i < 64; i++) {
+      const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+      const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+    }
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) {
+      const t1 = (h + (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
+      const t2 = ((rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+    }
+    [a, b, c, d, e, f, g, h].forEach((v, i) => { H[i] = (H[i] + v) | 0; });
+  }
+  return H.map((v) => (v >>> 0).toString(16).padStart(8, "0")).join("");
+}
+
+function parsePack(text) {
+  let p;
+  try { p = JSON.parse(text); } catch (e) { throw new Error("not a pack file (not JSON)"); }
+  if (!p || typeof p.pack !== "string" || typeof p.version !== "string" || !Array.isArray(p.sittings) || !p.sittings.length)
+    throw new Error("not a pack file (it needs pack, version and sittings)");
+  const seen = new Set();
+  for (const s of p.sittings) {
+    if (typeof s.name !== "string" || !Array.isArray(s.items)) throw new Error("a sitting with no name or items");
+    for (const it of s.items) {
+      if (typeof it.id !== "string" || !(it.kind in CHOICES)) throw new Error("an item with no id or an unknown kind");
+      if (seen.has(it.id)) throw new Error("item " + it.id + " twice");
+      seen.add(it.id);
+    }
+  }
+  return p;
+}
+
+function allItems(p) { return p.sittings.flatMap((s) => s.items); }
+
+// An item is answered when it has a verdict the ingest accepts as complete: a group "not one" needs at least
+// one name ticked and not all; an anchor needs every row marked.
+function isDone(it, v) {
+  if (!v) return false;
+  if (it.kind === "anchor") return it.rows.length ? it.rows.every((r) => v.rows && v.rows[r.id]) : v.verdict === "seen";
+  if (!v.verdict) return false;
+  if (it.kind === "group" && v.verdict === "not-one") return v.ticked.length > 0 && v.ticked.length < it.names.length;
+  return true;
+}
+
+// Every verdict given so far, complete or not, one JSON line each: the ingest says which are complete.
+function exportLines(p, sha, done) {
+  return allItems(p).filter((it) => done[it.id] && (done[it.id].verdict || Object.keys(done[it.id].rows || {}).length))
+    .map((it) => {
+      const v = done[it.id];
+      const line = { pack: p.pack, pack_sha256: sha, item: it.id, note: v.note || "", date: v.date, seconds: v.seconds || 0 };
+      if (it.kind === "anchor" && it.rows.length) line.rows = v.rows;
+      else { line.verdict = v.verdict; if (it.kind === "group") line.ticked = v.ticked || []; }
+      return JSON.stringify(line);
+    });
+}
+
+function parseJsonl(text) {
+  return text.split(/\r?\n/).filter((l) => l.trim()).map((l, i) => {
+    try { return JSON.parse(l); } catch (e) { throw new Error("line " + (i + 1) + " is not JSON"); }
+  });
+}
+
+// Every row is checked before any is applied: a bad file changes nothing. Where both hold a verdict for an
+// item, the later date wins; on the same date the one here is kept, and counted so the owner knows.
+function mergeVerdicts(current, rows, p, sha) {
+  const byId = Object.fromEntries(allItems(p).map((it) => [it.id, it]));
+  rows.forEach((r, i) => {
+    const where = "line " + (i + 1) + ": ";
+    if (r.pack !== p.pack || r.pack_sha256 !== sha) throw new Error(where + "a verdict for another pack, or another version of it");
+    const it = byId[r.item];
+    if (!it) throw new Error(where + "not an item of this pack");
+    if (typeof r.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(r.date)) throw new Error(where + "no date");
+    if (it.kind === "anchor" && it.rows.length) {
+      const ids = new Set(it.rows.map((x) => x.id));
+      if (!r.rows || typeof r.rows !== "object" || Object.entries(r.rows).some(([k, v]) => !ids.has(k) || !["yes", "no", "unsure"].includes(v)))
+        throw new Error(where + "rows that are not this anchor's, or an unknown mark");
+    } else if (!CHOICES[it.kind].some((c) => c[0] === r.verdict)) throw new Error(where + "unknown verdict " + JSON.stringify(r.verdict));
+  });
+  const merged = { ...current };
+  let added = 0, replaced = 0, keptHere = 0;
+  for (const r of rows) {
+    const incoming = { verdict: r.verdict || "", ticked: r.ticked || [], rows: r.rows || {}, note: r.note || "",
+                       date: r.date, seconds: r.seconds || 0 };
+    const mine = merged[r.item];
+    if (!mine) { merged[r.item] = incoming; added++; }
+    else if (incoming.date > mine.date) { merged[r.item] = incoming; replaced++; }
+    else if (JSON.stringify(incoming) !== JSON.stringify(mine)) keptHere++;
+  }
+  return { verdicts: merged, added, replaced, keptHere };
+}
+
+function addSeconds(v, startedMs, nowMs) {
+  const s = Math.max(0, Math.min(VISIT_CAP, Math.round((nowMs - startedMs) / 1000)));
+  return { ...v, seconds: (v.seconds || 0) + s };
+}
+
+// ------------------------------------------------------------------ storage (localStorage, or what a test gives)
+
+const storageKey = () => "kglab-pack-" + pack.pack + "-" + packSha.slice(0, 16);
+function store() { return globalThis.localStorage; }
+function readStored(name, fallback) {
+  try { const v = store().getItem(name); return v ? JSON.parse(v) : fallback; }
+  catch (e) { status("This browser cannot keep verdicts: export often (E)."); return fallback; }
+}
+function save() {
+  try {
+    store().setItem(storageKey(), JSON.stringify(verdicts));
+    store().setItem(storageKey() + "-drafts", JSON.stringify(drafts));
+    store().setItem(storageKey() + "-meta", JSON.stringify(meta));
+    return true;
+  } catch (e) { status("Could not save in this browser: export now (E)."); return false; }
+}
+function status(text) { $("status").textContent = text; }
+
+// ------------------------------------------------------------------ the page
+
+function openPack(text) {
+  const p = parsePack(text);
+  pack = p; packSha = sha256Hex(text);
+  verdicts = readStored(storageKey(), {}); drafts = readStored(storageKey() + "-drafts", {});
+  meta = readStored(storageKey() + "-meta", { sinceExport: 0, lastExport: "" });
+  sitting = 0;
+  const sel = $("sitting");
+  if (sel.replaceChildren) {
+    sel.replaceChildren(...p.sittings.map((s, i) => { const o = document.createElement("option"); o.value = String(i);
+      o.textContent = "Sitting: " + s.name + " (" + s.items.length + ")"; return o; }));
+    sel.disabled = p.sittings.length < 2;
+  }
+  $("empty").hidden = true; $("work").hidden = false; $("export").disabled = false;
+  $("title").textContent = p.title;
+  pos = firstOpen(); rowPos = 0;
+  render();
+  const done = allItems(p).filter((it) => isDone(it, verdicts[it.id])).length;
+  status(allItems(p).length + " items loaded" + (done ? "; " + done + " already answered in this browser" : "")
+    + (meta.lastExport ? "; last exported " + meta.lastExport : "") + ".");
+}
+
+const items = () => pack.sittings[sitting].items;
+function firstOpen() { const i = items().findIndex((it) => !isDone(it, verdicts[it.id])); return i < 0 ? items().length - 1 : i; }
+
+function field(dl, term, value) {
+  if (value === null || value === undefined || value === "" || (Array.isArray(value) && !value.length)) return;
+  const dt = document.createElement("dt"); dt.textContent = term;
+  const dd = document.createElement("dd");
+  if (Array.isArray(value)) {
+    const ul = document.createElement("ul");
+    for (const v of value) { const li = document.createElement("li"); li.textContent = typeof v === "string" ? v : JSON.stringify(v); ul.append(li); }
+    dd.append(ul);
+  } else if (typeof value === "object") dd.textContent = JSON.stringify(value);
+  else dd.textContent = String(value);
+  dl.append(dt, dd);
+}
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+
+function nameCard(r, label, small) {
+  const c = el("article", "card" + (small ? " small" : ""));
+  if (label) c.append(el("div", "side", label));
+  c.append(el("div", "name" + (r.name ? "" : " none"), r.name || "(no name published)"));
+  const dl = el("dl");
+  if (r.ref) field(dl, "IATI reference", r.ref);
+  field(dl, "Published by", PUBLISHERS[r.publisher] || r.publisher);
+  field(dl, "Country", COUNTRIES[r.country] || r.country);
+  field(dl, "Named as", (r.roles || []).map((x) => ROLES[x] || x).join(", "));
+  field(dl, "Mentions", r.mentions ? String(r.mentions) : "");
+  field(dl, "Projects", r.projects);
+  c.append(dl);
+  return c;
+}
+
+function projectCard(r, label) {
+  const c = el("article", "card");
+  const heading = r.title || (r.operations && r.operations.length && r.operations[0].title) || r.project;
+  c.append(el("div", "side", label + " · " + r.source), el("div", "name", heading));
+  const dl = el("dl");
+  for (const [k, v] of Object.entries(r)) {
+    if (k === "source" || k === "title") continue;
+    if (k === "operations") {
+      field(dl, "operations", v.map((o) => [o.title, o.identifier, "start " + (o["first commitment or start"] || "?"),
+        "end " + (o["end (actual, else planned)"] || "?"), o.status, (o.commitments || []).join("; ")].filter(Boolean).join(" · ")));
+    } else field(dl, k, v);
+  }
+  c.append(dl);
+  return c;
+}
+
+function linkCards(it) {
+  const box = el("div", "grid2");
+  const c = el("article", "card");
+  c.append(el("div", "side", "World Bank " + it.concept.kind), el("div", "name", it.concept.name));
+  const dl = el("dl");
+  field(dl, "Under", it.concept.broader.join(" › "));
+  field(dl, "Projects using it", String(it.concept.projects_using_it));
+  field(dl, "For example", it.concept.example_projects);
+  c.append(dl);
+  const p = el("article", "card proposal");
+  if (!it.proposal) {
+    p.append(el("div", "side", "Proposed"), el("div", "name none", "No DAC purpose code: none fits"));
+  } else {
+    p.append(el("div", "side", "Proposed DAC " + it.proposal.relation), el("div", "name", it.proposal.code + " " + it.proposal.name));
+    const pl = el("dl");
+    field(pl, "Category", it.proposal.category);
+    field(pl, "Codes under it", it.proposal.codes_under);
+    p.append(pl);
+  }
+  box.append(c, p);
+  return box;
+}
+
+function render() {
+  const it = items()[pos], v = verdicts[it.id];
+  const box = $("item"); box.replaceChildren();
+  if (it.kind === "pair") { const g = el("div", "grid2"); g.append(nameCard(it.a, "Record A"), nameCard(it.b, "Record B")); box.append(g); }
+  else if (it.kind === "project-pair") { const g = el("div", "grid2"); g.append(projectCard(it.a, "Record A"), projectCard(it.b, "Record B")); box.append(g); }
+  else if (it.kind === "link") box.append(linkCards(it));
+  else if (it.kind === "group") {
+    const s = el("div", "stack");
+    it.names.forEach((n, i) => {
+      const r = el("div", "row"); r.append(el("span", "num", String(i + 1)));
+      const ticked = !!(v && v.ticked && v.ticked.includes(n.id));
+      const card = nameCard(n, ticked ? "ticked: not the same organisation as the rest" : "", true);
+      if (ticked) card.classList.add("ticked");
+      r.append(card, el("span")); s.append(r);
+    });
+    box.append(s);
+  } else if (it.kind === "anchor") {
+    box.append(nameCard(it.reference, "The organisation (reference record)"));
+    const s = el("div", "stack");
+    if (!it.rows.length) s.append(el("p", "", "No other name record is a candidate for this organisation. Confirm you have seen it (S)."));
+    it.rows.forEach((row, i) => {
+      const r = el("div", "row" + (i === rowPos ? " current" : "")); r.tabIndex = -1;
+      r.append(el("span", "num", String(i + 1)), nameCard(row, "", true));
+      const marks = el("div", "marks");
+      for (const [val, text, k, cls] of ROW_MARKS) {
+        const b = el("button", cls + (v && v.rows && v.rows[row.id] === val ? " chosen" : ""), text);
+        b.setAttribute("aria-pressed", String(!!(v && v.rows && v.rows[row.id] === val)));
+        b.addEventListener("click", () => { rowPos = i; markRow(val); });
+        marks.append(b);
+      }
+      r.append(marks); s.append(r);
+    });
+    box.append(s);
+  }
+  const ch = $("choices"); ch.replaceChildren();
+  for (const [val, text, k, cls] of (it.kind === "anchor" && it.rows.length ? [] : CHOICES[it.kind])) {
+    const b = el("button", "choice " + cls + (v && v.verdict === val ? " chosen" : ""), text);
+    b.append(el("kbd", "", k)); b.setAttribute("aria-pressed", String(!!(v && v.verdict === val)));
+    b.addEventListener("click", () => { choose(val); b.blur(); });
+    ch.append(b);
+  }
+  if (it.kind === "anchor" && it.rows.length) ch.append(el("span", "", "Mark each row: Y is it, N is not, U unsure; J and K move between rows."));
+  const all = items(), done = all.filter((x) => isDone(x, verdicts[x.id])).length;
+  $("position").textContent = "Sitting " + pack.sittings[sitting].name + " · item " + (pos + 1) + " of " + all.length;
+  $("counts").textContent = done + " answered" + (meta.lastExport ? " · last exported " + meta.lastExport : " · not exported yet");
+  $("bar").style.width = (100 * done / all.length) + "%";
+  $("intro").replaceChildren(...pack.instructions.map((t) => el("p", "", t)));
+  $("note").value = v ? v.note : (drafts[it.id] || "");
+  $("prev").disabled = pos === 0; $("next").disabled = pos === all.length - 1;
+  $("export").classList.toggle("due", meta.sinceExport >= EXPORT_EVERY);
+  shownAt = Date.now();
+}
+
+function touch(it) {  // the verdict record of the shown item, with the time spent since it was shown added
+  const now = Date.now();
+  const v = addSeconds(verdicts[it.id] || { verdict: "", ticked: [], rows: {}, note: drafts[it.id] || "", date: today(), seconds: 0 },
+    shownAt || now, now);
+  shownAt = now;
+  delete drafts[it.id];
+  return { ...v, date: today() };
+}
+
+function afterChange(it, wasDone) {
+  const nowDone = isDone(it, verdicts[it.id]);
+  if (nowDone && !wasDone) meta.sinceExport++;
+  const saved = save();
+  if (!saved) { render(); return; }
+  let text = "";
+  if (items().every((x) => isDone(x, verdicts[x.id]))) text = "Sitting " + pack.sittings[sitting].name + " is complete. Export now (E) and return the file.";
+  else if (meta.sinceExport >= EXPORT_EVERY) text = meta.sinceExport + " answers since the last export: export a copy now (E).";
+  return text;
+}
+
+function choose(val) {
+  const it = items()[pos], wasDone = isDone(it, verdicts[it.id]);
+  const v = touch(it);
+  v.verdict = val;
+  if (it.kind === "group" && val !== "not-one") v.ticked = [];
+  verdicts[it.id] = v;
+  const text = afterChange(it, wasDone);
+  const advance = isDone(it, v) && pos < items().length - 1;
+  if (advance) pos++;
+  render();
+  if (it.kind === "group" && val === "not-one" && !isDone(it, v)) status("Tick each name that is not the same organisation as the rest: press its number.");
+  else status(text || ("Item " + (advance ? pos : pos + 1) + ": " + val + ". B goes back to change it."));
+}
+
+function tick(n) {
+  const it = items()[pos];
+  if (it.kind !== "group" || n < 1 || n > it.names.length) return;
+  const wasDone = isDone(it, verdicts[it.id]);
+  const v = touch(it), id = it.names[n - 1].id;
+  v.verdict = "not-one";
+  v.ticked = v.ticked.includes(id) ? v.ticked.filter((x) => x !== id) : [...v.ticked, id];
+  verdicts[it.id] = v;
+  const text = afterChange(it, wasDone);
+  render();
+  status(text || (isDone(it, v) ? v.ticked.length + " ticked. Next (N) when done." : "Tick at least one name, and not all."));
+}
+
+function markRow(val) {
+  const it = items()[pos];
+  if (it.kind !== "anchor" || !it.rows.length) return;
+  const wasDone = isDone(it, verdicts[it.id]);
+  const v = touch(it);
+  v.rows = { ...v.rows, [it.rows[rowPos].id]: val };
+  verdicts[it.id] = v;
+  const text = afterChange(it, wasDone);
+  const next = it.rows.findIndex((r, i) => i > rowPos && !v.rows[r.id]);
+  const anyOpen = it.rows.findIndex((r) => !v.rows[r.id]);
+  rowPos = next >= 0 ? next : (anyOpen >= 0 ? anyOpen : rowPos);
+  render();
+  status(text || (isDone(it, v) ? "Every row marked. Next (N)." : (it.rows.length - Object.keys(v.rows).length) + " rows left."));
+}
+
+function go(to) {
+  const it = items()[pos];
+  if (verdicts[it.id]) { verdicts[it.id] = addSeconds(verdicts[it.id], shownAt || Date.now(), Date.now()); save(); }
+  pos = Math.max(0, Math.min(items().length - 1, to)); rowPos = 0; render();
+}
+
+function exportVerdicts() {
+  const it = items()[pos];
+  if (verdicts[it.id]) verdicts[it.id] = addSeconds(verdicts[it.id], shownAt || Date.now(), Date.now());
+  shownAt = Date.now();
+  const lines = exportLines(pack, packSha, verdicts);
+  const blob = new Blob([lines.join("\n") + (lines.length ? "\n" : "")], { type: "application/x-ndjson" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = pack.pack + "-verdicts.jsonl"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  meta.sinceExport = 0; meta.lastExport = today(); save(); render();
+  status(lines.length + " verdicts exported as " + pack.pack + "-verdicts.jsonl. Keep the file and return it.");
+}
+
+function importVerdicts(text) {
+  const result = mergeVerdicts(verdicts, parseJsonl(text), pack, packSha);
+  verdicts = result.verdicts; save(); pos = firstOpen(); render();
+  status(result.added + " verdicts added, " + result.replaced + " replaced by later ones"
+    + (result.keptHere ? "; " + result.keptHere + " that differ but are no later kept as they are here" : "") + ".");
+}
+
+function readFile(input, then) {
+  const f = input.files[0]; if (!f) return;
+  f.text().then((t) => { try { then(t); } catch (e) { status("Error: " + e.message + ". Nothing was changed."); } input.value = ""; });
+}
+
+$("open").addEventListener("change", (e) => readFile(e.target, openPack));
+$("import").addEventListener("change", (e) => { if (!pack) { status("Open the pack first."); return; } readFile(e.target, importVerdicts); });
+$("export").addEventListener("click", () => { exportVerdicts(); $("export").blur(); });
+$("sitting").addEventListener("change", (e) => { sitting = Number(e.target.value); pos = firstOpen(); rowPos = 0; render(); e.target.blur(); });
+$("prev").addEventListener("click", () => go(pos - 1));
+$("next").addEventListener("click", () => go(pos + 1));
+$("first").addEventListener("click", () => go(firstOpen()));
+$("note").addEventListener("input", (e) => {  // a note is kept as it is typed, answered or not
+  const id = items()[pos].id, v = e.target.value.trim();
+  if (verdicts[id]) verdicts[id].note = v; else if (v) drafts[id] = v; else delete drafts[id];
+  save();
+});
+$("note").addEventListener("keydown", (e) => { if (e.key === "Escape") e.target.blur(); e.stopPropagation(); });
+document.addEventListener("keydown", (e) => {
+  if (!pack || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;  // a held key decides nothing
+  const it = items()[pos], k = e.key.toLowerCase();
+  let act = { b: () => go(pos - 1), arrowleft: () => go(pos - 1), n: () => go(pos + 1), arrowright: () => go(pos + 1),
+    f: () => go(firstOpen()), e: () => exportVerdicts(), "/": () => $("note").focus() }[k];
+  if (it.kind === "anchor") {
+    const rows = { y: () => markRow("yes"), n: () => markRow("no"), u: () => markRow("unsure"),
+      j: () => { rowPos = Math.min(it.rows.length - 1, rowPos + 1); render(); },
+      k: () => { rowPos = Math.max(0, rowPos - 1); render(); } };
+    if (rows[k] && it.rows.length) act = rows[k];
+    if (k === "s" && !it.rows.length) act = () => choose("seen");
+    if (k === "enter") act = () => go(pos + 1);
+  } else {
+    const c = CHOICES[it.kind].find((x) => x[2].toLowerCase() === k);
+    if (c) act = () => choose(c[0]);
+    if (it.kind === "group" && /^[1-9]$/.test(e.key)) act = () => tick(Number(e.key));
+  }
+  if (act) { e.preventDefault(); act(); }
+});
+document.addEventListener("visibilitychange", () => {  // time away from the page is not counted
+  if (!pack) return;
+  const it = items()[pos];
+  if (document.hidden) { if (verdicts[it.id]) { verdicts[it.id] = addSeconds(verdicts[it.id], shownAt || Date.now(), Date.now()); save(); } shownAt = null; }
+  else shownAt = Date.now();
+});
+window.addEventListener("beforeunload", () => { if (pack) save(); });
+</script>
+</body>
+</html>

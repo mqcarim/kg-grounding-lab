@@ -37,6 +37,7 @@ COPY = (
     "data/enrich",
     "data/census",
     "data/feasibility",
+    "data/packs",
     "eval",
     "data/documents",
     "data/manifests",
@@ -178,6 +179,8 @@ T_FZF = ("tests/test_feasibility_facts.py",)
 FZM = "src/kglab/feasibility/authoring.py"
 T_FZM = ("tests/test_feasibility_authoring.py",)
 T_GOLD = ("tests/test_gold_dataset.py",)
+PKS = "src/kglab/packs.py"
+T_PKS = ("tests/test_packs.py",)
 FZQ = "src/kglab/feasibility/doccheck.py"
 T_FZQ = ("tests/test_feasibility_doccheck.py",)
 FZJ = "src/kglab/feasibility/headings.py"
@@ -2731,6 +2734,70 @@ MUTANTS = [
         'out.append(f"- (e) replacements by kind: {_cell(by_kind)}.")',
         T_FZE,
     ),
+    # the owner's verification packs (D-020; docs/PACKS.md): the build, its blinding and decoys, the ingest
+    Mutant(PKS, 'f"er:{org}" if c in er.mentioned else None', 'f"er:{org}"', T_PKS),
+    Mutant(
+        PKS, "        if a < b and frozenset({a, b}) not in NOT_CERTAINLY_DISTINCT", "        if a < b", T_PKS
+    ),
+    Mutant(PKS, ".split()) >= 2]", ".split()) >= 1]", T_PKS),
+    Mutant(PKS, "shown - {reference}, lambda r: r)", "shown, lambda r: r)", T_PKS),
+    Mutant(PKS, '        "ref": r["ref"],\n', '        "ref": r["ref"],\n        "record": record,\n', T_PKS),
+    Mutant(PKS, "abs(at[d] - at[t]) > TWIN_GAP", "abs(at[d] - at[t]) >= 0", T_PKS),
+    Mutant(PKS, "            and t.category[0] not in fams\n", "\n", T_PKS),
+    Mutant(PKS, "            and t.category not in near\n", "\n", T_PKS),
+    Mutant(
+        PKS,
+        'a, b = (right, left) if _swapped("census|side", what) else (left, right)',
+        "a, b = left, right",
+        T_PKS,
+    ),
+    Mutant(PKS, "    return late[0] > _decade_after(early[-1])", "    return late[0] > early[-1]", T_PKS),
+    Mutant(
+        PKS,
+        "                if pid not in candidates and pid not in pool:",
+        "                if pid not in pool:",
+        T_PKS,
+    ),
+    Mutant(PKS, "        if a.id in used or b.id in used:\n            continue\n", "", T_PKS),
+    Mutant(
+        PKS,
+        '        if row.get("pack") != pack["pack"] or row.get("pack_sha256") != pack_sha256:',
+        '        if row.get("pack") != pack["pack"]:',
+        T_PKS,
+    ),
+    Mutant(PKS, '        if item["id"] in out:\n', "        if False:\n", T_PKS),
+    Mutant(PKS, '    done = "done" if set(rows) == known else "partial"', '    done = "done"', T_PKS),
+    Mutant(PKS, '        if verdict == "not-one" and not raw:', "        if False:", T_PKS),
+    Mutant(PKS, "        if len(set(raw)) >= len(names):", "        if len(set(raw)) > len(names):", T_PKS),
+    Mutant(PKS, "            out += [(rest[0], r, True) for r in rest[1:]]\n", "", T_PKS),
+    Mutant(
+        PKS, 'v.verdict == "done" and all(x != "unsure" for _, x in v.rows)', 'v.verdict == "done"', T_PKS
+    ),
+    Mutant(PKS, 'state = "verified" if v.verdict == "correct" else "refuted"', 'state = "verified"', T_PKS),
+    Mutant(PKS, "            if extra := sorted(reach - records):", "            if extra := []:", T_PKS),
+    Mutant(
+        PKS, '        if v.verdict == "one" and not entry["decoy"]:', '        if v.verdict == "one":', T_PKS
+    ),
+    Mutant(
+        PKS,
+        '"caught": sum(1 for v in decoys if v.verdict == key[v.item]["expect"])',
+        '"caught": sum(1 for v in decoys if v.verdict != "unsure")',
+        T_PKS,
+    ),
+    Mutant(
+        PKS,
+        '1 for v in verdicts if v.verdict == "same" and not key[v.item]["decoy"]',
+        '1 for v in verdicts if v.verdict == "same"',
+        T_PKS,
+    ),
+    Mutant(PKS, '    if sha256(raw) != key["sha256"]:', "    if False:", T_PKS),
+    Mutant(
+        PKS,
+        "    if (dropped := sorted(set(before) - set(now))) and not allow_drop:",
+        "    if (dropped := sorted(set(before) - set(now))) and False:",
+        T_PKS,
+    ),
+    Mutant(PKS, "self.up[self.find(a)] = self.find(b)", "self.up[a] = b", T_PKS),
 ]
 
 
