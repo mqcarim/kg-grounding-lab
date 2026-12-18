@@ -342,7 +342,9 @@ Separately, the verification packs of D-020 (entity resolution, enrichment, the 
 Listed after the Phase 2 audit (finding 6); each closes with a commit, or with the owner's word where named:
 1. The feasibility census (D-022, D-024, [FEASIBILITY.md](FEASIBILITY.md)): the template pool and both gold
    implementations, the freeze (`feasibility-v1`), and the table with each category's status. (e)'s frame
-   kinds are fixed (D-025).
+   kinds are fixed (D-025). *Closed 2026-12-18: the marker (`pool-complete`), the first counted census and the
+   freeze (`feasibility-v1`); [TABLE.md](../data/feasibility/v1/TABLE.md) gives every category a status under
+   each scenario, (f) short as D-027 ruled.*
 2. The packs (`packs-v1`, D-020) and the scenario in force at day 30. The owner sits the packs.
 3. The D-002 trigger, read from the census and pack A (D-022). The owner's line at the closing signature.
 4. Gold for tagged instances, from `gold-links`; the sealed test file.

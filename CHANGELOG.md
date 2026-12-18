@@ -313,6 +313,18 @@ equal by a test, which also requires a CHANGELOG entry.
   full-graph instances over the 14 competency questions a template carries, naming the three; the empty pool's
   table is regenerated for that line. RESEARCH_NOTES marks (d)'s label post hoc. 3 more logic mutants (998),
   all killed.
+- **The pool-complete marker and the first counted census (D-026, G6; D-027, step 15; D-022, plan step 5).**
+  `kglab feasibility --complete-pool` on `a0cb25e` (CI green, after four rounds of audits) wrote
+  `eval/templates/POOL.json` (122 templates and the files of D-027 M1, hashed), committed alone as `4bfc459`
+  with the authoring lines in its message and pushed to the tag `pool-complete` before any census ran. The
+  first counted census (`f77864c`), committed as written: 122 templates in 107 families, 825 instances drawn or
+  in reserve, pack B 30 anchors, whitelist 81. Under every scenario (a) 40 of 40, (b) 60 of 60, (c) 40 of 40,
+  (d) 60 of 60 and (e) 40 of 40 test instances (anchors eligible, gold pending); (f) is short (3 test
+  families, 24 of 40), so H-S2 is not assessed, as D-027 ruled before the marker. `--check --census` with
+  another hash seed and under Python 3.13 reported every file unchanged, and CI is green on both systems. The
+  owner's (f) audit pack (30 items, ids only) was drawn after it (`d9a36e9`), with `design.json` logged under
+  D-027, A2.4. The tag `feasibility-v1` freezes the pool, the tool, the anchors and the whitelist; a remote
+  ruleset refuses moving or deleting either tag.
 - **Fixes after the fourth audit (D-027, A1.6, A2.2; D-026, G6).** A fourth audit found the third round's
   fixes closed and the build safe to write the marker. Before the marker: `run.e_selected` passes the ladder
   only the (e) instances, so a replacement line no longer re-parses every gold query (same result); (f)'s
