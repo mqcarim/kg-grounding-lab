@@ -1593,14 +1593,18 @@ index, `gold-dataset.json`, `design.json` and every file of `src/kglab/feasibili
 failure, (e) has a file or a listed drop for each pair, both results files agree with the index, B4's test
 passes, and every (f) file has its patterns, twin and neighbour. Each rule has a test and a mutant.
 
-**Implementation, after two audits of the build and their re-audits (2026-12-17, before the marker).** An
-independent audit of the method and one of the engineering, each by a model that had not built it, found gaps
-the ruling's letter left open; each was then run again on the fixed build. The maintainer closed them as
-follows. None changes a threshold or a criterion, and none was informed by any count of the pool. One changes
+**Implementation, after two audits of the build and two rounds of re-audits (2026-12-17, before the marker).**
+An independent audit of the method and one of the engineering, each by a model that had not built it, found
+gaps the ruling's letter left open; each was then run twice more on the fixed build. The maintainer closed them
+as follows. None changes a threshold or a criterion (the stale rule changes which items the audit counts, as
+the ruling reads "stale"), and none was informed by any count of the pool. One changes
 which bindings pass: the (f) patterns, widened as A2.2 allows before the marker; only the authoring run's
 per-template lines were seen.
-- *A2.2, the (f) patterns:* widened twice to the plain wordings of each field, first after the method audit,
-  then to the fields' bare stems after its re-audit; each list keeps its first list, the sentences that test
+- *A2.2, the (f) patterns:* widened three times to the plain wordings of each field, first after the method
+  audit, then to the fields' bare stems after its re-audit, then after the third audit to the stems'
+  inflections (begins, beginning), a risk rating (risk, rated, Cat. B, Category 1), closure and expiry, and
+  the words of a date range (`since`, `period`, `duration`), which are nearer paraphrase and were taken in
+  because a wide pattern costs only anchors (A2.2) and principle 2 takes the stricter side; each list keeps its first list, the sentences that test
   them were written for the purpose (never read from the corpus), and the reasons are in the commit messages.
 - *A2.4, a stated item:* setting it aside before the deal let R9's sibling (another template of the family with
   the same slot values) return the same question, and let the fill reach past the family's cap. The census now
@@ -1611,11 +1615,12 @@ per-template lines were seen.
   incomplete: k of n answered", unless the items stated already pass a tenth of those expected, when it reads
   "the document check failed its audit" at once. A pack item whose template a logged change drops is "stale"
   and listed; its verdict, if it had one, still counts, and one never answered leaves the count. An item whose
-  question cannot be printed is offered only "unsure". A failed audit heads `TABLE.md` and labels (f) in every
+  question cannot be printed is not asked and counts stale. A failed audit heads `TABLE.md` and labels (f) in every
   table. The draw refuses unless a fresh census gives the committed `instances.jsonl`.
-- *A1.6, (e) replacements:* computed by the census, not counted. A line rejects a drawn anchor (its family's
-  next reserve instance is drawn in its place) or the family's next reserve instance itself (as when the
-  ladder's fill took it); one further back is refused, so no order is skipped. A family left with fewer drawn
+- *A1.6, (e) replacements:* computed by the census, not counted. A line rejects only an anchor the ladder
+  selects, with the lines before it applied: a drawn anchor (its family's next reserve instance is drawn in
+  its place), or a reserve one the ladder's fill took (the fill moves on; it may take two of one family). Any
+  other is refused, so no order is skipped. A family left with fewer drawn
   than it was dealt is thin.
 - *A1.1, the `reference` surface:* it prints the document id with its project ids and its date; check 1 still
   reads the id.
@@ -1629,7 +1634,11 @@ per-template lines were seen.
 - *M2:* `--complete-pool` writes the marker once (it refuses if the marker or its log exists) and reruns the
   two local checks before the authoring run.
 - *G6, after the marker:* the steps, in order, with the first counted census's protocol and what happens if it
-  fails (the marker stays, even unpushed), are in FEASIBILITY.md section 1.
+  fails (the marker stays), are in FEASIBILITY.md section 1. The marker commit is pushed to a tag of its own
+  before the first census runs, so no count is made for an unpushed pool; every census that writes is
+  committed before a fix; a rescan that changes candidates, and a formatter's rewrite of a frozen module, are
+  not defect fixes; a twin's drop leaves its (f) template with `answerable = "none"` (A2.7); a fix to the
+  tool that moves a count is recorded here with the tables before and after.
 The four reports are committed in [reviews/2026-12-17-build-audits/](reviews/2026-12-17-build-audits/), with
 what was done about each finding; FEASIBILITY.md sections 1, 3 and 7 state the rules.
 

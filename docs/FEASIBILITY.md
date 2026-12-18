@@ -51,20 +51,33 @@ write-once rule were added 2026-12-17, before the marker, after the engineering 
 *(Added 2026-12-17, D-027.)*
 
 **After the marker: the steps, in order (D-026, G6; D-027, M7).** Each is a commit of its own, and nothing
-else goes in it.
+else goes in it. Two rules of G6's stage 2 hold for all of them: every census run that writes its files is
+committed as it is, before anything is fixed (no run is thrown away), and every change after the first counted
+census (a drop, a defect fix, a fix to the tool) has a DECISIONS entry with its reason and the commits of the
+tables before and after it.
 1. *The marker.* On the machine that holds the texts, `kglab feasibility --complete-pool`; commit `POOL.json`
-   alone, with the authoring lines it printed in the commit message.
+   alone, with the authoring lines it printed in the commit message. Push that commit at once to a tag of its
+   own, before any census runs: `git push origin <commit>:refs/tags/pool-complete`. G6 counts nothing for a
+   pool that is not pushed, and the tag is the public record that the pool was fixed before the first count.
+   CI runs on pushes to `main` and on pull requests only (`.github/workflows/ci.yml`), so the tag runs no
+   check, and it is never moved or deleted.
 2. *The first counted census.* `kglab feasibility --write --census`, then commit what it wrote (the census
-   files, `table.json` and `TABLE.md` among them; `design.json` is unchanged). Before pushing, run `--check
-   --census` again with another `PYTHONHASHSEED` and under Python 3.13: each must report every file
-   unchanged. Push the two commits together, so CI, which checks the census on two systems and two Pythons,
-   never checks a marker without its census.
+   files, `table.json` and `TABLE.md` among them; `design.json` is unchanged). Run `--check --census` again
+   with another `PYTHONHASHSEED` and under Python 3.13: each must report every file unchanged. Then push
+   `main` with the two commits, so CI, which checks the census on two systems and two Pythons, never checks a
+   marker without its census.
 3. *If the first counted census fails* (a refusal, a check that differs, or CI red on the census check), the
-   marker is never deleted, rewritten or written again, even before it is pushed: the marker records the pool
-   as complete, and a census that cannot count it is a defect to fix in the open. The fault is a defect in a template or a frozen file: fix it, record
-   it in a DECISIONS entry, log the fixed file (`--change "defect fix"` for a template; the census refuses an
-   unlogged difference), run `kglab feasibility --write --census`, log `design.json`, which hashes the
-   templates and the census's inputs, and commit the fix, the census and the log lines together.
+   marker is never deleted, rewritten or written again: the marker records the pool as complete, and a census
+   that cannot count it is a defect to fix in the open. A run that wrote its files stays committed as step 2
+   left it; the fix comes after it. The fault is a defect in a template or a frozen file, one of G6's kinds (a
+   loader refusal, a twin and query that disagree, a guard failure, a wrong surface, a frame that misstates
+   its query): fix it, record it in a DECISIONS entry that names the census commits before and after, log the
+   fixed file (`--change "defect fix"` for a template; a file's line carries no change kind; the census
+   refuses an unlogged difference), run `kglab feasibility --write --census`, log `design.json`, which hashes
+   the templates and the census's inputs, and commit the fix, the census and the log lines together. A fix to
+   an (f) template's patterns is rescanned as in step 5, and a fix to a twin's frame makes the same edit in its
+   (f) file (the loader refuses frames that differ). A change to what is asked, or to which bindings are
+   candidates, is not a defect fix: it goes to a council with the tables (G6, stage 2).
 4. *A change a decision provides for* (the (f) audit's pack, its verdicts, an (e) replacement): `kglab
    feasibility --write --census` (`design.json`, `table.json` and `TABLE.md` change), then `--log-change
    data/feasibility/v1/design.json --decision "D-027, A2.4"` (or A1.6), and commit the input, the census and
@@ -72,24 +85,40 @@ else goes in it.
 5. *A drop.* Delete the template's file and log it: `--log-change <id> --change drop --decision <entry>`. A
    dropped template never returns, and its id, which begins with its category, is all the log keeps. An (f)
    drop changes the pool's (f) patterns, so rerun `--document-check` where the texts are and log
-   `document-check.json` before the census. A template of (a) to (d) that is an (f) template's `answerable` twin takes that (f)
-   template with it (the loader refuses an (f) file whose twin is missing): drop both. An (e) drop is
+   `document-check.json` before the census. When a template of (a) to (d) that is an (f) template's
+   `answerable` twin is dropped, the (f) template stays: its file takes `answerable = "none"` with an
+   `answerable_reason` that names the drop (A2.7), and is logged as a defect fix citing the drop's entry (the
+   loader refuses an (f) file whose twin is missing). An (e) drop is
    recorded by its log line, not in `e/dropped.json`, which holds A1.5's drops before the marker, and its
    lines in `e-replacements.jsonl`, which now name an anchor never offered, leave that file in the same
    commit; a (d) drop changes C3's sides, which the table counts from the pool. Then step 4's census, `design.json` line and
-   commit. The tests that pin the first pattern lists, the plain wordings, (e)'s pairs and (d)'s six-six-six
+   commit. A drop can turn a pass into a fail: the ladder counts what is left, and an (f) item the drop
+   leaves stale leaves the audit's count (3 stated of 30 passes, 3 of 29 does not, A2.4). The census after
+   the drop is the one that counts, and the entry gives the tables before and after. The tests that pin the first pattern lists, the plain wordings, (e)'s pairs and (d)'s six-six-six
    excuse exactly the templates the log drops.
-6. *A tool upgrade* (a formatter, a linter's fix, a new Python) that rewrites a frozen module is a change like
-   any other: log it as a defect fix with its entry, or leave the module as it is.
+6. *A tool upgrade* (a formatter, a linter's fix, a new Python) that would rewrite a frozen module: leave the
+   module as it is, and revert a rewrite before committing (the census refuses it unlogged, so none passes
+   unseen). A rewrite is not one of G6's defects; one that must happen
+   needs its own DECISIONS entry, and its log line (`--log-change <file> --decision <entry>`) carries no
+   change kind.
 7. *A change to what the local checks read* (`chunks.py`, `documents.py`, `doccheck.py`, `headings.py`,
    `frame_kinds.py`, or the normalised records): CI has no texts, so after logging it run `--headings
-   --local-check` and `--document-check --local-check` where the texts are; a difference is rescanned,
-   logged and committed with the change.
+   --local-check` and `--document-check --local-check` where the texts are. A difference changes which
+   bindings are candidates, which G6 says is not a defect fix: it goes to a council with the tables, unless
+   the change is one of G6's named defects, in which case the rescan is logged with that entry and committed
+   with the change.
+
+Two properties of the log a maintainer should know. A line with a null `sha256` for a frozen file that
+existed (the index, `design.json`) is accepted, after which the census runs without the file: the cited entry
+is what makes that a decision, so the entry says why. And the append is not atomic: a write cut short leaves a
+partial last line, every run then refuses and names it, and the line is removed by hand in a commit of its
+own.
 
 What the marker does not freeze: the census's other code (`build.py`, `tables.py` and the rest of the
-package outside `feasibility/`) and the locked dependencies. A change there that moves a count needs no log
-line, only a census that reproduces; any such change after the marker is recorded in the CHANGELOG with the
-census it produced, and none is made for the sake of a count.
+package outside `feasibility/`) and the locked dependencies. A change there needs no log line, only a census
+that reproduces. One that moves a count is a fix to the tool in G6's sense: it is recorded in a DECISIONS
+entry with its reason and the commits of the tables before and after (G6, stage 2), and none is made for
+the sake of a count.
 
 *(Added 2026-12-17, before the marker, after the second engineering audit.)*
 
@@ -214,7 +243,9 @@ neighbour_reason = "..."           # why a fair reader would not give it as the 
   each list holds its first list in `eval/templates/f/patterns-first.json` (the patterns of
   `scripts/pool_document_counts.py` as committed, and `f-active-actual-end`'s list written from the field), may
   only grow before the marker, and is frozen by it. They grew twice, both times after an audit and before the
-  marker: to the plain wordings of each field, then to the fields' bare stems; a test holds sentences written
+  marker: to the plain wordings of each field, then to the fields' bare stems, then (after a third audit) to
+  their inflections, a risk rating, closure and expiry, and the words of a date range (`since`, `period`,
+  `duration`); a test holds sentences written
   for each field (never read from the corpus) that its patterns must find. `answerable` names the template of
   (a) to (d) with the same slots, the same frame and the same gold query: the loader checks the slots, the
   frame and the signature but for category, kind and answer type (an (f) answer is always `absent`). The two
@@ -261,14 +292,17 @@ on the question) and "slice-answerable" (every gold fact is stated in the projec
 computes each replacement (D-027, A1.6), line by line in the file's order. A line rejects a drawn (e) instance
 of its kind and document: it leaves the deal, unplaced with the reason "replaced at gold-writing", and is never
 offered again; the family's next instance in its own queue, its reserve instance of lowest rank, is drawn in its
-place. A line may also reject that next reserve instance itself (the ladder's category-wide fill may have taken
-it for a family that ran out, and the gold-writer found it wanting): it leaves the deal, nothing is promoted, and
-the fill moves on to the next by rank. Nothing is dealt anew, so the cap of 8 still covers every anchor the
+place. A line may also reject a reserve instance the ladder's category-wide fill took for a family that ran
+out, whatever its rank in its own family (the fill can take two of one family), when the gold-writer found it
+wanting: it leaves the deal, nothing is promoted, and the fill moves on to the next by rank. What a line may
+reject is exactly what the ladder selects, with the lines before it applied: the anchors a gold-writer is
+given. Nothing is dealt anew, so the cap of 8 still covers every anchor the
 family is ever offered. A family left with fewer drawn than it was dealt (more of its anchors replaced than its
 reserve held) is thin, and with no instance it counts toward no floor (R6). A line for an anchor never offered,
-for a reserve one behind its family's next (an order skipped) or for one rejected before stops `--census`; the loader refuses a line
+for a reserve one the ladder does not select (an order skipped) or for one rejected before stops `--census`; the loader refuses a line
 twice, a line with no justification, and a document whose projects give different strata. *(Computed since
-2026-12-17, before the marker, after the method audit: the census had only counted the lines.)*
+2026-12-17, before the marker, after the method audit: the census had only counted the lines. The rule for a
+reserve anchor follows the ladder's selection since the third audit.)*
 
 Templates with one signature form one family; a pool that gives two templates one signature under two family
 names is refused. The normalisation is unit-tested before any template exists, because the family digest, and so
@@ -428,8 +462,8 @@ Every draw orders by the SHA-256 of `20261216|<purpose>|<stable id>` (`kglab.fea
   share an id) or an item twice; the pack is read back only if every item is an id, a template and text slot
   values whose id they make. A pack item whose template has left the pool is "stale": not asked, listed in the
   table, and its verdict, if it had one, still counts; one never answered leaves the count expected. An item
-  whose question cannot be printed (a slot with no single printed surface) is offered only "unsure": no arm
-  could read it. "Unsure" counts as "stated". A stated item is a gold error. The census
+  whose question cannot be printed (a slot with no single printed surface) is not asked: no arm could read it,
+  so the census counts it stale, and the sitting says so. "Unsure" counts as "stated". A stated item is a gold error. The census
   keeps it dealt and gives it, and every other template's binding of the same family and slot values (R9's
   siblings), the item `audit:stated`, which no scenario holds: it is never available, the ladder's usual
   category fill takes its place, and no sibling returns the same question. A placed (f) instance, drawn or

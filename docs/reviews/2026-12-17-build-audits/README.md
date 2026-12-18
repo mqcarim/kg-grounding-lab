@@ -86,3 +86,43 @@ commits are listed at the end of this section. All of it went in before the mark
 The code, tests, patterns and data are in `9328e4e`; the documents (DECISIONS D-027, FEASIBILITY sections 1, 3
 and 7, these reports) in the commit after it. After both, the suite is 2,346 passed and 1 skipped, the census
 check reports every file unchanged, and every module touched kills all its logic mutants (1,075 in all).
+
+## Third audits of `e09bb4d`
+
+Both lenses were run a third time, by a model that had not written the code, on `e09bb4d`:
+[third-method.md](third-method.md) and [third-engineering.md](third-engineering.md). The engineering audit
+found the build safe to write the marker; the method audit found no blocker but asked for changes first. What
+was done about each is below. All of it went in before the marker.
+
+### Method, third audit
+
+| # | Finding | What was done |
+|---|---|---|
+| 1 | The fill can take two reserve anchors of one family, and a line rejecting the second was refused | A line rejects exactly what the ladder selects, with the lines before it applied (`run.e_selected`); any other anchor is refused, so no order is skipped; tested with two fill anchors of one family |
+| 2 | The procedure counts before the marker is pushed | Step 1: the marker commit is pushed to the tag `pool-complete` before any census runs (CI runs on `main` and pull requests only, so the tag runs nothing); `main` follows with the census |
+| 3 | The patterns still miss inflections, a risk rating, closure, and date ranges | Appended as the audit proposed (begins, beginning; risk, rated, Cat. B, Category 1; closure, closes, concludes, expired; since, period, duration), with its sentences in the test; the date-range words were taken in, not declined, because a wide pattern costs only anchors (A2.2) |
+| 4 | The forced "unsure" on an item no arm can read counts against the audit, though the census calls it stale | It is not asked; the sitting prints that the census counts it stale, and it leaves the count |
+| 5 | A line may reject a reserve anchor nothing selected | Closed by 1 |
+| 6 | The steps leave out three of G6 stage 2's limits | Every census that writes is committed before a fix, and each change's entry names the tables before and after; a rescan that changes candidates goes to a council unless it fixes a named defect; a formatter's rewrite of a frozen module is reverted, not logged as a defect fix; a fix to unfrozen code that moves a count goes to DECISIONS, not the CHANGELOG |
+| 7 | Step 5 drops an (f) with its twin; A2.7 gives it `answerable = "none"` | Step 5 follows A2.7: the (f) file takes `answerable = "none"` with a reason naming the drop, logged as a defect fix |
+| 8 | The first-pattern test raises `KeyError` after a logged (f) drop | It skips a template the pool no longer holds |
+| 9 | Nits | A drop can turn a pass into a fail: FEASIBILITY step 5 says so; "None changes a threshold" now names the stale rule; the expiry of a partly answered pack and the one-item "audited" are noted, not changed (no delivery code exists before the marker) |
+
+### Engineering, third audit
+
+| # | Finding | What was done |
+|---|---|---|
+| 1 | As method 8 | As method 8 |
+| 2 | A mutation copy dropped the log, so a frozen module's drops were empty there | Copies keep `POOL-log.jsonl` and drop only `POOL.json`; the marker module reads the log's drop lines without the marker (a line that is not JSON is refused) |
+| 3 | As method 4 | As method 4 |
+| 4 | A census `ValueError` gave one line without its kind | The line names the exception's class |
+| 5 | The `--f-audit` error path is untested | Tested: a world that cannot load exits 2 with one line |
+| 6 | Tracebacks left in the marker module | A POOL.json that is not UTF-8, a template that is not a string, and a missing DECISIONS.md give one refusal each |
+| 7 | Lines the log accepts that say nothing | By design (a decision is cited); FEASIBILITY section 1 says what a null line does |
+| 8 | The carriage-return guard is not on the hash | `world.hashes` refuses any input holding a carriage return; none of the 164 inputs does; a rules line that is not an object is refused |
+| 9 | Procedure wording; the log append is not atomic | Step 6's file line carries no change kind; a defect fix to (f) patterns is rescanned and a twin's frame fix is made in its (f) file; a torn last line is removed by hand in a commit of its own (FEASIBILITY section 1) |
+
+The code, tests, patterns and data are in `eb326b1`; the documents (DECISIONS D-027, FEASIBILITY sections 1, 3
+and 7, these reports) in the commit after it. After both, the suite is 2,348 passed and 1 skipped, the census
+check reports every file unchanged, the authoring run has all 122 templates done with no `agree` or `guard`
+failure, and every module touched kills all its logic mutants (1,080 in all).
