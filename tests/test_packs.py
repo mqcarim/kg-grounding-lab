@@ -275,6 +275,10 @@ def _first(pack: str, test: Callable[[dict[str, Any], dict[str, Any]], bool]) ->
     return next(i for i in ITEMS[pack] if test(i, entries(pack)[i["id"]]))
 
 
+def _read(tmp_path: Path, name: str) -> list[dict[str, Any]]:
+    return packs._rows(tmp_path / "gold-links" / f"{name}.jsonl")
+
+
 def _text(lines: list[dict[str, Any]]) -> str:
     return "".join(json.dumps(x) + "\n" for x in lines)
 
@@ -296,7 +300,6 @@ def _group() -> dict[str, Any]:
         (lambda x: {**x, "date": "yesterday"}, "no date"),
         (lambda x: {**x, "date": "2026-02-30"}, "no date"),
         (lambda x: {**x, "seconds": -1}, "whole number"),
-        (lambda x: {**x, "verdict": "not-one", "ticked": []}, "no name ticked"),
         (lambda x: {**x, "verdict": "one", "ticked": ["A-0.x"]}, "are not names"),
     ],
 )
@@ -313,10 +316,29 @@ def test_a_bad_line_refuses_the_whole_file(tmp_path: Path, change: Any, error: s
     assert not (tmp_path / "gold-links").exists()
 
 
-def test_every_name_ticked_and_a_twice_given_item_are_refused(tmp_path: Path) -> None:
+def test_an_unfinished_not_one_is_kept_and_counted_unanswered(tmp_path: Path) -> None:
+    """The audit's M1: the page exports a group called not one before a name is ticked (or with every name
+    ticked); the ingest keeps it as the owner gave it, and it counts as unanswered: no statement, no state."""
+    g, h = [i for i in ITEMS["pack-a"] if i["kind"] == "group" and not entries("pack-a")[i["id"]]["decoy"]][
+        :2
+    ]
+    log = _ingest(
+        tmp_path,
+        [
+            _line("pack-a", g, verdict="not-one", ticked=[]),
+            _line("pack-a", h, verdict="not-one", ticked=[n["id"] for n in h["names"]]),
+        ],
+    )
+    assert (log["answered"], log["unfinished"], log["ai"]["compared"]) == (0, 2, 0)
+    kept = _read(tmp_path, "pack-a")
+    assert [x["verdict"] for x in kept] == [packs.UNFINISHED] * 2
+    assert sorted(len(x["ticked"]) for x in kept) == sorted([0, len(h["names"])])
+    assert _read(tmp_path, "verified") == []
+    assert packs.statements("pack-a", [packs.Verdict.from_row(x) for x in kept], entries("pack-a")) == []
+
+
+def test_a_twice_given_item_is_refused(tmp_path: Path) -> None:
     g = _group()
-    with pytest.raises(packs.PackError, match="every name ticked"):
-        _ingest(tmp_path, [_line("pack-a", g, verdict="not-one", ticked=[n["id"] for n in g["names"]])])
     with pytest.raises(packs.PackError, match="twice"):
         _ingest(tmp_path, [_line("pack-a", g, verdict="one"), _line("pack-a", g, verdict="one")])
 
@@ -342,16 +364,25 @@ def test_the_log_counts_what_d020_and_the_trigger_need(tmp_path: Path) -> None:
     assert log["answered"] == 4 and log["items"] == len(ITEMS["pack-a"])
     assert log["decoys"] == {"shown": 10, "answered": 1, "caught": 1}
     assert log["minutes"] == 2.0
-    assert log["organisation_pairs_verified"] == sum(
-        len(g["names"]) * (len(g["names"]) - 1) // 2 for g in groups
+    verified = [x for x in _read(tmp_path, "verified") if x["state"] == "verified"]
+    assert log["trigger"]["organisation_pairs_verified"] == sum(
+        len(x["records"]) * (len(x["records"]) - 1) // 2 for x in verified
     )
     assert log["ai"] == {"compared": 3, "disagree": 0}
     census_items = [
         _first("census", lambda _i, e: e["ai"] == "same"),
         _first("census", lambda _i, e: e["decoy"]),
     ]
-    log = _ingest(tmp_path, [_line("census", i, verdict="same") for i in census_items])
-    assert log["project_pairs_same"] == 1 and log["decoys"]["caught"] == 0
+    apart = _first("census", lambda _i, e: e["ai"] == "different" and not e["decoy"])
+    log = _ingest(
+        tmp_path,
+        [_line("census", i, verdict="same") for i in census_items]
+        + [_line("census", apart, verdict="different")],
+    )
+    states = {x["pack_item"]: x for x in _read(tmp_path, "verified") if x["pack"] == "census"}
+    assert states[apart["id"]]["state"] == "verified"  # verified, but not a pair of the same operation
+    assert log["trigger"]["project_pairs_same"] == 1 and log["decoys"]["caught"] == 0
+    assert log["trigger"]["operations_formed"] == 1
     assert [
         json.loads(x)["pack"] for x in (tmp_path / "gold-links" / "log.jsonl").read_text().splitlines()
     ] == ["pack-a", "census"]
@@ -397,13 +428,219 @@ def test_a_confirmed_miss_leaves_the_groups_it_joins_unverified(tmp_path: Path) 
         if k[i["id"]]["what"].startswith("D-013 miss") and er.cluster_of[k[i["id"]]["records"][0]] in groups
     )
     group = groups[er.cluster_of[k[miss["id"]]["records"][0]]]
+    others = [_line("pack-a", i, verdict="different") for i in _touching(group) if i["id"] != miss["id"]]
+    standin = k[group["id"]]["standin"]
+
+    def state(verdict: str | None) -> dict[str, Any]:
+        lines = [_line("pack-a", group, verdict="one"), *others]
+        lines += [_line("pack-a", miss, verdict=verdict)] if verdict else []
+        log = _ingest(tmp_path, lines, allow_drop=True)
+        line = {r["item"]: r for r in _read(tmp_path, "verified")}[standin]
+        return {**line, "pairs": log["trigger"]["organisation_pairs_verified"]}
+
+    n = len(group["names"])
+    assert state("different")["state"] == "verified" and state("different")["pairs"] == n * (n - 1) // 2
+    joined = state("same")
+    assert joined["state"] == "unverified" and "join it to" in joined["reason"]
+    assert joined["pairs"] == 0  # the audit's M2: the trigger counts only what is verified, from all packs
+    for left in ("unsure", None):  # the chair's B3 and the audit's M3: a question left open, answered or not
+        got = state(left)
+        assert got["state"] == "unverified" and miss["id"] in got["reason"] and got["pairs"] == 0
+
+
+def _touching(group: dict[str, Any]) -> list[dict[str, Any]]:
+    """The pack A pairs that hold a record of ``group``."""
+    k = entries("pack-a")
+    mine = set(k[group["id"]]["names"].values())
+    return [i for i in ITEMS["pack-a"] if i["kind"] == "pair" and set(k[i["id"]].get("records", ())) & mine]
+
+
+def _anchors() -> tuple[dict[str, Any], dict[str, Any], dict[str, dict[str, Any]]]:
+    """Pack A's and pack B's key entries, and pack A's merge groups by record."""
+    ka, kb = entries("pack-a"), entries("pack-b")
+    owner = {
+        r: i
+        for i in ITEMS["pack-a"]
+        if i["kind"] == "group" and not ka[i["id"]]["decoy"]
+        for r in ka[i["id"]]["names"].values()
+    }
+    return ka, kb, owner
+
+
+def _shown(e: dict[str, Any]) -> set[str]:
+    return {e["reference"], *e["rows"].values()}
+
+
+def _clean(anchor: dict[str, Any]) -> bool:
+    """No pack A pair touches the anchor's records, and none of its rows is in another anchor's cluster."""
+    ka, kb, _ = _anchors()
+    pairs = [set(e["records"]) for e in ka.values() if "records" in e and not e["decoy"]]
+    others = [packs._cluster(e) for i, e in kb.items() if i != anchor["id"]]
+    shown = _shown(kb[anchor["id"]])
+    return not any(p & shown for p in pairs) and not any(c & shown for c in others)
+
+
+def _as_ai(anchor: dict[str, Any]) -> dict[str, str]:
+    ai = entries("pack-b")[anchor["id"]]["ai"]
+    return {r["id"]: "yes" if ai[r["id"]] else "no" for r in anchor["rows"]}
+
+
+def _anchor_state(out: Path, anchor: dict[str, Any], rows: dict[str, str], *pack_a: dict[str, Any]) -> Any:
+    if pack_a:
+        packs.ingest(_text(list(pack_a)), today=TODAY, out=out)
+    packs.ingest(_text([_line("pack-b", anchor, rows=rows)]), today=TODAY, out=out)
+    return {r["item"]: r for r in packs._rows(out / "verified.jsonl")}[
+        entries("pack-b")[anchor["id"]]["standin"]
+    ]
+
+
+def test_a_row_from_an_unsettled_group_leaves_its_anchor_unverified(tmp_path: Path) -> None:
+    """The chair's B3: an anchor that takes one record of a pack A group, without the group's other names,
+    stays unverified while that group is unanswered or unsure; settled either way, the anchor verifies."""
+    ka, kb, owner = _anchors()
+    anchor, row, group = next(
+        (a, r, owner[kb[a["id"]]["rows"][r["id"]]])
+        for a in ITEMS["pack-b"]
+        if not kb[a["id"]]["several"] and _clean(a)
+        for r in a["rows"]
+        if kb[a["id"]]["rows"][r["id"]] in owner and len(owner[kb[a["id"]]["rows"][r["id"]]]["names"]) > 1
+    )
+    record = kb[anchor["id"]]["rows"][row["id"]]
+    rows = {x["id"]: "yes" if x["id"] == row["id"] else "no" for x in anchor["rows"]}
+    rest = [n["id"] for n in group["names"] if ka[group["id"]]["names"][n["id"]] != record]
+
+    def state(verdict: str | None) -> Any:
+        given = [_line("pack-a", group, verdict=verdict, ticked=rest if verdict == "not-one" else [])]
+        return _anchor_state(tmp_path / str(verdict), anchor, rows, *(given if verdict else []))
+
+    for unsettled in (None, "unsure"):
+        got = state(unsettled)
+        assert got["state"] == "unverified" and group["id"] in got["reason"], got
+    assert state("not-one")["state"] == "verified"  # the owner split the row from the rest: no question open
+    assert state("one")["state"] == "unverified"  # the rest of the group joins it
+
+
+def test_a_group_left_open_blocks_an_anchor_that_showed_it_whole_unless_it_takes_it_whole(
+    tmp_path: Path,
+) -> None:
+    """Unlike a pair (judged once both its records are shown), a pack A group left open counts as answered
+    only when the anchor takes every name of it: the chair's B3 names "a pack A group whose other names are
+    not ticked", where for a pair it says "not ticked or shown"."""
+    ka, kb, owner = _anchors()
+    anchor, group = next(
+        (a, owner[kb[a["id"]]["rows"][r["id"]]])
+        for a in ITEMS["pack-b"]
+        if not kb[a["id"]]["several"] and _clean(a)
+        for r in a["rows"]
+        if kb[a["id"]]["rows"][r["id"]] in owner
+        and len(ka[owner[kb[a["id"]]["rows"][r["id"]]]["id"]]["names"]) > 1
+        and set(ka[owner[kb[a["id"]]["rows"][r["id"]]]["id"]]["names"].values()) <= _shown(kb[a["id"]])
+    )
+    names = set(ka[group["id"]]["names"].values())
+    of = {x["id"]: kb[anchor["id"]]["rows"][x["id"]] for x in anchor["rows"]}
+    first = next(x for x, rec in of.items() if rec in names)
+    part = {x: "yes" if x == first else "no" for x in of}
+    whole = {x: "yes" if rec in names else "no" for x, rec in of.items()}
+    got = _anchor_state(tmp_path / "part", anchor, part)
+    assert got["state"] == "unverified" and group["id"] in got["reason"], got
+    assert _anchor_state(tmp_path / "whole", anchor, whole)["state"] == "verified"
+
+
+def test_an_anchor_of_several_records_answers_to_its_own_cluster(tmp_path: Path) -> None:
+    """The chair's B3: an anchor of several records stays unverified when the owner marks a record of its own
+    cluster *is not* it, or calls its pack A group *not one*. Its group left unanswered holds no record the
+    anchor lacks, so the anchor verifies."""
+    _, kb, owner = _anchors()
+    anchor = next(
+        a
+        for a in ITEMS["pack-b"]
+        if kb[a["id"]]["several"]
+        and len(a["rows"]) > 1
+        and _clean(a)
+        and {owner[r]["id"] for r in _shown(kb[a["id"]]) if r in owner}
+        == {owner[kb[a["id"]]["reference"]]["id"]}
+    )
+    group = owner[kb[anchor["id"]]["reference"]]
+    as_ai = _as_ai(anchor)
+    member = next(r for r, x in as_ai.items() if x == "yes")
+    odd = [group["names"][0]["id"]]
+    assert _anchor_state(tmp_path / "a", anchor, as_ai)["state"] == "verified"
+    assert (
+        _anchor_state(tmp_path / "b", anchor, as_ai, _line("pack-a", group, verdict="one"))["state"]
+        == "verified"
+    )
+    got = _anchor_state(tmp_path / "c", anchor, {**as_ai, member: "no"})
+    assert got["state"] == "unverified" and "its own cluster" in got["reason"]
+    got = _anchor_state(tmp_path / "d", anchor, as_ai, _line("pack-a", group, verdict="not-one", ticked=odd))
+    assert got["state"] == "unverified" and "called not one" in got["reason"]
+
+
+def test_an_anchor_that_takes_a_record_of_another_anchors_cluster_is_unverified(tmp_path: Path) -> None:
+    """The chair's B3: a row ticked that sits in another anchor's cluster."""
+    _, kb, _ = _anchors()
+    anchor, row = next(
+        (a, r)
+        for a in ITEMS["pack-b"]
+        for r in a["rows"]
+        if any(kb[a["id"]]["rows"][r["id"]] in packs._cluster(e) for i, e in kb.items() if i != a["id"])
+    )
+    got = _anchor_state(tmp_path, anchor, {**_as_ai(anchor), row["id"]: "yes"})
+    assert got["state"] == "unverified" and "the cluster of" in got["reason"]
+
+
+def test_a_pair_left_open_does_not_block_an_anchor_that_judged_both_its_records(tmp_path: Path) -> None:
+    """A pack A pair left open joins one of an anchor's records to one the anchor showed and the owner marked
+    *is not*: the owner has answered that question there, so the anchor verifies (the chair's B3: "when the
+    other record is not ticked or shown")."""
+    ka, kb, owner = _anchors()
+    pairs = {i: set(e["records"]) for i, e in ka.items() if "records" in e and not e["decoy"]}
+    others = {i: packs._cluster(e) for i, e in kb.items()}
+
+    def fits(a: dict[str, Any]) -> bool:
+        e, mine = kb[a["id"]], packs._cluster(kb[a["id"]])
+        touching = [p for p in pairs.values() if p & _shown(e)]
+        return (
+            bool(touching)
+            and all(p <= _shown(e) for p in touching)
+            and any(len(p & mine) == 1 for p in touching)
+            and not any(c & _shown(e) for i, c in others.items() if i != a["id"])
+            and all(owner[r]["id"] == owner[e["reference"]]["id"] for r in _shown(e) & mine if r in owner)
+            and all(
+                set(ka[owner[r]["id"]]["names"].values()) <= _shown(e) for r in _shown(e) - mine if r in owner
+            )
+        )
+
+    anchor = next(a for a in ITEMS["pack-b"] if fits(a))
+    group = owner[kb[anchor["id"]]["reference"]]
+    got = _anchor_state(tmp_path, anchor, _as_ai(anchor), _line("pack-a", group, verdict="one"))
+    assert got["state"] == "verified", got
+
+
+def test_an_unsure_row_leaves_the_group_it_touches_unverified(tmp_path: Path) -> None:
+    """A pack B row marked unsure joins a pack A group's record to a record outside it: the owner has left
+    open whether the group's mention set is whole."""
+    ka, kb = entries("pack-a"), entries("pack-b")
+    owner = {
+        r: i for i in ITEMS["pack-a"] if i["kind"] == "group" for r in ka[i["id"]].get("names", {}).values()
+    }
+    anchor, row = next(
+        (a, r)
+        for a in ITEMS["pack-b"]
+        for r in a["rows"]
+        if kb[a["id"]]["rows"][r["id"]] in owner
+        and kb[a["id"]]["reference"] not in ka[owner[kb[a["id"]]["rows"][r["id"]]]["id"]]["names"].values()
+        and not ka[owner[kb[a["id"]]["rows"][r["id"]]]["id"]]["decoy"]
+        and not _touching(owner[kb[a["id"]]["rows"][r["id"]]])
+    )
+    group = owner[kb[anchor["id"]]["rows"][row["id"]]]
+    standin = ka[group["id"]]["standin"]
     _ingest(tmp_path, [_line("pack-a", group, verdict="one")])
-    first = {r["item"]: r for r in packs._rows(tmp_path / "gold-links" / "verified.jsonl")}
-    assert first[k[group["id"]]["standin"]]["state"] == "verified"
-    _ingest(tmp_path, [_line("pack-a", group, verdict="one"), _line("pack-a", miss, verdict="same")])
-    second = {r["item"]: r for r in packs._rows(tmp_path / "gold-links" / "verified.jsonl")}
-    assert second[k[group["id"]]["standin"]]["state"] == "unverified"
-    assert "join it to" in second[k[group["id"]]["standin"]]["reason"]
+    assert {r["item"]: r for r in _read(tmp_path, "verified")}[standin]["state"] == "verified"
+    log = _ingest(tmp_path, [_line("pack-b", anchor, rows={row["id"]: "unsure"})])
+    got = {r["item"]: r for r in _read(tmp_path, "verified")}[standin]
+    assert got["state"] == "unverified" and anchor["id"] in got["reason"]
+    assert log["trigger"]["organisation_pairs_verified"] == 0  # the pack B ingest lowered pack A's count
+    assert (log["answered"], log["unfinished"], log["rows"]) == (0, 1, {"marked": 1, "unsure": 1})
 
 
 def test_a_later_export_may_not_drop_verdicts_without_saying_so(tmp_path: Path) -> None:
@@ -663,7 +900,7 @@ def test_an_anchor_is_verified_only_with_every_row_definite(tmp_path: Path) -> N
 def test_a_decoy_called_one_organisation_verifies_no_pair(tmp_path: Path) -> None:
     decoy = _first("pack-a", lambda _i, e: e["decoy"])
     log = _ingest(tmp_path, [_line("pack-a", decoy, verdict="one")])
-    assert log["organisation_pairs_verified"] == 0
+    assert log["trigger"]["organisation_pairs_verified"] == 0
     assert log["decoys"] == {"shown": 10, "answered": 1, "caught": 0}
 
 
@@ -706,3 +943,35 @@ def test_census_decoys_skip_candidate_pairs_and_use_no_unit_twice() -> None:
     used = [u.id for pair in decoys for u in pair]
     assert len(decoys) == 10 and len(used) == len(set(used))
     assert not taken & set(used)
+
+
+def test_the_guide_named_items_are_the_guides_own_quotes_and_are_reported_apart(tmp_path: Path) -> None:
+    """The audit's minor 2: the frozen enrichment guide gives the code for some concepts the pack judges. The
+    set is what the guide quotes and the pack shows; the log reports those items on their own."""
+    guide = (paths.REPO / "docs" / "ENRICHMENT_GUIDE.md").read_text(encoding="utf-8")
+    quoted = set(re.findall(r'"([^"]+)"', guide))
+    shown = {i["concept"]["name"] for i in ITEMS["enrichment"]}
+    assert quoted & shown == packs.GUIDE_NAMED
+    named = packs.guide_named(json.loads(TEXT["enrichment"]))
+    k = entries("enrichment")
+    assert len(named) == 11 and sum(1 for i in named if k[i]["decoy"]) == 2
+    inside = next(i for i in ITEMS["enrichment"] if i["id"] in named and not k[i["id"]]["decoy"])
+    outside = next(i for i in ITEMS["enrichment"] if i["id"] not in named and not k[i["id"]]["decoy"])
+    log = _ingest(tmp_path, [_line("enrichment", x, verdict="correct") for x in (inside, outside)])
+    assert log["ai"]["compared"] == 1 and log["named_in_guide"]["ai"]["compared"] == 1
+    assert log["named_in_guide"]["items"] == 11 and log["decoys"]["shown"] == 8
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "not json\n",
+        '{"pack": "census", "item": ["a"]}\n',
+        "[1]\n",
+        json.dumps({**_line("census", ITEMS["census"][0]), "item": [ITEMS["census"][0]["id"]]}) + "\n",
+    ],
+)
+def test_a_file_that_is_not_an_export_is_refused_not_crashed_on(tmp_path: Path, text: str) -> None:
+    with pytest.raises(packs.PackError):
+        packs.ingest(text, today=TODAY, out=tmp_path / "gold-links")
+    assert not (tmp_path / "gold-links").exists()

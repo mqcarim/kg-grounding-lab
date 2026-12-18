@@ -60,6 +60,24 @@ SITTINGS = (
 NOT_CERTAINLY_DISTINCT = frozenset({frozenset({"afdb", "african-development-fund"})})
 DECOY_FAMILIES = ("1", "2", "3")  # DAC's social, economic infrastructure and production families
 TWIN_GAP = 10  # an enrichment decoy is never this close to the real item of its sector
+# A group called "not one" with no name ticked, or every name: the page exports it, the ingest keeps it and
+# counts it unanswered (the pre-tag audit's M1), as it does an anchor with rows still to mark ("partial").
+UNFINISHED = "unfinished"
+# Concepts docs/ENRICHMENT_GUIDE.md (frozen) quotes by name, with their code or the rule that gives it: the
+# log reports their items apart (the pre-tag audit's minor 2). A test derives the set from the guide.
+GUIDE_NAMED = frozenset(
+    {
+        "Health",
+        "Other Energy and Extractives",
+        "Other Transportation",
+        "Primary Education",
+        "Public Administration",
+        "Public Administration - Financial Sector",
+        "Public Administration - Social Protection",
+        "Rural Development",
+        "Social Protection",
+    }
+)
 
 
 class PackError(ValueError):
@@ -800,7 +818,8 @@ def parse_verdicts(text: str, pack: Mapping[str, Any], pack_sha256: str) -> list
             raise _fail(n, "not a verdict")
         if row.get("pack") != pack["pack"] or row.get("pack_sha256") != pack_sha256:
             raise _fail(n, f"a verdict for another pack or another version of it ({row.get('pack')!r})")
-        item = items.get(row.get("item"))
+        given = row.get("item")
+        item = items.get(given) if isinstance(given, str) else None
         if item is None:
             raise _fail(n, f"{row.get('item')!r} is not an item of {pack['pack']}")
         if item["id"] in out:
@@ -859,14 +878,17 @@ def _checked(n: int, item: Mapping[str, Any], row: Mapping[str, Any], base: Verd
             raise _fail(n, "ticked is not a list of name ids")
         if bad := sorted(set(raw) - names):
             raise _fail(n, f"{bad} are not names of {item['id']}")
-        if verdict == "not-one" and not raw:
-            raise _fail(n, "not one organisation, but no name ticked")
         if verdict != "not-one" and raw:
             raise _fail(n, f"names ticked on a verdict of {verdict!r}")
-        if len(set(raw)) >= len(names):
-            raise _fail(n, "every name ticked: tick the names that differ from the rest")
         ticked = tuple(sorted(set(raw)))
+        if verdict == "not-one" and not 0 < len(ticked) < len(names):
+            verdict = UNFINISHED  # no name ticked, or every name: kept as given, counted unanswered
     return Verdict(base.item, str(verdict), base.note, base.date, base.seconds, ticked=ticked)
+
+
+def complete(v: Verdict) -> bool:
+    """Whether a verdict is finished: not a group left unfinished, not an anchor with rows still to mark."""
+    return v.verdict not in (UNFINISHED, "partial")
 
 
 # The owner's statements about name records, from pack A and pack B: (record, record, same?). Decoys say
@@ -881,7 +903,7 @@ def statements(pack: str, verdicts: Iterable[Verdict], key: Mapping[str, Any]) -
         if e["decoy"]:
             continue
         if pack == "pack-a" and "names" in e:
-            if v.verdict == "unsure":
+            if v.verdict not in ("one", "not-one"):
                 continue
             odd = [e["names"][x] for x in v.ticked]
             rest = [r for x, r in e["names"].items() if x not in v.ticked]
@@ -921,6 +943,63 @@ class _Joined:
         return out
 
 
+# A question the owner has left open: what it is, the records it would join, and whether an item must hold all
+# of them to be clear of it (a merge group: its other names must be ticked) or need only have judged them (a
+# pair or an unsure row: the other record shown and marked).
+Doubt = tuple[str, set[str], bool]
+
+
+def _open(verdicts: Mapping[str, Sequence[Verdict]], keys: Mapping[str, Mapping[str, Any]]) -> list[Doubt]:
+    """What the owner has left open about name records (the chair's B3, with the pre-tag audit's M3): a pack A
+    pair or group not settled (unsure, unfinished or unanswered: pack A's items are the known questions about
+    the resolver's groups), and a pack B row marked unsure. Unanswered pack B rows are not here: they are
+    candidates, not doubts, and an anchor is verified only with every row marked."""
+    given = {v.item: v for v in verdicts.get("pack-a", ())}
+    out: list[Doubt] = []
+    for item, e in sorted(keys.get("pack-a", {}).items()):
+        v = given.get(item)
+        if e["decoy"]:
+            continue
+        if "names" in e and (v is None or v.verdict not in ("one", "not-one")):
+            out.append((item, set(e["names"].values()), True))
+        elif "names" not in e and (v is None or v.verdict not in ("same", "different")):
+            out.append((item, set(e["records"]), False))
+    for v in verdicts.get("pack-b", ()):
+        e = keys["pack-b"][v.item]
+        out += [
+            (f"{v.item} row {r}", {e["reference"], e["rows"][r]}, False) for r, x in v.rows if x == "unsure"
+        ]
+    return out
+
+
+def _cluster(anchor: Mapping[str, Any]) -> set[str]:
+    """An anchor's resolver cluster: its reference and the rows the resolver put with it."""
+    return {anchor["reference"], *(anchor["rows"][r] for r, inside in anchor["ai"].items() if inside)}
+
+
+def _anchor_conflict(
+    v: Verdict, keys: Mapping[str, Mapping[str, Any]], called: Mapping[str, str]
+) -> str | None:
+    """The chair's B3 for an anchor, beyond what joins and splits show: a row it takes that sits in another
+    anchor's cluster; for an anchor of several records, a record of its own cluster marked *is not*, or its
+    pack A group called *not one* (``called``: pack A's verdicts)."""
+    anchors = keys["pack-b"]
+    e = anchors[v.item]
+    taken = {e["rows"][r] for r, x in v.rows if x == "yes"}
+    if others := sorted(i for i, o in anchors.items() if i != v.item and _cluster(o) & taken):
+        return f"it takes records of the cluster of {others}"
+    if not e["several"]:
+        return None
+    if rejected := sorted(r for r, x in v.rows if x == "no" and e["ai"][r]):
+        return f"the owner marks records of its own cluster as not it: {rejected}"
+    split = sorted(
+        i
+        for i, g in keys.get("pack-a", {}).items()
+        if e["reference"] in g.get("names", {}).values() and not g["decoy"] and called.get(i) == "not-one"
+    )
+    return f"its pack A group {split} is called not one" if split else None
+
+
 def settle(
     verdicts: Mapping[str, Sequence[Verdict]], keys: Mapping[str, Mapping[str, Any]]
 ) -> list[dict[str, Any]]:
@@ -931,7 +1010,9 @@ def settle(
 
     An organisation is verified only if the records the owner's *same* statements join to its records are its
     records, no more, and the owner calls no two of them different: a confirmed miss that joins a merge group
-    to another record leaves the group's mention set incomplete, and gold must not read it."""
+    to another record leaves the group's mention set incomplete, and gold must not read it. Nor is it verified
+    while the owner has left open (:func:`_open`) whether one of its records goes with a record it was not
+    judged with (the chair's B3; the pre-tag audit's M3)."""
     said = [
         s
         for pack in ("pack-a", "pack-b")
@@ -940,6 +1021,8 @@ def settle(
     joined = _Joined(said)
     groups = joined.members()
     apart = [(a, b) for a, b, same in said if not same]
+    doubts = _open(verdicts, keys)
+    called = {v.item: v.verdict for v in verdicts.get("pack-a", ())}
     out = []
     for pack, vs in sorted(verdicts.items()):
         for v in vs:
@@ -949,17 +1032,20 @@ def settle(
                 continue
             line: dict[str, Any] = {"item": standin, "pack": pack, "pack_item": v.item, "date": v.date}
             records: set[str] | None = None
+            conflict: str | None = None
             if pack == "pack-a" and v.verdict in ("one", "not-one"):
                 if v.verdict == "not-one":
                     out.append({**line, "state": "refuted", "verdict": "not one organisation"})
                     continue
-                records = set(e["names"].values())
+                records = judged = set(e["names"].values())
                 line |= {"state": "verified", "verdict": "one organisation", "records": sorted(records)}
             elif pack == "pack-b" and (
                 v.verdict == "seen" or (v.verdict == "done" and all(x != "unsure" for _, x in v.rows))
             ):
                 records = {e["reference"], *(e["rows"][r] for r, x in v.rows if x == "yes")}
+                judged = {e["reference"], *(e["rows"][r] for r, _x in v.rows)}
                 as_proposed = all((x == "yes") == e["ai"][r] for r, x in v.rows)
+                conflict = _anchor_conflict(v, keys, called)
                 line |= {
                     "state": "verified",
                     "verdict": "mention set",
@@ -978,18 +1064,35 @@ def settle(
             else:
                 continue
             reach = groups.get(joined.find(next(iter(records))), set()) | records
-            if extra := sorted(reach - records):
-                line |= {"state": "unverified", "reason": f"the owner's verdicts join it to {extra}"}
-            elif split := sorted(f"{a} {b}" for a, b in apart if a in records and b in records):
-                line |= {"state": "unverified", "reason": f"the owner calls records of it different: {split}"}
+            if reason := conflict or _unsettled(records, judged, reach, apart, doubts):
+                line |= {"state": "unverified", "reason": reason}
             out.append(line)
     return sorted(out, key=lambda x: (x["item"], x["pack"]))
+
+
+def _unsettled(
+    records: set[str],
+    judged: set[str],
+    reach: set[str],
+    apart: Sequence[tuple[str, str]],
+    doubts: Sequence[Doubt],
+) -> str | None:
+    """Why an organisation's records are not settled by the owner's verdicts, if they are not: the owner's
+    *same* statements reach past them; the owner calls two of them different; or a question left open joins
+    one of them to a record the item does not hold (a group) or did not judge (a pair, an unsure row)."""
+    if extra := sorted(reach - records):
+        return f"the owner's verdicts join it to {extra}"
+    if split := sorted(f"{a} {b}" for a, b in apart if a in records and b in records):
+        return f"the owner calls records of it different: {split}"
+    if left := [d for d, s, whole in doubts if s & records and not s <= (records if whole else judged)]:
+        return f"the owner has left open {left}, which join it to more"
+    return None
 
 
 def _agrees(v: Verdict, entry: Mapping[str, Any]) -> bool | None:
     """Whether a definite verdict agrees with the AI label; None when there is nothing to compare."""
     ai = entry.get("ai")
-    if ai is None:
+    if ai is None or not complete(v):
         return None
     if isinstance(ai, dict):  # an anchor's rows
         judged = [(r, x) for r, x in v.rows if x != "unsure"]
@@ -999,55 +1102,92 @@ def _agrees(v: Verdict, entry: Mapping[str, Any]) -> bool | None:
     return bool(v.verdict == ai)
 
 
-def org_pairs(verdicts: Iterable[Verdict], key: Mapping[str, Any]) -> int:
-    """D-018: the pairs of distinct name records inside one merge group the owner calls one organisation."""
-    total = 0
-    for v in verdicts:
-        entry = key[v.item]
-        if v.verdict == "one" and not entry["decoy"]:
-            n = len(entry["names"])
-            total += n * (n - 1) // 2
-    return total
+def triggers(settled: Iterable[Mapping[str, Any]], keys: Mapping[str, Mapping[str, Any]]) -> dict[str, int]:
+    """D-022's trigger counts as D-018 defines them, from every pack's settled items at once, so that a later
+    export that unsettles an item lowers them (the pre-tag audit's M2): the pairs of distinct name records
+    inside a merge group verified as one organisation; the project pairs verified as the same operation, and
+    the operations they form."""
+    lines = list(settled)
+    pairs = sum(
+        len(s["records"]) * (len(s["records"]) - 1) // 2
+        for s in lines
+        if s["pack"] == "pack-a" and s["state"] == "verified"
+    )
+    same = [
+        keys["census"][s["pack_item"]]["units"]
+        for s in lines
+        if s["pack"] == "census" and s["state"] == "verified" and s["verdict"] == "same"
+    ]
+    formed = _Joined((a, b, True) for a, b in same).members()
+    return {
+        "organisation_pairs_verified": pairs,
+        "project_pairs_same": len(same),
+        "operations_formed": len(formed),
+    }
 
 
-def summary(pack: str, verdicts: Sequence[Verdict], key: Mapping[str, Any], total: int) -> dict[str, Any]:
-    """The verification log's line (D-020): items, time, decoy catch rate, disagreement with the AI labels."""
-    decoys = [v for v in verdicts if key[v.item]["decoy"]]
-    shown = sum(1 for e in key.values() if e["decoy"])
+def guide_named(body: Mapping[str, Any]) -> frozenset[str]:
+    """The enrichment items whose concept the frozen guide names (:data:`GUIDE_NAMED`)."""
+    return frozenset(
+        i["id"] for s in body["sittings"] for i in s["items"] if i["concept"]["name"] in GUIDE_NAMED
+    )
+
+
+def summary(
+    pack: str,
+    verdicts: Sequence[Verdict],
+    key: Mapping[str, Any],
+    total: int,
+    apart: frozenset[str] = frozenset(),
+) -> dict[str, Any]:
+    """The verification log's line (D-020): items, time, decoy catch rate, disagreement with the AI labels.
+    Items in ``apart`` (those the guide answers by name) are reported on their own, and left out of the
+    rest."""
+    done = [v for v in verdicts if complete(v)]
 
     def compared(vs: Iterable[Verdict]) -> dict[str, int]:
         found = [a for v in vs if not key[v.item]["decoy"] and (a := _agrees(v, key[v.item])) is not None]
         return {"compared": len(found), "disagree": sum(1 for a in found if not a)}
 
+    def decoys(shown: Iterable[str]) -> dict[str, int] | str:
+        ids = set(shown)
+        if not ids:
+            return "no decoys (D-020)"
+        given = [v for v in done if v.item in ids]
+        # an unsure or unanswered decoy is not caught: the rate is over the decoys shown (the chair's minor 1)
+        caught = sum(1 for v in given if v.verdict == key[v.item]["expect"])
+        return {"shown": len(ids), "answered": len(given), "caught": caught}
+
     line: dict[str, Any] = {
         "pack": pack,
         "items": total,
-        "answered": len(verdicts),
+        "answered": len(done),
+        "unfinished": len(verdicts) - len(done),
         "minutes": round(sum(v.seconds for v in verdicts) / 60, 1),
-        # an unsure or unanswered decoy is not caught: the rate is over the decoys shown (the chair's minor 1)
-        "decoys": {
-            "shown": shown,
-            "answered": len(decoys),
-            "caught": sum(1 for v in decoys if v.verdict == key[v.item]["expect"]),
-        }
-        if shown
-        else "no decoys (D-020)",
-        "ai": compared(verdicts),
-        "unsure": sum(1 for v in verdicts if v.verdict == "unsure"),
+        "decoys": decoys(i for i, e in key.items() if e["decoy"] and i not in apart),
+        "ai": compared(v for v in done if v.item not in apart),
+        "unsure": sum(1 for v in done if v.verdict == "unsure" and v.item not in apart),
         "first_date": min((v.date for v in verdicts), default=None),
         "last_date": max((v.date for v in verdicts), default=None),
     }
-    if pack == "pack-a":
-        line["organisation_pairs_verified"] = org_pairs(verdicts, key)
-    if pack == "pack-b":  # the several-record anchors were shown as pack A groups first (the chair's M2)
+    if apart:
+        line["named_in_guide"] = {
+            "items": len(apart),
+            "answered": sum(1 for v in done if v.item in apart),
+            "decoys": decoys(i for i in apart if key[i]["decoy"]),
+            "ai": compared(v for v in done if v.item in apart),
+        }
+    if (
+        pack == "pack-b"
+    ):  # an anchor's verdict is its rows: count the anchors with an unsure row, and the rows
+        marks = [x for v in verdicts for _, x in v.rows]
+        line["unsure"] = sum(1 for v in done if any(x == "unsure" for _, x in v.rows))
+        line["rows"] = {"marked": len(marks), "unsure": marks.count("unsure")}
+        # the several-record anchors were shown as pack A groups first (the chair's M2)
         line["ai_by_stratum"] = {
-            name: compared(v for v in verdicts if key[v.item]["several"] is several)
+            name: compared(v for v in done if key[v.item]["several"] is several)
             for name, several in (("several records", True), ("one record", False))
         }
-    if pack == "census":  # D-022's trigger: project pairs the owner confirms as the same
-        line["project_pairs_same"] = sum(
-            1 for v in verdicts if v.verdict == "same" and not key[v.item]["decoy"]
-        )
     return line
 
 
@@ -1062,7 +1202,10 @@ def ingest(
     """Check an export against its committed pack; write its verdicts, every pack's settled items again, and a
     log line. An export that lacks a verdict an earlier one held is refused unless ``allow_drop`` (a browser
     that lost its storage must not erase verdicts; the chair's M6)."""
-    first = next((json.loads(line) for line in text.splitlines() if line.strip()), None)
+    try:
+        first = next((json.loads(line) for line in text.splitlines() if line.strip()), None)
+    except json.JSONDecodeError:
+        first = None
     if not isinstance(first, dict) or first.get("pack") not in PACKS:
         msg = "the file names no pack: is it an export of tools/labelling/pack.html?"
         raise PackError(msg)
@@ -1085,7 +1228,9 @@ def ingest(
     line = {
         "ingested": today,
         "pack_sha256": key["sha256"],
-        **summary(pack, verdicts, key["items"], total),
+        **summary(
+            pack, verdicts, key["items"], total, guide_named(body) if pack == "enrichment" else frozenset()
+        ),
         "changes": {
             "added": len(set(now) - set(before)),
             "dropped": len(dropped),
@@ -1095,9 +1240,11 @@ def ingest(
     out.mkdir(parents=True, exist_ok=True)
     (out / f"{pack}.jsonl").write_bytes(_jsonl(now[i] for i in sorted(now)).encode("utf-8"))
     every = {p: [Verdict.from_row(r) for r in _read_lines(out / f"{p}.jsonl")] for p in PACKS}
-    settled = settle(every, {p: full_key["packs"][p]["items"] for p in PACKS})
+    keys = {p: full_key["packs"][p]["items"] for p in PACKS}
+    settled = settle(every, keys)
     (out / "verified.jsonl").write_bytes(_jsonl(settled).encode("utf-8"))
     line["settled"] = dict(sorted(Counter(s["state"] for s in settled).items()))
+    line["trigger"] = triggers(settled, keys)  # from all packs, at every ingest
     with (out / "log.jsonl").open("ab") as fh:
         fh.write(_jsonl([line]).encode("utf-8"))
     return line

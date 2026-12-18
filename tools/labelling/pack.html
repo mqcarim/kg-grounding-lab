@@ -97,7 +97,8 @@
     </ol>
     <p>Verdicts are kept in this browser as you give them. <strong>Export</strong> when you pause, when the page
        reminds you, and when a sitting ends; return the exported files. Do not open the pack files or
-       <code>key.json</code> outside this page: some items are checks of attention.</p>
+       <code>key.json</code> outside this page: some items are checks of attention. Keep a pack open in one tab
+       only.</p>
   </section>
   <section id="work" hidden>
     <div class="meta"><span id="position"></span><span id="counts"></span></div>
@@ -107,7 +108,7 @@
     <div class="actions" role="group" aria-label="Your verdict" id="choices"></div>
     <div class="actions">
       <button id="prev">← Back<kbd>B</kbd></button>
-      <button id="next">Next →<kbd>N</kbd></button>
+      <button id="next">Next →<kbd id="nextkey">N</kbd></button>
       <button id="first">First unanswered<kbd>F</kbd></button>
     </div>
     <textarea id="note" aria-label="Note" placeholder="Note (optional; / to write, Esc to leave). Say what decided it, or why you are unsure."></textarea>
@@ -118,6 +119,7 @@
 "use strict";
 const EXPORT_EVERY = 25;   // verdicts between reminders to export a copy
 const VISIT_CAP = 300;     // seconds counted for one visit to an item, at most
+const LOCKOUT_MS = 400;    // a verdict key pressed this soon after an item appears is ignored: no answer unseen
 const PUBLISHERS = { "world-bank": "World Bank", afdb: "African Development Bank", adb: "Asian Development Bank",
                      ebrd: "EBRD", gcf: "Green Climate Fund",
                      registry: "Lab registry (the lab's own list of institutions, with their usual names)" };
@@ -144,8 +146,16 @@ let verdicts = {};     // item id -> {verdict, ticked, rows, note, date, seconds
 let drafts = {};       // item id -> a note typed before a verdict
 let meta = { sinceExport: 0, lastExport: "" };
 let pos = 0, rowPos = 0, shownAt = null;
+let shownKey = "", shownMs = 0;  // the item on screen, and when it appeared (for LOCKOUT_MS)
+let stale = false;               // another tab changed this pack's verdicts: this one must not overwrite them
+const STALE = "This pack was changed in another tab or window, so this tab stops here to lose nothing. Close the"
+  + " other one and reload this page (F5): what was given there is kept.";
 const $ = (id) => document.getElementById(id);
-const today = () => new Date().toISOString().slice(0, 10);  // the date only: no time of day is kept
+const pad = (n) => String(n).padStart(2, "0");
+// the local calendar date only: no time of day is kept
+const today = () => { const d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
+// the key that moves on: on an anchor with rows N marks a row "is not", so there it is Enter
+const nextKey = (it) => (it.kind === "anchor" && it.rows.length ? "Enter" : "N");
 
 // ------------------------------------------------------------------ pure functions (tested under Node)
 
@@ -259,6 +269,8 @@ function mergeVerdicts(current, rows, p, sha) {
   return { verdicts: merged, added, replaced, keptHere };
 }
 
+function exportName(p, day, count) { return p.pack + "-verdicts-" + day + "-" + count + ".jsonl"; }
+
 function addSeconds(v, startedMs, nowMs) {
   const s = Math.max(0, Math.min(VISIT_CAP, Math.round((nowMs - startedMs) / 1000)));
   return { ...v, seconds: (v.seconds || 0) + s };
@@ -273,6 +285,7 @@ function readStored(name, fallback) {
   catch (e) { status("This browser cannot keep verdicts: export often (E)."); return fallback; }
 }
 function save() {
+  if (stale) return false;
   try {
     store().setItem(storageKey(), JSON.stringify(verdicts));
     store().setItem(storageKey() + "-drafts", JSON.stringify(drafts));
@@ -426,6 +439,9 @@ function render() {
   $("intro").replaceChildren(...pack.instructions.map((t) => el("p", "", t)));
   $("note").value = v ? v.note : (drafts[it.id] || "");
   $("prev").disabled = pos === 0; $("next").disabled = pos === all.length - 1;
+  $("nextkey").textContent = nextKey(it);
+  const key = sitting + ":" + pos;
+  if (key !== shownKey) { shownKey = key; shownMs = Date.now(); }
   $("export").classList.toggle("due", meta.sinceExport >= EXPORT_EVERY);
   shownAt = Date.now();
 }
@@ -439,11 +455,11 @@ function touch(it) {  // the verdict record of the shown item, with the time spe
   return { ...v, date: today() };
 }
 
-function afterChange(it, wasDone) {
+function afterChange(it, wasDone) {  // undefined when the verdicts could not be kept
   const nowDone = isDone(it, verdicts[it.id]);
   if (nowDone && !wasDone) meta.sinceExport++;
   const saved = save();
-  if (!saved) { render(); return; }
+  if (!saved) { render(); return undefined; }
   let text = "";
   if (items().every((x) => isDone(x, verdicts[x.id]))) text = "Sitting " + pack.sittings[sitting].name + " is complete. Export now (E) and return the file.";
   else if (meta.sinceExport >= EXPORT_EVERY) text = meta.sinceExport + " answers since the last export: export a copy now (E).";
@@ -451,6 +467,7 @@ function afterChange(it, wasDone) {
 }
 
 function choose(val) {
+  if (stale) { status(STALE); return; }
   const it = items()[pos], wasDone = isDone(it, verdicts[it.id]);
   const v = touch(it);
   v.verdict = val;
@@ -465,6 +482,7 @@ function choose(val) {
 }
 
 function tick(n) {
+  if (stale) { status(STALE); return; }
   const it = items()[pos];
   if (it.kind !== "group" || n < 1 || n > it.names.length) return;
   const wasDone = isDone(it, verdicts[it.id]);
@@ -474,10 +492,11 @@ function tick(n) {
   verdicts[it.id] = v;
   const text = afterChange(it, wasDone);
   render();
-  status(text || (isDone(it, v) ? v.ticked.length + " ticked. Next (N) when done." : "Tick at least one name, and not all."));
+  status(text || (isDone(it, v) ? v.ticked.length + " ticked. Next: N, when done." : "Tick at least one name, and not all."));
 }
 
 function markRow(val) {
+  if (stale) { status(STALE); return; }
   const it = items()[pos];
   if (it.kind !== "anchor" || !it.rows.length) return;
   const wasDone = isDone(it, verdicts[it.id]);
@@ -489,7 +508,7 @@ function markRow(val) {
   const anyOpen = it.rows.findIndex((r) => !v.rows[r.id]);
   rowPos = next >= 0 ? next : (anyOpen >= 0 ? anyOpen : rowPos);
   render();
-  status(text || (isDone(it, v) ? "Every row marked. Next (N)." : (it.rows.length - Object.keys(v.rows).length) + " rows left."));
+  status(text || (isDone(it, v) ? "Every row marked. Next: Enter (or →)." : (it.rows.length - Object.keys(v.rows).length) + " rows left."));
 }
 
 function go(to) {
@@ -505,10 +524,12 @@ function exportVerdicts() {
   const lines = exportLines(pack, packSha, verdicts);
   const blob = new Blob([lines.join("\n") + (lines.length ? "\n" : "")], { type: "application/x-ndjson" });
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob); a.download = pack.pack + "-verdicts.jsonl"; a.click();
+  // the date and the count in the name, so that an older copy is not returned by mistake
+  const name = exportName(pack, today(), lines.length);
+  a.href = URL.createObjectURL(blob); a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   meta.sinceExport = 0; meta.lastExport = today(); save(); render();
-  status(lines.length + " verdicts exported as " + pack.pack + "-verdicts.jsonl. Keep the file and return it.");
+  status(lines.length + " verdicts exported as " + name + ". Keep the file and return it (the latest one).");
 }
 
 function importVerdicts(text) {
@@ -527,10 +548,12 @@ $("open").addEventListener("change", (e) => readFile(e.target, openPack));
 $("import").addEventListener("change", (e) => { if (!pack) { status("Open the pack first."); return; } readFile(e.target, importVerdicts); });
 $("export").addEventListener("click", () => { exportVerdicts(); $("export").blur(); });
 $("sitting").addEventListener("change", (e) => { sitting = Number(e.target.value); pos = firstOpen(); rowPos = 0; render(); e.target.blur(); });
-$("prev").addEventListener("click", () => go(pos - 1));
-$("next").addEventListener("click", () => go(pos + 1));
-$("first").addEventListener("click", () => go(firstOpen()));
+// a clicked button keeps no focus, so that Enter or Space does not press it again
+$("prev").addEventListener("click", (e) => { go(pos - 1); e.currentTarget.blur(); });
+$("next").addEventListener("click", (e) => { go(pos + 1); e.currentTarget.blur(); });
+$("first").addEventListener("click", (e) => { go(firstOpen()); e.currentTarget.blur(); });
 $("note").addEventListener("input", (e) => {  // a note is kept as it is typed, answered or not
+  if (stale) { status(STALE); return; }
   const id = items()[pos].id, v = e.target.value.trim();
   if (verdicts[id]) verdicts[id].note = v; else if (v) drafts[id] = v; else delete drafts[id];
   save();
@@ -541,19 +564,24 @@ document.addEventListener("keydown", (e) => {
   const it = items()[pos], k = e.key.toLowerCase();
   let act = { b: () => go(pos - 1), arrowleft: () => go(pos - 1), n: () => go(pos + 1), arrowright: () => go(pos + 1),
     f: () => go(firstOpen()), e: () => exportVerdicts(), "/": () => $("note").focus() }[k];
+  let verdict = false;  // a key that gives a verdict, as against one that moves or exports
   if (it.kind === "anchor") {
     const rows = { y: () => markRow("yes"), n: () => markRow("no"), u: () => markRow("unsure"),
       j: () => { rowPos = Math.min(it.rows.length - 1, rowPos + 1); render(); },
       k: () => { rowPos = Math.max(0, rowPos - 1); render(); } };
-    if (rows[k] && it.rows.length) act = rows[k];
-    if (k === "s" && !it.rows.length) act = () => choose("seen");
+    if (rows[k] && it.rows.length) { act = rows[k]; verdict = "ynu".includes(k); }
+    if (k === "s" && !it.rows.length) { act = () => choose("seen"); verdict = true; }
     if (k === "enter") act = () => go(pos + 1);
   } else {
     const c = CHOICES[it.kind].find((x) => x[2].toLowerCase() === k);
-    if (c) act = () => choose(c[0]);
-    if (it.kind === "group" && /^[1-9]$/.test(e.key)) act = () => tick(Number(e.key));
+    if (c) { act = () => choose(c[0]); verdict = true; }
+    if (it.kind === "group" && /^[1-9]$/.test(e.key)) { act = () => tick(Number(e.key)); verdict = true; }
   }
-  if (act) { e.preventDefault(); act(); }
+  if (!act) return;
+  e.preventDefault();
+  if (verdict && stale) { status(STALE); return; }
+  if (verdict && Date.now() - shownMs < LOCKOUT_MS) { status("Shown just now: read it, then press again."); return; }
+  act();
 });
 document.addEventListener("visibilitychange", () => {  // time away from the page is not counted
   if (!pack) return;
@@ -562,6 +590,9 @@ document.addEventListener("visibilitychange", () => {  // time away from the pag
   else shownAt = Date.now();
 });
 window.addEventListener("beforeunload", () => { if (pack) save(); });
+window.addEventListener("storage", (e) => {  // only another tab or window of this browser fires this
+  if (pack && e.key && e.key.startsWith(storageKey())) { stale = true; status(STALE); }
+});
 </script>
 </body>
 </html>

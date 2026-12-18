@@ -4,7 +4,9 @@
 D-022, D-024 and D-027. The draft went to a council (chair: Fable 5.2; reviewer: Sonnet 5.5); their papers are
 unedited in [reviews/2026-12-18-packs-design/](reviews/2026-12-18-packs-design/), and every ruling is applied
 below. Where a rule narrows D-020's text it is marked **narrowed**; nothing departs from it. The record is
-D-028.*
+D-028. An audit of the build before the tag (Fable 5.2, [audit.md](reviews/2026-12-18-packs-design/audit.md))
+found the page, the ingest and this text short of the chair's B3 and M4 in places, and a page key that could
+overwrite a verdict; every change it led to is marked **after the pre-tag audit**. No pack file changed.*
 
 ## 1. What the owner gets
 
@@ -60,6 +62,14 @@ keeps the date (never a time of day) and the seconds an item is on screen while 
 The page reminds the owner to export every 25 answers and at the end of a sitting, shows the date of the last
 export, and imports an earlier export (the later date wins; a bad file changes nothing).
 
+**After the pre-tag audit.** On an anchor with rows N marks a row *is not*, so the page names Enter (or →) as
+the key that moves on, on the Next button and in the status line; a browser test presses the key the status
+line names and compares the exported rows with the keys pressed (the audit's B1). A verdict key pressed within
+0.4 seconds of an item appearing does nothing, so a double press answers nothing unseen. A pack is kept open in
+one tab: a second tab on the same pack that sees the first give a verdict stops, says why, and writes nothing
+(the audit found two tabs lost a verdict). An export is named `<pack>-verdicts-<date>-<count>.jsonl`, so an
+older copy is not returned by mistake. The date is the local one; a clicked button keeps no focus.
+
 ## 3. Decoys
 
 D-020: built to be wrong by a rule that needs no judgment, drawn with the seed, shown as ordinary proposals.
@@ -69,7 +79,8 @@ Each decoy has the fields of a real item of its kind (tested).
   pairs of the 6 registry organisations, less AfDB with the African Development Fund (a bank and its own fund):
   14 pairs, the first 10 by `20261216|decoy|pack-a|<a>|<b>`. Each side shows at most two of the names the lab
   holds for it, each of two words or more (no bare acronym). Decoys sit after the 14 D-019 pairs. Every decoy
-  joins two development banks, so the catch rate measures attention to an easy pattern: a floor, not a
+  joins two differently named institutions (development banks, and in six of the ten the Green Climate Fund
+  or the African Development Fund), so the catch rate measures attention to an easy pattern: a floor, not a
   measure on plausible groups (reviewer, 8).
 - **Enrichment, 10, narrowed (the chair's ruling 2).** A sector, as D-020 says, shown a second time with a
   wrong code. The whitelist holds all 62 sector decisions, so the owner meets the sector twice. The code is
@@ -105,14 +116,25 @@ rests on the owner not looking (resolution, risks), and the delivery note asks t
 two sittings earlier with their cluster whole. D-020 fixes both packs, so this stays; the log reports pack B's
 disagreement for those anchors and for the 13 of one record apart.
 
+**Disclosed (after the pre-tag audit, its minor 2).** The frozen [ENRICHMENT_GUIDE.md](ENRICHMENT_GUIDE.md)
+quotes by name 9 concepts the enrichment pack shows, and gives the code, or the rule that gives it, for each:
+Health, Primary Education, Social Protection, Public Administration, Public Administration - Financial Sector,
+Public Administration - Social Protection, Rural Development, Other Transportation, Other Energy and
+Extractives. They are 11 items, 2 of them decoys (Primary Education, Public Administration - Financial Sector).
+The guide stays as frozen; the log reports these items apart (`named_in_guide`), and its other enrichment
+figures leave them out. A test derives the 9 from the guide; the other guides quote no name their packs show.
+
 ## 5. Ingest and `gold-links`
 
 `kglab packs --ingest FILE` reads one export and refuses the whole file, writing nothing, on any bad line: a
-pack or pack hash that is not the committed one, an item the pack does not hold, an item twice, an unknown
-verdict, a group *not one* with no name or every name ticked, names ticked on another verdict, rows that are not
-the anchor's, an anchor with neither rows nor *seen* as its case needs, a date that is not a calendar date,
-seconds that are not a whole number. An export that lacks a verdict an earlier one held is refused unless
-`--allow-drop` (the chair's M6), and every log line counts what was added, changed and dropped.
+file that is not an export, a pack or pack hash that is not the committed one, an item the pack does not hold,
+an item twice, an unknown verdict, names ticked on a verdict other than *not one*, rows that are not the
+anchor's, an anchor with neither rows nor *seen* as its case needs, a date that is not a calendar date, seconds
+that are not a whole number. A group called *not one* with no name or every name ticked is kept as given and
+counted unfinished, as an anchor with rows still to mark is: it says nothing and settles nothing (**after the
+pre-tag audit**, its M1: the page exports unfinished verdicts, and one of them refused the whole file). An
+export that lacks a verdict an earlier one held is refused unless `--allow-drop` (the chair's M6), and every
+log line counts what was added, changed and dropped.
 
 It writes `data/gold-links/v1/<pack>.jsonl` (the verdicts) and, from every pack's verdicts together,
 `verified.jsonl`: one line per stand-in item the owner judged, in one of three states (the chair's B2):
@@ -122,23 +144,42 @@ It writes `data/gold-links/v1/<pack>.jsonl` (the verdicts) and, from every pack'
   enrichment decision called *correct*; a census pair called *same* or *different*;
 - **refuted**: the proposal is wrong and nothing replaces it, so an instance that crosses it is dropped: a group
   called *not one*, a decision called *wrong*;
-- **unverified**, with the reason, when the owner's own verdicts conflict (the chair's B3). The records the
-  owner's *same* statements join (groups, pairs and anchors' *is it* rows, by union-find) must be exactly an
-  organisation's records, and the owner must call none of them different. A confirmed miss that joins a
-  merge group to a record outside it leaves the group's mention set incomplete, so the group stays
-  unverified. (The same records appear in several places, measured on the key: 41 records under more than
-  one anchor; of the 231 rows that are not their anchor's cluster, 86 inside pack A groups and 5 inside
-  another anchor's cluster; 3 records of the D-019 misses among pack B rows. The chair counted 13 for the
-  second figure, by another reading; the cross-check covers every case either way.)
+- **unverified**, with the reason, when the owner's own verdicts conflict or leave a question about its
+  records open (the chair's B3). An organisation (a group called one, or an anchor) stays unverified when:
+  - the records the owner's *same* statements join (groups, pairs and anchors' *is it* rows, by union-find)
+    are more than its records: a confirmed miss that joins a merge group to a record outside it leaves the
+    group's mention set incomplete;
+  - the owner calls two of its records different;
+  - it is an anchor that takes a row in another anchor's resolver cluster; or an anchor of several records
+    whose own cluster's records the owner marks *is not*, or whose pack A group the owner calls *not one*;
+  - a question the owner has left open joins one of its records to another: a pack A merge group not settled
+    (unsure, unfinished or unanswered) that holds one of its records and names it does not hold; a pack A pair
+    not settled (unsure or unanswered) whose other record it neither holds nor showed and had marked; a pack B
+    row marked *unsure* likewise. Unanswered pack B rows are candidates, not doubts: an anchor itself verifies
+    only with every row marked.
+
+  **After the pre-tag audit** (its M3): the built cross-check had dropped *unsure* pairs, unsettled groups
+  and the anchor rules of the third point. It now covers each case of the chair's B3, and widens "a pair the
+  owner calls *unsure*" to an unanswered one, as the audit asked; each case has a test. Measured on the key:
+  41 records under more than one anchor; of the 231 rows that are not their anchor's cluster, 86 inside pack A
+  groups and 5 inside another anchor's cluster; 3 records of the D-019 misses among pack B rows (the chair
+  counted 13 for the second figure, by another reading). One consequence: a merge group that a D-019 or D-013
+  pair touches verifies only once that pair is answered *same* or *different*.
 
 An *unsure* or unanswered item gives no line and stays unverified ("dropped, not guessed", D-020).
 
-The verification log, `data/gold-links/v1/log.jsonl`, gets a line per ingest: the date, pack and pack hash; items
-and answers; minutes; decoys shown, answered and caught; the AI labels compared and disagreed with; unsure
-answers; first and last dates; for pack A the organisation pairs verified (D-018: pairs of distinct name records
-inside a group the owner calls one organisation; 575 if all 115 are); for pack B the disagreement by stratum;
-for the census the project pairs confirmed as the same (D-022's trigger counts 40); and the states settled.
-Together the log lines are the per-pack record the day-30 "scenario in force" commit reads.
+The verification log, `data/gold-links/v1/log.jsonl`, gets a line per ingest: the date, pack and pack hash; items,
+verdicts complete (`answered`) and `unfinished`; minutes; decoys shown, answered and caught; the AI labels
+compared and disagreed with (complete verdicts only); unsure answers; first and last dates; for pack B the
+anchors with an unsure row, the rows marked and unsure, and the disagreement by stratum; for the enrichment
+pack the items the guide names, apart (section 4); the states settled; and **D-022's trigger counts**,
+recomputed at every ingest from every pack's settled items (**after the pre-tag audit**, its M2: they were
+written per pack, counted groups the cross-check had left unverified, and went stale when a later pack
+unsettled an item). They are the organisation pairs verified (D-018: pairs of distinct name records inside a
+merge group verified as one organisation; 575 if all 115 are), the census pairs verified as the same (the
+trigger counts 40), and the operations those pairs form (D-018 reports both; the chair's M4). The last log
+line's counts are the ones the day-30 "scenario in force" commit reads; the earlier lines are the per-pack
+record.
 
 Until the gold step exists, a test requires that no module but `packs.py` and the command line names the folder
 (the chair's M8); the gold step changes that test on purpose.
@@ -164,13 +205,22 @@ fields of `census.describe`, as the committed census sheets do.
 - `tests/test_packs.py`: the committed packs are what the build writes; the counts; every key item in its pack
   and every hash; the stand-in items (114 groups, 121 decisions, 88 pairs, 30 anchors); no field outside the
   shown set, no record id, no rater field; decoys with the fields of real items and meeting their rules; every
-  refusal of the ingest; the log's counts; the three states and the cross-check; the drop guard; the page's
-  SHA-256 against Python's; the page opening every committed pack; its verdicts against the ingest's.
+  refusal of the ingest, and an unfinished verdict kept; the log's counts, and the trigger counts following
+  `verified.jsonl` across packs; the three states and each case of the cross-check (a group the owner left open
+  blocks an anchor that shows it whole until the anchor takes it whole); the guide-named items;
+  the drop guard; the page's SHA-256 against Python's; the page opening every committed pack; its verdicts
+  against the ingest's.
 - `tools/labelling/tests/pack-browser.mjs`, in Chrome (plan step 6): each committed pack opened from the file
   system, answered in part by keyboard across every kind of item, exported, reloaded (its answers kept),
-  answered further and exported again; both exports ingested in order into a scratch `gold-links`. CI runs it
-  in the explorer job; locally the test runs it when the explorer's Playwright is installed.
-- Logic mutation: 27 mutants of `packs.py`.
+  answered further and exported again; both exports ingested in order into a scratch `gold-links`. On the way
+  (after the pre-tag audit): on each anchor it presses the key the status line names and requires the item
+  to move on and the exported rows to be the keys pressed; it exports a group left unfinished; it requires a
+  double key press to answer nothing unseen, and a second tab to stop rather than overwrite. Each of these
+  checks was shown to fail on a page with the fault put back. CI runs it in the explorer job; locally the test
+  runs it when the explorer's Playwright is installed.
+- Logic mutation: 37 mutants of `packs.py`, all killed. One (a union-find root written without `find`) makes
+  the code loop forever; the runner gives each mutant five times the baseline's time and counts a hang as
+  killed.
 
 ## 8. Delivery (plan step 7)
 

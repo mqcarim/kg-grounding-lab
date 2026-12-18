@@ -18,9 +18,11 @@ from __future__ import annotations
 import argparse
 import os
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -56,6 +58,13 @@ COPY = (
     "site/package-lock.json",
 )
 PYTEST_FAILED = 1
+# A mutant that makes the code loop forever (a union-find whose roots point at each other) is caught: the
+# tests never pass and CI would time out. Each mutant gets this many times the baseline's own time, at least
+# MIN_SECONDS, and its whole process tree is killed when that runs out (on Windows the venv's python.exe is
+# a launcher, so killing the one process would leave the real interpreter spinning).
+HANG_FACTOR = 5
+MIN_SECONDS = 120
+HUNG = -999
 
 
 @dataclass(frozen=True)
@@ -2767,29 +2776,55 @@ MUTANTS = [
     ),
     Mutant(PKS, '        if item["id"] in out:\n', "        if False:\n", T_PKS),
     Mutant(PKS, '    done = "done" if set(rows) == known else "partial"', '    done = "done"', T_PKS),
-    Mutant(PKS, '        if verdict == "not-one" and not raw:', "        if False:", T_PKS),
-    Mutant(PKS, "        if len(set(raw)) >= len(names):", "        if len(set(raw)) > len(names):", T_PKS),
+    Mutant(
+        PKS,
+        '        if verdict == "not-one" and not 0 < len(ticked) < len(names):',
+        "        if False:",
+        T_PKS,
+    ),
+    Mutant(PKS, "not 0 < len(ticked) < len(names):", "not ticked:", T_PKS),
+    Mutant(PKS, '    return v.verdict not in (UNFINISHED, "partial")', "    return True", T_PKS),
+    Mutant(PKS, "items.get(given) if isinstance(given, str) else None", "items.get(given)", T_PKS),
     Mutant(PKS, "            out += [(rest[0], r, True) for r in rest[1:]]\n", "", T_PKS),
     Mutant(
         PKS, 'v.verdict == "done" and all(x != "unsure" for _, x in v.rows)', 'v.verdict == "done"', T_PKS
     ),
     Mutant(PKS, 'state = "verified" if v.verdict == "correct" else "refuted"', 'state = "verified"', T_PKS),
-    Mutant(PKS, "            if extra := sorted(reach - records):", "            if extra := []:", T_PKS),
-    Mutant(
-        PKS, '        if v.verdict == "one" and not entry["decoy"]:', '        if v.verdict == "one":', T_PKS
-    ),
+    Mutant(PKS, "    if extra := sorted(reach - records):", "    if extra := []:", T_PKS),
+    Mutant(PKS, 'if s["pack"] == "pack-a" and s["state"] == "verified"', 'if s["pack"] == "pack-a"', T_PKS),
     Mutant(
         PKS,
-        '"caught": sum(1 for v in decoys if v.verdict == key[v.item]["expect"])',
-        '"caught": sum(1 for v in decoys if v.verdict != "unsure")',
+        'caught = sum(1 for v in given if v.verdict == key[v.item]["expect"])',
+        'caught = sum(1 for v in given if v.verdict != "unsure")',
         T_PKS,
     ),
     Mutant(
         PKS,
-        '1 for v in verdicts if v.verdict == "same" and not key[v.item]["decoy"]',
-        '1 for v in verdicts if v.verdict == "same"',
+        ' and s["state"] == "verified" and s["verdict"] == "same"',
+        ' and s["state"] == "verified"',
         T_PKS,
     ),
+    # the cross-check (the chair's B3, the pre-tag audit's M3)
+    Mutant(
+        PKS,
+        '(v is None or v.verdict not in ("same", "different"))',
+        '(v is not None and v.verdict not in ("same", "different"))',
+        T_PKS,
+    ),
+    Mutant(
+        PKS, 'for r, x in v.rows if x == "unsure"\n        ]', "for r, x in v.rows if False\n        ]", T_PKS
+    ),
+    Mutant(PKS, "not s <= (records if whole else judged)", "not s <= records", T_PKS),
+    Mutant(PKS, "not s <= (records if whole else judged)", "not s <= judged", T_PKS),
+    Mutant(
+        PKS,
+        "                conflict = _anchor_conflict(v, keys, called)",
+        "                conflict = None",
+        T_PKS,
+    ),
+    Mutant(PKS, "i != v.item and _cluster(o) & taken)", "i != v.item and False)", T_PKS),
+    Mutant(PKS, 'if x == "no" and e["ai"][r])', "if False)", T_PKS),
+    Mutant(PKS, 'and called.get(i) == "not-one"', "and False", T_PKS),
     Mutant(PKS, '    if sha256(raw) != key["sha256"]:', "    if False:", T_PKS),
     Mutant(
         PKS,
@@ -2816,8 +2851,16 @@ def _prepare(dest: Path) -> None:
     (dest / "eval" / "templates" / "POOL.json").unlink(missing_ok=True)
 
 
-def _pytest(root: Path, tests: tuple[str, ...]) -> tuple[int, str]:
-    """Pytest's exit code, and the tail of its output (shown for any mutant that is not killed)."""
+def _kill_tree(proc: subprocess.Popen[str]) -> None:
+    if sys.platform == "win32":
+        subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], capture_output=True, check=False)
+    else:
+        os.killpg(proc.pid, signal.SIGKILL)  # the session start_new_session gave it
+
+
+def _pytest(root: Path, tests: tuple[str, ...], limit: float | None = None) -> tuple[int, str]:
+    """Pytest's exit code (HUNG past `limit` seconds), and the tail of its output (shown for any mutant
+    that is not killed)."""
     env = {
         **os.environ,
         "PYTHONPATH": os.pathsep.join([str(root / "src"), str(root)]),
@@ -2825,12 +2868,26 @@ def _pytest(root: Path, tests: tuple[str, ...]) -> tuple[int, str]:
     }
     env.pop("KGLAB_ROOT", None)
     cmd = [sys.executable, "-m", "pytest", "-q", "-x", "-p", "no:warnings", "-p", "no:cacheprovider", *tests]
-    done = subprocess.run(cmd, cwd=root, env=env, capture_output=True, text=True, check=False)
-    tail = "\n".join((done.stdout + done.stderr).strip().splitlines()[-6:])
-    return done.returncode, tail
+    with subprocess.Popen(
+        cmd,
+        cwd=root,
+        env=env,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        start_new_session=True,
+    ) as proc:
+        try:
+            out, _ = proc.communicate(timeout=limit)
+        except subprocess.TimeoutExpired:
+            _kill_tree(proc)
+            out, _ = proc.communicate()
+            return HUNG, f"hung past {limit:.0f} s"
+    tail = "\n".join(out.strip().splitlines()[-6:])
+    return proc.returncode, tail
 
 
-def run(mutant: Mutant) -> str:
+def run(mutant: Mutant, limit: float | None = None) -> str:
     with tempfile.TemporaryDirectory(prefix="kglab-mutant-", ignore_cleanup_errors=True) as tmp:
         root = Path(tmp)
         _prepare(root)
@@ -2839,9 +2896,11 @@ def run(mutant: Mutant) -> str:
         if original.count(mutant.old) != 1:
             return f"ERROR: snippet not found exactly once: {mutant.old!r}"
         target.write_text(original.replace(mutant.old, mutant.new), encoding="utf-8", newline="\n")
-        code, tail = _pytest(root, mutant.tests)
+        code, tail = _pytest(root, mutant.tests, limit)
     if code == PYTEST_FAILED:
         return "killed"
+    if code == HUNG:
+        return f"killed ({tail})"
     verdict = "SURVIVED" if code == 0 else f"ERROR: pytest exit code {code}"
     return verdict + "\n    " + tail.replace("\n", "\n    ")
 
@@ -2871,14 +2930,16 @@ def main() -> int:
         root = Path(tmp)
         _prepare(root)
         targeted = tuple(sorted({t for m in mutants for t in m.tests}))
+        start = time.monotonic()
         baseline, tail = _pytest(root, targeted)
+        limit = max(MIN_SECONDS, HANG_FACTOR * (time.monotonic() - start))
         if baseline != 0:
             print(f"baseline FAILED (pytest exit code {baseline}): fix the tests before mutating\n{tail}")
             return 2
         print(f"baseline: {len(targeted)} test target(s) pass on the unmutated copy", flush=True)
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
-        results = list(zip(mutants, pool.map(run, mutants), strict=True))
-    bad = [(m, r) for m, r in results if r != "killed"]
+        results = list(zip(mutants, pool.map(lambda m: run(m, limit), mutants), strict=True))
+    bad = [(m, r) for m, r in results if not r.startswith("killed")]
     for m, r in results:
         verdict, _, detail = r.partition("\n")
         print(f"{verdict:<9} {m.path}: {m.old.strip()[:50]!r} -> {m.new.strip()[:30]!r}")

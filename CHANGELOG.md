@@ -326,10 +326,24 @@ equal by a test, which also requires a CHANGELOG entry.
   cross-check over the owner's own statements) and the verification log D-020 asks for. The design went to a
   chair (Fable 5.2) and a reviewer (Sonnet 5.5) before the build; their papers are in
   `docs/reviews/2026-12-18-packs-design/` and every ruling is applied ([PACKS.md](docs/PACKS.md)). The owner's
-  time is corrected to about 4.5 hours. Tests: 47 in `tests/test_packs.py`, and
+  time is corrected to about 4.5 hours. Tests: 59 in `tests/test_packs.py`, and
   `tools/labelling/tests/pack-browser.mjs`, which in Chrome opens each committed pack from the file system,
   answers part of it by keyboard, exports, reloads, resumes and exports again, the exports then ingested (CI's
-  explorer job). `kglab packs --check` runs in CI on every system. 27 more logic mutants (1107), all killed.
+  explorer job). `kglab packs --check` runs in CI on every system; the sdist carries `data/packs`. 37 more
+  logic mutants (1117), all killed.
+  - *After the pre-tag audit* (Fable 5.2, `docs/reviews/2026-12-18-packs-design/audit.md`; the first build was
+    not tagged). On a pack B anchor the page named N to move on, and N marks a row *is not*: it now names Enter,
+    and the browser test presses the key the status line names and compares the exported rows with the keys
+    pressed. An unfinished *not one* no longer refuses the whole export: it is kept and counted unfinished.
+    D-022's trigger counts are recomputed from every pack at each ingest and count only verified items, with
+    the operations the census pairs form. The cross-check now covers the whole of the chair's B3: unsure and
+    unanswered pack A items, unsettled groups, unsure rows, an anchor taking another's cluster, and a
+    several-record anchor rejecting its own cluster or with its group called *not one*. A double key press
+    answers nothing unseen; a second tab stops rather than overwrite; exports carry the date and count in
+    their name; the enrichment items the frozen guide names are reported apart. No pack file changed.
+    `scripts/logic_mutation.py` now gives each mutant five times the baseline's time (at least two minutes)
+    and kills its whole process tree when that runs out, counting the hang as killed: the union-find mutant
+    loops forever, and on the first build it would have held each mutation shard to CI's 45-minute limit.
 - **The pool-complete marker and the first counted census (D-026, G6; D-027, step 15; D-022, plan step 5).**
   `kglab feasibility --complete-pool` on `a0cb25e` (CI green, after four rounds of audits) wrote
   `eval/templates/POOL.json` (122 templates and the files of D-027 M1, hashed), committed alone as `4bfc459`

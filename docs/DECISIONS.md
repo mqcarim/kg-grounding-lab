@@ -1690,6 +1690,18 @@ pack A 60 to 75 minutes, enrichment 30 plus 15, pack B 45 to 60, the census 60 t
 **What the owner does.** Sits the packs in the order of F6, exports after each sitting and returns the files;
 `kglab packs --ingest` reads them. Unanswered by day 30: declined, as D-022 says.
 
+**After the pre-tag audit** (2026-12-18, Fable 5.2,
+[audit.md](reviews/2026-12-18-packs-design/audit.md); a Claude-family model, so not independent evidence). The
+first build (`57372ca`) was not tagged: the audit found a page key that overwrote a pack B row, an ingest that
+refused a whole export for one unfinished verdict, trigger counts that counted unverified groups and went
+stale, and a cross-check narrower than the chair's B3 while PACKS.md said it covered every case. All are fixed
+in the page, the ingest, the tests and PACKS.md, each marked there; no pack file and no D-020 rule changed. The
+cross-check now follows B3 in full and, as the audit asked, treats an unanswered pack A item as it does an
+unsure one, so a merge group a D-019 or D-013 pair touches verifies only once that pair is answered. D-022's
+trigger counts are recomputed from all packs at every ingest; the last log line's counts are the ones read on
+day 30. The frozen enrichment guide names 9 concepts of its pack (11 items, 2 decoys): disclosed, and reported
+apart in the log.
+
 ## Proposed for the owner's decision (Phase 3 pre-registration)
 
 The figures below are the reviewer's original proposals. [EVAL_DESIGN.md](EVAL_DESIGN.md) develops them and
