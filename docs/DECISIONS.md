@@ -1595,7 +1595,8 @@ passes, and every (f) file has its patterns, twin and neighbour. Each rule has a
 
 **Implementation, after two audits of the build and two rounds of re-audits (2026-12-17, before the marker).**
 An independent audit of the method and one of the engineering, each by a model that had not built it, found
-gaps the ruling's letter left open; each was then run twice more on the fixed build. The maintainer closed them
+gaps the ruling's letter left open; each was then run twice more on the fixed build, and a fourth audit
+checked the third round's fixes. The maintainer closed them
 as follows. None changes a threshold or a criterion (the stale rule changes which items the audit counts, as
 the ruling reads "stale"), and none was informed by any count of the pool. One changes
 which bindings pass: the (f) patterns, widened as A2.2 allows before the marker; only the authoring run's
@@ -1603,7 +1604,8 @@ per-template lines were seen.
 - *A2.2, the (f) patterns:* widened three times to the plain wordings of each field, first after the method
   audit, then to the fields' bare stems after its re-audit, then after the third audit to the stems'
   inflections (begins, beginning), a risk rating (risk, rated, Cat. B, Category 1), closure and expiry, and
-  the words of a date range (`since`, `period`, `duration`), which are nearer paraphrase and were taken in
+  the words of a date range (`since`, `period`, `duration`, "from ... to", a range of years) and, after a
+  fourth audit, a bare "rating", which are nearer paraphrase and were taken in
   because a wide pattern costs only anchors (A2.2) and principle 2 takes the stricter side; each list keeps its first list, the sentences that test
   them were written for the purpose (never read from the corpus), and the reasons are in the commit messages.
 - *A2.4, a stated item:* setting it aside before the deal let R9's sibling (another template of the family with

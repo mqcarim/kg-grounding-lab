@@ -313,6 +313,13 @@ equal by a test, which also requires a CHANGELOG entry.
   full-graph instances over the 14 competency questions a template carries, naming the three; the empty pool's
   table is regenerated for that line. RESEARCH_NOTES marks (d)'s label post hoc. 3 more logic mutants (998),
   all killed.
+- **Fixes after the fourth audit (D-027, A1.6, A2.2; D-026, G6).** A fourth audit found the third round's
+  fixes closed and the build safe to write the marker. Before the marker: `run.e_selected` passes the ladder
+  only the (e) instances, so a replacement line no longer re-parses every gold query (same result); (f)'s
+  patterns gain a bare "rating" (E&S risk) and "from ... to" and a range of years (both starts and the actual
+  end), with sentences in the test; the sitting prints "k of n answered, m not asked". A tag ruleset on the
+  remote refuses moving or deleting `pool-complete` and `feasibility-v1`. The report is in
+  `docs/reviews/2026-12-17-build-audits/fourth.md`.
 - **Fixes after the third audits of the build (D-027, A1.6, A2.2, A2.4, A2.7; D-026, G6).** Both audits were
   run a third time. (e): a replacement line rejects exactly an anchor the ladder selects, with the lines
   before it applied (a drawn one, or a reserve one the fill took, which may be the second of its family); any

@@ -441,11 +441,11 @@ def test_the_sitting_shows_every_text_skips_stale_items_and_saves_each_answer(
     assert "Its abstract." in pages[0]
     assert "A local chunk naming P1." in pages[0]
     assert "not asked: f-x: wb-P9 has no single printed id; no arm could read it" in out.out
-    assert "1 of 1 answered" in out.out
+    assert "1 of 2 answered, 1 not asked" in out.out
     assert named == [{"wb-P1": "P1", "wb-P9": "P9"}]  # the anchors of the items asked, never the stale one
     assert fa.read_verdicts(fa.read_pack()) == {"f-x|wb-P1|USD": "stated"}
     assert cli.main(["feasibility", "--f-audit"]) == 0  # answered items are never asked again
-    assert "1 of 1 answered" in capsys.readouterr().out
+    assert "1 of 2 answered, 1 not asked" in capsys.readouterr().out
     assert len(pages) == 1
 
     def refused(_pool: object) -> object:

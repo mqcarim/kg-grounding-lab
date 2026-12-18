@@ -675,7 +675,8 @@ def e_selected(
 ) -> frozenset[str]:
     """The (e) instances the ladder selects, drawn and filled, in both splits: the anchors a gold-writer is
     given. An (e) instance needs no verified item, so every scenario selects the same ones (D-027, A1.6)."""
-    rung = ladder.climb("e", _entries(placed, by_id, ()), rows, (), planned=planned)
+    mine = [p for p in placed if p.category == "e"]  # the ladder reads only its category: parse no other
+    rung = ladder.climb("e", _entries(mine, by_id, ()), rows, (), planned=planned)
     return frozenset((*rung.test, *rung.dev))
 
 

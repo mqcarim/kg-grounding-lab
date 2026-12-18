@@ -60,7 +60,8 @@ tables before and after it.
    own, before any census runs: `git push origin <commit>:refs/tags/pool-complete`. G6 counts nothing for a
    pool that is not pushed, and the tag is the public record that the pool was fixed before the first count.
    CI runs on pushes to `main` and on pull requests only (`.github/workflows/ci.yml`), so the tag runs no
-   check, and it is never moved or deleted.
+   check. It is never moved or deleted: a tag ruleset on the remote ("Frozen pool tags", which also covers
+   `feasibility-v1`) refuses both, with no bypass.
 2. *The first counted census.* `kglab feasibility --write --census`, then commit what it wrote (the census
    files, `table.json` and `TABLE.md` among them; `design.json` is unchanged). Run `--check --census` again
    with another `PYTHONHASHSEED` and under Python 3.13: each must report every file unchanged. Then push
@@ -69,9 +70,9 @@ tables before and after it.
 3. *If the first counted census fails* (a refusal, a check that differs, or CI red on the census check), the
    marker is never deleted, rewritten or written again: the marker records the pool as complete, and a census
    that cannot count it is a defect to fix in the open. A run that wrote its files stays committed as step 2
-   left it; the fix comes after it. The fault is a defect in a template or a frozen file, one of G6's kinds (a
-   loader refusal, a twin and query that disagree, a guard failure, a wrong surface, a frame that misstates
-   its query): fix it, record it in a DECISIONS entry that names the census commits before and after, log the
+   left it; the fix comes after it. The fault is a defect in a template, one of G6's kinds (a loader refusal, a
+   twin and query that disagree, a guard failure, a wrong surface, a frame that misstates its query), or a
+   bug in a frozen file, which G6 calls a fix to the tool: fix it, record it in a DECISIONS entry that names the census commits before and after, log the
    fixed file (`--change "defect fix"` for a template; a file's line carries no change kind; the census
    refuses an unlogged difference), run `kglab feasibility --write --census`, log `design.json`, which hashes
    the templates and the census's inputs, and commit the fix, the census and the log lines together. A fix to
@@ -245,7 +246,7 @@ neighbour_reason = "..."           # why a fair reader would not give it as the 
   only grow before the marker, and is frozen by it. They grew twice, both times after an audit and before the
   marker: to the plain wordings of each field, then to the fields' bare stems, then (after a third audit) to
   their inflections, a risk rating, closure and expiry, and the words of a date range (`since`, `period`,
-  `duration`); a test holds sentences written
+  `duration`, "from ... to", a range of years), and after a fourth to a bare "rating"; a test holds sentences written
   for each field (never read from the corpus) that its patterns must find. `answerable` names the template of
   (a) to (d) with the same slots, the same frame and the same gold query: the loader checks the slots, the
   frame and the signature but for category, kind and answer type (an (f) answer is always `absent`). The two
@@ -479,8 +480,8 @@ Every draw orders by the SHA-256 of `20261216|<purpose>|<stable id>` (`kglab.fea
   answer is not revised by the command, and a name is matched only as the whole ASCII token, so the read is
   strict. *(Changed 2026-12-17, before the marker, after the method audit: the stated item was set aside before
   the deal, which let an R9 sibling return the same question beyond the cap; a partial audit was scored. The
-  stale and certain-failure rules, the "unsure"-only item and the row flag were added after the second
-  audits.)*
+  stale and certain-failure rules and the row flag were added after the second audits; an item whose question
+  cannot be printed, at first offered only "unsure", is not asked and counts stale since the third.)*
 - **Whitelist:** the closure of section 6 over dev and test, reserves included; all 62 sector decisions once a
   cross-taxonomy template survives; above 110, theme-crossing templates are dropped by highest family digest
   and among templates of one family, the one with the highest SHA-256 of `20261216|template|<template id>`

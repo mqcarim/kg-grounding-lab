@@ -980,8 +980,8 @@ def _feasibility_audit(pool: list[Any], tabs: tables.Tables) -> int:
 
     left = faudit.sit(asked, verdicts, view, answer, faudit.write_verdicts, unread=skip)
     print(
-        f"{len(asked) - left} of {len(asked) - len(unread)} answered; {faudit.VERDICTS.name} holds ids and"
-        " verdicts only"
+        f"{len(asked) - left} of {len(asked)} answered, {len(unread)} not asked; {faudit.VERDICTS.name} holds"
+        " ids and verdicts only"
     )
     return 0
 

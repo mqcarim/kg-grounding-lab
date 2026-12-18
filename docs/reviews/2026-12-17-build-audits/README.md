@@ -1,4 +1,4 @@
-# Two audits of the build before the pool-complete marker (2026-12-17)
+# Audits of the build before the pool-complete marker (2026-12-17)
 
 Before the irreversible marker (D-027, step 15), two independent audits read the code at HEAD `6dec852`. Each
 was run by a model that had not written the code, under the lab's rule that a phase moves on only after an
@@ -126,3 +126,17 @@ The code, tests, patterns and data are in `eb326b1`; the documents (DECISIONS D-
 and 7, these reports) in the commit after it. After both, the suite is 2,348 passed and 1 skipped, the census
 check reports every file unchanged, the authoring run has all 122 templates done with no `agree` or `guard`
 failure, and every module touched kills all its logic mutants (1,080 in all).
+
+## Fourth audit of `397e073`
+
+One audit, by a model that had not written the code, checked the third round's fixes against their findings
+and the rulings: [fourth.md](fourth.md). It found all eighteen findings closed and the build safe to write the
+marker, with no blocker or major finding. What was done about its own findings, all before the marker:
+
+| # | Finding | What was done |
+|---|---|---|
+| 1 | Each replacement line re-parses every placed instance's gold query (`run.e_selected`, a frozen module) | It passes the ladder only the (e) instances, the only ones `climb("e", ...)` reads; the result is the same |
+| 2 | Two plain wordings still miss: a bare "rating", and a "from 2015 to 2019" range | Appended: `\brating\w*` (E&S risk); "from ... to/until/through/till" and a range of years (both starts and the actual end), with sentences in the test |
+| 3 | A packed item that prints but is no longer an instance is stale in the census yet asked at the sitting | Noted; `cli.py` is not frozen, so it can follow the marker |
+| 4 | Wording leftovers | FEASIBILITY's "unsure"-only note is corrected; the sitting prints "k of n answered, m not asked" |
+| 5 | Procedure wording | A tag ruleset on the remote ("Frozen pool tags") refuses moving or deleting `pool-complete` and `feasibility-v1`; step 3 names a bug in a frozen file G6's "fix to the tool" |

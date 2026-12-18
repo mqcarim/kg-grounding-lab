@@ -1538,7 +1538,7 @@
           "da1547304ee67ef8"
         ]
       ],
-      "patterns_sha256": "178b2d2eac8f1a4687d7cf4c997b3cf7b55d60e80e449c7a5196746ea0e9a847"
+      "patterns_sha256": "69a6a1986c349bf72377388a886758aba2c04e794bb3ea4255df4d985e3b2d6b"
     },
     "f-iati-board-approval": {
       "hits": [
@@ -1571,9 +1571,14 @@
           "wb-P120108",
           "wds-27710318",
           "0ee31e1268fc5529"
+        ],
+        [
+          "wb-P120108",
+          "wds-27710318",
+          "fedab29578503fe6"
         ]
       ],
-      "patterns_sha256": "2ce4f5f86e81f35791844c4e6657ff64f560ee4180d9675e398a885d9d4be019"
+      "patterns_sha256": "d150b0c1d056bcec52a3fbd1428d7425b92f6b991aa072785ac228336223ce7d"
     },
     "f-wb-actual-start": {
       "hits": [
@@ -1583,7 +1588,7 @@
           "333a7b5f21869ee8"
         ]
       ],
-      "patterns_sha256": "f799b449c28626bdd7ee722912c995a0fab8a47f0448e4b08841fbe909edaee1"
+      "patterns_sha256": "a22e77894a04de266b3ac00794e14d0d1e29ba86ca49c8e46f6177ccf52774ef"
     },
     "f-wb-dac": {
       "hits": [],
@@ -1612,7 +1617,7 @@
           "333a7b5f21869ee8"
         ]
       ],
-      "patterns_sha256": "fad6e379315ddceeca41ad888d793f012ca2189ea14db80ec6e7149dae0bacec"
+      "patterns_sha256": "12ecc07a128041349dd78946d153117859ac0d2896629fc881961314357c3bfe"
     }
   }
 }

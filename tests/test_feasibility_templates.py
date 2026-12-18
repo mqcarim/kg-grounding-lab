@@ -373,6 +373,7 @@ PLAIN_WORDINGS = {
         "The project was cancelled in 2018.",
         "Project closure: June 2019",
         "The credit expired in 2020.",
+        "Implemented from 2015 through 2019.",
         "Implementation period: 2015-2019.",
         "Duration: March 2015 to June 2019.",
         "The project closes in 2019.",
@@ -396,6 +397,8 @@ PLAIN_WORDINGS = {
         "Beginning in 2017, the project will finance roads.",
         "Implementation period: 2015-2019.",
         "Under implementation since 2015.",
+        "The project ran from 2015 to 2019.",
+        "Roads, 2015-2019.",
         "The beginning of implementation was in 2015.",
     ],
     "f-wb-planned-start": [
@@ -411,6 +414,7 @@ PLAIN_WORDINGS = {
         "Envisaged start: 2016",
         "Implementation begins in 2017.",
         "Duration: March 2015 to June 2019.",
+        "Works will run from 2017 until 2021.",
     ],
     "f-wb-disbursement": [
         "It disbursed EUR 5.2 million.",
@@ -438,6 +442,8 @@ PLAIN_WORDINGS = {
         "The risk is rated Moderate.",
         "Category 1 project.",
         "Cat B",
+        "Environmental rating: B",
+        "ESS rating: Substantial",
     ],
     "f-wb-dac": ["Sector code 14030", "OECD purpose 14030", "DAC code 14030", "CRS purpose code 14030"],
     "f-iati-board-approval": [
