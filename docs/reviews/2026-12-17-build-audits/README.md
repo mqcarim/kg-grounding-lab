@@ -48,3 +48,41 @@ went in before `POOL.json` existed, so no log line was needed.
 | 14 | A stated verdict on an item that became invalid blocks the census | Reported "stale"; its verdict still counts |
 | 15 | Pack B's eligibility counts stated (f) items | No change: (f) has no organisation slot, so it adds no anchor; stated here |
 | 16 | Nits | The strict ASCII name match and the one-way sitting are documented |
+
+## Re-audits of `5ef1fc2`
+
+Both audits were run again, by the same kind of independent model, on the fixed build: the method's
+[reaudit-method.md](reaudit-method.md) and the engineering's [reaudit-engineering.md](reaudit-engineering.md).
+Neither found a blocker; both asked for changes before the marker. What was done about each is below; the
+commits are listed at the end of this section. All of it went in before the marker.
+
+### Method re-audit
+
+| # | Finding | What was done |
+|---|---|---|
+| 1 | A thin (e) family's fill anchor, another family's reserve, cannot be rejected | A line may reject its family's next reserve instance: it leaves the deal, nothing is promoted, the fill moves on; one behind it is still refused (no order skipped) |
+| 2 | The widened patterns still miss plain wordings | Widened again, to each field's bare stems (start, begin, commence, launch, effective; end, finish, cancel, ran until; categorised, Category FI or I-n, classified; board, endorsed), with the audit's sentences added to the test; disbursement and DAC unchanged (the misses were paraphrases) |
+| 3 | A certain failure is not labelled; a stale item never answered keeps the audit unscored | A stale item with no verdict leaves the count expected; "the document check failed its audit" as soon as the stated pass a tenth of those expected, never scored before every answer is in |
+| 4 | A stated item is `drawn: true` with no flag | The row carries `stated_in_audit`; FEASIBILITY says the question set is the ladder's under the frozen scenario, never the `drawn` flag |
+| 5 | Documents against the code | DECISIONS D-027's implementation paragraph lists every change of both rounds and says which changes which bindings pass; the reports are committed here; "thin" has one wording (fewer drawn than dealt); the (e) line prints "as first dealt"; `run.py`'s steps name both new steps |
+| 6 | Nits | Two (e) templates of one kind on one document are refused loudly; an (e) drop takes its replacement lines with it (procedure, FEASIBILITY section 1); the dateless reference, a sibling unmarked after a later defect fix, the JSON's (f) label and the design.json line's cite are noted, not changed |
+
+### Engineering re-audit
+
+| # | Finding | What was done |
+|---|---|---|
+| 1 | A logged drop turns CI red | An id begins with its category, so the log's dropped ids say what left; the pinned tests (first pattern lists, plain wordings, (e) pairs, (d) six-six-six) excuse exactly the logged drops; an (f) drop is followed by a local rescan and its log line (procedure) |
+| 2 | A stale unanswered item, or one item that cannot be shown, blocks the audit | As method 3; an item whose question cannot be printed is offered only "unsure" and the sitting goes on |
+| 3 | The written procedure after a pack, a sitting or a replacement leaves CI red | FEASIBILITY section 1 has the steps in order: change, log it, `--write --census`, log `design.json`, commit; the marker and census commits are pushed together |
+| 4 | CRLF in `design.json`'s hand-written input | `e-replacements.jsonl`, the pack and the verdicts are refused if they hold a carriage return (read as bytes) |
+| 5 | The first counted census has never run | The protocol is written: a second hash seed and Python 3.13 before the push; if it fails, the marker stays, even unpushed, and the fault is a logged defect fix |
+| 6 | No CLI test of `--complete-pool`'s success path or `--log-change` | Both tested through the CLI, with what reaches `Ready`, the marker text and the log call checked (the audit's ad-hoc mutants A to C and E to L are killed) |
+| 7 | The mutation gate is vacuous after the marker | Each mutant copy drops `POOL.json` and its log: a copy is the pool before its marker |
+| 8 | Tracebacks | `world.load` in `--authoring` and `--f-audit`, the ladder's and the table's refusals in the census, and a log that is not UTF-8 give one `error:` line |
+| 9 | Nothing re-verifies the local results after the marker | Procedure step 7: a change to what the local checks read is followed by both `--local-check` runs |
+| 10 | Holes in the log and the marker | A dropped template never returns; a null line takes away only a hashed file; a line is appended after a torn last line on its own line; the marker and the pack are written through a temporary file. Pinning `POOL.json` in CI was declined: the checkout is shallow, and the tag and the archive pin it |
+| 11 | Nits | Tool upgrades and unfrozen code are covered in the procedure; the rest are noted, not changed |
+
+The code, tests, patterns and data are in `9328e4e`; the documents (DECISIONS D-027, FEASIBILITY sections 1, 3
+and 7, these reports) in the commit after it. After both, the suite is 2,346 passed and 1 skipped, the census
+check reports every file unchanged, and every module touched kills all its logic mutants (1,075 in all).

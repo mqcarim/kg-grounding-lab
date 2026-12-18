@@ -1593,25 +1593,45 @@ index, `gold-dataset.json`, `design.json` and every file of `src/kglab/feasibili
 failure, (e) has a file or a listed drop for each pair, both results files agree with the index, B4's test
 passes, and every (f) file has its patterns, twin and neighbour. Each rule has a test and a mutant.
 
-**Implementation, after two audits of the build (2026-12-17, before the marker).** An independent audit of the
-method and one of the engineering, each by a model that had not built it, found gaps the ruling's letter left
-open. The maintainer closed them as follows; none changes a count, a threshold or a criterion, and none was
-informed by any count of the pool.
+**Implementation, after two audits of the build and their re-audits (2026-12-17, before the marker).** An
+independent audit of the method and one of the engineering, each by a model that had not built it, found gaps
+the ruling's letter left open; each was then run again on the fixed build. The maintainer closed them as
+follows. None changes a threshold or a criterion, and none was informed by any count of the pool. One changes
+which bindings pass: the (f) patterns, widened as A2.2 allows before the marker; only the authoring run's
+per-template lines were seen.
+- *A2.2, the (f) patterns:* widened twice to the plain wordings of each field, first after the method audit,
+  then to the fields' bare stems after its re-audit; each list keeps its first list, the sentences that test
+  them were written for the purpose (never read from the corpus), and the reasons are in the commit messages.
 - *A2.4, a stated item:* setting it aside before the deal let R9's sibling (another template of the family with
   the same slot values) return the same question, and let the fill reach past the family's cap. The census now
   keeps a stated item dealt and gives it, and each R9 sibling, the item `audit:stated`, which no scenario holds;
-  the ladder's usual category fill takes its place. The ruling's "the usual fill applies" is kept.
-- *A2.4, a partial audit:* it is "audit incomplete: k of n answered" and never scored; only a full pack gives a
-  share, an interval and a pass or fail. A failed audit heads `TABLE.md` and labels (f) in every table. A pack
-  item whose template a logged change drops is "stale", listed, and its verdict still counts. The draw refuses
-  unless a fresh census gives the committed `instances.jsonl`.
+  the ladder's usual category fill takes its place, and its row in `instances.jsonl` says `stated_in_audit`.
+  The ruling's "the usual fill applies" is kept.
+- *A2.4, the audit's status:* scored only once every item expected has its verdict; before then "audit
+  incomplete: k of n answered", unless the items stated already pass a tenth of those expected, when it reads
+  "the document check failed its audit" at once. A pack item whose template a logged change drops is "stale"
+  and listed; its verdict, if it had one, still counts, and one never answered leaves the count. An item whose
+  question cannot be printed is offered only "unsure". A failed audit heads `TABLE.md` and labels (f) in every
+  table. The draw refuses unless a fresh census gives the committed `instances.jsonl`.
+- *A1.6, (e) replacements:* computed by the census, not counted. A line rejects a drawn anchor (its family's
+  next reserve instance is drawn in its place) or the family's next reserve instance itself (as when the
+  ladder's fill took it); one further back is refused, so no order is skipped. A family left with fewer drawn
+  than it was dealt is thin.
+- *A1.1, the `reference` surface:* it prints the document id with its project ids and its date; check 1 still
+  reads the id.
 - *M1:* the marker also hashes `chunks.py`, `documents.py`, the (e) drop list and the first (f) patterns, by
-  fixed paths; it refuses a file holding a carriage return; every log line is checked (one frozen file, or a
-  template of the marker by a drop or a defect fix; a hash or null; a DECISIONS entry that exists), and
-  `kglab feasibility --log-change` writes it.
+  fixed paths; it refuses a file holding a carriage return, as the census refuses one in the hand-written
+  replacement file, the pack and the verdicts; every log line is checked (one frozen file, or a template of
+  the marker by a drop or a defect fix; a hash or null; a DECISIONS entry that exists), a dropped template
+  never returns, a null line takes away only a hashed file, and `kglab feasibility --log-change` writes it.
+  A template id begins with its category, so a logged drop says what left, and the tests pinned to the pool
+  excuse exactly the logged drops.
 - *M2:* `--complete-pool` writes the marker once (it refuses if the marker or its log exists) and reruns the
   two local checks before the authoring run.
-The audit reports are in the maintainer's working notes; FEASIBILITY.md sections 1 and 7 state the rules.
+- *G6, after the marker:* the steps, in order, with the first counted census's protocol and what happens if it
+  fails (the marker stays, even unpushed), are in FEASIBILITY.md section 1.
+The four reports are committed in [reviews/2026-12-17-build-audits/](reviews/2026-12-17-build-audits/), with
+what was done about each finding; FEASIBILITY.md sections 1, 3 and 7 state the rules.
 
 **Dissents that remain.** Methodology: (f) should reach the floor by added families; documented anchors should
 stay under the pattern check; an interval on the twin difference. The reviewer: `f-wb-disbursement` and

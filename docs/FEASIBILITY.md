@@ -38,10 +38,8 @@ of the marker with `change` "drop" (SHA-256 null) or "defect fix" (G6 stage 2); 
 or null; and its `decision` cites an entry that exists in DECISIONS.md. The last line for a name holds. A
 refusal names each differing file with the hash found now. `kglab feasibility --log-change <file or template>
 --decision "D-027, A2.4" [--change drop|"defect fix"]` writes the line, with the hash computed, and refuses one
-that breaks a rule or comes before the marker. A change a decision provides for is logged the same way: after
-the (f) audit's pack, its verdicts or an (e) replacement, run `kglab feasibility --write` and then
-`--log-change data/feasibility/v1/design.json --decision "D-027, A2.4"` (or A1.6), and commit the three files
-together. `--complete-pool` refuses if `POOL.json` or its log exists (the marker is written once); it then
+that breaks a rule or comes before the marker. A change a decision provides for is logged the same way (the steps
+are in the next paragraph). `--complete-pool` refuses if `POOL.json` or its log exists (the marker is written once); it then
 reruns the two local checks (`--headings --local-check` and `--document-check --local-check`) and the
 authoring run, prints the authoring lines (the marker commit's message carries them, M7), and refuses unless
 every template is done with no `agree` or `guard` failure; (e) has a file or a listed drop for each of its 25
@@ -51,6 +49,49 @@ write; and every (f) file has its patterns, `answerable`, `neighbour` and `neigh
 for a family count. *(The checked log lines, the wider file list, the CRLF refusal, `--log-change` and the
 write-once rule were added 2026-12-17, before the marker, after the engineering audit.)*
 *(Added 2026-12-17, D-027.)*
+
+**After the marker: the steps, in order (D-026, G6; D-027, M7).** Each is a commit of its own, and nothing
+else goes in it.
+1. *The marker.* On the machine that holds the texts, `kglab feasibility --complete-pool`; commit `POOL.json`
+   alone, with the authoring lines it printed in the commit message.
+2. *The first counted census.* `kglab feasibility --write --census`, then commit what it wrote (the census
+   files, `table.json` and `TABLE.md` among them; `design.json` is unchanged). Before pushing, run `--check
+   --census` again with another `PYTHONHASHSEED` and under Python 3.13: each must report every file
+   unchanged. Push the two commits together, so CI, which checks the census on two systems and two Pythons,
+   never checks a marker without its census.
+3. *If the first counted census fails* (a refusal, a check that differs, or CI red on the census check), the
+   marker is never deleted, rewritten or written again, even before it is pushed: the marker records the pool
+   as complete, and a census that cannot count it is a defect to fix in the open. The fault is a defect in a template or a frozen file: fix it, record
+   it in a DECISIONS entry, log the fixed file (`--change "defect fix"` for a template; the census refuses an
+   unlogged difference), run `kglab feasibility --write --census`, log `design.json`, which hashes the
+   templates and the census's inputs, and commit the fix, the census and the log lines together.
+4. *A change a decision provides for* (the (f) audit's pack, its verdicts, an (e) replacement): `kglab
+   feasibility --write --census` (`design.json`, `table.json` and `TABLE.md` change), then `--log-change
+   data/feasibility/v1/design.json --decision "D-027, A2.4"` (or A1.6), and commit the input, the census and
+   the log together.
+5. *A drop.* Delete the template's file and log it: `--log-change <id> --change drop --decision <entry>`. A
+   dropped template never returns, and its id, which begins with its category, is all the log keeps. An (f)
+   drop changes the pool's (f) patterns, so rerun `--document-check` where the texts are and log
+   `document-check.json` before the census. A template of (a) to (d) that is an (f) template's `answerable` twin takes that (f)
+   template with it (the loader refuses an (f) file whose twin is missing): drop both. An (e) drop is
+   recorded by its log line, not in `e/dropped.json`, which holds A1.5's drops before the marker, and its
+   lines in `e-replacements.jsonl`, which now name an anchor never offered, leave that file in the same
+   commit; a (d) drop changes C3's sides, which the table counts from the pool. Then step 4's census, `design.json` line and
+   commit. The tests that pin the first pattern lists, the plain wordings, (e)'s pairs and (d)'s six-six-six
+   excuse exactly the templates the log drops.
+6. *A tool upgrade* (a formatter, a linter's fix, a new Python) that rewrites a frozen module is a change like
+   any other: log it as a defect fix with its entry, or leave the module as it is.
+7. *A change to what the local checks read* (`chunks.py`, `documents.py`, `doccheck.py`, `headings.py`,
+   `frame_kinds.py`, or the normalised records): CI has no texts, so after logging it run `--headings
+   --local-check` and `--document-check --local-check` where the texts are; a difference is rescanned,
+   logged and committed with the change.
+
+What the marker does not freeze: the census's other code (`build.py`, `tables.py` and the rest of the
+package outside `feasibility/`) and the locked dependencies. A change there that moves a count needs no log
+line, only a census that reproduces; any such change after the marker is recorded in the CHANGELOG with the
+census it produced, and none is made for the sake of a count.
+
+*(Added 2026-12-17, before the marker, after the second engineering audit.)*
 
 ## 1. What the tool reads and writes
 
@@ -72,7 +113,7 @@ frame kinds in `design.json` (D-025): it refuses, and the difference goes to DEC
 | `e-replacements.jsonl` | (e)'s replacements at gold-writing time (D-027, A1.6): per line the document, the kind, D-025's reason and the gold-writer's one-line justification. None before gold-writing. *(Added 2026-12-17, D-027.)* |
 | `design.json` | The seed, (e)'s frame kinds, the planned counts, the rules as constants and the SHA-256 of every committed input (the country draw aside: the same command writes it). |
 | `families.jsonl` | Per family: id, category, signature, split, the templates in it, tags. |
-| `instances.jsonl` | Per instance: family, slot values (ids), split, tags, required items, checks, reserve rank. |
+| `instances.jsonl` | Per instance: family, slot values (ids), split, tags, required items, checks, reserve rank; `unplaced` with its reason, and `stated_in_audit` for an (f) item the owner's audit found stated. `drawn` is the deal, not the question set: the questions an arm is asked are the ladder's under the frozen scenario, so a row that is dealt but never available (a stated (f) item) is never asked. |
 | `anchors.json` | The dev and test countries, the concept split, the pack B anchors in draw order with their rows. |
 | `whitelist.json` | The enrichment decisions the instances cross (a closure), capped at 110. |
 | `table.json`, `TABLE.md` | Per category, split and scenario: families, instances, anchors, by source and by country; the ladder's status; per pack, what it unlocks per estimated owner minute. |
@@ -172,12 +213,14 @@ neighbour_reason = "..."           # why a fair reader would not give it as the 
   `document_patterns` are matched without regard to case, a space matching any run of white space or none;
   each list holds its first list in `eval/templates/f/patterns-first.json` (the patterns of
   `scripts/pool_document_counts.py` as committed, and `f-active-actual-end`'s list written from the field), may
-  only grow before the marker, and is frozen by it. `answerable` names the template of (a) to (d) with the same
-  slots, the same frame and the same gold query: the loader checks the slots, the frame and the signature but for
-  category, kind and answer type (an (f) answer is always `absent`). The two share a Python twin. Every (f) frame
-  is its twin's, word for word, true of any publisher, and names neither the lab nor its corpus. The loader
-  requires `neighbour` and `neighbour_reason` (the fair-reader test of A2.5: a template fails when the same
-  publisher's record holds a value a fair reader could give as the answer).
+  only grow before the marker, and is frozen by it. They grew twice, both times after an audit and before the
+  marker: to the plain wordings of each field, then to the fields' bare stems; a test holds sentences written
+  for each field (never read from the corpus) that its patterns must find. `answerable` names the template of
+  (a) to (d) with the same slots, the same frame and the same gold query: the loader checks the slots, the
+  frame and the signature but for category, kind and answer type (an (f) answer is always `absent`). The two
+  share a Python twin. Every (f) frame is its twin's, word for word, true of any publisher, and names neither
+  the lab nor its corpus. The loader requires `neighbour` and `neighbour_reason` (the fair-reader test of A2.5:
+  a template fails when the same publisher's record holds a value a fair reader could give as the answer).
 - **The second implementation** is a Python function in `kglab.feasibility.goldpy`, named by `python`. It reads
   the records through `kglab.feasibility.facts`, its own reading of the tables and the document index (not the
   builder's; a test holds the few mappings it restates equal to the builder's), and the link files through one
@@ -218,9 +261,12 @@ on the question) and "slice-answerable" (every gold fact is stated in the projec
 computes each replacement (D-027, A1.6), line by line in the file's order. A line rejects a drawn (e) instance
 of its kind and document: it leaves the deal, unplaced with the reason "replaced at gold-writing", and is never
 offered again; the family's next instance in its own queue, its reserve instance of lowest rank, is drawn in its
-place. Nothing is dealt anew, so the cap of 8 still covers every anchor the family is ever offered. A family with
-none left is thin, and with no instance it counts toward no floor (R6). A line for an anchor never offered, for
-one still in reserve (an order skipped) or for one rejected before stops `--census`; the loader refuses a line
+place. A line may also reject that next reserve instance itself (the ladder's category-wide fill may have taken
+it for a family that ran out, and the gold-writer found it wanting): it leaves the deal, nothing is promoted, and
+the fill moves on to the next by rank. Nothing is dealt anew, so the cap of 8 still covers every anchor the
+family is ever offered. A family left with fewer drawn than it was dealt (more of its anchors replaced than its
+reserve held) is thin, and with no instance it counts toward no floor (R6). A line for an anchor never offered,
+for a reserve one behind its family's next (an order skipped) or for one rejected before stops `--census`; the loader refuses a line
 twice, a line with no justification, and a document whose projects give different strata. *(Computed since
 2026-12-17, before the marker, after the method audit: the census had only counted the lines.)*
 
@@ -381,20 +427,26 @@ Every draw orders by the SHA-256 of `20261216|<purpose>|<stable id>` (`kglab.fea
   fresh census gives the committed `instances.jsonl`, and refuses a slot value holding `|` (two bindings would
   share an id) or an item twice; the pack is read back only if every item is an id, a template and text slot
   values whose id they make. A pack item whose template has left the pool is "stale": not asked, listed in the
-  table, and its verdict still counts. "Unsure" counts as "stated". A stated item is a gold error. The census
+  table, and its verdict, if it had one, still counts; one never answered leaves the count expected. An item
+  whose question cannot be printed (a slot with no single printed surface) is offered only "unsure": no arm
+  could read it. "Unsure" counts as "stated". A stated item is a gold error. The census
   keeps it dealt and gives it, and every other template's binding of the same family and slot values (R9's
   siblings), the item `audit:stated`, which no scenario holds: it is never available, the ladder's usual
   category fill takes its place, and no sibling returns the same question. A placed (f) instance, drawn or
   reserve, outside the pack is counted "not audited". The table prints beside (f) the number drawn, audited and
-  stated, and the status. The audit is scored only when every item of the pack has its verdict: then the share
-  with its Wilson 95% interval, and "the document check failed its audit" when more than one in ten are stated
-  (more than 3 of 30), and H-S2 is then not assessed. That status heads `TABLE.md` in bold and labels (f) in the
-  ladder, by-source and sensitivity rows. Before then the status is "audit incomplete: k of n answered", never
-  scored; with no verdicts, "absent by rule and by committed patterns; not audited by the owner". Nothing is
+  stated, and the status; `instances.jsonl` marks each such row `stated_in_audit`. The audit is scored only
+  when every item expected has its verdict: then the share with its Wilson 95% interval, and "the document check
+  failed its audit" when more than one in ten are stated (more than 3 of 30), and H-S2 is then not assessed. The
+  same status, never scored, comes as soon as the items stated pass a tenth of those expected, since no answer
+  left could save the audit. That status heads `TABLE.md` in bold and labels (f) in the
+  ladder, by-source and sensitivity rows. Otherwise, before then, the status is "audit incomplete: k of n
+  answered", never scored; with no verdicts, "absent by rule and by committed patterns; not audited by the owner". Nothing is
   retuned and nothing is rerun. The sitting saves each answer as it is given (through a temporary file); an
   answer is not revised by the command, and a name is matched only as the whole ASCII token, so the read is
   strict. *(Changed 2026-12-17, before the marker, after the method audit: the stated item was set aside before
-  the deal, which let an R9 sibling return the same question beyond the cap; a partial audit was scored.)*
+  the deal, which let an R9 sibling return the same question beyond the cap; a partial audit was scored. The
+  stale and certain-failure rules, the "unsure"-only item and the row flag were added after the second
+  audits.)*
 - **Whitelist:** the closure of section 6 over dev and test, reserves included; all 62 sector decisions once a
   cross-taxonomy template survives; above 110, theme-crossing templates are dropped by highest family digest
   and among templates of one family, the one with the highest SHA-256 of `20261216|template|<template id>`
@@ -452,8 +504,9 @@ The rulings of D-026 on the census (`kglab.feasibility.run`, `kglab.feasibility.
   of each side's placed instances.
 - **(e) per family** (D-027, A1.5 and A1.6). Each (e) family's anchors eligible, drawn and in reserve, the
   replacements logged against its kind among its anchors (`data/feasibility/v1/e-replacements.jsonl`, one
-  line each, none before gold-writing), and "thin" when more were replaced than its reserve holds (section 3
-  says how the census computes each); then all replacements by kind and by stratum.
+  line each, none before gold-writing), and "thin" when more were replaced than its reserve held, so it keeps
+  fewer drawn than it was dealt (section 3 says how the census computes each); the table prints drawn and
+  reserve as first dealt; then all replacements by kind and by stratum.
 - **Study country apart** (D-027, B1). Per category, the bindings that fail `study-country` and, beside them,
   those that fail `split` (the wrong side), so a binding outside the study is never read as a side's loss.
 
