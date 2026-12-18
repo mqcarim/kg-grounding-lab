@@ -834,7 +834,11 @@ def _feasibility_design(written: list[Any]) -> tuple[Path, dict[str, Any], str]:
         }
     )
     target = feasibility.FEASIBILITY_DIR / frame_kinds.DESIGN
-    return target, kinds, run.design_text(kinds, world.hashes(world.input_files(written)))
+    try:
+        hashed = world.hashes(world.input_files(written))
+    except ValueError as exc:  # an input holding a carriage return
+        raise InputError(str(exc)) from exc
+    return target, kinds, run.design_text(kinds, hashed)
 
 
 def _feasibility_complete_pool(written: list[Any], tabs: tables.Tables) -> int:
@@ -968,8 +972,17 @@ def _feasibility_audit(pool: list[Any], tabs: tables.Tables) -> int:
         except EOFError:
             return "q"
 
-    left = faudit.sit(asked, verdicts, view, answer, faudit.write_verdicts)
-    print(f"{len(asked) - left} of {len(asked)} answered; {faudit.VERDICTS.name} holds ids and verdicts only")
+    unread: list[str] = []
+
+    def skip(item: faudit.Item, exc: faudit.AuditError) -> None:
+        unread.append(item.id)
+        print(f"not asked: {exc}; no arm could read it, so the census counts it stale")
+
+    left = faudit.sit(asked, verdicts, view, answer, faudit.write_verdicts, unread=skip)
+    print(
+        f"{len(asked) - left} of {len(asked) - len(unread)} answered; {faudit.VERDICTS.name} holds ids and"
+        " verdicts only"
+    )
     return 0
 
 
@@ -998,7 +1011,7 @@ def _feasibility_census(pool: list[Any]) -> dict[str, str]:
             rerun=instances.rerunner(loaded.context),
         )
     except ValueError as exc:  # a line refused (RunError), the ladder's or the table's refusal
-        raise InputError(str(exc)) from exc
+        raise InputError(f"{type(exc).__name__}: {exc}") from exc
     print(
         f"census: {len(pool)} templates in {len(families)} families; {len(found.placed)} instances drawn or"
         f" in reserve; pack B {len(found.packb.anchors)} anchors ({found.packb.rows} rows,"

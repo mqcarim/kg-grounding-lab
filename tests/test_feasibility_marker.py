@@ -222,6 +222,16 @@ def test_a_malformed_log_is_refused_cleanly(tmp_path: Path) -> None:
             mk.counted([], folder, tmp_path)
     with pytest.raises(mk.MarkerError, match="not UTF-8"):
         mk.counted([], folder, tmp_path)
+    (folder / mk.LOG).write_text(line(template=["b-x"], change="drop", sha256=None, decision="D-027"))
+    with pytest.raises(mk.MarkerError, match="changes only by a drop"):
+        mk.counted([], folder, tmp_path)  # a template named by a list, not an id
+    (folder / mk.LOG).unlink()
+    (folder / mk.MARKER).write_bytes(b"\xff{}")
+    with pytest.raises(mk.MarkerError, match="is not JSON"):
+        mk.counted([], folder, tmp_path)
+    (tmp_path / "docs" / "DECISIONS.md").unlink()
+    with pytest.raises(mk.MarkerError, match=r"DECISIONS\.md is missing"):
+        mk.decisions(tmp_path)
 
 
 def test_a_template_may_differ_only_by_a_logged_drop_or_fix(tmp_path: Path) -> None:
@@ -243,8 +253,13 @@ def test_a_template_may_differ_only_by_a_logged_drop_or_fix(tmp_path: Path) -> N
     assert mk.counted([fixed], folder, tmp_path) == [fixed]
     with pytest.raises(mk.MarkerError, match="b-other"):
         mk.counted([fixed, other], folder, tmp_path)  # dropped, yet still in the pool
-    assert mk.dropped(folder, tmp_path) == {"b-other"}  # a defect fix is no drop
-    assert mk.dropped(tmp_path / "elsewhere", tmp_path) == frozenset()  # no marker, nothing dropped
+    assert mk.dropped(folder) == {"b-other"}  # a defect fix is no drop
+    assert mk.dropped(tmp_path / "elsewhere") == frozenset()  # no log, nothing dropped
+    (folder / mk.MARKER).unlink()  # the mutation runner's copy: the log without the marker
+    assert mk.dropped(folder) == {"b-other"}
+    (folder / mk.LOG).write_text("\n{\n", encoding="utf-8")
+    with pytest.raises(mk.MarkerError, match="line 2 is not JSON"):
+        mk.dropped(folder)
 
 
 def test_log_change_computes_the_hash_and_refuses_what_the_rules_refuse(tmp_path: Path) -> None:
@@ -505,5 +520,5 @@ def test_a_refused_input_is_an_error_line_never_a_traceback(
 
     monkeypatch.setattr(run, "census", ladder_refuses)
     monkeypatch.setattr("kglab.feasibility.instances.rerunner", lambda _c: None)
-    with pytest.raises(cli.InputError, match="more drawn instances than planned"):
+    with pytest.raises(cli.InputError, match="LadderError: more drawn instances than planned"):
         cli._feasibility_census([])

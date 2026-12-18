@@ -313,6 +313,23 @@ equal by a test, which also requires a CHANGELOG entry.
   full-graph instances over the 14 competency questions a template carries, naming the three; the empty pool's
   table is regenerated for that line. RESEARCH_NOTES marks (d)'s label post hoc. 3 more logic mutants (998),
   all killed.
+- **Fixes after the third audits of the build (D-027, A1.6, A2.2, A2.4, A2.7; D-026, G6).** Both audits were
+  run a third time. (e): a replacement line rejects exactly an anchor the ladder selects, with the lines
+  before it applied (a drawn one, or a reserve one the fill took, which may be the second of its family); any
+  other is refused. (f): the patterns of four templates gain the stems' inflections (begins, beginning), a
+  risk rating (risk, rated, Cat. B, Category 1), closure and expiry, and the words of a date range (since,
+  period, duration), with the audit's sentences in the test. The audit: an item whose question cannot be
+  printed is not asked and the census counts it stale, where it had been forced to "unsure"; the sitting
+  says so. The marker reads the log's drops without the marker, so a mutation copy, which keeps the log and
+  drops `POOL.json`, judges a frozen module by its tests after a drop; the pinned first-pattern test excuses a
+  logged (f) drop. The census's hashes refuse a file holding a carriage return, the rules refuse a line that
+  is not an object, and a missing DECISIONS.md, a POOL.json that is not UTF-8, a template that is not a
+  string and a census `ValueError` give one error line with its kind. FEASIBILITY section 1: the marker
+  commit is pushed to a tag before the first census; every census that writes is committed before a fix; a
+  rescan that changes candidates and a formatter's rewrite are not defect fixes; a twin's drop leaves its (f)
+  template with `answerable = "none"`; a drop can turn a pass into a fail. The reports are in
+  `docs/reviews/2026-12-17-build-audits/`. 5 more logic mutants (1,080; the stale ones are rewritten), all
+  killed.
 - **Fixes after the re-audits of the build (D-027, A1.6, A2.2, A2.4, M1; D-026, G6).** Both audits were run
   again on the fixed build. (e): a replacement line may now reject its family's next reserve instance (the
   ladder's fill may have taken it for a thin family): it leaves the deal and nothing is promoted; one further

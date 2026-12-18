@@ -2007,7 +2007,7 @@ MUTANTS = [
         'out[split.concept_side("wb-sector", str(c["code"]))]',
         T_FZO,
     ),
-    Mutant(FZO, "        if p.is_file()\n", "        if True\n", T_FZO),
+    Mutant(FZO, "        if not p.is_file():\n            continue\n", "", T_FZO),
     Mutant(
         CLI,
         '    if target.is_file() and target.read_text(encoding="utf-8") != files[target]:',
@@ -2379,14 +2379,9 @@ MUTANTS = [
         FMK, "    if decision is None or decision.group(1) not in known:", "    if decision is None:", T_FMK
     ),
     Mutant(FMK, '        if not _frozen_name(str(row["file"])):', "        if False:", T_FMK),
-    Mutant(
-        FMK,
-        '    if row["template"] not in listed or change not in CHANGES or ',
-        "    if change not in CHANGES or ",
-        T_FMK,
-    ),
-    Mutant(FMK, " or change not in CHANGES or (change", " or (change", T_FMK),
-    Mutant(FMK, ' or (change == "drop") != (sha is None):', ":", T_FMK),
+    Mutant(FMK, '        or row["template"] not in listed\n', "", T_FMK),
+    Mutant(FMK, "        or change not in CHANGES\n", "", T_FMK),
+    Mutant(FMK, '        or (change == "drop") != (sha is None)\n', "", T_FMK),
     Mutant(FMK, "        check_line(row, listed, known)\n", "", T_FMK),
     Mutant(FMK, '        want_t[name] = row["sha256"]\n', "", T_FMK),
     Mutant(FMK, '    want_f[name] = row["sha256"]\n', "", T_FMK),
@@ -2401,7 +2396,29 @@ MUTANTS = [
         '    except KeyError as exc:\n        raise MarkerError(f"{LOG} is not UTF-8',
         T_FMK,
     ),
-    Mutant(FMK, "[0].items() if v is None)", "[0].items() if v is not None)", T_FMK),
+    Mutant(
+        FMK, 'if isinstance(row, dict) and row.get("change") == "drop":', "if isinstance(row, dict):", T_FMK
+    ),
+    Mutant(FMK, '        not isinstance(row["template"], str)\n        or ', "        ", T_FMK),
+    Mutant(
+        FMK,
+        '    if not path.is_file():\n        msg = "docs/DECISIONS.md is missing',
+        '    if False:\n        msg = "docs/DECISIONS.md is missing',
+        T_FMK,
+    ),
+    Mutant(
+        FMK,
+        '    except (UnicodeDecodeError, json.JSONDecodeError) as exc:\n        raise MarkerError(f"{MARKER}',
+        '    except json.JSONDecodeError as exc:\n        raise MarkerError(f"{MARKER}',
+        T_FMK,
+    ),
+    Mutant(FZO, '        if b"\\r" in data:', "        if False:", T_FZO),
+    Mutant(
+        FZO,
+        '        if not isinstance(row, dict):\n            msg = f"{path.name}: {row!r}',
+        '        if False:\n            msg = f"{path.name}: {row!r}',
+        T_FZO,
+    ),
     Mutant(
         CLI,
         "    except ValueError as exc:  # a line refused (RunError), the ladder's or the table's refusal",
@@ -2530,8 +2547,8 @@ MUTANTS = [
     ),
     Mutant(
         FAU,
-        'while reply not in keys and reply != "q":',
-        'if reply not in keys and reply != "q":',
+        'while reply not in VERDICT_KEYS and reply != "q":',
+        'if reply not in VERDICT_KEYS and reply != "q":',
         T_FAU,
     ),
     Mutant(FAU, "        save(verdicts)\n", "", T_FAU),
@@ -2564,7 +2581,7 @@ MUTANTS = [
         "        if stated * 10 >= expected:  # certain",
         T_FAU,
     ),
-    Mutant(FAU, '            keys = ("u",)', "            keys = VERDICT_KEYS", T_FAU),
+    Mutant(FAU, "            unread(item, exc)\n            continue\n", "            raise\n", T_FAU),
     Mutant(FAU, '    if "\\r" in body:', "    if False:", T_FAU),
     Mutant(FAU, 'body = path.read_bytes().decode("utf-8")', 'body = path.read_text(encoding="utf-8")', T_FAU),
     Mutant(FZO, '    if b"\\r" in path.read_bytes():', "    if False:", T_FZO),
@@ -2663,7 +2680,7 @@ MUTANTS = [
     # D-027 A1.6: (e) replacements, computed in the census.
     Mutant(
         FZX,
-        "    placed, rejected = apply_replacements(placed, by_id, world.replacements)\n",
+        "    placed, rejected = apply_replacements(placed, by_id, world.replacements, selected)\n",
         "    rejected: dict[Key, str] = {}\n",
         T_FZX,
     ),
@@ -2687,16 +2704,11 @@ MUTANTS = [
         T_FZX,
     ),
     Mutant(
-        FZX,
-        "        if p.rank is not None and min(spare)[1] != i:",
-        "        if False:",
-        T_FZX,
+        FZX, "        if p.id not in selected([q for q in out if q is not None]):", "        if False:", T_FZX
     ),
+    Mutant(FZX, "    return frozenset((*rung.test, *rung.dev))", "    return frozenset(rung.test)", T_FZX),
     Mutant(
         FZX, "if q and q.family == p.family and q.rank is not None]", "if q and q.rank is not None]", T_FZX
-    ),
-    Mutant(
-        FZX, "        if p.rank is not None and min(spare)[1] != i:", "        if p.rank is not None:", T_FZX
     ),
     Mutant(FZX, "        if p.rank is None and spare:", "        if spare:", T_FZX),
     Mutant(FZX, '    if len(where) != sum(p.category == "e" for p in placed):', "    if False:", T_FZX),
@@ -2732,9 +2744,9 @@ def _prepare(dest: Path) -> None:
             shutil.copy2(src, dest / name)
     # The pool-complete marker hashes every module of the feasibility package: in a copy it would refuse any
     # mutant of one, and the tests that read the counted pool would "kill" it whatever they check. A copy is
-    # the pool before its marker (the committed census is checked only where the graph is built, never here).
-    for name in ("POOL.json", "POOL-log.jsonl"):
-        (dest / "eval" / "templates" / name).unlink(missing_ok=True)
+    # the pool before its marker (the committed census is checked only where the graph is built, never here),
+    # and keeps the log, whose drop lines tell the tests pinned to the pool which templates have left.
+    (dest / "eval" / "templates" / "POOL.json").unlink(missing_ok=True)
 
 
 def _pytest(root: Path, tests: tuple[str, ...]) -> tuple[int, str]:

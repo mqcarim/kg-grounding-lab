@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Sequence
 from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
-from kglab.feasibility import allocate
+from kglab.feasibility import allocate, ladder
 from kglab.feasibility import faudit as fa
 from kglab.feasibility import packb as pb
 from kglab.feasibility import run as rn
@@ -443,9 +444,9 @@ def test_a_replacement_of_an_anchor_never_offered_stops_the_census() -> None:
             rn.census(templates, families, outcomes, facts, replace(WORLD, replacements=(stray,)))
 
 
-def test_a_replacement_takes_its_familys_queue_in_order() -> None:
-    """D-027, A1.6: the family's next instance in reserve may be rejected (it leaves the queue, and nothing is
-    promoted); one behind it may not, so no order is skipped."""
+def test_a_replacement_rejects_only_an_anchor_the_ladder_selects() -> None:
+    """D-027, A1.6: a line rejects a drawn anchor, or one the ladder's fill took from the reserve once a
+    family ran out; an anchor in reserve that nothing selects is refused, so no order is skipped."""
     templates, _families, outcomes = pool()
     e = replace(tmpl("t-e", "f-e", category="e", slot="document", answer="narrative", gold=""), cap=1)
     other = replace(tmpl("t-e2", "f-e2", category="e", slot="document", answer="narrative", gold=""), cap=1)
@@ -455,7 +456,7 @@ def test_a_replacement_takes_its_familys_queue_in_order() -> None:
     outcomes["t-e2"] = [ok("t-e2", "wds-1"), ok("t-e2", "wds-2")]
     found = rn.census(templates, families, outcomes, facts, WORLD)
     e2 = {p.rank is None: dict(p.outcome.slots)["x"] for p in found.placed if p.family == "f-e2"}
-    assert len(e2) == 2  # one drawn, one in reserve
+    assert len(e2) == 2  # one drawn, one in reserve; the split's one planned (e) instance is drawn
 
     def run(*lines: rn.Replacement) -> rn.Census:
         return rn.census(templates, families, outcomes, facts, replace(WORLD, replacements=lines))
@@ -463,21 +464,54 @@ def test_a_replacement_takes_its_familys_queue_in_order() -> None:
     def line(doc: str, kind: str = "appraisal-risks") -> rn.Replacement:
         return rn.Replacement(doc, kind, "pad/investment", "section not found", "no section")
 
-    alone = run(line(e2[False]))
-    assert [(dict(p.outcome.slots)["x"], p.rank) for p in alone.placed if p.family == "f-e2"] == [
-        (e2[True], None)
-    ]  # the drawn one stays drawn; the rejected one leaves the queue
-    assert alone.unplaced["t-e2", (("x", e2[False]),)].startswith("replaced at gold-writing")
+    with pytest.raises(rn.RunError, match="not among the anchors the ladder selects"):
+        run(line(e2[False]))  # in reserve, and the split is full: no gold-writer was given it
+    first, then = line(e2[True]), line(e2[False])
     queue = sorted((p.rank, dict(p.outcome.slots)["x"]) for p in found.placed if p.family == "f-e")
     assert len(queue) == 2 and all(r is not None for r, _ in queue)  # f-e is all reserve
-    fill = run(line(queue[0][1], "design-lessons"))
-    assert [(p.rank, dict(p.outcome.slots)["x"]) for p in fill.placed if p.family == "f-e"] == [queue[1]]
-    with pytest.raises(rn.RunError, match="behind its family's next instance"):
-        run(line(queue[1][1], "design-lessons"))
-    assert (
-        len(run(line(queue[0][1], "design-lessons"), line(queue[1][1], "design-lessons")).placed)
-        == len(found.placed) - 2
-    )  # in order, both may go
+    thin = run(first, then)  # f-e2 runs out: the fill takes f-e's reserve in rank order
+    assert [p.rank for p in thin.placed if p.family == "f-e"] == [r for r, _ in queue]
+    with pytest.raises(rn.RunError, match="not among the anchors the ladder selects"):
+        run(first, then, line(queue[1][1], "design-lessons"))  # the fill has not reached it
+    once = run(first, then, line(queue[0][1], "design-lessons"))  # filled, so given: it may go
+    assert [dict(p.outcome.slots)["x"] for p in once.placed if p.category == "e"] == [queue[1][1]]
+    gone = run(first, then, line(queue[0][1], "design-lessons"), line(queue[1][1], "design-lessons"))
+    assert [p for p in gone.placed if p.category == "e"] == []  # the fill moved on, and that one went too
+
+
+def test_the_fill_may_select_two_reserve_anchors_of_one_family_and_either_may_be_rejected() -> None:
+    """The method audit's case: two families run out, the fill takes two reserve anchors of a third, and a
+    line may reject the later one first; one the fill never reached is refused."""
+    t = {
+        k: replace(tmpl(f"t-{k}", f"f-{k}", category="e", slot="document"), kind=kind)
+        for k, kind in (("a", "design-lessons"), ("b", "appraisal-risks"), ("c", "context-problem"))
+    }
+    by_id = {x.id: x for x in t.values()}
+    lane = rn.Facts(country="KEN")
+    rows = {f"f-{k}": ladder.FamilyRow(f"f-{k}", "e", "test", False) for k in t}
+    planned: dict[Split, dict[str, int]] = {"test": {"e": 3}, "dev": {"e": 0}}
+
+    def placed(k: str, doc: str, rank: int | None) -> rn.Placed:
+        return rn.Placed(ok(f"t-{k}", doc), f"f-{k}", "e", "test", lane, rank)
+
+    deal = [
+        placed("a", "wds-1", None), placed("b", "wds-2", None), placed("c", "wds-3", None),
+        placed("a", "wds-4", 0), placed("a", "wds-5", 1), placed("a", "wds-6", 2),
+    ]  # fmt: skip
+
+    def selected(now: Sequence[rn.Placed]) -> frozenset[str]:
+        return rn.e_selected(now, by_id, rows, planned)
+
+    def line(doc: str, kind: str) -> rn.Replacement:
+        return rn.Replacement(doc, kind, "pad/investment", "section not found", "no section")
+
+    thin = [line("wds-2", "appraisal-risks"), line("wds-3", "context-problem")]
+    out, _ = rn.apply_replacements(deal, by_id, [*thin, line("wds-5", "design-lessons")], selected)
+    assert {dict(p.outcome.slots)["x"] for p in out} == {"wds-1", "wds-4", "wds-6"}
+    with pytest.raises(rn.RunError, match="not among the anchors the ladder selects"):
+        rn.apply_replacements(deal, by_id, [*thin, line("wds-6", "design-lessons")], selected)
+    with pytest.raises(rn.RunError, match="not among the anchors the ladder selects"):
+        rn.apply_replacements(deal, by_id, [line("wds-4", "design-lessons")], selected)  # nothing ran out
 
 
 def test_a_stated_f_item_stays_dealt_unavailable_with_its_siblings_and_the_audit_is_reported() -> None:
@@ -579,7 +613,7 @@ def test_a_replacement_draws_the_familys_next_reserve_instance_by_its_own_queue(
         placed("wds-4", "G", 0),
     ]
     line = rn.Replacement("wds-1", "design-lessons", "pad/investment", "section not found", "no section")
-    out, rejected = rn.apply_replacements(deal, by_id, [line])
+    out, rejected = rn.apply_replacements(deal, by_id, [line], lambda now: frozenset(p.id for p in now))
     assert {dict(p.outcome.slots)["x"]: p.rank for p in out} == {"wds-2": 3, "wds-3": None, "wds-4": 0}
     assert rejected == {
         ("t-e", (("x", "wds-1"),)): "replaced at gold-writing: section not found (D-027, A1.6)"

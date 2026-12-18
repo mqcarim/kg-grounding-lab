@@ -350,12 +350,13 @@ def test_each_f_template_holds_its_committed_first_pattern_list() -> None:
     pool = {t.id: t for t in tp.load_pool() if t.category == "f"}
     assert set(first["first_lists"]) - mk.dropped() == set(pool)  # a template leaves only by a logged drop
     for tid, patterns in first["first_lists"].items():
-        assert set(patterns) <= set(pool[tid].document_patterns), tid
+        if tid in pool:  # one the log drops is gone, its first list with it
+            assert set(patterns) <= set(pool[tid].document_patterns), tid
 
 
 # Plain wordings of each (f) template's field, written for the test (never read from the corpus): the
 # committed patterns must find every one (D-027, A2.2, widened before the marker after the method audit and
-# again, to the fields' bare stems, after its re-audit).
+# again, to the fields' bare stems, after its re-audit, and once more after the third audit).
 PLAIN_WORDINGS = {
     "f-active-actual-end": [
         "The project ended in June 2019.",
@@ -370,6 +371,12 @@ PLAIN_WORDINGS = {
         "It ran until June 2019.",
         "It came to an end in 2019.",
         "The project was cancelled in 2018.",
+        "Project closure: June 2019",
+        "The credit expired in 2020.",
+        "Implementation period: 2015-2019.",
+        "Duration: March 2015 to June 2019.",
+        "The project closes in 2019.",
+        "The project concludes in 2019.",
     ],
     "f-wb-actual-start": [
         "The project started in March 2015.",
@@ -385,6 +392,11 @@ PLAIN_WORDINGS = {
         "The operation was launched in 2015.",
         "The loan was declared effective on 3 May 2015.",
         "Effectiveness: 3 May 2015",
+        "Implementation begins in 2016.",
+        "Beginning in 2017, the project will finance roads.",
+        "Implementation period: 2015-2019.",
+        "Under implementation since 2015.",
+        "The beginning of implementation was in 2015.",
     ],
     "f-wb-planned-start": [
         "It is scheduled to start in 2016.",
@@ -397,6 +409,8 @@ PLAIN_WORDINGS = {
         "It is to commence in 2017.",
         "It is due to start in 2016.",
         "Envisaged start: 2016",
+        "Implementation begins in 2017.",
+        "Duration: March 2015 to June 2019.",
     ],
     "f-wb-disbursement": [
         "It disbursed EUR 5.2 million.",
@@ -417,6 +431,13 @@ PLAIN_WORDINGS = {
         "Category I-2",
         "Environmental classification: B",
         "The project is classified as high risk.",
+        "The project is rated high risk.",
+        "Risk: Substantial",
+        "Cat. B",
+        "Environmental risk: B",
+        "The risk is rated Moderate.",
+        "Category 1 project.",
+        "Cat B",
     ],
     "f-wb-dac": ["Sector code 14030", "OECD purpose 14030", "DAC code 14030", "CRS purpose code 14030"],
     "f-iati-board-approval": [

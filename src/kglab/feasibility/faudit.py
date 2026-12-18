@@ -33,7 +33,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
-from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal, cast, get_args
@@ -342,28 +342,29 @@ def show(item: Item, asked: str, read: Sequence[tuple[str, str]]) -> str:
     return "\n".join(lines)
 
 
-def sit(
+def sit(  # noqa: PLR0913 - the sitting and what it reports
     items: Sequence[Item],
     verdicts: dict[str, Verdict],
     view: Callable[[Item], str],
     answer: Callable[[str], str],
     save: Callable[[Mapping[str, Verdict]], None],
+    *,
+    unread: Callable[[Item, AuditError], None] = lambda _i, _e: None,
 ) -> int:
     """Ask for each unanswered item in pack order, saving after every answer; "q" stops. An item whose
-    question cannot be printed is offered only "unsure", so one such item never stops a sitting. Returns the
-    number still unanswered."""
+    question cannot be printed is not asked (``unread`` is told): its binding fails the surface check, so it
+    is no longer an instance and the census counts it stale. Returns the number still unanswered."""
     for item in items:
         if item.id in verdicts:
             continue
-        keys: Collection[str] = VERDICT_KEYS
         try:
             page = view(item)
-        except AuditError as exc:  # no arm could read the question, so it cannot stay in (f)
-            page = f"== {item.id}\n{exc}: no arm could read it. [u]nsure (it leaves (f)), [q]uit"
-            keys = ("u",)
+        except AuditError as exc:
+            unread(item, exc)
+            continue
         reply = answer(page).strip().lower()
-        while reply not in keys and reply != "q":
-            reply = answer(f"Answer {', '.join(keys)} or q: ").strip().lower()
+        while reply not in VERDICT_KEYS and reply != "q":
+            reply = answer("Answer s, n, u or q: ").strip().lower()
         if reply == "q":
             break
         verdicts[item.id] = VERDICT_KEYS[reply]

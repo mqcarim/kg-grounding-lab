@@ -161,12 +161,19 @@ def input_files(pool: Iterable[Template]) -> list[Path]:
 
 
 def hashes(paths_: Iterable[Path]) -> dict[str, str]:
-    """Each existing file's SHA-256, by its path in the repository."""
-    return {
-        p.relative_to(paths.REPO).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
-        for p in sorted(paths_)
-        if p.is_file()
-    }
+    """Each existing file's SHA-256, by its path in the repository. A file holding a carriage return is
+    refused: git checks every input out with LF, so its hash here would not be CI's."""
+    out = {}
+    for p in sorted(paths_):
+        if not p.is_file():
+            continue
+        data = p.read_bytes()
+        name = p.relative_to(paths.REPO).as_posix()
+        if b"\r" in data:
+            msg = f"{name} holds a carriage return; convert the file to LF, or its hash differs from CI's"
+            raise ValueError(msg)
+        out[name] = hashlib.sha256(data).hexdigest()
+    return out
 
 
 def concept_split(concepts: Iterable[Mapping[str, object]]) -> dict[str, dict[str, int]]:
@@ -299,6 +306,9 @@ def replacements(
         strata[r.id].add(frame_kinds.stratum(r.doc_type, r.date, codes.get(r.project)) or "none")
     out: list[run.Replacement] = []
     for row in _jsonl(path):
+        if not isinstance(row, dict):
+            msg = f"{path.name}: {row!r} is not a line of the rules (one JSON object per line)"
+            raise ValueError(msg)
         doc, kind, reason = str(row.get("document")), str(row.get("kind")), str(row.get("reason"))
         if doc not in strata or kind not in frame_kinds.KINDS or reason not in frame_kinds.REPLACEMENT:
             msg = f"{path.name}: {doc}, {kind}, {reason!r} is not a document, kind and reason of the rules"

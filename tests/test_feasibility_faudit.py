@@ -245,10 +245,11 @@ def test_a_failure_certain_before_every_answer_is_in_is_reported_failed_never_sc
     )
 
 
-def test_an_unshowable_item_is_offered_only_unsure_and_never_stops_the_sitting() -> None:
+def test_an_unshowable_item_is_not_asked_and_never_stops_the_sitting() -> None:
+    """Its binding fails the surface check, so the census already counts it stale: no verdict is asked."""
     items = [item("f-x", "p1"), item("f-x", "p2"), item("f-x", "p3")]
     pages: list[str] = []
-    replies = iter(["s", "n", "u", "n"])
+    replies = iter(["s", "x", "n"])
 
     def view(i: fa.Item) -> str:
         if i is items[1]:
@@ -260,12 +261,22 @@ def test_an_unshowable_item_is_offered_only_unsure_and_never_stops_the_sitting()
         return next(replies)
 
     saved: list[dict[str, fa.Verdict]] = []
+    unread: list[tuple[str, str]] = []
     verdicts: dict[str, fa.Verdict] = {}
-    assert fa.sit(items, verdicts, view, answer, lambda v: saved.append(dict(v))) == 0
-    assert verdicts == {items[0].id: "stated", items[1].id: "unsure", items[2].id: "not stated"}
-    assert "no single printed id: no arm could read it. [u]nsure (it leaves (f)), [q]uit" in pages[1]
-    assert pages[2] == "Answer u or q: "  # "n" refused for it
-    assert len(saved) == 3
+    left = fa.sit(
+        items,
+        verdicts,
+        view,
+        answer,
+        lambda v: saved.append(dict(v)),
+        unread=lambda i, e: unread.append((i.id, str(e))),
+    )
+    assert left == 1  # the unread one stays unanswered
+    assert verdicts == {items[0].id: "stated", items[2].id: "not stated"}
+    assert unread == [(items[1].id, "f-x: p2 has no single printed id")]
+    assert pages == ["page f-x|p1|USD", "page f-x|p3|USD", "Answer s, n, u or q: "]  # "x" refused
+    assert len(saved) == 2
+    assert fa.sit(items, verdicts, view, answer, lambda v: None) == 1  # quietly, by default
 
 
 # ------------------------------------------------------------------------------------- the owner's local read
@@ -413,7 +424,7 @@ def test_the_sitting_shows_every_text_skips_stale_items_and_saves_each_answer(
     monkeypatch.setattr("kglab.feasibility.facts.of", lambda *_a: None)
     monkeypatch.setattr(cli, "_document_cache", dict)
     monkeypatch.setattr(fa, "local_naming", local_naming)
-    replies = iter(["s", "n", "u"])
+    replies = iter(["s"])
     pages: list[str] = []
 
     def answer(prompt: str) -> str:
@@ -422,18 +433,24 @@ def test_the_sitting_shows_every_text_skips_stale_items_and_saves_each_answer(
 
     monkeypatch.setattr(builtins, "input", answer)
     fa.write_pack([item("f-x", "wb-P1"), item("f-gone", "wb-P5"), item("f-x", "wb-P9")])
-    assert cli.main(["feasibility", "--f-audit"]) == 0  # wb-P9 has no printed surface: only "unsure"
+    assert cli.main(["feasibility", "--f-audit"]) == 0  # wb-P9 has no printed surface: not asked
     out = capsys.readouterr()
     assert "1 items stale" in out.out
     assert "f-gone|wb-P5|USD" in out.out
-    assert len(pages) == 3
+    assert len(pages) == 1
     assert "Its abstract." in pages[0]
     assert "A local chunk naming P1." in pages[0]
-    assert "no single printed" in pages[1]
-    assert pages[2] == "Answer u or q: \n> "
-    assert "2 of 2 answered" in out.out
+    assert "not asked: f-x: wb-P9 has no single printed id; no arm could read it" in out.out
+    assert "1 of 1 answered" in out.out
     assert named == [{"wb-P1": "P1", "wb-P9": "P9"}]  # the anchors of the items asked, never the stale one
-    assert fa.read_verdicts(fa.read_pack()) == {"f-x|wb-P1|USD": "stated", "f-x|wb-P9|USD": "unsure"}
+    assert fa.read_verdicts(fa.read_pack()) == {"f-x|wb-P1|USD": "stated"}
     assert cli.main(["feasibility", "--f-audit"]) == 0  # answered items are never asked again
-    assert "2 of 2 answered" in capsys.readouterr().out
-    assert len(pages) == 3
+    assert "1 of 1 answered" in capsys.readouterr().out
+    assert len(pages) == 1
+
+    def refused(_pool: object) -> object:
+        raise ValueError("e-replacements.jsonl holds a carriage return")
+
+    monkeypatch.setattr(world, "load", refused)  # a refused input is one error line, never a traceback
+    assert cli.main(["feasibility", "--f-audit"]) == 2
+    assert "holds a carriage return" in capsys.readouterr().err

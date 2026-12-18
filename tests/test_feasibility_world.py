@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from dataclasses import replace
 from pathlib import Path
@@ -219,3 +220,18 @@ def test_e_replacements_are_read_with_their_stratum_and_checked_against_the_rule
     path.write_bytes((json.dumps(row) + "\r\n").encode())  # a hand-written line saved with CRLF
     with pytest.raises(ValueError, match="carriage return"):
         fw.replacements(index, {"P1": "IPF"}, path)
+    path.write_text("[1]\n", encoding="utf-8", newline="\n")
+    with pytest.raises(ValueError, match="not a line of the rules"):
+        fw.replacements(index, {"P1": "IPF"}, path)
+
+
+def test_an_input_holding_a_carriage_return_is_refused_not_hashed(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(paths, "REPO", tmp_path)
+    good, bad = tmp_path / "a.jsonl", tmp_path / "b.jsonl"
+    good.write_bytes(b"{}\n")
+    assert fw.hashes([good]) == {"a.jsonl": hashlib.sha256(b"{}\n").hexdigest()}
+    bad.write_bytes(b"{}\r\n")
+    with pytest.raises(ValueError, match=r"b\.jsonl holds a carriage return"):
+        fw.hashes([good, bad])

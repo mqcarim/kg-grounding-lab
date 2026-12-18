@@ -478,8 +478,27 @@ def census(  # noqa: PLR0913, PLR0915 - section 7, in its order
             unplaced[t.id, o.slots] = f"beyond the cap of {allocate.FAMILY_CAP} in family {family_of[t.id]}"
             beyond[t.category] += 1
 
+    rows = {
+        f.id: ladder.FamilyRow(
+            f.id,
+            f.category,
+            split_of[f.id],
+            f.id in reserve,
+            f.signature,
+            by_id[f.templates[0]].part,
+            by_id[f.templates[0]].side,
+            by_id[f.templates[0]].absence,
+            by_id[f.templates[0]].cq,
+        )
+        for f in families
+        if f.category != CROSS_SOURCE
+    }
+
+    def selected(now: Sequence[Placed]) -> frozenset[str]:
+        return e_selected(now, by_id, rows, world.planned)
+
     dealt_placed = placed
-    placed, rejected = apply_replacements(placed, by_id, world.replacements)
+    placed, rejected = apply_replacements(placed, by_id, world.replacements, selected)
     unplaced |= rejected
 
     digests = {f.id: allocate.digest_of(f) for f in families}
@@ -511,27 +530,13 @@ def census(  # noqa: PLR0913, PLR0915 - section 7, in its order
     if rerun is not None:
         _rerun_negations(placed, by_id, items, rerun)
 
-    rows = {
-        f.id: ladder.FamilyRow(
-            f.id,
-            f.category,
-            split_of[f.id],
-            f.id in reserve,
-            f.signature,
-            by_id[f.templates[0]].part,
-            by_id[f.templates[0]].side,
-            by_id[f.templates[0]].absence,
-            by_id[f.templates[0]].cq,
-        )
-        for f in families
-        if f.category != CROSS_SOURCE
-    }
     # R8's sensitivity: the same pool had the discarded instances been dealt and left unavailable
     every = _choose(valid, family_of)
     alternative, _ = apply_replacements(
         _deal_all(families, split_of, reserve, _by_family(every.kept, family_of, facts_of), world.planned),
         by_id,
         world.replacements,
+        selected,
     )
     sensitivity = table.statuses(
         _entries(alternative, by_id, found.dropped), rows, items, disjoint, world.planned
@@ -662,17 +667,33 @@ def _document_of(t: Template, o: Outcome) -> str:
     return documents[0]
 
 
+def e_selected(
+    placed: Sequence[Placed],
+    by_id: Mapping[str, Template],
+    rows: Mapping[str, ladder.FamilyRow],
+    planned: Mapping[Split, Mapping[str, int]],
+) -> frozenset[str]:
+    """The (e) instances the ladder selects, drawn and filled, in both splits: the anchors a gold-writer is
+    given. An (e) instance needs no verified item, so every scenario selects the same ones (D-027, A1.6)."""
+    rung = ladder.climb("e", _entries(placed, by_id, ()), rows, (), planned=planned)
+    return frozenset((*rung.test, *rung.dev))
+
+
 def apply_replacements(
-    placed: Sequence[Placed], by_id: Mapping[str, Template], replacements: Sequence[Replacement]
+    placed: Sequence[Placed],
+    by_id: Mapping[str, Template],
+    replacements: Sequence[Replacement],
+    selected: Callable[[Sequence[Placed]], frozenset[str]],
 ) -> tuple[list[Placed], dict[Key, str]]:
-    """D-027, A1.6, line by line in the file's order. A line rejects a drawn (e) instance of its kind and
-    document: it leaves the deal, never offered again, and the family's next instance in its own queue (its
-    reserve instance of lowest rank) is drawn in its place. A line may also reject the family's next reserve
-    instance itself, as when the ladder's fill took it for a family that ran out: it leaves the deal and the
-    fill moves on. Nothing is dealt anew, so the cap still covers every anchor the family is ever offered; a
-    family with fewer drawn than it was dealt is thin, and with no instance it counts toward no floor. A line
-    for an anchor never offered, a reserve one behind its family's next (an order skipped) or one rejected
-    before stops the census. Returns the placed instances, and the rejected ones with their reason."""
+    """D-027, A1.6, line by line in the file's order. A line rejects an (e) instance of its kind and document
+    that the ladder selects as the lines before it leave the deal (``selected``): the anchors a gold-writer is
+    given. A drawn one leaves the deal, never offered again, and the family's next instance in its own queue
+    (its reserve instance of lowest rank) is drawn in its place; one the ladder's fill took from the reserve
+    leaves the deal, and the fill moves on in rank order. Nothing is dealt anew, so the cap still covers every
+    anchor the family is ever offered; a family with fewer drawn than it was dealt is thin, and with no
+    instance it counts toward no floor. A line for an anchor never offered, for one not selected (an order
+    skipped) or for one rejected before stops the census. Returns the placed instances, and the rejected ones
+    with their reason."""
     out: list[Placed | None] = list(placed)
     where = {
         (by_id[p.outcome.template].kind, _document_of(by_id[p.outcome.template], p.outcome)): i
@@ -692,13 +713,14 @@ def apply_replacements(
         if p is None:
             msg = f"(e) {r.document}, {r.kind} is rejected twice (D-027, A1.6)"
             raise RunError(msg)
-        spare = [(q.rank, j) for j, q in enumerate(out) if q and q.family == p.family and q.rank is not None]
-        if p.rank is not None and min(spare)[1] != i:
+        if p.id not in selected([q for q in out if q is not None]):
             msg = (
-                f"(e) {r.document}, {r.kind} is in reserve behind its family's next instance: a replacement"
-                " takes the family's queue in order, and no order is skipped (D-027, A1.6)"
+                f"(e) {r.document}, {r.kind} is not among the anchors the ladder selects (drawn, or filled"
+                " from the reserve): a line rejects only an anchor the gold-writer was given, so no order is"
+                " skipped (D-027, A1.6)"
             )
             raise RunError(msg)
+        spare = [(q.rank, j) for j, q in enumerate(out) if q and q.family == p.family and q.rank is not None]
         out[i] = None
         rejected[p.outcome.template, p.outcome.slots] = f"replaced at gold-writing: {r.reason} (D-027, A1.6)"
         if p.rank is None and spare:  # a drawn anchor: its family's next is drawn in its place

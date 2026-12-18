@@ -122,6 +122,9 @@ def write(body: str, directory: Path | None = None) -> Path:
 def decisions(root: Path = paths.REPO) -> frozenset[str]:
     """The DECISIONS entries a log line may cite."""
     path = root / "docs" / "DECISIONS.md"
+    if not path.is_file():
+        msg = "docs/DECISIONS.md is missing: a log line cites one of its entries"
+        raise MarkerError(msg)
     found = re.findall(r"^## (D-\d{3,})\b", path.read_text(encoding="utf-8"), re.MULTILINE)
     return frozenset(found)
 
@@ -129,7 +132,7 @@ def decisions(root: Path = paths.REPO) -> frozenset[str]:
 def _read_marker(directory: Path) -> dict[str, Any]:
     try:
         body = json.loads((directory / MARKER).read_text(encoding="utf-8"))
-    except json.JSONDecodeError as exc:
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise MarkerError(f"{MARKER} is not JSON: {exc}") from exc
     if (
         not isinstance(body, dict)
@@ -162,7 +165,12 @@ def check_line(row: object, listed: Mapping[str, object], known: frozenset[str])
             raise MarkerError(msg)
         return
     change = row.get("change")
-    if row["template"] not in listed or change not in CHANGES or (change == "drop") != (sha is None):
+    if (
+        not isinstance(row["template"], str)
+        or row["template"] not in listed
+        or change not in CHANGES
+        or (change == "drop") != (sha is None)
+    ):
         msg = f"{row}: a template of the marker changes only by a drop (sha256 null) or a defect fix (G6)"
         raise MarkerError(msg)
 
@@ -216,12 +224,24 @@ def _apply(want_t: dict[str, str | None], want_f: dict[str, str | None], row: Ma
     want_f[name] = row["sha256"]
 
 
-def dropped(directory: Path | None = None, root: Path = paths.REPO) -> frozenset[str]:
-    """The templates the log drops (none before the marker): each id begins with its category."""
-    folder = directory or templates.TEMPLATES_DIR
-    if not (folder / MARKER).is_file():
+def dropped(directory: Path | None = None) -> frozenset[str]:
+    """The templates the log drops: each id begins with its category. Read from the log's drop lines alone, so
+    a copy that holds the log but not the marker (the mutation runner's) knows them too; wherever the marker
+    is, :func:`counted` checks every line against it."""
+    path = (directory or templates.TEMPLATES_DIR) / LOG
+    if not path.is_file():
         return frozenset()
-    return frozenset(k for k, v in expected(folder, root)[0].items() if v is None)
+    out = set()
+    for n, line in enumerate(path.read_bytes().decode("utf-8", errors="replace").splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError as exc:
+            raise MarkerError(f"{LOG} line {n} is not JSON: {exc}") from exc
+        if isinstance(row, dict) and row.get("change") == "drop":
+            out.add(str(row.get("template")))
+    return frozenset(out)
 
 
 def _differing(want: Mapping[str, str | None], have: Mapping[str, str | None]) -> list[str]:
