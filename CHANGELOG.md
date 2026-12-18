@@ -15,6 +15,10 @@ equal by a test, which also requires a CHANGELOG entry.
 ## [Unreleased]
 
 ### Added
+- **The packs delivered (D-022, plan step 7).** Tag `packs-v1` on `cdfc8d3` (CI green), protected like
+  `pool-complete` and `feasibility-v1`. [PACKS_DELIVERY.md](docs/PACKS_DELIVERY.md): delivered 2026-12-19,
+  reminder 2027-01-09 (day 21), expiry 2027-01-18 (day 30); the sitting order, what to return, the disclosure,
+  and the owner's other items by the same date.
 - **The gold dataset (D-022, step 2).** `src/kglab/gold_dataset.py` and `kglab gold-dataset --write | --check`:
   the build's source, code-list, schema and provenance graphs without `graph:er`, `graph:enrich` and
   `graph:inferred` (or their provenance); `graph:gold-links-exact`, the registry and the exact crosswalk links
