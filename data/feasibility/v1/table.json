@@ -2,721 +2,978 @@
   "categories": {
     "a": {
       "S0": {
-        "anchors_dev": 0,
-        "anchors_test": 0,
-        "by_country": {},
-        "by_source": {},
+        "anchors_dev": 10,
+        "anchors_test": 46,
+        "by_country": {
+          "BGD": 13,
+          "ETH": 12,
+          "KEN": 12,
+          "KGZ": 2,
+          "LKA": 1
+        },
+        "by_source": {
+          "adb": 7,
+          "afdb": 7,
+          "ebrd": 1,
+          "gcf": 5,
+          "worldbank": 20
+        },
         "category": "a",
-        "dev": 0,
-        "dev_families": 0,
-        "dev_short": true,
-        "drawn_test_families": 0,
-        "family_status": "short",
+        "dev": 10,
+        "dev_families": 4,
+        "dev_short": false,
+        "drawn_test_families": 13,
+        "family_status": "reached with margin",
         "filled": 0,
         "flag": "",
         "planned_test": 40,
-        "reasons": [
-          "0 test families counted, under 8",
-          "0 test instances, under two thirds of 40"
-        ],
-        "status": "not assessed, dev short",
-        "step": "not assessed",
-        "test": 0,
-        "test_families": 0
+        "reasons": [],
+        "status": "feasible",
+        "step": "feasible",
+        "test": 40,
+        "test_families": 13
       },
       "S1": {
-        "anchors_dev": 0,
-        "anchors_test": 0,
-        "by_country": {},
-        "by_source": {},
+        "anchors_dev": 10,
+        "anchors_test": 46,
+        "by_country": {
+          "BGD": 13,
+          "ETH": 12,
+          "KEN": 12,
+          "KGZ": 2,
+          "LKA": 1
+        },
+        "by_source": {
+          "adb": 7,
+          "afdb": 7,
+          "ebrd": 1,
+          "gcf": 5,
+          "worldbank": 20
+        },
         "category": "a",
-        "dev": 0,
-        "dev_families": 0,
-        "dev_short": true,
-        "drawn_test_families": 0,
-        "family_status": "short",
+        "dev": 10,
+        "dev_families": 4,
+        "dev_short": false,
+        "drawn_test_families": 13,
+        "family_status": "reached with margin",
         "filled": 0,
         "flag": "",
         "planned_test": 40,
-        "reasons": [
-          "0 test families counted, under 8",
-          "0 test instances, under two thirds of 40"
-        ],
-        "status": "not assessed, dev short",
-        "step": "not assessed",
-        "test": 0,
-        "test_families": 0
+        "reasons": [],
+        "status": "feasible",
+        "step": "feasible",
+        "test": 40,
+        "test_families": 13
       },
       "S2": {
-        "anchors_dev": 0,
-        "anchors_test": 0,
-        "by_country": {},
-        "by_source": {},
+        "anchors_dev": 10,
+        "anchors_test": 46,
+        "by_country": {
+          "BGD": 13,
+          "ETH": 12,
+          "KEN": 12,
+          "KGZ": 2,
+          "LKA": 1
+        },
+        "by_source": {
+          "adb": 7,
+          "afdb": 7,
+          "ebrd": 1,
+          "gcf": 5,
+          "worldbank": 20
+        },
         "category": "a",
-        "dev": 0,
-        "dev_families": 0,
-        "dev_short": true,
-        "drawn_test_families": 0,
-        "family_status": "short",
+        "dev": 10,
+        "dev_families": 4,
+        "dev_short": false,
+        "drawn_test_families": 13,
+        "family_status": "reached with margin",
         "filled": 0,
         "flag": "",
         "planned_test": 40,
-        "reasons": [
-          "0 test families counted, under 8",
-          "0 test instances, under two thirds of 40"
-        ],
-        "status": "not assessed, dev short",
-        "step": "not assessed",
-        "test": 0,
-        "test_families": 0
+        "reasons": [],
+        "status": "feasible",
+        "step": "feasible",
+        "test": 40,
+        "test_families": 13
       },
       "S3": {
-        "anchors_dev": 0,
-        "anchors_test": 0,
-        "by_country": {},
-        "by_source": {},
+        "anchors_dev": 10,
+        "anchors_test": 46,
+        "by_country": {
+          "BGD": 13,
+          "ETH": 12,
+          "KEN": 12,
+          "KGZ": 2,
+          "LKA": 1
+        },
+        "by_source": {
+          "adb": 7,
+          "afdb": 7,
+          "ebrd": 1,
+          "gcf": 5,
+          "worldbank": 20
+        },
         "category": "a",
-        "dev": 0,
-        "dev_families": 0,
-        "dev_short": true,
-        "drawn_test_families": 0,
-        "family_status": "short",
+        "dev": 10,
+        "dev_families": 4,
+        "dev_short": false,
+        "drawn_test_families": 13,
+        "family_status": "reached with margin",
         "filled": 0,
         "flag": "",
         "planned_test": 40,
-        "reasons": [
-          "0 test families counted, under 8",
-          "0 test instances, under two thirds of 40"
-        ],
-        "status": "not assessed, dev short",
-        "step": "not assessed",
-        "test": 0,
-        "test_families": 0
+        "reasons": [],
+        "status": "feasible",
+        "step": "feasible",
+        "test": 40,
+        "test_families": 13
       },
       "S4": {
-        "anchors_dev": 0,
-        "anchors_test": 0,
-        "by_country": {},
-        "by_source": {},
+        "anchors_dev": 10,
+        "anchors_test": 46,
+        "by_country": {
+          "BGD": 13,
+          "ETH": 12,
+          "KEN": 12,
+          "KGZ": 2,
+          "LKA": 1
+        },
+        "by_source": {
+          "adb": 7,
+          "afdb": 7,
+          "ebrd": 1,
+          "gcf": 5,
+          "worldbank": 20
+        },
         "category": "a",
-        "dev": 0,
-        "dev_families": 0,
-        "dev_short": true,
-        "drawn_test_families": 0,
-        "family_status": "short",
+        "dev": 10,
+        "dev_families": 4,
+        "dev_short": false,
+        "drawn_test_families": 13,
+        "family_status": "reached with margin",
         "filled": 0,
         "flag": "",
         "planned_test": 40,
-        "reasons": [
-          "0 test families counted, under 8",
-          "0 test instances, under two thirds of 40"
-        ],
-        "status": "not assessed, dev short",
-        "step": "not assessed",
-        "test": 0,
-        "test_families": 0
+        "reasons": [],
+        "status": "feasible",
+        "step": "feasible",
+        "test": 40,
+        "test_families": 13
       }
     },
     "b": {
       "S0": {
-        "anchors_dev": 0,
-        "anchors_test": 0,
-        "by_country": {},
-        "by_source": {},
+        "anchors_dev": 13,
+        "anchors_test": 61,
+        "by_country": {
+          "BGD": 11,
+          "ETH": 6,
+          "KEN": 7,
+          "KGZ": 9,
+          "LKA": 8,
+          "NPL": 8,
+          "TJK": 8,
+          "UZB": 3
+        },
+        "by_source": {
+          "adb": 21,
+          "afdb": 3,
+          "ebrd": 1,
+          "gcf": 2,
+          "mixed": 2,
+          "worldbank": 35
+        },
         "category": "b",
-        "dev": 0,
-        "dev_families": 0,
-        "dev_short": true,
-        "drawn_test_families": 0,
-        "family_status": "short",
-        "filled": 0,
+        "dev": 14,
+        "dev_families": 3,
+        "dev_short": false,
+        "drawn_test_families": 10,
+        "family_status": "reached, no margin",
+        "filled": 15,
         "flag": "",
         "planned_test": 60,
-        "reasons": [
-          "0 test families counted, under 8",
-          "0 test instances, under two thirds of 60"
-        ],
-        "status": "not assessed, dev short",
-        "step": "not assessed",
-        "test": 0,
-        "test_families": 0
+        "reasons": [],
+        "status": "filled",
+        "step": "filled",
+        "test": 60,
+        "test_families": 10
       },
       "S1": {
-        "anchors_dev": 0,
-        "anchors_test": 0,
-        "by_country": {},
-        "by_source": {},
+        "anchors_dev": 13,
+        "anchors_test": 61,
+        "by_country": {
+          "BGD": 11,
+          "ETH": 6,
+          "KEN": 7,
+          "KGZ": 10,
+          "LKA": 9,
+          "NPL": 9,
+          "TJK": 5,
+          "UZB": 3
+        },
+        "by_source": {
+          "adb": 22,
+          "afdb": 3,
+          "gcf": 2,
+          "mixed": 2,
+          "worldbank": 35
+        },
         "category": "b",
-        "dev": 0,
-        "dev_families": 0,
-        "dev_short": true,
-        "drawn_test_families": 0,
-        "family_status": "short",
-        "filled": 0,
+        "dev": 14,
+        "dev_families": 3,
+        "dev_short": false,
+        "drawn_test_families": 10,
+        "family_status": "reached, no margin",
+        "filled": 13,
         "flag": "",
         "planned_test": 60,
-        "reasons": [
-          "0 test families counted, under 8",
-          "0 test instances, under two thirds of 60"
-        ],
-        "status": "not assessed, dev short",
-        "step": "not assessed",
-        "test": 0,
-        "test_families": 0
+        "reasons": [],
+        "status": "filled",
+        "step": "filled",
+        "test": 60,
+        "test_families": 10
       },
       "S2": {
-        "anchors_dev": 0,
-        "anchors_test": 0,
-        "by_country": {},
-        "by_source": {},
+        "anchors_dev": 13,
+        "anchors_test": 61,
+        "by_country": {
+          "BGD": 11,
+          "ETH": 6,
+          "KEN": 7,
+          "KGZ": 10,
+          "LKA": 9,
+          "NPL": 9,
+          "TJK": 5,
+          "UZB": 3
+        },
+        "by_source": {
+          "adb": 22,
+          "afdb": 3,
+          "gcf": 2,
+          "mixed": 2,
+          "worldbank": 35
+        },
         "category": "b",
-        "dev": 0,
-        "dev_families": 0,
-        "dev_short": true,
-        "drawn_test_families": 0,
-        "family_status": "short",
-        "filled": 0,
+        "dev": 14,
+        "dev_families": 3,
+        "dev_short": false,
+        "drawn_test_families": 10,
+        "family_status": "reached, no margin",
+        "filled": 13,
         "flag": "",
         "planned_test": 60,
-        "reasons": [
-          "0 test families counted, under 8",
-          "0 test instances, under two thirds of 60"
-        ],
-        "status": "not assessed, dev short",
-        "step": "not assessed",
-        "test": 0,
-        "test_families": 0
+        "reasons": [],
+        "status": "filled",
+        "step": "filled",
+        "test": 60,
+        "test_families": 10
       },
       "S3": {
-        "anchors_dev": 0,
-        "anchors_test": 0,
-        "by_country": {},
-        "by_source": {},
+        "anchors_dev": 15,
+        "anchors_test": 64,
+        "by_country": {
+          "BGD": 11,
+          "ETH": 8,
+          "KEN": 8,
+          "KGZ": 11,
+          "LKA": 11,
+          "NPL": 6,
+          "TJK": 3,
+          "UZB": 2
+        },
+        "by_source": {
+          "adb": 25,
+          "afdb": 6,
+          "gcf": 2,
+          "mixed": 6,
+          "worldbank": 33
+        },
         "category": "b",
-        "dev": 0,
-        "dev_families": 0,
-        "dev_short": true,
-        "drawn_test_families": 0,
-        "family_status": "short",
+        "dev": 14,
+        "dev_families": 4,
+        "dev_short": false,
+        "drawn_test_families": 11,
+        "family_status": "reached, no margin",
         "filled": 0,
         "flag": "",
         "planned_test": 60,
-        "reasons": [
-          "0 test families counted, under 8",
-          "0 test instances, under two thirds of 60"
-        ],
-        "status": "not assessed, dev short",
-        "step": "not assessed",
-        "test": 0,
-        "test_families": 0
+        "reasons": [],
+        "status": "feasible",
+        "step": "feasible",
+        "test": 60,
+        "test_families": 11
       },
       "S4": {
-        "anchors_dev": 0,
-        "anchors_test": 0,
-        "by_country": {},
-        "by_source": {},
+        "anchors_dev": 15,
+        "anchors_test": 64,
+        "by_country": {
+          "BGD": 11,
+          "ETH": 8,
+          "KEN": 8,
+          "KGZ": 11,
+          "LKA": 11,
+          "NPL": 6,
+          "TJK": 3,
+          "UZB": 2
+        },
+        "by_source": {
+          "adb": 25,
+          "afdb": 6,
+          "gcf": 2,
+          "mixed": 6,
+          "worldbank": 33
+        },
         "category": "b",
-        "dev": 0,
-        "dev_families": 0,
-        "dev_short": true,
-        "drawn_test_families": 0,
-        "family_status": "short",
+        "dev": 14,
+        "dev_families": 4,
+        "dev_short": false,
+        "drawn_test_families": 11,
+        "family_status": "reached, no margin",
         "filled": 0,
         "flag": "",
         "planned_test": 60,
-        "reasons": [
-          "0 test families counted, under 8",
-          "0 test instances, under two thirds of 60"
-        ],
-        "status": "not assessed, dev short",
-        "step": "not assessed",
-        "test": 0,
-        "test_families": 0
+        "reasons": [],
+        "status": "feasible",
+        "step": "feasible",
+        "test": 60,
+        "test_families": 11
       }
     },
     "c": {
       "S0": {
-        "anchors_dev": 0,
-        "anchors_test": 0,
-        "by_country": {},
-        "by_source": {},
+        "anchors_dev": 15,
+        "anchors_test": 29,
+        "by_country": {
+          "BGD": 15,
+          "ETH": 14,
+          "KEN": 6,
+          "KGZ": 3,
+          "LKA": 2
+        },
+        "by_source": {
+          "adb": 6,
+          "none": 30,
+          "worldbank": 4
+        },
         "category": "c",
-        "dev": 0,
-        "dev_families": 0,
-        "dev_short": true,
-        "drawn_test_families": 0,
-        "family_status": "short",
-        "filled": 0,
+        "dev": 12,
+        "dev_families": 3,
+        "dev_short": false,
+        "drawn_test_families": 16,
+        "family_status": "reached with margin",
+        "filled": 5,
         "flag": "",
         "planned_test": 40,
-        "reasons": [
-          "0 test families counted, under 8",
-          "0 test instances, under two thirds of 40"
-        ],
-        "status": "not assessed, dev short",
-        "step": "not assessed",
-        "test": 0,
-        "test_families": 0
+        "reasons": [],
+        "status": "filled",
+        "step": "filled",
+        "test": 40,
+        "test_families": 16
       },
       "S1": {
-        "anchors_dev": 0,
-        "anchors_test": 0,
-        "by_country": {},
-        "by_source": {},
+        "anchors_dev": 15,
+        "anchors_test": 29,
+        "by_country": {
+          "BGD": 15,
+          "ETH": 14,
+          "KEN": 6,
+          "KGZ": 3,
+          "LKA": 2
+        },
+        "by_source": {
+          "adb": 6,
+          "none": 30,
+          "worldbank": 4
+        },
         "category": "c",
-        "dev": 0,
-        "dev_families": 0,
-        "dev_short": true,
-        "drawn_test_families": 0,
-        "family_status": "short",
-        "filled": 0,
+        "dev": 12,
+        "dev_families": 3,
+        "dev_short": false,
+        "drawn_test_families": 16,
+        "family_status": "reached with margin",
+        "filled": 5,
         "flag": "",
         "planned_test": 40,
-        "reasons": [
-          "0 test families counted, under 8",
-          "0 test instances, under two thirds of 40"
-        ],
-        "status": "not assessed, dev short",
-        "step": "not assessed",
-        "test": 0,
-        "test_families": 0
+        "reasons": [],
+        "status": "filled",
+        "step": "filled",
+        "test": 40,
+        "test_families": 16
       },
       "S2": {
-        "anchors_dev": 0,
-        "anchors_test": 0,
-        "by_country": {},
-        "by_source": {},
+        "anchors_dev": 15,
+        "anchors_test": 29,
+        "by_country": {
+          "BGD": 15,
+          "ETH": 14,
+          "KEN": 6,
+          "KGZ": 3,
+          "LKA": 2
+        },
+        "by_source": {
+          "adb": 6,
+          "none": 30,
+          "worldbank": 4
+        },
         "category": "c",
-        "dev": 0,
-        "dev_families": 0,
-        "dev_short": true,
-        "drawn_test_families": 0,
-        "family_status": "short",
-        "filled": 0,
+        "dev": 12,
+        "dev_families": 3,
+        "dev_short": false,
+        "drawn_test_families": 16,
+        "family_status": "reached with margin",
+        "filled": 5,
         "flag": "",
         "planned_test": 40,
-        "reasons": [
-          "0 test families counted, under 8",
-          "0 test instances, under two thirds of 40"
-        ],
-        "status": "not assessed, dev short",
-        "step": "not assessed",
-        "test": 0,
-        "test_families": 0
+        "reasons": [],
+        "status": "filled",
+        "step": "filled",
+        "test": 40,
+        "test_families": 16
       },
       "S3": {
-        "anchors_dev": 0,
-        "anchors_test": 0,
-        "by_country": {},
-        "by_source": {},
+        "anchors_dev": 12,
+        "anchors_test": 29,
+        "by_country": {
+          "BGD": 15,
+          "ETH": 14,
+          "KEN": 6,
+          "KGZ": 3,
+          "LKA": 2
+        },
+        "by_source": {
+          "adb": 6,
+          "none": 30,
+          "worldbank": 4
+        },
         "category": "c",
-        "dev": 0,
-        "dev_families": 0,
-        "dev_short": true,
-        "drawn_test_families": 0,
-        "family_status": "short",
+        "dev": 12,
+        "dev_families": 5,
+        "dev_short": false,
+        "drawn_test_families": 16,
+        "family_status": "reached with margin",
         "filled": 0,
         "flag": "",
         "planned_test": 40,
-        "reasons": [
-          "0 test families counted, under 8",
-          "0 test instances, under two thirds of 40"
-        ],
-        "status": "not assessed, dev short",
-        "step": "not assessed",
-        "test": 0,
-        "test_families": 0
+        "reasons": [],
+        "status": "feasible",
+        "step": "feasible",
+        "test": 40,
+        "test_families": 16
       },
       "S4": {
-        "anchors_dev": 0,
-        "anchors_test": 0,
-        "by_country": {},
-        "by_source": {},
+        "anchors_dev": 12,
+        "anchors_test": 29,
+        "by_country": {
+          "BGD": 15,
+          "ETH": 14,
+          "KEN": 6,
+          "KGZ": 3,
+          "LKA": 2
+        },
+        "by_source": {
+          "adb": 6,
+          "none": 30,
+          "worldbank": 4
+        },
         "category": "c",
-        "dev": 0,
-        "dev_families": 0,
-        "dev_short": true,
-        "drawn_test_families": 0,
-        "family_status": "short",
+        "dev": 12,
+        "dev_families": 5,
+        "dev_short": false,
+        "drawn_test_families": 16,
+        "family_status": "reached with margin",
         "filled": 0,
         "flag": "",
         "planned_test": 40,
-        "reasons": [
-          "0 test families counted, under 8",
-          "0 test instances, under two thirds of 40"
-        ],
-        "status": "not assessed, dev short",
-        "step": "not assessed",
-        "test": 0,
-        "test_families": 0
+        "reasons": [],
+        "status": "feasible",
+        "step": "feasible",
+        "test": 40,
+        "test_families": 16
       }
     },
     "d": {
       "S0": {
-        "anchors_dev": 0,
-        "anchors_test": 0,
-        "by_country": {},
-        "by_source": {},
+        "anchors_dev": 12,
+        "anchors_test": 61,
+        "by_country": {
+          "BGD": 3,
+          "ETH": 3,
+          "KEN": 3,
+          "KGZ": 3,
+          "LKA": 3,
+          "NPL": 3,
+          "TJK": 3,
+          "none": 39
+        },
+        "by_source": {
+          "none": 53,
+          "worldbank": 7
+        },
         "category": "d",
-        "dev": 0,
-        "dev_families": 0,
-        "dev_short": true,
-        "drawn_test_families": 0,
-        "family_status": "short",
-        "filled": 0,
+        "dev": 14,
+        "dev_families": 3,
+        "dev_short": false,
+        "drawn_test_families": 9,
+        "family_status": "reached, no margin",
+        "filled": 26,
         "flag": "",
         "planned_test": 60,
-        "reasons": [
-          "0 test families counted, under 8",
-          "0 test instances, under two thirds of 60"
-        ],
-        "status": "not assessed, dev short",
-        "step": "not assessed",
-        "test": 0,
-        "test_families": 0
+        "reasons": [],
+        "status": "filled",
+        "step": "filled",
+        "test": 60,
+        "test_families": 9
       },
       "S1": {
-        "anchors_dev": 0,
-        "anchors_test": 0,
-        "by_country": {},
-        "by_source": {},
+        "anchors_dev": 12,
+        "anchors_test": 61,
+        "by_country": {
+          "BGD": 3,
+          "ETH": 3,
+          "KEN": 3,
+          "KGZ": 3,
+          "LKA": 3,
+          "NPL": 3,
+          "TJK": 3,
+          "none": 39
+        },
+        "by_source": {
+          "none": 53,
+          "worldbank": 7
+        },
         "category": "d",
-        "dev": 0,
-        "dev_families": 0,
-        "dev_short": true,
-        "drawn_test_families": 0,
-        "family_status": "short",
-        "filled": 0,
+        "dev": 14,
+        "dev_families": 3,
+        "dev_short": false,
+        "drawn_test_families": 9,
+        "family_status": "reached, no margin",
+        "filled": 26,
         "flag": "",
         "planned_test": 60,
-        "reasons": [
-          "0 test families counted, under 8",
-          "0 test instances, under two thirds of 60"
-        ],
-        "status": "not assessed, dev short",
-        "step": "not assessed",
-        "test": 0,
-        "test_families": 0
+        "reasons": [],
+        "status": "filled",
+        "step": "filled",
+        "test": 60,
+        "test_families": 9
       },
       "S2": {
-        "anchors_dev": 0,
-        "anchors_test": 0,
-        "by_country": {},
-        "by_source": {},
+        "anchors_dev": 12,
+        "anchors_test": 58,
+        "by_country": {
+          "BGD": 5,
+          "ETH": 5,
+          "KEN": 5,
+          "KGZ": 5,
+          "LKA": 3,
+          "none": 37
+        },
+        "by_source": {
+          "none": 55,
+          "worldbank": 5
+        },
         "category": "d",
-        "dev": 0,
-        "dev_families": 0,
-        "dev_short": true,
-        "drawn_test_families": 0,
-        "family_status": "short",
+        "dev": 14,
+        "dev_families": 4,
+        "dev_short": false,
+        "drawn_test_families": 14,
+        "family_status": "reached with margin",
         "filled": 0,
         "flag": "",
         "planned_test": 60,
-        "reasons": [
-          "0 test families counted, under 8",
-          "0 test instances, under two thirds of 60"
-        ],
-        "status": "not assessed, dev short",
-        "step": "not assessed",
-        "test": 0,
-        "test_families": 0
+        "reasons": [],
+        "status": "feasible",
+        "step": "feasible",
+        "test": 60,
+        "test_families": 14
       },
       "S3": {
-        "anchors_dev": 0,
-        "anchors_test": 0,
-        "by_country": {},
-        "by_source": {},
+        "anchors_dev": 12,
+        "anchors_test": 61,
+        "by_country": {
+          "BGD": 3,
+          "ETH": 3,
+          "KEN": 3,
+          "KGZ": 3,
+          "LKA": 3,
+          "NPL": 3,
+          "TJK": 3,
+          "none": 39
+        },
+        "by_source": {
+          "none": 53,
+          "worldbank": 7
+        },
         "category": "d",
-        "dev": 0,
-        "dev_families": 0,
-        "dev_short": true,
-        "drawn_test_families": 0,
-        "family_status": "short",
-        "filled": 0,
+        "dev": 14,
+        "dev_families": 3,
+        "dev_short": false,
+        "drawn_test_families": 9,
+        "family_status": "reached, no margin",
+        "filled": 26,
         "flag": "",
         "planned_test": 60,
-        "reasons": [
-          "0 test families counted, under 8",
-          "0 test instances, under two thirds of 60"
-        ],
-        "status": "not assessed, dev short",
-        "step": "not assessed",
-        "test": 0,
-        "test_families": 0
+        "reasons": [],
+        "status": "filled",
+        "step": "filled",
+        "test": 60,
+        "test_families": 9
       },
       "S4": {
-        "anchors_dev": 0,
-        "anchors_test": 0,
-        "by_country": {},
-        "by_source": {},
+        "anchors_dev": 12,
+        "anchors_test": 58,
+        "by_country": {
+          "BGD": 5,
+          "ETH": 5,
+          "KEN": 5,
+          "KGZ": 5,
+          "LKA": 3,
+          "none": 37
+        },
+        "by_source": {
+          "none": 55,
+          "worldbank": 5
+        },
         "category": "d",
-        "dev": 0,
-        "dev_families": 0,
-        "dev_short": true,
-        "drawn_test_families": 0,
-        "family_status": "short",
+        "dev": 14,
+        "dev_families": 4,
+        "dev_short": false,
+        "drawn_test_families": 14,
+        "family_status": "reached with margin",
         "filled": 0,
         "flag": "",
         "planned_test": 60,
-        "reasons": [
-          "0 test families counted, under 8",
-          "0 test instances, under two thirds of 60"
-        ],
-        "status": "not assessed, dev short",
-        "step": "not assessed",
-        "test": 0,
-        "test_families": 0
+        "reasons": [],
+        "status": "feasible",
+        "step": "feasible",
+        "test": 60,
+        "test_families": 14
       }
     },
     "e": {
       "S0": {
-        "anchors_dev": 0,
-        "anchors_test": 0,
-        "by_country": {},
-        "by_source": {},
+        "anchors_dev": 10,
+        "anchors_test": 37,
+        "by_country": {
+          "BGD": 20,
+          "ETH": 20
+        },
+        "by_source": {
+          "worldbank": 40
+        },
         "category": "e",
-        "dev": 0,
-        "dev_families": 0,
-        "dev_short": true,
-        "drawn_test_families": 0,
-        "family_status": "short",
+        "dev": 10,
+        "dev_families": 5,
+        "dev_short": false,
+        "drawn_test_families": 20,
+        "family_status": "reached with margin",
         "filled": 0,
         "flag": "source-dominated (by construction)",
         "planned_test": 40,
-        "reasons": [
-          "0 test families counted, under 8",
-          "0 test instances, under two thirds of 40"
-        ],
+        "reasons": [],
         "status": "anchors eligible, gold pending",
-        "step": "not assessed",
-        "test": 0,
-        "test_families": 0
+        "step": "feasible",
+        "test": 40,
+        "test_families": 20
       },
       "S1": {
-        "anchors_dev": 0,
-        "anchors_test": 0,
-        "by_country": {},
-        "by_source": {},
+        "anchors_dev": 10,
+        "anchors_test": 37,
+        "by_country": {
+          "BGD": 20,
+          "ETH": 20
+        },
+        "by_source": {
+          "worldbank": 40
+        },
         "category": "e",
-        "dev": 0,
-        "dev_families": 0,
-        "dev_short": true,
-        "drawn_test_families": 0,
-        "family_status": "short",
+        "dev": 10,
+        "dev_families": 5,
+        "dev_short": false,
+        "drawn_test_families": 20,
+        "family_status": "reached with margin",
         "filled": 0,
         "flag": "source-dominated (by construction)",
         "planned_test": 40,
-        "reasons": [
-          "0 test families counted, under 8",
-          "0 test instances, under two thirds of 40"
-        ],
+        "reasons": [],
         "status": "anchors eligible, gold pending",
-        "step": "not assessed",
-        "test": 0,
-        "test_families": 0
+        "step": "feasible",
+        "test": 40,
+        "test_families": 20
       },
       "S2": {
-        "anchors_dev": 0,
-        "anchors_test": 0,
-        "by_country": {},
-        "by_source": {},
+        "anchors_dev": 10,
+        "anchors_test": 37,
+        "by_country": {
+          "BGD": 20,
+          "ETH": 20
+        },
+        "by_source": {
+          "worldbank": 40
+        },
         "category": "e",
-        "dev": 0,
-        "dev_families": 0,
-        "dev_short": true,
-        "drawn_test_families": 0,
-        "family_status": "short",
+        "dev": 10,
+        "dev_families": 5,
+        "dev_short": false,
+        "drawn_test_families": 20,
+        "family_status": "reached with margin",
         "filled": 0,
         "flag": "source-dominated (by construction)",
         "planned_test": 40,
-        "reasons": [
-          "0 test families counted, under 8",
-          "0 test instances, under two thirds of 40"
-        ],
+        "reasons": [],
         "status": "anchors eligible, gold pending",
-        "step": "not assessed",
-        "test": 0,
-        "test_families": 0
+        "step": "feasible",
+        "test": 40,
+        "test_families": 20
       },
       "S3": {
-        "anchors_dev": 0,
-        "anchors_test": 0,
-        "by_country": {},
-        "by_source": {},
+        "anchors_dev": 10,
+        "anchors_test": 37,
+        "by_country": {
+          "BGD": 20,
+          "ETH": 20
+        },
+        "by_source": {
+          "worldbank": 40
+        },
         "category": "e",
-        "dev": 0,
-        "dev_families": 0,
-        "dev_short": true,
-        "drawn_test_families": 0,
-        "family_status": "short",
+        "dev": 10,
+        "dev_families": 5,
+        "dev_short": false,
+        "drawn_test_families": 20,
+        "family_status": "reached with margin",
         "filled": 0,
         "flag": "source-dominated (by construction)",
         "planned_test": 40,
-        "reasons": [
-          "0 test families counted, under 8",
-          "0 test instances, under two thirds of 40"
-        ],
+        "reasons": [],
         "status": "anchors eligible, gold pending",
-        "step": "not assessed",
-        "test": 0,
-        "test_families": 0
+        "step": "feasible",
+        "test": 40,
+        "test_families": 20
       },
       "S4": {
-        "anchors_dev": 0,
-        "anchors_test": 0,
-        "by_country": {},
-        "by_source": {},
+        "anchors_dev": 10,
+        "anchors_test": 37,
+        "by_country": {
+          "BGD": 20,
+          "ETH": 20
+        },
+        "by_source": {
+          "worldbank": 40
+        },
         "category": "e",
-        "dev": 0,
-        "dev_families": 0,
-        "dev_short": true,
-        "drawn_test_families": 0,
-        "family_status": "short",
+        "dev": 10,
+        "dev_families": 5,
+        "dev_short": false,
+        "drawn_test_families": 20,
+        "family_status": "reached with margin",
         "filled": 0,
         "flag": "source-dominated (by construction)",
         "planned_test": 40,
-        "reasons": [
-          "0 test families counted, under 8",
-          "0 test instances, under two thirds of 40"
-        ],
+        "reasons": [],
         "status": "anchors eligible, gold pending",
-        "step": "not assessed",
-        "test": 0,
-        "test_families": 0
+        "step": "feasible",
+        "test": 40,
+        "test_families": 20
       }
     },
     "f": {
       "S0": {
-        "anchors_dev": 0,
-        "anchors_test": 0,
-        "by_country": {},
-        "by_source": {},
+        "anchors_dev": 4,
+        "anchors_test": 24,
+        "by_country": {
+          "BGD": 3,
+          "ETH": 3,
+          "KEN": 3,
+          "KGZ": 3,
+          "LKA": 3,
+          "NPL": 3,
+          "TJK": 3,
+          "TZA": 3
+        },
+        "by_source": {
+          "adb": 15,
+          "afdb": 8,
+          "gcf": 1
+        },
         "category": "f",
-        "dev": 0,
-        "dev_families": 0,
+        "dev": 6,
+        "dev_families": 2,
         "dev_short": true,
-        "drawn_test_families": 0,
+        "drawn_test_families": 3,
         "family_status": "short",
         "filled": 0,
-        "flag": "",
+        "flag": "source-dominated",
         "planned_test": 40,
         "reasons": [
-          "0 test families counted, under 8",
-          "0 test instances, under two thirds of 40"
+          "3 test families counted, under 8",
+          "24 test instances, under two thirds of 40"
         ],
         "status": "not assessed, dev short",
         "step": "not assessed",
-        "test": 0,
-        "test_families": 0
+        "test": 24,
+        "test_families": 3
       },
       "S1": {
-        "anchors_dev": 0,
-        "anchors_test": 0,
-        "by_country": {},
-        "by_source": {},
+        "anchors_dev": 4,
+        "anchors_test": 24,
+        "by_country": {
+          "BGD": 3,
+          "ETH": 3,
+          "KEN": 3,
+          "KGZ": 3,
+          "LKA": 3,
+          "NPL": 3,
+          "TJK": 3,
+          "TZA": 3
+        },
+        "by_source": {
+          "adb": 15,
+          "afdb": 8,
+          "gcf": 1
+        },
         "category": "f",
-        "dev": 0,
-        "dev_families": 0,
+        "dev": 6,
+        "dev_families": 2,
         "dev_short": true,
-        "drawn_test_families": 0,
+        "drawn_test_families": 3,
         "family_status": "short",
         "filled": 0,
-        "flag": "",
+        "flag": "source-dominated",
         "planned_test": 40,
         "reasons": [
-          "0 test families counted, under 8",
-          "0 test instances, under two thirds of 40"
+          "3 test families counted, under 8",
+          "24 test instances, under two thirds of 40"
         ],
         "status": "not assessed, dev short",
         "step": "not assessed",
-        "test": 0,
-        "test_families": 0
+        "test": 24,
+        "test_families": 3
       },
       "S2": {
-        "anchors_dev": 0,
-        "anchors_test": 0,
-        "by_country": {},
-        "by_source": {},
+        "anchors_dev": 4,
+        "anchors_test": 24,
+        "by_country": {
+          "BGD": 3,
+          "ETH": 3,
+          "KEN": 3,
+          "KGZ": 3,
+          "LKA": 3,
+          "NPL": 3,
+          "TJK": 3,
+          "TZA": 3
+        },
+        "by_source": {
+          "adb": 15,
+          "afdb": 8,
+          "gcf": 1
+        },
         "category": "f",
-        "dev": 0,
-        "dev_families": 0,
+        "dev": 6,
+        "dev_families": 2,
         "dev_short": true,
-        "drawn_test_families": 0,
+        "drawn_test_families": 3,
         "family_status": "short",
         "filled": 0,
-        "flag": "",
+        "flag": "source-dominated",
         "planned_test": 40,
         "reasons": [
-          "0 test families counted, under 8",
-          "0 test instances, under two thirds of 40"
+          "3 test families counted, under 8",
+          "24 test instances, under two thirds of 40"
         ],
         "status": "not assessed, dev short",
         "step": "not assessed",
-        "test": 0,
-        "test_families": 0
+        "test": 24,
+        "test_families": 3
       },
       "S3": {
-        "anchors_dev": 0,
-        "anchors_test": 0,
-        "by_country": {},
-        "by_source": {},
+        "anchors_dev": 4,
+        "anchors_test": 24,
+        "by_country": {
+          "BGD": 3,
+          "ETH": 3,
+          "KEN": 3,
+          "KGZ": 3,
+          "LKA": 3,
+          "NPL": 3,
+          "TJK": 3,
+          "TZA": 3
+        },
+        "by_source": {
+          "adb": 15,
+          "afdb": 8,
+          "gcf": 1
+        },
         "category": "f",
-        "dev": 0,
-        "dev_families": 0,
+        "dev": 6,
+        "dev_families": 2,
         "dev_short": true,
-        "drawn_test_families": 0,
+        "drawn_test_families": 3,
         "family_status": "short",
         "filled": 0,
-        "flag": "",
+        "flag": "source-dominated",
         "planned_test": 40,
         "reasons": [
-          "0 test families counted, under 8",
-          "0 test instances, under two thirds of 40"
+          "3 test families counted, under 8",
+          "24 test instances, under two thirds of 40"
         ],
         "status": "not assessed, dev short",
         "step": "not assessed",
-        "test": 0,
-        "test_families": 0
+        "test": 24,
+        "test_families": 3
       },
       "S4": {
-        "anchors_dev": 0,
-        "anchors_test": 0,
-        "by_country": {},
-        "by_source": {},
+        "anchors_dev": 4,
+        "anchors_test": 24,
+        "by_country": {
+          "BGD": 3,
+          "ETH": 3,
+          "KEN": 3,
+          "KGZ": 3,
+          "LKA": 3,
+          "NPL": 3,
+          "TJK": 3,
+          "TZA": 3
+        },
+        "by_source": {
+          "adb": 15,
+          "afdb": 8,
+          "gcf": 1
+        },
         "category": "f",
-        "dev": 0,
-        "dev_families": 0,
+        "dev": 6,
+        "dev_families": 2,
         "dev_short": true,
-        "drawn_test_families": 0,
+        "drawn_test_families": 3,
         "family_status": "short",
         "filled": 0,
-        "flag": "",
+        "flag": "source-dominated",
         "planned_test": 40,
         "reasons": [
-          "0 test families counted, under 8",
-          "0 test instances, under two thirds of 40"
+          "3 test families counted, under 8",
+          "24 test instances, under two thirds of 40"
         ],
         "status": "not assessed, dev short",
         "step": "not assessed",
-        "test": 0,
-        "test_families": 0
+        "test": 24,
+        "test_families": 3
       }
     }
   },
   "packs": {
     "A": {
       "alone": {
-        "families": 0,
-        "instances": 0
+        "families": 2,
+        "instances": 5
       },
       "alone_instances_per_minute": [
-        0.0,
-        0.0
+        0.08,
+        0.11
       ],
       "items": 114,
       "last": {
-        "families": 0,
-        "instances": 0
+        "families": 2,
+        "instances": 5
       },
       "minutes": [
         45,
@@ -725,17 +982,17 @@
     },
     "B": {
       "alone": {
-        "families": 0,
-        "instances": 0
+        "families": 5,
+        "instances": 31
       },
       "alone_instances_per_minute": [
-        0.0,
-        0.0
+        0.52,
+        0.69
       ],
-      "items": 0,
+      "items": 30,
       "last": {
-        "families": 0,
-        "instances": 0
+        "families": 5,
+        "instances": 31
       },
       "minutes": [
         45,
@@ -763,17 +1020,17 @@
     },
     "enrichment": {
       "alone": {
-        "families": 0,
-        "instances": 0
+        "families": 6,
+        "instances": 48
       },
       "alone_instances_per_minute": [
-        0.0,
-        0.0
+        0.8,
+        1.07
       ],
-      "items": 19,
+      "items": 81,
       "last": {
-        "families": 0,
-        "instances": 0
+        "families": 6,
+        "instances": 48
       },
       "minutes": [
         45,
@@ -784,32 +1041,32 @@
   "reports": {
     "anchor_discard_sensitivity": {
       "a": {
-        "S0": "not assessed, dev short",
-        "S1": "not assessed, dev short",
-        "S2": "not assessed, dev short",
-        "S3": "not assessed, dev short",
-        "S4": "not assessed, dev short"
+        "S0": "feasible",
+        "S1": "feasible",
+        "S2": "feasible",
+        "S3": "feasible",
+        "S4": "feasible"
       },
       "b": {
-        "S0": "not assessed, dev short",
-        "S1": "not assessed, dev short",
-        "S2": "not assessed, dev short",
-        "S3": "not assessed, dev short",
-        "S4": "not assessed, dev short"
+        "S0": "filled",
+        "S1": "filled",
+        "S2": "filled",
+        "S3": "filled",
+        "S4": "filled"
       },
       "c": {
-        "S0": "not assessed, dev short",
-        "S1": "not assessed, dev short",
-        "S2": "not assessed, dev short",
-        "S3": "not assessed, dev short",
-        "S4": "not assessed, dev short"
+        "S0": "filled",
+        "S1": "filled",
+        "S2": "filled",
+        "S3": "filled",
+        "S4": "filled"
       },
       "d": {
-        "S0": "not assessed, dev short",
-        "S1": "not assessed, dev short",
-        "S2": "not assessed, dev short",
-        "S3": "not assessed, dev short",
-        "S4": "not assessed, dev short"
+        "S0": "filled",
+        "S1": "filled",
+        "S2": "feasible",
+        "S3": "filled",
+        "S4": "feasible"
       },
       "e": {
         "S0": "anchors eligible, gold pending",
@@ -826,36 +1083,63 @@
         "S4": "not assessed, dev short"
       }
     },
-    "anchor_discards": {},
-    "anchors_outside_slots": {},
-    "b_without_er_verified": {
-      "S0": {
-        "status": "not assessed, dev short",
-        "test": 0,
-        "test_families": 0
+    "anchor_discards": {
+      "b": {
+        "organisation slot": {
+          "not drawn": 939
+        },
+        "other": {
+          "not drawn": 919
+        }
       },
-      "S1": {
-        "status": "not assessed, dev short",
-        "test": 0,
-        "test_families": 0
-      },
-      "S2": {
-        "status": "not assessed, dev short",
-        "test": 0,
-        "test_families": 0
-      },
-      "S3": {
-        "status": "not assessed, dev short",
-        "test": 0,
-        "test_families": 0
-      },
-      "S4": {
-        "status": "not assessed, dev short",
-        "test": 0,
-        "test_families": 0
+      "c": {
+        "organisation slot": {
+          "not drawn": 328
+        }
       }
     },
-    "beyond_the_cap": {},
+    "anchors_outside_slots": {
+      "b": {
+        "instances": 941,
+        "survive": 22
+      }
+    },
+    "b_without_er_verified": {
+      "S0": {
+        "status": "not assessed",
+        "test": 56,
+        "test_families": 7
+      },
+      "S1": {
+        "status": "not assessed",
+        "test": 56,
+        "test_families": 7
+      },
+      "S2": {
+        "status": "not assessed",
+        "test": 56,
+        "test_families": 7
+      },
+      "S3": {
+        "status": "not assessed",
+        "test": 56,
+        "test_families": 7
+      },
+      "S4": {
+        "status": "not assessed",
+        "test": 56,
+        "test_families": 7
+      }
+    },
+    "beyond_the_cap": {
+      "a": 12687,
+      "b": 8446,
+      "c": 3004,
+      "d": 2119,
+      "e": 3338,
+      "f": 1472,
+      "x": 41
+    },
     "census_pack": "The census pack's items are every pair it shows: the AI-accepted pairs, the review pairs and the near misses (D-026, R2). It verifies the pairs shown, not that no match was missed.",
     "concept_split": {
       "dev": {
@@ -867,44 +1151,67 @@
         "d014-test": 120
       }
     },
-    "cross_source": {},
+    "cross_source": {
+      "anchors_s4": 26,
+      "available_s4": 33,
+      "by_lane_s4": {
+        "ETH": 3,
+        "KAZ": 2,
+        "KGZ": 1,
+        "PAK": 4,
+        "RWA": 3,
+        "TJK": 2,
+        "TZA": 6,
+        "UZB": 12
+      },
+      "census_pairs_s4": 23,
+      "families": {
+        "dev": 2,
+        "test": 3
+      },
+      "instances": {
+        "dev": 9,
+        "test": 24
+      },
+      "uzbekistan_s4": 12
+    },
     "d1_alone": {
-      "S0": "not assessed, dev short",
-      "S1": "not assessed, dev short",
-      "S2": "not assessed, dev short",
-      "S3": "not assessed, dev short",
-      "S4": "not assessed, dev short"
+      "S0": "filled",
+      "S1": "filled",
+      "S2": "filled",
+      "S3": "filled",
+      "S4": "filled"
     },
     "d_sides": {
       "S0": {
-        "c3_assessed": false,
+        "c3_assessed": true,
         "d2": 0,
-        "dac": 0,
-        "worldbank": 0
+        "dac": 3,
+        "worldbank": 6
       },
       "S1": {
-        "c3_assessed": false,
+        "c3_assessed": true,
         "d2": 0,
-        "dac": 0,
-        "worldbank": 0
+        "dac": 3,
+        "worldbank": 6
       },
       "S2": {
-        "c3_assessed": false,
-        "d2": 0,
-        "dac": 0,
-        "worldbank": 0
+        "c3_assessed": true,
+        "d2": 5,
+        "dac": 3,
+        "worldbank": 6
       },
       "S3": {
-        "c3_assessed": false,
+        "c3_assessed": true,
         "d2": 0,
-        "dac": 0,
-        "worldbank": 0
+        "dac": 3,
+        "worldbank": 6
       },
       "S4": {
-        "c3_assessed": false,
-        "d2": 0,
-        "dac": 0,
-        "worldbank": 0
+        "c3_assessed": true,
+        "d2": 5,
+        "dac": 3,
+        "worldbank": 6
       }
     },
     "dev_families_sharing_a_test_signature": [],
@@ -917,16 +1224,375 @@
       "f": true
     },
     "dropped_at_the_whitelist_cap": {},
-    "duplicate_bindings": {},
-    "e_families": {},
+    "duplicate_bindings": {
+      "a": {
+        "bindings": 525,
+        "differing": 469
+      },
+      "b": {
+        "bindings": 2197,
+        "differing": 2196
+      },
+      "f": {
+        "bindings": 26,
+        "differing": 0
+      }
+    },
+    "e_families": {
+      "e-icr-achievement": {
+        "doc_type": "icr",
+        "drawn": 2,
+        "eligible": 167,
+        "kind": "achievement",
+        "replaced": 0,
+        "reserve": 6,
+        "thin": false
+      },
+      "e-icr-bank-performance": {
+        "doc_type": "icr",
+        "drawn": 2,
+        "eligible": 172,
+        "kind": "bank-performance",
+        "replaced": 0,
+        "reserve": 6,
+        "thin": false
+      },
+      "e-icr-completion-lessons": {
+        "doc_type": "icr",
+        "drawn": 2,
+        "eligible": 171,
+        "kind": "completion-lessons",
+        "replaced": 0,
+        "reserve": 6,
+        "thin": false
+      },
+      "e-icr-compliance": {
+        "doc_type": "icr",
+        "drawn": 2,
+        "eligible": 36,
+        "kind": "compliance",
+        "replaced": 0,
+        "reserve": 6,
+        "thin": false
+      },
+      "e-icr-implementation-factors": {
+        "doc_type": "icr",
+        "drawn": 2,
+        "eligible": 36,
+        "kind": "implementation-factors",
+        "replaced": 0,
+        "reserve": 6,
+        "thin": false
+      },
+      "e-icr-me-quality": {
+        "doc_type": "icr",
+        "drawn": 2,
+        "eligible": 169,
+        "kind": "me-quality",
+        "replaced": 0,
+        "reserve": 6,
+        "thin": false
+      },
+      "e-icr-review-achievement": {
+        "doc_type": "icr-review",
+        "drawn": 2,
+        "eligible": 169,
+        "kind": "achievement",
+        "replaced": 0,
+        "reserve": 6,
+        "thin": false
+      },
+      "e-icr-review-bank-performance": {
+        "doc_type": "icr-review",
+        "drawn": 2,
+        "eligible": 37,
+        "kind": "bank-performance",
+        "replaced": 0,
+        "reserve": 6,
+        "thin": false
+      },
+      "e-icr-review-completion-lessons": {
+        "doc_type": "icr-review",
+        "drawn": 2,
+        "eligible": 169,
+        "kind": "completion-lessons",
+        "replaced": 0,
+        "reserve": 6,
+        "thin": false
+      },
+      "e-icr-review-compliance": {
+        "doc_type": "icr-review",
+        "drawn": 2,
+        "eligible": 37,
+        "kind": "compliance",
+        "replaced": 0,
+        "reserve": 6,
+        "thin": false
+      },
+      "e-icr-review-me-quality": {
+        "doc_type": "icr-review",
+        "drawn": 2,
+        "eligible": 169,
+        "kind": "me-quality",
+        "replaced": 0,
+        "reserve": 6,
+        "thin": false
+      },
+      "e-icr-review-sustainability-risk": {
+        "doc_type": "icr-review",
+        "drawn": 2,
+        "eligible": 165,
+        "kind": "sustainability-risk",
+        "replaced": 0,
+        "reserve": 6,
+        "thin": false
+      },
+      "e-icr-sustainability-risk": {
+        "doc_type": "icr",
+        "drawn": 2,
+        "eligible": 171,
+        "kind": "sustainability-risk",
+        "replaced": 0,
+        "reserve": 6,
+        "thin": false
+      },
+      "e-pad-appraisal-risks": {
+        "doc_type": "pad",
+        "drawn": 2,
+        "eligible": 226,
+        "kind": "appraisal-risks",
+        "replaced": 0,
+        "reserve": 6,
+        "thin": false
+      },
+      "e-pad-context-problem": {
+        "doc_type": "pad",
+        "drawn": 2,
+        "eligible": 229,
+        "kind": "context-problem",
+        "replaced": 0,
+        "reserve": 6,
+        "thin": false
+      },
+      "e-pad-design-lessons": {
+        "doc_type": "pad",
+        "drawn": 2,
+        "eligible": 218,
+        "kind": "design-lessons",
+        "replaced": 0,
+        "reserve": 6,
+        "thin": false
+      },
+      "e-pad-implementation-arrangements": {
+        "doc_type": "pad",
+        "drawn": 2,
+        "eligible": 220,
+        "kind": "implementation-arrangements",
+        "replaced": 0,
+        "reserve": 6,
+        "thin": false
+      },
+      "e-pad-safeguards-design": {
+        "doc_type": "pad",
+        "drawn": 2,
+        "eligible": 54,
+        "kind": "safeguards-design",
+        "replaced": 0,
+        "reserve": 6,
+        "thin": false
+      },
+      "e-pid-context-problem": {
+        "doc_type": "pid",
+        "drawn": 2,
+        "eligible": 226,
+        "kind": "context-problem",
+        "replaced": 0,
+        "reserve": 6,
+        "thin": false
+      },
+      "e-pid-implementation-arrangements": {
+        "doc_type": "pid",
+        "drawn": 2,
+        "eligible": 217,
+        "kind": "implementation-arrangements",
+        "replaced": 0,
+        "reserve": 6,
+        "thin": false
+      },
+      "e-pid-safeguards-design": {
+        "doc_type": "pid",
+        "drawn": 2,
+        "eligible": 37,
+        "kind": "safeguards-design",
+        "replaced": 0,
+        "reserve": 6,
+        "thin": false
+      },
+      "e-program-document-appraisal-risks": {
+        "doc_type": "program-document",
+        "drawn": 2,
+        "eligible": 41,
+        "kind": "appraisal-risks",
+        "replaced": 0,
+        "reserve": 6,
+        "thin": false
+      },
+      "e-program-document-context-problem": {
+        "doc_type": "program-document",
+        "drawn": 2,
+        "eligible": 36,
+        "kind": "context-problem",
+        "replaced": 0,
+        "reserve": 6,
+        "thin": false
+      },
+      "e-project-paper-change-description": {
+        "doc_type": "project-paper",
+        "drawn": 2,
+        "eligible": 199,
+        "kind": "change-description",
+        "replaced": 0,
+        "reserve": 6,
+        "thin": false
+      },
+      "e-project-paper-change-rationale": {
+        "doc_type": "project-paper",
+        "drawn": 2,
+        "eligible": 167,
+        "kind": "change-rationale",
+        "replaced": 0,
+        "reserve": 6,
+        "thin": false
+      }
+    },
     "e_replacements": {
       "by_kind": {},
       "by_stratum": {}
     },
     "entities_in_both_splits": [],
     "f_audit": {},
-    "f_by_absence": {},
-    "f_families": {},
+    "f_by_absence": {
+      "absent-from-corpus": 16,
+      "false-premise": 8
+    },
+    "f_families": {
+      "f-date-absent-from-corpus": {
+        "clear": 850,
+        "hit": 101,
+        "kind": "absent-from-corpus",
+        "pending": 968,
+        "publishers": {
+          "f": [
+            "adb",
+            "afdb"
+          ],
+          "twin": [
+            "adb",
+            "ebrd",
+            "worldbank"
+          ]
+        },
+        "twin_family_dev": [
+          "a-project-date"
+        ],
+        "twin_instances": 482,
+        "twins": [
+          "a-actual-start-date",
+          "a-approval-date",
+          "a-planned-start-date"
+        ]
+      },
+      "f-date-false-premise": {
+        "clear": 343,
+        "hit": 117,
+        "kind": "false-premise",
+        "pending": 142,
+        "publishers": {
+          "f": [
+            "adb",
+            "afdb",
+            "gcf"
+          ],
+          "twin": [
+            "adb",
+            "ebrd",
+            "worldbank"
+          ]
+        },
+        "twin_family_dev": [
+          "a-project-date"
+        ],
+        "twin_instances": 86,
+        "twins": [
+          "a-actual-end-date"
+        ]
+      },
+      "f-iati-esf-risk": {
+        "clear": 796,
+        "hit": 93,
+        "kind": "absent-from-corpus",
+        "pending": 0,
+        "publishers": {
+          "f": [
+            "adb",
+            "afdb"
+          ],
+          "twin": [
+            "worldbank"
+          ]
+        },
+        "twin_family_dev": [],
+        "twin_instances": 345,
+        "twins": [
+          "a-safeguard-category"
+        ]
+      },
+      "f-wb-dac": {
+        "clear": 31,
+        "hit": 0,
+        "kind": "absent-from-corpus",
+        "pending": 484,
+        "publishers": {
+          "f": [
+            "worldbank"
+          ],
+          "twin": [
+            "adb",
+            "afdb",
+            "ebrd"
+          ]
+        },
+        "twin_family_dev": [
+          "a-dac-code"
+        ],
+        "twin_instances": 170,
+        "twins": [
+          "a-dac-code"
+        ]
+      },
+      "f-wb-disbursement": {
+        "clear": 30,
+        "hit": 1,
+        "kind": "absent-from-corpus",
+        "pending": 484,
+        "publishers": {
+          "f": [
+            "worldbank"
+          ],
+          "twin": [
+            "adb",
+            "afdb",
+            "ebrd",
+            "gcf"
+          ]
+        },
+        "twin_family_dev": [],
+        "twin_instances": 521,
+        "twins": [
+          "a-disbursed-amount"
+        ]
+      }
+    },
     "f_none_reading_a_link_predicate": {},
     "full_graph_different_per_cq": {
       "CQ01": 0,
@@ -945,74 +1611,80 @@
       "CQ17": 0
     },
     "full_graph_per_cq": {
-      "CQ01": 0,
+      "CQ01": 8,
       "CQ02": 0,
-      "CQ03": 0,
+      "CQ03": 8,
       "CQ04": 0,
-      "CQ07": 0,
+      "CQ07": 8,
       "CQ08": 0,
       "CQ09": 0,
       "CQ10": 0,
       "CQ11": 0,
-      "CQ13": 0,
-      "CQ14": 0,
+      "CQ13": 6,
+      "CQ14": 8,
       "CQ15": 0,
-      "CQ16": 0,
-      "CQ17": 0
+      "CQ16": 8,
+      "CQ17": 8
     },
     "pack_a": "Pack A verifies that a registry cluster's merge is right, not that no mention of it was missed.",
     "pack_b": {
       "b_test_instances_by_stratum": {
-        "one": 0,
-        "several": 0
+        "one": 4,
+        "several": 5
       },
       "cut": [],
-      "cut_cost": {},
+      "cut_cost": {
+        "b": 0,
+        "c": 0
+      },
       "cut_rows": 0,
-      "drawn": 0,
-      "drawn_several": 0,
+      "drawn": 30,
+      "drawn_several": 17,
       "frame": 147,
       "frame_several": 58,
-      "rows": 0
+      "rows": 302
     },
     "printed_names": {
-      "a": 0,
+      "a": 3,
       "b": 0,
       "c": 0,
       "d": 0,
       "e": 0,
       "f": 0
     },
-    "slot_instances_lost_to_unmerged": {},
+    "slot_instances_lost_to_unmerged": {
+      "b": 939,
+      "c": 328
+    },
     "study_country_apart_from_split": {
       "a": {
-        "split": 0,
+        "split": 9602,
         "study-country": 0
       },
       "b": {
-        "split": 0,
-        "study-country": 0
+        "split": 5512,
+        "study-country": 324
       },
       "c": {
-        "split": 0,
-        "study-country": 0
+        "split": 3272,
+        "study-country": 781
       },
       "d": {
-        "split": 0,
-        "study-country": 0
+        "split": 1725,
+        "study-country": 500
       },
       "e": {
-        "split": 0,
+        "split": 1645,
         "study-country": 0
       },
       "f": {
-        "split": 0,
+        "split": 522,
         "study-country": 0
       }
     },
     "test_instances_touching_a_dev_entity": {
-      "a": 0,
-      "b": 0,
+      "a": 3,
+      "b": 10,
       "c": 0,
       "d": 0,
       "e": 0,
@@ -1031,21 +1703,21 @@
       ]
     },
     "S2": {
-      "items": 133,
+      "items": 195,
       "packs": [
         "A",
         "enrichment"
       ]
     },
     "S3": {
-      "items": 114,
+      "items": 144,
       "packs": [
         "A",
         "B"
       ]
     },
     "S4": {
-      "items": 221,
+      "items": 313,
       "packs": [
         "A",
         "B",

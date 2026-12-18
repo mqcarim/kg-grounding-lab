@@ -15,12 +15,237 @@
     "KZ"
   ],
   "pack_b": {
-    "anchors": [],
+    "anchors": [
+      {
+        "country": "KAZ",
+        "organisation": "er/r-af636b78468cf6f1",
+        "round": 1,
+        "rows": 2,
+        "several": true
+      },
+      {
+        "country": "PAK",
+        "organisation": "er/r-e230b81d6226f393",
+        "round": 1,
+        "rows": 5,
+        "several": true
+      },
+      {
+        "country": "RWA",
+        "organisation": "er/r-c6f1a5af7beaca07",
+        "round": 1,
+        "rows": 14,
+        "several": true
+      },
+      {
+        "country": "BGD",
+        "organisation": "er/r-2908a4ebdc59e28c",
+        "round": 1,
+        "rows": 17,
+        "several": true
+      },
+      {
+        "country": "ETH",
+        "organisation": "er/r-aec98e3d75febcd7",
+        "round": 1,
+        "rows": 8,
+        "several": true
+      },
+      {
+        "country": "KEN",
+        "organisation": "er/r-e6d268e65078c830",
+        "round": 1,
+        "rows": 12,
+        "several": true
+      },
+      {
+        "country": "KGZ",
+        "organisation": "er/r-c9428d9c0797e432",
+        "round": 1,
+        "rows": 16,
+        "several": true
+      },
+      {
+        "country": "LKA",
+        "organisation": "er/r-c5c76c10fc0d9824",
+        "round": 1,
+        "rows": 25,
+        "several": true
+      },
+      {
+        "country": "NPL",
+        "organisation": "er/r-50970157927744d1",
+        "round": 1,
+        "rows": 6,
+        "several": true
+      },
+      {
+        "country": "TJK",
+        "organisation": "er/r-0d569376fa56b7dd",
+        "round": 1,
+        "rows": 2,
+        "several": true
+      },
+      {
+        "country": "TZA",
+        "organisation": "er/r-300cfb14a72c9166",
+        "round": 1,
+        "rows": 8,
+        "several": true
+      },
+      {
+        "country": "UGA",
+        "organisation": "er/r-0b984aaba90fecef",
+        "round": 1,
+        "rows": 8,
+        "several": true
+      },
+      {
+        "country": "UZB",
+        "organisation": "er/r-8b7afa36e7533041",
+        "round": 1,
+        "rows": 6,
+        "several": true
+      },
+      {
+        "country": "KAZ",
+        "organisation": "er/r-d810fade176e3be3",
+        "round": 2,
+        "rows": 1,
+        "several": false
+      },
+      {
+        "country": "PAK",
+        "organisation": "er/r-0f677be17c437ddf",
+        "round": 2,
+        "rows": 1,
+        "several": false
+      },
+      {
+        "country": "RWA",
+        "organisation": "er/r-dc666df44d231b9d",
+        "round": 2,
+        "rows": 2,
+        "several": false
+      },
+      {
+        "country": "BGD",
+        "organisation": "er/r-82c7eecc77419a4f",
+        "round": 2,
+        "rows": 8,
+        "several": false
+      },
+      {
+        "country": "ETH",
+        "organisation": "er/r-6fa69e643fbe4818",
+        "round": 2,
+        "rows": 16,
+        "several": false
+      },
+      {
+        "country": "KEN",
+        "organisation": "er/r-7c35d92950571dc1",
+        "round": 2,
+        "rows": 11,
+        "several": false
+      },
+      {
+        "country": "KGZ",
+        "organisation": "er/r-b8f1ffda9d5b6fdc",
+        "round": 2,
+        "rows": 1,
+        "several": false
+      },
+      {
+        "country": "LKA",
+        "organisation": "er/r-14c3e20a9e3f5813",
+        "round": 2,
+        "rows": 27,
+        "several": false
+      },
+      {
+        "country": "NPL",
+        "organisation": "er/r-aa0503f3be0e4feb",
+        "round": 2,
+        "rows": 1,
+        "several": false
+      },
+      {
+        "country": "TJK",
+        "organisation": "er/r-ff1ead6309b90fc4",
+        "round": 2,
+        "rows": 18,
+        "several": false
+      },
+      {
+        "country": "TZA",
+        "organisation": "er/r-31195df6f5dc3bb8",
+        "round": 2,
+        "rows": 2,
+        "several": false
+      },
+      {
+        "country": "UGA",
+        "organisation": "er/r-cedbd13e261658ca",
+        "round": 2,
+        "rows": 15,
+        "several": false
+      },
+      {
+        "country": "UZB",
+        "organisation": "er/r-a7cee8efa1d31343",
+        "round": 2,
+        "rows": 1,
+        "several": false
+      },
+      {
+        "country": "BGD",
+        "organisation": "er/r-9a4ca71568ab37a0",
+        "round": 3,
+        "rows": 7,
+        "several": true
+      },
+      {
+        "country": "LKA",
+        "organisation": "er/r-8b6a9be65e9a3f54",
+        "round": 3,
+        "rows": 28,
+        "several": true
+      },
+      {
+        "country": "NPL",
+        "organisation": "er/r-bcb5970a2c6b009a",
+        "round": 3,
+        "rows": 18,
+        "several": true
+      },
+      {
+        "country": "UZB",
+        "organisation": "er/r-293ac3610227ca22",
+        "round": 3,
+        "rows": 16,
+        "several": true
+      }
+    ],
     "cut": [],
     "frame": 147,
     "frame_several": 58,
-    "orphaned": [],
-    "rows": 0
+    "orphaned": [
+      "er/r-aec98e3d75febcd7",
+      "er/r-c9428d9c0797e432",
+      "er/r-50970157927744d1",
+      "er/r-300cfb14a72c9166",
+      "er/r-0b984aaba90fecef",
+      "er/r-8b7afa36e7533041",
+      "er/r-82c7eecc77419a4f",
+      "er/r-7c35d92950571dc1",
+      "er/r-14c3e20a9e3f5813",
+      "er/r-cedbd13e261658ca",
+      "er/r-a7cee8efa1d31343",
+      "er/r-bcb5970a2c6b009a",
+      "er/r-293ac3610227ca22"
+    ],
+    "rows": 302
   },
   "test_countries": [
     "BD",
