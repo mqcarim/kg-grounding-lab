@@ -1470,7 +1470,15 @@
       "by_stratum": {}
     },
     "entities_in_both_splits": [],
-    "f_audit": {},
+    "f_audit": {
+      "audited": 0,
+      "drawn": 30,
+      "expected": 30,
+      "not_audited": [],
+      "stale": [],
+      "stated": 0,
+      "status": "absent by rule and by committed patterns; not audited by the owner"
+    },
     "f_by_absence": {
       "absent-from-corpus": 16,
       "false-premise": 8

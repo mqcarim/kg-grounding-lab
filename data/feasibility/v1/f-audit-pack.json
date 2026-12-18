@@ -1,0 +1,219 @@
+{
+  "decision": "D-027, A2.4",
+  "about": "The owner's audit of (f): drawn (f) instances of both splits, one per template per turn by the SHA-256 of 20261216|f-audit|<template>|<slot values> within a template and of 20261216|f-audit-template|<template> across them. Ids only.",
+  "items": [
+    {
+      "id": "f-wb-disbursement|wb-P119941|currency-USD",
+      "template": "f-wb-disbursement",
+      "slots": {
+        "project": "wb-P119941",
+        "currency": "currency-USD"
+      }
+    },
+    {
+      "id": "f-iati-board-approval|iati-46002-P-ET-DA0-010",
+      "template": "f-iati-board-approval",
+      "slots": {
+        "project": "iati-46002-P-ET-DA0-010"
+      }
+    },
+    {
+      "id": "f-wb-dac|wb-P123311",
+      "template": "f-wb-dac",
+      "slots": {
+        "project": "wb-P123311"
+      }
+    },
+    {
+      "id": "f-iati-esf-risk|iati-XM-DAC-46004-51137-001-LN3683",
+      "template": "f-iati-esf-risk",
+      "slots": {
+        "project": "iati-XM-DAC-46004-51137-001-LN3683"
+      }
+    },
+    {
+      "id": "f-active-actual-end|iati-XM-DAC-46004-59079-001-TA10724",
+      "template": "f-active-actual-end",
+      "slots": {
+        "project": "iati-XM-DAC-46004-59079-001-TA10724"
+      }
+    },
+    {
+      "id": "f-wb-disbursement|wb-P123311|currency-USD",
+      "template": "f-wb-disbursement",
+      "slots": {
+        "project": "wb-P123311",
+        "currency": "currency-USD"
+      }
+    },
+    {
+      "id": "f-iati-board-approval|iati-46002-P-KE-E00-006",
+      "template": "f-iati-board-approval",
+      "slots": {
+        "project": "iati-46002-P-KE-E00-006"
+      }
+    },
+    {
+      "id": "f-wb-dac|wb-P120037",
+      "template": "f-wb-dac",
+      "slots": {
+        "project": "wb-P120037"
+      }
+    },
+    {
+      "id": "f-iati-esf-risk|iati-XM-DAC-46004-47273-005-LN3325",
+      "template": "f-iati-esf-risk",
+      "slots": {
+        "project": "iati-XM-DAC-46004-47273-005-LN3325"
+      }
+    },
+    {
+      "id": "f-active-actual-end|iati-XM-DAC-46004-47036-001-GRNT0361",
+      "template": "f-active-actual-end",
+      "slots": {
+        "project": "iati-XM-DAC-46004-47036-001-GRNT0361"
+      }
+    },
+    {
+      "id": "f-wb-disbursement|wb-P120037|currency-USD",
+      "template": "f-wb-disbursement",
+      "slots": {
+        "project": "wb-P120037",
+        "currency": "currency-USD"
+      }
+    },
+    {
+      "id": "f-iati-board-approval|iati-XM-DAC-46004-36297-013-LN2265",
+      "template": "f-iati-board-approval",
+      "slots": {
+        "project": "iati-XM-DAC-46004-36297-013-LN2265"
+      }
+    },
+    {
+      "id": "f-wb-dac|wb-P119941",
+      "template": "f-wb-dac",
+      "slots": {
+        "project": "wb-P119941"
+      }
+    },
+    {
+      "id": "f-iati-esf-risk|iati-XM-DAC-46004-45169-001-LN3056",
+      "template": "f-iati-esf-risk",
+      "slots": {
+        "project": "iati-XM-DAC-46004-45169-001-LN3056"
+      }
+    },
+    {
+      "id": "f-active-actual-end|iati-46002-P-KE-EB0-010",
+      "template": "f-active-actual-end",
+      "slots": {
+        "project": "iati-46002-P-KE-EB0-010"
+      }
+    },
+    {
+      "id": "f-iati-board-approval|iati-XM-DAC-46004-50299-001-TA9597",
+      "template": "f-iati-board-approval",
+      "slots": {
+        "project": "iati-XM-DAC-46004-50299-001-TA9597"
+      }
+    },
+    {
+      "id": "f-iati-esf-risk|iati-XM-DAC-46004-44058-013-LN2656",
+      "template": "f-iati-esf-risk",
+      "slots": {
+        "project": "iati-XM-DAC-46004-44058-013-LN2656"
+      }
+    },
+    {
+      "id": "f-active-actual-end|iati-46002-P-TZ-DA0-003",
+      "template": "f-active-actual-end",
+      "slots": {
+        "project": "iati-46002-P-TZ-DA0-003"
+      }
+    },
+    {
+      "id": "f-iati-board-approval|iati-XM-DAC-46004-55202-001-LN4788",
+      "template": "f-iati-board-approval",
+      "slots": {
+        "project": "iati-XM-DAC-46004-55202-001-LN4788"
+      }
+    },
+    {
+      "id": "f-iati-esf-risk|iati-46002-P-KE-DB0-019",
+      "template": "f-iati-esf-risk",
+      "slots": {
+        "project": "iati-46002-P-KE-DB0-019"
+      }
+    },
+    {
+      "id": "f-active-actual-end|iati-XM-DAC-46004-57037-002-GRNT1105",
+      "template": "f-active-actual-end",
+      "slots": {
+        "project": "iati-XM-DAC-46004-57037-002-GRNT1105"
+      }
+    },
+    {
+      "id": "f-iati-board-approval|iati-XM-DAC-46004-41548-013-LN2556",
+      "template": "f-iati-board-approval",
+      "slots": {
+        "project": "iati-XM-DAC-46004-41548-013-LN2556"
+      }
+    },
+    {
+      "id": "f-iati-esf-risk|iati-46002-P-ET-DA0-009",
+      "template": "f-iati-esf-risk",
+      "slots": {
+        "project": "iati-46002-P-ET-DA0-009"
+      }
+    },
+    {
+      "id": "f-active-actual-end|iati-XM-DAC-41317-FP243",
+      "template": "f-active-actual-end",
+      "slots": {
+        "project": "iati-XM-DAC-41317-FP243"
+      }
+    },
+    {
+      "id": "f-iati-board-approval|iati-XM-DAC-46004-46418-002-GRNT0956",
+      "template": "f-iati-board-approval",
+      "slots": {
+        "project": "iati-XM-DAC-46004-46418-002-GRNT0956"
+      }
+    },
+    {
+      "id": "f-iati-esf-risk|iati-46002-P-TZ-D00-002",
+      "template": "f-iati-esf-risk",
+      "slots": {
+        "project": "iati-46002-P-TZ-D00-002"
+      }
+    },
+    {
+      "id": "f-active-actual-end|iati-XM-DAC-46004-44350-013-LN3425",
+      "template": "f-active-actual-end",
+      "slots": {
+        "project": "iati-XM-DAC-46004-44350-013-LN3425"
+      }
+    },
+    {
+      "id": "f-iati-board-approval|iati-46002-P-TZ-EA0-009",
+      "template": "f-iati-board-approval",
+      "slots": {
+        "project": "iati-46002-P-TZ-EA0-009"
+      }
+    },
+    {
+      "id": "f-iati-esf-risk|iati-XM-DAC-46004-46418-001-GRNT0956",
+      "template": "f-iati-esf-risk",
+      "slots": {
+        "project": "iati-XM-DAC-46004-46418-001-GRNT0956"
+      }
+    },
+    {
+      "id": "f-active-actual-end|iati-XM-DAC-46004-57258-001-LN4640",
+      "template": "f-active-actual-end",
+      "slots": {
+        "project": "iati-XM-DAC-46004-57258-001-LN4640"
+      }
+    }
+  ]
+}

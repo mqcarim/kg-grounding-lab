@@ -82,7 +82,7 @@ Counts and ids only: no answer is written (D-022). The rules are in
 - (f) family f-iati-esf-risk (absent-from-corpus): bindings pending the document check 0, hit 93, clear 796; twin a-safeguard-category with 345 instances; publishers adb, afdb, the twin's worldbank.
 - (f) family f-wb-dac (absent-from-corpus): bindings pending the document check 484, hit 0, clear 31; twin a-dac-code with 170 instances; twin family dev, so no test items: a-dac-code; publishers worldbank, the twin's adb, afdb, ebrd.
 - (f) family f-wb-disbursement (absent-from-corpus): bindings pending the document check 484, hit 1, clear 30; twin a-disbursed-amount with 521 instances; publishers worldbank, the twin's adb, afdb, ebrd, gcf.
-- The owner's audit of (f) (D-027, A2.4): not drawn; it is drawn after the first counted census.
+- The owner's audit of (f) (D-027, A2.4): 30 items drawn; absent by rule and by committed patterns; not audited by the owner; placed (f) instances outside the pack, not audited, 0; stale items 0.
 - Bindings failing `study-country`, apart from the wrong side (D-027, B1): (a) 0, wrong side 9602; (b) 324, wrong side 5512; (c) 781, wrong side 3272; (d) 500, wrong side 1725; (e) 0, wrong side 1645; (f) 0, wrong side 522.
 - (e) family e-icr-achievement: 167 anchors eligible; as first dealt 2 drawn, reserve 6; replaced 0.
 - (e) family e-icr-bank-performance: 172 anchors eligible; as first dealt 2 drawn, reserve 6; replaced 0.
