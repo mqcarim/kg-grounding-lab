@@ -1,0 +1,162 @@
+{
+ "pack-a": {
+  "csv_sha256": "caeb282fec695547101b0492a9b9ac4d74e28a7cfbd6b24c42fb613fb33bed72",
+  "log_line": {
+   "pack": "pack-a",
+   "items": 154,
+   "answered": 154,
+   "unfinished": 0,
+   "decoys": {
+    "shown": 10,
+    "answered": 10,
+    "caught": 10
+   },
+   "ai": {
+    "compared": 137,
+    "disagree": 0
+   },
+   "unsure": 3,
+   "first_date": "2026-12-20",
+   "last_date": "2026-12-20"
+  },
+  "breakdown": {
+   "D-013 miss": {
+    "same": 15
+   },
+   "D-019 miss": {
+    "same": 7
+   },
+   "D-019 split": {
+    "different": 1,
+    "same": 3,
+    "unsure": 3
+   },
+   "decoy": {
+    "not-one": 10
+   },
+   "merge group": {
+    "one": 115
+   }
+  }
+ },
+ "pack-b": {
+  "csv_sha256": "67f2e41015c2bcb0afc57436dcc476f464c9951ec82f0e21f4d2938e17f7cace",
+  "log_line": {
+   "pack": "pack-b",
+   "items": 30,
+   "answered": 30,
+   "unfinished": 0,
+   "decoys": "no decoys (D-020)",
+   "ai": {
+    "compared": 25,
+    "disagree": 2
+   },
+   "unsure": 2,
+   "first_date": "2026-12-20",
+   "last_date": "2026-12-20",
+   "rows": {
+    "marked": 272,
+    "unsure": 4
+   },
+   "ai_by_stratum": {
+    "several records": {
+     "compared": 17,
+     "disagree": 2
+    },
+    "one record": {
+     "compared": 8,
+     "disagree": 0
+    }
+   }
+  },
+  "breakdown": {
+   "rows": {
+    "key member, rater yes": 41,
+    "key not member, rater no": 224,
+    "key not member, rater unsure": 4,
+    "key not member, rater yes": 3
+   }
+  }
+ },
+ "enrichment": {
+  "csv_sha256": "2c2a9ee55122ddd72e8ba2467295375d762061beb84cc0499b347fa50a6f88ca",
+  "log_line": {
+   "pack": "enrichment",
+   "items": 131,
+   "answered": 131,
+   "unfinished": 0,
+   "decoys": {
+    "shown": 8,
+    "answered": 8,
+    "caught": 8
+   },
+   "ai": {
+    "compared": 112,
+    "disagree": 6
+   },
+   "unsure": 0,
+   "first_date": "2026-12-20",
+   "last_date": "2026-12-20",
+   "named_in_guide": {
+    "items": 11,
+    "answered": 11,
+    "decoys": {
+     "shown": 2,
+     "answered": 2,
+     "caught": 2
+    },
+    "ai": {
+     "compared": 9,
+     "disagree": 0
+    }
+   }
+  },
+  "breakdown": {
+   "decision, key correct": {
+    "correct": 115,
+    "wrong": 6
+   },
+   "decoy": {
+    "wrong": 10
+   }
+  }
+ },
+ "census": {
+  "csv_sha256": "45a68f9db738a769508676e715fbfd090b31fb2dd30e92a175fca4744f269a29",
+  "log_line": {
+   "pack": "census",
+   "items": 98,
+   "answered": 98,
+   "unfinished": 0,
+   "decoys": {
+    "shown": 10,
+    "answered": 10,
+    "caught": 10
+   },
+   "ai": {
+    "compared": 64,
+    "disagree": 3
+   },
+   "unsure": 0,
+   "first_date": "2026-12-20",
+   "last_date": "2026-12-20"
+  },
+  "breakdown": {
+   "accepted": {
+    "different": 2,
+    "same": 32
+   },
+   "decoy": {
+    "different": 10
+   },
+   "near miss": {
+    "different": 29,
+    "same": 1
+   },
+   "review": {
+    "different": 18,
+    "same": 6
+   }
+  }
+ }
+}

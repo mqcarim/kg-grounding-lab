@@ -23,6 +23,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -59,9 +60,11 @@ COPY = (
 )
 PYTEST_FAILED = 1
 # A mutant that makes the code loop forever (a union-find whose roots point at each other) is caught: the
-# tests never pass and CI would time out. Each mutant gets this many times the baseline's own time, at least
-# MIN_SECONDS, and its whole process tree is killed when that runs out (on Windows the venv's python.exe is
-# a launcher, so killing the one process would leave the real interpreter spinning).
+# tests never pass and CI would time out. Each mutant gets this many times the time its own test targets took
+# in the baseline, at least MIN_SECONDS, and its whole process tree is killed when that runs out (on Windows
+# the venv's python.exe is a launcher, so killing the one process would leave the real interpreter
+# spinning). The limit is per mutant: five times the whole shard's baseline (8 minutes in CI) outran the CI
+# job's 45 minutes, and the job was cancelled instead of the mutant counted.
 HANG_FACTOR = 5
 MIN_SECONDS = 120
 HUNG = -999
@@ -2862,9 +2865,11 @@ def _kill_tree(proc: subprocess.Popen[str]) -> None:
         os.killpg(proc.pid, signal.SIGKILL)  # the session start_new_session gave it
 
 
-def _pytest(root: Path, tests: tuple[str, ...], limit: float | None = None) -> tuple[int, str]:
+def _pytest(
+    root: Path, tests: tuple[str, ...], limit: float | None = None, junit: Path | None = None
+) -> tuple[int, str]:
     """Pytest's exit code (HUNG past `limit` seconds), and the tail of its output (shown for any mutant
-    that is not killed)."""
+    that is not killed). With `junit`, pytest writes its JUnit XML report there (the baseline's times)."""
     env = {
         **os.environ,
         "PYTHONPATH": os.pathsep.join([str(root / "src"), str(root)]),
@@ -2872,6 +2877,8 @@ def _pytest(root: Path, tests: tuple[str, ...], limit: float | None = None) -> t
     }
     env.pop("KGLAB_ROOT", None)
     cmd = [sys.executable, "-m", "pytest", "-q", "-x", "-p", "no:warnings", "-p", "no:cacheprovider", *tests]
+    if junit is not None:
+        cmd.append(f"--junitxml={junit}")
     with subprocess.Popen(
         cmd,
         cwd=root,
@@ -2889,6 +2896,24 @@ def _pytest(root: Path, tests: tuple[str, ...], limit: float | None = None) -> t
             return HUNG, f"hung past {limit:.0f} s"
     tail = "\n".join(out.strip().splitlines()[-6:])
     return proc.returncode, tail
+
+
+def times(report: Path) -> dict[str, float]:
+    """Seconds per test class name (``tests.test_packs``, ``tests.normalise.test_x.TestY``) in a JUnit XML
+    report."""
+    out: dict[str, float] = {}
+    for case in ET.parse(report).iter("testcase"):
+        name = case.get("classname", "")
+        out[name] = out.get(name, 0.0) + float(case.get("time", "0") or 0)
+    return out
+
+
+def limit_for(tests: tuple[str, ...], seconds: dict[str, float]) -> float:
+    """A mutant's time limit: HANG_FACTOR times what its own targets took in the baseline, at least
+    MIN_SECONDS. A target is a file or folder (``tests/normalise``); a node id counts its whole file."""
+    names = {t.split("::")[0].removesuffix(".py").replace("/", ".") for t in tests}
+    took = sum(s for c, s in seconds.items() if any(c == n or c.startswith(f"{n}.") for n in names))
+    return max(MIN_SECONDS, HANG_FACTOR * took)
 
 
 def run(mutant: Mutant, limit: float | None = None) -> str:
@@ -2934,15 +2959,23 @@ def main() -> int:
         root = Path(tmp)
         _prepare(root)
         targeted = tuple(sorted({t for m in mutants for t in m.tests}))
+        report = root / "baseline.xml"
         start = time.monotonic()
-        baseline, tail = _pytest(root, targeted)
-        limit = max(MIN_SECONDS, HANG_FACTOR * (time.monotonic() - start))
+        baseline, tail = _pytest(root, targeted, junit=report)
         if baseline != 0:
             print(f"baseline FAILED (pytest exit code {baseline}): fix the tests before mutating\n{tail}")
             return 2
-        print(f"baseline: {len(targeted)} test target(s) pass on the unmutated copy", flush=True)
+        seconds = times(report)
+        limits = {m: limit_for(m.tests, seconds) for m in mutants}
+        print(
+            f"baseline: {len(targeted)} test target(s) pass on the unmutated copy in "
+            f"{time.monotonic() - start:.0f} s; a mutant hangs past "
+            f"{min(limits.values(), default=MIN_SECONDS):.0f} to "
+            f"{max(limits.values(), default=MIN_SECONDS):.0f} s",
+            flush=True,
+        )
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
-        results = list(zip(mutants, pool.map(lambda m: run(m, limit), mutants), strict=True))
+        results = list(zip(mutants, pool.map(lambda m: run(m, limits[m]), mutants), strict=True))
     bad = [(m, r) for m, r in results if not r.startswith("killed")]
     for m, r in results:
         verdict, _, detail = r.partition("\n")

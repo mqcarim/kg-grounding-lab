@@ -1710,6 +1710,19 @@ imports; and, by B3's rule of never guessing a winner, a census pair called *dif
 owner's *same* pairs join stays unverified, with every *same* pair of that operation (the committed census pack
 holds one such triangle). No pack file and no D-020 rule changed.
 
+## D-029 An AI rater on the packs, recorded apart. *Recorded 2026-12-20, after the tag `packs-v1`. Post hoc and descriptive: no pack, key, rule, count or date of D-020, D-022 or D-028 changes.*
+
+The owner had Claude Sonnet 5.5 answer the four packs from a prompt kept outside the repository
+(`labels/packs-ai-rater/PROMPT.md`), one fresh agent per pack. These answers are not the owner's verification.
+D-016 and D-020 rest the gold answers on what the owner verifies, and Sonnet 5.5 is one of the two models whose
+labels the packs check. So the answers are not ingested, enter no `gold-links` version, and count toward no
+trigger. `scripts/packs_ai_rater.py` checks each file against its pack and measures it with the log's own
+`summary`. The figures are in [reviews/2026-12-20-packs-ai-rater/](reviews/2026-12-20-packs-ai-rater/README.md):
+every decoy caught, and 11 of 338 compared items disagreeing with the AI labels. The answer files stay local
+until the owner has sat the packs, or until the expiry, because they answer the packs item by item. The packs
+stay open to the owner until 2027-01-18 as [PACKS_DELIVERY.md](PACKS_DELIVERY.md) says. Without the owner's
+exports, the "scenario in force" commit records them as declined.
+
 ## Proposed for the owner's decision (Phase 3 pre-registration)
 
 The figures below are the reviewer's original proposals. [EVAL_DESIGN.md](EVAL_DESIGN.md) develops them and

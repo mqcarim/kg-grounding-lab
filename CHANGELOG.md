@@ -15,6 +15,12 @@ equal by a test, which also requires a CHANGELOG entry.
 ## [Unreleased]
 
 ### Added
+- **An AI rater on the packs, recorded apart (D-029, post hoc).** Claude Sonnet 5.5 answered the four packs
+  at the owner's request; [the paper](docs/reviews/2026-12-20-packs-ai-rater/README.md) compares its answers
+  with the packs' AI labels (every decoy caught; 11 of 338 compared items disagree). It is not the owner's
+  verification and is partly the labellers' own model, so nothing is ingested and no gold or trigger figure
+  uses it. `scripts/packs_ai_rater.py` checks each answer file against its pack and measures it with
+  `kglab.packs.summary`; `tests/test_packs_ai_rater.py` (14 tests) covers it.
 - **The packs delivered (D-022, plan step 7).** Tag `packs-v1` on `cdfc8d3` (CI green), protected like
   `pool-complete` and `feasibility-v1`. [PACKS_DELIVERY.md](docs/PACKS_DELIVERY.md): delivered 2026-12-19,
   reminder 2027-01-09 (day 21), expiry 2027-01-18 (day 30); the sitting order, what to return, the disclosure,
@@ -546,6 +552,13 @@ equal by a test, which also requires a CHANGELOG entry.
   3 more logic mutants (834), all killed.
 
 ### Fixed
+
+- **The mutation runner's hang limit is per mutant.** `scripts/logic_mutation.py` gave every mutant five
+  times the whole shard's baseline. In CI that baseline took 8 minutes, so a hung mutant could run 41 minutes,
+  past the job's 45-minute limit once setup is counted. On `a66090e`, core logic 1/3 hit that limit with no
+  result 37 minutes after its baseline, which fits a hung mutant, and the run was cancelled. Each mutant now
+  gets five times what its own test files took in the baseline (from pytest's JUnit report), at least two
+  minutes. `tests/test_logic_mutation.py` covers the limit and checks that every mutant's targets exist.
 - **The gold dataset held DAC concepts that only enrichment put there (D-027, B4).** The builder defines a DAC
   concept that a D-014 link reaches in its code list's graph, so 42 purpose codes and 13 categories that no
   record uses were in gold as if a source had said so. The gold dataset now drops every DAC concept no record

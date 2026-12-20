@@ -235,8 +235,8 @@ fields of `census.describe`, as the committed census sheets do.
   checks was shown to fail on a page with the fault put back. CI runs it in the explorer job; locally the test
   runs it when the explorer's Playwright is installed.
 - Logic mutation: 40 mutants of `packs.py`, all killed. One (a union-find root written without `find`) makes
-  the code loop forever; the runner gives each mutant five times the baseline's time and counts a hang as
-  killed.
+  the code loop forever; the runner gives each mutant five times what its own test files took in the
+  baseline (at least two minutes) and counts a hang as killed.
 
 ## 8. Delivery (plan step 7)
 
