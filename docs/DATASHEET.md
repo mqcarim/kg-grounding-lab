@@ -186,8 +186,10 @@ Scope choices (regions, sectors, years) shape what a question can reach (DATA_SO
 
 **How?** The GitHub repository [mqcarim/kg-grounding-lab](https://github.com/mqcarim/kg-grounding-lab), raw
 files pinned by tag or commit (see `croissant.json`), and the graph on [the project
-site](https://mqcarim.github.io/kg-grounding-lab/). A Zenodo deposit and a Software Heritage save are planned
-(D-016 item 7); no DOI exists yet.
+site](https://mqcarim.github.io/kg-grounding-lab/). Software Heritage archives the repository
+([origin](https://archive.softwareheritage.org/browse/origin/?origin_url=https://github.com/mqcarim/kg-grounding-lab);
+saved 2026-12-18, a new save requested 2026-12-21). A Zenodo deposit is planned and needs the owner's login
+(D-016 item 7, Ask 6); no DOI exists yet.
 
 **Licence.** The lab's own labels and data products are CC BY 4.0; the ontology, shapes and vocabularies too
 (D-016, D-017). Attribution: "kg-grounding-lab (Qasim Carim), https://github.com/mqcarim/kg-grounding-lab, CC BY

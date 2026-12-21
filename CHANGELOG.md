@@ -15,6 +15,9 @@ equal by a test, which also requires a CHANGELOG entry.
 ## [Unreleased]
 
 ### Added
+- **Software Heritage holds the repository (D-016 item 7).** Saved 2026-12-18; a new save, requested
+  2026-12-21, takes in `packs-v1`. [DATASHEET.md](docs/DATASHEET.md) links the origin; Zenodo still waits on
+  the owner's login.
 - **An AI rater on the packs, recorded apart (D-029, post hoc).** Claude Sonnet 5.5 answered the four packs
   at the owner's request; [the paper](docs/reviews/2026-12-20-packs-ai-rater/README.md) compares its answers
   with the packs' AI labels (every decoy caught; 11 of 338 compared items disagree). It is not the owner's
