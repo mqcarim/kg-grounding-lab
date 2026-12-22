@@ -17,7 +17,7 @@
     a owl:Ontology ;
     dcterms:title "kg-grounding-lab controlled vocabularies"@en ;
     dcterms:description "Concept schemes for organisation roles, project status, flow types, milestone types, policy significance, safeguard categories, document types, document access tiers, simulated visibility labels and entity-resolution decisions."@en ;
-    owl:versionInfo "0.5.1" ;
+    owl:versionInfo "0.5.2" ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> .
 
 # Concepts and schemes marked with dcterms:source reuse codes and names from the IATI Standard code lists.

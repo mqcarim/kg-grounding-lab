@@ -14,7 +14,17 @@ equal by a test, which also requires a CHANGELOG entry.
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-22
+
+The feasibility census and its pool (D-022 to D-027), the gold dataset, the owner's verification packs
+(`packs-v1`, D-028) and an AI rater on them recorded apart (D-029). The ontology's terms, the graph
+(`kg_nquads_sha256`) and every count are unchanged; only the version metadata moves the store and gold hashes.
+
 ### Added
+- **A release's version triples in the frozen gold dataset (D-030).** The gold dataset holds the ontology, so
+  the bump moves `gold-dataset.json`'s hash, which the pool-complete marker pins. Both it and `design.json`
+  are logged in `POOL-log.jsonl` under D-030; the census, rerun, writes every table byte for byte as before.
+  MAINTAINING's step 11 now says how to do this at each release.
 - **Software Heritage holds the repository (D-016 item 7).** Saved 2026-12-18; a new save, requested
   2026-12-21, takes in `packs-v1`. [DATASHEET.md](docs/DATASHEET.md) links the origin; Zenodo still waits on
   the owner's login.

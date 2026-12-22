@@ -1723,6 +1723,30 @@ until the owner has sat the packs, or until the expiry, because they answer the 
 stay open to the owner until 2027-01-18 as [PACKS_DELIVERY.md](PACKS_DELIVERY.md) says. Without the owner's
 exports, the "scenario in force" commit records them as declined.
 
+## D-030 A release's version triples in the frozen gold dataset. *Recorded 2026-12-22, at release 0.5.2, after `feasibility-v1`. A change no earlier decision provides for, logged in `eval/templates/POOL-log.jsonl` as the marker requires (D-027, M1); no template, rule, count or answer changes. Recorded by the maintainer and reviewed by an independent chair (Fable 5.2), not a council: like FEASIBILITY.md section 1 step 6, it changes neither what is asked nor which bindings are candidates.*
+
+The gold dataset holds the ontology and the vocabularies, with the provenance graph's SHA-256 of each schema
+file (the shapes are not in the store). The release bump from 0.5.1 to 0.5.2 (MAINTAINING section 3) changes
+the ontology header's version triples (`owl:versionInfo`, `owl:versionIRI`, `owl:priorVersion`,
+`dcterms:modified`) and the vocabularies' `owl:versionInfo`, and with them the provenance graph's SHA-256 of
+those files; nothing else. That moves the gold dataset's `gold_nquads_sha256`, and with it the hash of
+`data/feasibility/v1/gold-dataset.json`, which the pool-complete marker pins and the census reads. The marker
+allows a frozen file to differ only through a logged line that cites a decision, and no decision provided for
+a release. This entry is that decision.
+
+**What changes.** `gold-dataset.json` changes in one value, `gold_nquads_sha256`. Every count in it is the
+same: 195,021 quads, 33,752 inferred, 1,956 exact links and the rest. The ontology's terms are unchanged;
+`kglab all --offline` gives 0 violations; and `kg_nquads_sha256` and every count of the build report are as
+before. The census was rerun (`kglab feasibility --write --census`). Every file it writes is byte for byte as
+before, `table.json` and `TABLE.md` among them, except `design.json`, which hashes the census's inputs: it
+changes in the one line for `gold-dataset.json`, and is logged with it. The tables before are those of
+`d9a36e9`; the tables after are this entry's commit, byte for byte the same.
+
+**Rule for later releases.** A release that changes only these version triples (and the provenance hashes
+that follow from them) is logged the same way, citing this entry: log `gold-dataset.json`, rerun the census,
+check that only `design.json` changed and only in that input's hash, and log `design.json`. A release that
+changes anything else in the gold dataset is not covered and needs its own decision.
+
 ## Proposed for the owner's decision (Phase 3 pre-registration)
 
 The figures below are the reviewer's original proposals. [EVAL_DESIGN.md](EVAL_DESIGN.md) develops them and

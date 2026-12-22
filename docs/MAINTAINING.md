@@ -76,7 +76,8 @@ build figures against item 11; the rest are checked by nothing, so go through th
 1. `pyproject.toml`: `[project] version`.
 2. `src/kglab/__init__.py`: `__version__`. It is also `kglab --version` and the fetcher's User-Agent
    (`kg-grounding-lab/X.Y.Z`).
-3. `ontology/kgl.ttl`: `owl:versionInfo "X.Y.Z"` and `owl:versionIRI <https://w3id.org/kg-grounding-lab/ont/X.Y.Z>`.
+3. `ontology/kgl.ttl`: `owl:versionInfo "X.Y.Z"` and `owl:versionIRI <https://w3id.org/kg-grounding-lab/ont/X.Y.Z>`;
+   `owl:priorVersion` names the previous release's version IRI and `dcterms:modified` the release date.
 4. `ontology/shapes.ttl`: `owl:versionInfo "X.Y.Z"` and `owl:versionIRI <https://w3id.org/kg-grounding-lab/shapes/X.Y.Z>`.
 5. `ontology/vocab/geography.ttl`, `mappings.ttl`, `schemes.ttl`: `owl:versionInfo "X.Y.Z"` (every vocabulary
    file under `ontology/vocab/`).
@@ -90,7 +91,10 @@ build figures against item 11; the rest are checked by nothing, so go through th
     `data/feasibility/v1/gold-dataset.json` from `uv run kglab gold-dataset --write` (it names the graph's hash). The store holds the
     ontology, so its version triples change `store_nquads_sha256`; `kg_nquads_sha256` and every count stay the
     same (checked on a trial bump to 0.4.1, 2026-12-16). Any other change in the report means the release
-    changed the graph: find out why before releasing.
+    changed the graph: find out why before releasing. Since `feasibility-v1` the pool-complete marker pins
+    `gold-dataset.json`, so its new hash is logged as D-030 says: `uv run kglab feasibility --log-change
+    data/feasibility/v1/gold-dataset.json --decision "D-030"`, then `uv run kglab feasibility --write --census`
+    (only `design.json` may change, in that one hash), then the same `--log-change` for `design.json`.
 12. Then the usual gates (section 8) and, after merging to `main`, the explorer republishes itself.
 13. The open deposit (D-021): `uv run kglab archive --out ../kglab-sources-X.Y.Z --tarball
     ../kglab-sources-X.Y.Z.tar.gz`, on the machine that holds the raw cache and the chunk lists. It rewrites
