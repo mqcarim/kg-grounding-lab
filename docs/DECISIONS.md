@@ -1823,6 +1823,46 @@ the pre-registration step?", the owner answered: "yes confirm D-031 and start th
 - The pre-registration step starts: the open items before `prereg-v1` (EVAL_DESIGN), each closed by a commit,
   then an independent audit, then the tag.
 
+## D-033 The plan for the pre-registration step, and the owner's three answers. *Adopted 2026-12-22 by a council under the owner's delegation (papers in [reviews/2026-12-22-prereg-plan/](reviews/2026-12-22-prereg-plan/README.md)), with the owner's written answers to three closed questions. Before any arm, dev run or materialised question exists. It logs changes to EVAL_DESIGN before the tag (marked there). No threshold, test statistic or census rule changes; the floor rule's coder branch is skipped (marked), and one new default moves C4 and C5 to (a)–(d), n = 200, if the judge sample is unlabelled.*
+
+**The plan.** The chair's twelve steps ([chair.md](reviews/2026-12-22-prereg-plan/chair.md), section 2) are
+adopted. In short: dev only until the arms are frozen; the runner and a 20-question dev benchmark first; every
+arm built and tuned on dev with each run committed; a `dev-freeze` commit hashing every configuration; the SPARQL
+floor measured once from it; only then the test questions, materialised by a command that prints counts and
+hashes, and sealed; `acceptance.yaml` and its test; an independent audit; the owner's yes on a one-page summary;
+the tag `prereg-v1`. Leakage (section 6) is frozen as text in `prereg-v1` and built under a second tag,
+`prereg-leak-v1`, before any probe runs.
+
+**What the owner was asked, and answered.** The kickoff rule "stop and ask before labelling data" outranks the
+standing "i approve all" for drafting gold, so the questions went to the owner:
+1. "May a Claude model that isn't one of the models being compared write the (e) gold answers and the
+   paraphrases? They'd be labelled 'AI-drafted, Claude family'."
+2. "What Claude plan is this session on, and is the 'use my data to improve models' setting off?"
+3. "If qwen3:8b's SPARQL turns out too weak, would you install qwen2.5-coder:7b on your Ollama (about 4.7 GB)?"
+
+The owner answered: "1 yes, 2 Max off.. i canswith on if needed. leme now where , 3 no".
+
+The maintainer reads answer 2 as "plan: Max; setting: off". That is a reading, not the owner's words. The owner
+asked where the setting is; the reply names it (Claude's settings, Privacy, "Help improve Claude") and asks the
+owner to confirm it is off before any chunk is sent. No (e) drafting starts before that confirmation. The
+questions as asked did not say that (e) drafting sends World Bank chunks to Anthropic, nor that a "no" to 3
+sends the floor rule to its paid API branch: the owner's yes to 1 covers who drafts, not sending document text,
+which rests on question 2 and the confirmation.
+
+**What follows.**
+- *Drafting.* A Claude model that is not evaluated drafts the (e) gold facts and the paraphrases, in a fresh
+  non-maintainer session with a committed prompt and a named snapshot; a different Claude model verifies, with deterministic
+  validators. Wherever the gold is described it says "AI-drafted, Claude family, the maintainer's family". The
+  setting stays off: it is what lets the channel carry local-use text (DATA_SOURCES, "Third-party model APIs",
+  where Anthropic's terms are now recorded, marked post hoc with the earlier processing disclosed), so the
+  owner's offer to switch it on is not taken up.
+- *The floor rule (section 5), marked.* qwen2.5-coder:7b is not on the owner's Ollama (its model list, read
+  without changing anything on 2026-12-22, holds qwen3:8b and qwen2.5:3b) and will not be pulled. If qwen3:8b's validity is
+  below 0.50, the coder trial is skipped and the rule goes to its API branch, which spends money and so stops
+  for the owner's yes.
+- *Still the owner's, at the tag:* the yes on the one-page summary, and the 40 paraphrase and 20 span checks or
+  their "not checked by the owner" labels (chair.md, section 3, question B).
+
 ## Proposed for the owner's decision (Phase 3 pre-registration)
 
 The figures below are the reviewer's original proposals. [EVAL_DESIGN.md](EVAL_DESIGN.md) develops them and

@@ -15,6 +15,15 @@ equal by a test, which also requires a CHANGELOG entry.
 ## [Unreleased]
 
 ### Added
+- **The plan for the pre-registration step (D-033).** A council (methodology Opus 5.5, reviewer Sonnet 5.5,
+  delivery Fable 5.2; chair Fable 5.2; [papers](docs/reviews/2026-12-22-prereg-plan/README.md)) adopted twelve
+  steps: dev only until the arms are frozen at a `dev-freeze` commit, the SPARQL floor once, then the test file
+  materialised and sealed, `acceptance.yaml`, an audit and the owner's yes; leakage under a second tag. The
+  owner answered three closed questions: a non-evaluated Claude model drafts (e) gold and paraphrases; the
+  session is on a Max plan with the model-improvement setting reported off (to be confirmed before any chunk
+  is sent); qwen2.5-coder:7b is not pulled.
+- **Anthropic's terms recorded (DATA_SOURCES, post hoc).** The channel that drafts (e) gold, with the earlier
+  Claude processing of document text disclosed. EVAL_DESIGN open items 7 (in part) and 8 closed.
 - **The owner confirms D-031 (D-032).** The owner confirmed in writing that the packs stay closed as declined,
   so the reversal window is closed and the pre-registration step starts. Nothing is signed for the owner: the
   (f) audit, the trigger line and the gate's signature stay as D-031 left them.
@@ -29,6 +38,10 @@ equal by a test, which also requires a CHANGELOG entry.
   `kglab feasibility --check --census` reports every file unchanged.
 
 ### Changed
+- **EVAL_DESIGN before the tag (D-033).** The counted totals under S0 (264 base, 528 items, 66 dev); arm
+  settings named and frozen at `dev-freeze`, with a tuning protocol; who drafts and verifies; the S0 population
+  and C3 within a scheme; how the floor will run (coder trial skipped, marked); leakage registered in two
+  steps; the judge-unlabelled rule; defaults for the owner's paraphrase and (e) checks.
 - **The packs closed as declined, on the council's reading (D-031, post hoc).** After the owner's "just do it
   all yourself.. finish up now", a council (Opus 5.5, Sonnet 5.5, Fable 5.2; chair Fable 5.2) ruled 3 to 0
   that AI answers do not stand in for the owner's verification, and set D-022's expiry to 2026-12-22. The

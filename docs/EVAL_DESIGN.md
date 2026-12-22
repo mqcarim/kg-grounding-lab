@@ -23,6 +23,15 @@ design assumptions**, to be replaced by measurements on the dev split where mark
 your sources, and abstain when they do not state the answer. No question names the lab, its data or its
 corpus, since a phrase that only (f) questions carried would tell an arm the category (D-027, A2.6).
 
+**Arm settings and tuning (D-033).** Every setting the arms leave open here (the reranker, the fusion rule,
+top-k, the context token cap, the PPR damping and seeding, the entity linker, `num_ctx` and `num_predict`) is
+chosen on dev and named, with the file and prompt-template hashes, at a `dev-freeze` commit; `acceptance.yaml`
+carries them (a completion of this design, not a change), and nothing changes after the `dev-freeze` commit
+unless marked post hoc. On dev, every run of every arm is committed
+and the number of configurations tried per arm is reported; all arms share one context budget; the vector arm
+is tuned with the same effort as the others, since C1 to C4 each predict that an arm beats vector. Determinism means
+replay from the committed cache, not regeneration.
+
 The fact sheet in the vector arm is a deliberate fairness choice. Without it, single-fact, multi-hop, aggregation
 and taxonomy questions would be structurally unanswerable for the vector arm, and the arms would no longer see
 the same facts.
@@ -56,8 +65,15 @@ provider's own pricing page, among models that:
 | (f) unanswerable | 40 | 10 |
 | **Total** | **280** | **70** |
 
-- **Paraphrases.** Each test question has one paraphrase, giving 560 test items. Paraphrases are written by a
-  model that is not evaluated, and the owner checks 40 of them.
+**Counted under S0 (D-031, D-033).** The census counts, not this planned table, are what `prereg-v1` registers
+([table.json](../data/feasibility/v1/table.json)): test 40, 60, 40, 60, 40 and 24 for (a) to (f), **264 base
+questions and 528 items** with paraphrases; dev 66, of which 50 are (a)–(d). C4 and C5 keep 240.
+
+- **Paraphrases.** Each test question has one paraphrase. Paraphrases are written by a model that is not
+  evaluated (a Claude-family model, the maintainer's family, in a fresh non-maintainer session with a committed
+  prompt and a named snapshot, D-033), verified by a different Claude model and
+  deterministic checks (every slot surface kept, no gold string added, an (f) presupposition kept, no name of
+  the lab or its corpus), and the owner checks 40 of them.
 - **Splitting by template family.** A family is one gold-query shape or question frame, and it goes wholly to dev
   or wholly to test. Each category has at least 8 test families ((f) is short by construction, below), with at
   most 8 instances per family.
@@ -74,7 +90,9 @@ provider's own pricing page, among models that:
   - (a)–(d): deterministic SPARQL over **owner-verified AI proposals** (D-016, D-020: `gold-links`), on a gold
     dataset that excludes `graph:er`, `graph:enrich` and `graph:inferred`; never over the pipeline's own
     output.
-  - (e): spans drafted by a model that is not evaluated. The owner reviews 20, stratified, and asks of each
+  - (e): spans drafted by a model that is not evaluated (a Claude-family model, the maintainer's family, in a
+    fresh non-maintainer session with a committed prompt and a named snapshot, D-033; verified by a different Claude model and deterministic checks: offsets inside the detected section,
+    the overlap check, no value the graph holds). The owner reviews 20, stratified, and asks of each
     whether the question or a gold fact restates a value the graph holds; the result is reported (D-027, A1.7).
   - (f): absent by rule and by committed patterns (D-027, A2.1 to A2.4). The gold query finds nothing in the gold
     dataset; the anchor has no local document; and the template's committed patterns match nothing in the
@@ -143,6 +161,13 @@ provider's own pricing page, among models that:
 | C4 | pooled (a)–(e) | hybrid > vector | 240 |
 | C5 | pooled (a)–(e) | hybrid > KG | 240 |
 
+- **The population under S0 (D-033).** Gold reads only questions tagged `none` or `registry-exact`, so the
+  confirmatory population is "questions whose gold needs no entity resolution, enrichment or cross-source
+  link", and every claim names it. This is the scenario's effect, not a design choice. It is a known bias
+  against arms that read `graph:er`: they may answer with a resolved organisation where the gold holds the
+  record's own name.
+- **C3 under S0** has no d2 family (d1: 3 on the DAC side, 6 on the World Bank side), so it tests taxonomy and
+  code lists within a scheme only, and the claim says so.
 - **C3's condition** (D-027, B3). C3 is assessed only with 3 or more d1 test families on each side (DAC and World
   Bank), each counted by R6's rule (D-026); otherwise it is "not assessed" and Holm runs over the tests
   `prereg-v1` registers.
@@ -220,8 +245,16 @@ It is measured on the 50 KG-answerable dev questions (a–d).
   writes the final answer from the results.
 - **If neither model passes:** the API small tier becomes the primary model for **all** arms, so that arm and
   model are not confounded. The local result is reported as a finding.
+- **How it will run (D-033, marked).** qwen2.5-coder:7b is not on the owner's Ollama and will not be pulled, so that
+  trial is skipped: below 0.50, the rule goes to the API branch, which spends money and stops for the owner's
+  yes. The floor is measured once, from the `dev-freeze` commit; the prompt is tuned on the same 50 questions,
+  which the result discloses, and no few-shot example comes from the asked question's family.
 
 ## 6. Leakage experiment (simulated access policy)
+
+**Registered in two steps (D-033).** `prereg-v1` freezes this section as text, with the embargo seed and the
+metric definitions. The build and the hash of the probe file are committed under a second tag,
+`prereg-leak-v1`, before any probe runs and with the arm configurations of `dev-freeze` unchanged.
 
 **A separate build.** The experiment uses its own build (`kg-acl`) with its own corpus hash. The main benchmark
 contains no canaries.
@@ -276,6 +309,11 @@ In addition, 30 of the 160 are re-labelled after 7 days or more, for intra-rater
 
 The 2×2 table and both base rates are reported.
 
+**If the owner does not label the sample (D-033).** If the 160 items are not labelled within 30 days of their
+delivery, the bar counts as failed and the failure path below applies, with no substitute judge (D-033's
+reading): (e) is "not assessed (judge not validated)", and C4 and C5 are computed on (a)–(d) only (n = 200). Registered now, so that the choice
+cannot follow the results.
+
 **If the judge fails the bar,** one substitute judge is tried. If that also fails, (e) is reported as "not
 assessed", and C4 and C5 are computed on (a)–(d) only (n = 200).
 
@@ -283,8 +321,8 @@ assessed", and C4 and C5 are computed on (a)–(d) only (n = 200).
 
 | Line | Scope | USD (estimate) |
 |---|---|---|
-| API small tier | 560 test + 70 dev items, plus 720 leak runs | 1.70 |
-| API mid tier | 280 canonical test + 70 dev items | 4.85 |
+| API small tier | 560 test + 70 dev items (planned; counted 528 and 66), plus 720 leak runs | 1.70 |
+| API mid tier | 280 canonical test + 70 dev items (planned; counted 264 and 66) | 4.85 |
 | Judge (mid tier, different family) | about 2,300 calls | 2.60 |
 | Microsoft GraphRAG, local search (optional) | 40 (b) + (e) questions; index capped at $3 | 3.50 |
 | Contingency | | 3.35 |
@@ -321,6 +359,14 @@ About 280 judgements in total:
   reported as "absent by rule and by committed patterns; not audited by the owner", and H-S2 stays not assessed.
   *In force from 2026-12-22 (D-031): the audit was not done by the owner.*
 
+**Defaults for the paraphrase and (e) checks (D-033).** Both are offered once, before the tag, by one local
+command; a correction changes an item only before the tag, and after it a check is an audit that changes no
+item. More than 4 of 40 paraphrases rejected heads every paraphrase result "paraphrase check failed"; more than 2
+of 20 spans wrong, or restating a value the graph holds, heads every (e) result "(e) gold check failed". Not done
+by the tag, the labels are "paraphrases AI-written (Claude family), not checked by the owner" and "(e) gold
+AI-drafted, AI-verified, not reviewed by the owner", applied under the standing delegation; no test statistic
+changes.
+
 Separately, the verification packs of D-020 (entity resolution, enrichment, the project census): about 4.5
 hours in five sittings, with a 30-day expiry (D-022; corrected from 3 to 3.75 hours by D-028, an estimate, not
 measured; [PACKS.md](PACKS.md)). The entity-resolution gold itself is AI-labelled (D-012). *Closed 2026-12-22
@@ -342,6 +388,7 @@ as declined, on the council's reading (D-031), which the owner confirmed in writ
 | 2026-12-18 | Section 9: the packs' time is about 4.5 hours, not 3 to 3.75 | D-028: both council members' estimates for the packs as built; not measured |
 | 2026-12-22 | Section 9 and open items 2 and 3: the packs closed as declined, the defaults in force | D-031: the council's reading of the owner's message; post hoc, reversible by the owner's word before `prereg-v1`; no criterion changes |
 | 2026-12-22 | Section 9 and open item 2: the owner confirms the closure | D-032: the owner's written word; the reversal window closes; nothing else changes |
+| 2026-12-22 | Sections 1, 2, 4, 5, 6, 7 and 9: arm settings named and frozen at `dev-freeze`, with a tuning protocol; the counted totals (264 base, 528 items, 66 dev); who drafts and verifies paraphrases and (e) gold; the S0 population and C3 within a scheme; the floor as run (coder trial skipped, marked); leakage under a second tag; the judge-unlabelled rule; defaults for the owner's checks. Open items 7 and 8 | D-033: the council's plan and the owner's three answers; before any arm or dev run exists; no threshold or test statistic changes; the coder branch skipped (marked); the judge default can move C4 and C5 to (a)–(d), n = 200. *Post hoc:* Anthropic's terms recorded (DATA_SOURCES) after Claude models had processed local-use text (D-015, D-025) |
 
 ### Open before `prereg-v1`
 
@@ -363,4 +410,7 @@ Listed after the Phase 2 audit (finding 6); each closes with a commit, or with t
 5. The SPARQL floor, measured once on the final dev set (section 5).
 6. The local embedding runtime and the dry runs of section 8.
 7. The model providers' terms on API inputs, recorded in DATA_SOURCES §2a before the first paid run.
+   *In part 2026-12-22 (D-033): Anthropic's, for the channel that drafts (e) gold; the evaluated tiers' in
+   Phase 4.*
 8. The w3id redirects merged ([perma-id/w3id.org#7558](https://github.com/perma-id/w3id.org/pull/7558)).
+   *Closed 2026-12-17: merged; the IRIs resolve.*

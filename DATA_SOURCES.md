@@ -123,6 +123,39 @@ least defensible step, so local-use text will go only to providers whose own ter
 and limited retention. Those terms will be recorded here, with URL and date, before the first paid run. If a provider's
 terms cannot be verified, local-use documents run on local (Ollama) models only.
 
+**Recorded: Anthropic, through the owner's Claude Code session** (2026-12-22, D-033; *post hoc*, see below).
+The channel is a consumer Claude Max plan used through Claude Code; the owner reported on 2026-12-22 that the
+"use my data to improve models" setting is off. Read on 2026-12-22:
+- [Consumer Terms](https://www.anthropic.com/legal/consumer-terms) (effective 8 October 2025), section 4:
+  Anthropic may use materials for training "unless you opt out of training through your account settings";
+  even then, it will train on materials the user gives feedback on or that are "flagged for safety review".
+- [Privacy Policy](https://www.anthropic.com/legal/privacy) (effective 10 December 2026), section 2: the same
+  two exceptions (feedback on materials, or a safety flag).
+- [The privacy centre's retention article](https://privacy.claude.com/en/articles/10023548-how-long-do-you-store-personal-data)
+  (dated 1 July 2026): with the setting off, chats and coding sessions are not used for future training.
+- [The announcement of 28 August 2025](https://www.anthropic.com/news/updates-to-our-consumer-terms): it covers
+  Free, Pro and Max "including when they use Claude Code"; with the setting off, the existing 30-day retention
+  applies (the 30-day figure is from this announcement; it was not confirmed on the retention article). The
+  retention article keeps flagged content up to 2 years and feedback 5 years.
+
+So the channel meets the rule only conditionally: the terms allow training by default, and the no-training
+condition rests on the owner's reported setting, which the lab has not verified. It holds while the setting
+stays off, the sessions that process local-use text send no feedback or rating, and nothing is flagged; the
+30-day retention is the limited retention. These are public policy pages, not a contract.
+
+*Post hoc.* Claude models processed World Bank document text before this record:
+- the maintainer tuned D-015's heading rule on fetched documents (40, then 300 after an independent review);
+- the maintainer read heading names and a sample of 40 matched pairs from the local documents when building
+  D-025's census of frame kinds ([evidence](docs/reviews/2026-12-16-feasibility-tool/frame-kinds-evidence.md),
+  section 3);
+- two Opus 5.5 readers judged the items of D-025's precision audit, and the maintainer checked four;
+- a research agent read published World Bank documents of two vintages online for the same evidence paper.
+
+This was contrary to D-001 item 9, which required this record first (the reason D-031 gives for not doing an AI
+(f) audit). When the owner's setting was turned off is not recorded. No document text was found in D-029's
+packs or in D-027's document check, which a script runs. The evaluated API tiers' terms are recorded in Phase
+4, before any paid run.
+
 **A stated risk: the reading of the World Bank's terms** (D-016 audit, finding 11). The site terms allow
 non-commercial use "but you may not make any derivative work" (§1). Fetching and chunking locally, publishing
 chunk offsets and text hashes (D-021), and (planned) answers in the lab's own words with short quotes rest on the
