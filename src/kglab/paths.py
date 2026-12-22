@@ -49,3 +49,8 @@ def model_cache() -> Path:
         return Path(env)
     base = os.environ.get("LOCALAPPDATA") or os.environ.get("XDG_CACHE_HOME") or str(Path.home() / ".cache")
     return Path(base) / "kglab" / "models"
+
+
+def runs_root() -> Path:
+    """Where evaluation runs are written (``kglab eval``): ``data/runs`` under the project root."""
+    return REPO / "data" / "runs"

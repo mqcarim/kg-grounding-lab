@@ -38,6 +38,12 @@ from kglab import (
     tables,
 )
 from kglab.config import load_scope
+from kglab.eval import EvalError
+from kglab.eval import arms as eval_arms
+from kglab.eval import bench as eval_bench
+from kglab.eval import models as eval_models
+from kglab.eval import runner as eval_runner
+from kglab.eval.ollama import ChatOptions, Client
 from kglab.fetch import codelists, iati, worldbank
 from kglab.fetch import documents as wds
 from kglab.fetch.cache import CacheCorruptError, MissingFromCacheError, RawCache, UpstreamChangedError
@@ -1245,6 +1251,156 @@ def _preview(args: argparse.Namespace) -> int:
     return 0
 
 
+EVAL_SEED = 42
+EVAL_NUM_CTX = 8192
+EVAL_NUM_PREDICT = 512
+
+
+def _eval_spec(args: argparse.Namespace) -> eval_runner.RunSpec:
+    return eval_runner.RunSpec(
+        run_id=args.run_id,
+        split=args.split,
+        arm=args.arm,
+        model=args.model,
+        questions=args.questions,
+        root=args.root,
+        options=ChatOptions(seed=args.seed, num_ctx=args.num_ctx, num_predict=args.num_predict),
+        repeat=args.repeat,
+        limit=args.limit,
+    )
+
+
+def _eval_check(args: argparse.Namespace) -> int:
+    """The server's version and every pinned model's digest; read-only (eval/models.json)."""
+    client = Client(timeout=args.timeout)
+    pins = eval_models.load()
+    version = client.version()
+    digests = eval_models.check(client.tags(), pins=pins)
+    for name, digest in digests.items():
+        print(f"{name}: digest {digest[:12]} as pinned")
+    if version == pins.server_version:
+        print(f"ollama {version}, as pinned")
+    else:
+        print(
+            f"note: ollama {version} is running; models.json recorded {pins.server_version};"
+            " each run records the version it ran on"
+        )
+    return 0
+
+
+def _eval_run(args: argparse.Namespace) -> int:
+    result = eval_runner.run(_eval_spec(args), client=Client(timeout=args.timeout), repo_root=paths.REPO)
+    counts = result.manifest["counts"]
+    print(
+        f"run {args.run_id}: {counts['items']} item(s), {result.called} called,"
+        f" {result.cached} from the cache;"
+        f" ok {counts['ok']}, malformed {counts['malformed']}, refused {counts['refused']}"
+    )
+    print(f"manifest: {result.run_dir / 'manifest.json'}")
+    return 0
+
+
+def _eval_bench(args: argparse.Namespace) -> int:
+    path, body = eval_bench.bench(_eval_spec(args), client=Client(timeout=args.timeout), repo_root=paths.REPO)
+    totals, agree = body["totals"], body["agreement"]
+    print(
+        f"{totals['items']} item(s): latency mean {totals['latency_s_mean']} s, median"
+        f" {totals['latency_s_median']} s; {totals['eval_tokens_per_s']} output tokens/s"
+    )
+    print("processor: " + (", ".join(p["processor"] for p in body["processor"]) or "not seen"))
+    if agree["questions"]:
+        print(f"repeats agree on {agree['same_answer']} of {agree['questions']} question(s)")
+    print(f"bench: {path}")
+    return 0
+
+
+def _eval(args: argparse.Namespace) -> int:
+    """``kglab eval``: a refusal, a server failure or a bad questions file is one ``error:`` line, exit 1."""
+    try:
+        result: int = args.eval_func(args)
+    except EvalError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    return result
+
+
+def _positive(text: str) -> int:
+    value = int(text)
+    if value < 1:
+        msg = "must be a positive integer"
+        raise argparse.ArgumentTypeError(msg)
+    return value
+
+
+def _questions(args: argparse.Namespace) -> int:
+    """D-033 step 4: the dev questions under the scenario in force, from the frozen census (about 11 minutes).
+    The test split is materialised only after ``dev-freeze`` (step 8), then printed as counts and hashes."""
+    from kglab import questions  # noqa: PLC0415 (only this command needs it)
+
+    if args.split == "test":
+        raise InputError("the test split is materialised after the dev-freeze commit (D-033, step 8)")
+    try:
+        pool = questions.load_pool()
+        found, loaded = questions.census(pool)
+        selected = questions.select(found, pool, loaded.world)
+        files = questions.dev_files(selected["dev"], pool, loaded.context)
+    except (questions.QuestionError, ValueError) as exc:
+        raise InputError(str(exc)) from exc
+    folder = questions.QUESTIONS_DIR
+    differing = [
+        n
+        for n, body in files.items()
+        if not (folder / n).is_file() or (folder / n).read_text(encoding="utf-8") != body
+    ]
+    counts = selected["dev"].count()
+    print(f"dev under {questions.SCENARIO}: {sum(counts.values())} questions " + str(counts))
+    if args.check:
+        if differing:
+            print("differs from the committed files: " + ", ".join(differing))
+            return 1
+        print("unchanged: " + ", ".join(sorted(files)))
+        return 0
+    folder.mkdir(parents=True, exist_ok=True)
+    for name, body in files.items():
+        (folder / name).write_text(body, encoding="utf-8", newline="\n")
+    print(f"wrote {', '.join(sorted(files))} in {folder}")
+    return 0
+
+
+def _questions_parser(sub: Any) -> None:
+    qs = sub.add_parser("questions", help="the question set under the scenario in force (D-033)")
+    qs.add_argument("--split", required=True, choices=("dev", "test"))
+    qs.add_argument("--check", action="store_true", help="compare with the committed files; write nothing")
+    qs.set_defaults(func=_questions)
+
+
+def _eval_parser(sub: Any) -> None:
+    ev = sub.add_parser("eval", help="the evaluation harness: model check, runs, the dev benchmark")
+    ev.set_defaults(func=_eval)
+    esub = ev.add_subparsers(dest="eval_command", required=True)
+    ck = esub.add_parser("check", help="the Ollama server's version and the pinned digests (read-only)")
+    ck.add_argument("--timeout", type=float, default=900.0, help=argparse.SUPPRESS)
+    ck.set_defaults(eval_func=_eval_check)
+    for name, func, help_text in (
+        ("run", _eval_run, "run one arm and model over a split; resumable"),
+        ("bench", _eval_bench, "the dev benchmark: run, then bench.json (latency, tokens/s, processor)"),
+    ):
+        r = esub.add_parser(name, help=help_text)
+        r.add_argument("--arm", required=True, choices=eval_arms.ARMS)
+        r.add_argument("--split", required=True, choices=("dev", "test"))
+        r.add_argument("--questions", type=Path, required=True, help="a questions JSONL file")
+        r.add_argument("--model", required=True, help="a model pinned in eval/models.json, e.g. qwen3:8b")
+        r.add_argument("--run-id", required=True, help="the run's folder; the same id resumes it")
+        r.add_argument("--limit", type=_positive, help="only the first N questions of the file")
+        r.add_argument("--repeat", type=_positive, default=2 if name == "bench" else 1)
+        r.add_argument("--seed", type=int, default=EVAL_SEED)
+        r.add_argument("--num-ctx", type=_positive, default=EVAL_NUM_CTX)
+        r.add_argument("--num-predict", type=_positive, default=EVAL_NUM_PREDICT)
+        r.add_argument("--timeout", type=float, default=900.0, help="seconds to wait for one answer")
+        r.add_argument("--root", type=Path, default=paths.runs_root(), help="the runs folder (data/runs)")
+        r.set_defaults(eval_func=func)
+
+
 ACCEPT_HELP = (
     "take a source's new bytes where they differ from the manifest (refused by default), and log each change"
     " with this reason in data/manifests/changes.jsonl"
@@ -1453,6 +1609,8 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915 - one block per 
     how2.add_argument("--predict", action="store_true", help="freeze the links with the recorded method")
     how2.add_argument("--evaluate", action="store_true", help="build the keys and score the frozen links")
     n2.set_defaults(func=_enrich)
+    _eval_parser(sub)
+    _questions_parser(sub)
     return parser
 
 

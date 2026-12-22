@@ -1,0 +1,17 @@
+{
+  "counts": {
+    "a": 10,
+    "b": 14,
+    "c": 12,
+    "d": 14,
+    "e": 10,
+    "f": 6
+  },
+  "decision": "D-033",
+  "files": {
+    "dev-bench.jsonl": "300d5a76910a6346054f0c6d4469909fc5e130f2baf27eaf0e601bd4eb91503e",
+    "dev.jsonl": "a0f2d242d0be3acc0ca72e293114995f5a1e0e5d02883664fe9a891d044480e3"
+  },
+  "scenario": "S0",
+  "split": "dev"
+}

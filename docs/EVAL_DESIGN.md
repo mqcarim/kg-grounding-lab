@@ -338,6 +338,21 @@ assessed", and C4 and C5 are computed on (a)–(d) only (n = 200).
 qwen2.5:3b. Every run can be resumed from cache. A 20-question benchmark on dev replaces this estimate with a
 measurement.
 
+**Measured on dev, closed book (2026-12-22, D-033 step 3).** qwen3:8b, 20 dev questions twice
+([bench.json](../data/runs/dev-bench-closed-book-qwen3-8b/bench.json)), `num_ctx` 8192, Ollama 0.40.23: all 40
+answers parsed; median 3.0 s and mean 7.3 s an answer (the first includes a 47 s model load); 11 output tokens/s
+and 161 prompt tokens/s; the model runs 37% on the CPU and 63% on the GPU, as the workstation's GPU cannot hold
+it whole at this context. At temperature 0 with a fixed seed, 2 of the 20 questions gave a different answer on
+the repeat: a rerun does not reproduce a run, so results are replayed from the committed cache (D-033). The
+grounded arms' prompts are longer; their runtime is measured when they are built, and the estimate above is
+replaced then.
+
+**Found on dev, for the tuning step.** The shared instruction ("answer from your sources, and abstain when they
+do not state the answer") leaves the closed-book arm no sources, so read literally it should always abstain and
+could never flag a memorised answer (section 4, "Memorisation"); qwen3:8b instead answered, citing documents it
+was not given. The closed-book wording, and the answer format (it answered in sentences, not values), are
+settled on dev before `dev-freeze`, and the choice is logged here.
+
 **The corpus as built (2026-12-16).** These figures were set when the corpus was planned at about 200 documents.
 D-015 built 1,512 documents and 214,752 chunks. The API lines do not depend on corpus size: each prompt holds
 the top-ranked chunks only. Two lines do:

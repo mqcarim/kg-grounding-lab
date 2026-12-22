@@ -15,6 +15,19 @@ equal by a test, which also requires a CHANGELOG entry.
 ## [Unreleased]
 
 ### Added
+- **The dev question set (D-033 step 4).** `kglab questions --split dev` reruns the frozen census in memory,
+  refuses unless it writes `instances.jsonl`, `table.json` and `families.jsonl` as committed, climbs the ladder
+  under S0 (its counts checked against `table.json`), and writes [data/questions/v1](data/questions/v1):
+  66 questions, each rendered as an arm reads it, with gold from the SPARQL query and the Python twin, which
+  agree on all 56 (a) to (d) and (f) questions; (e)'s gold is pending. Two runs give the same bytes. The test
+  split is refused until `dev-freeze`.
+- **The evaluation harness (D-033 step 3).** `kglab eval check | run | bench` (`src/kglab/eval/`): an Ollama
+  client that can only read the server and chat (no pull, delete or create); D-001's cache key; quote caps
+  checked when a record is written; atomic, resumable runs; a test-split guard (the `prereg-v1` tag, the
+  sealed file's hash, a run-once ledger per arm and model); the closed-book arm; the benchmark.
+- **The first dev benchmark.** qwen3:8b closed book on 20 dev questions, twice: all answers parsed, median 3.0
+  s an answer, 11 output tokens/s, the model 37% on the CPU; 2 of 20 answers differed on the repeat, so results
+  are replayed from cache (EVAL_DESIGN section 8).
 - **The plan for the pre-registration step (D-033).** A council (methodology Opus 5.5, reviewer Sonnet 5.5,
   delivery Fable 5.2; chair Fable 5.2; [papers](docs/reviews/2026-12-22-prereg-plan/README.md)) adopted twelve
   steps: dev only until the arms are frozen at a `dev-freeze` commit, the SPARQL floor once, then the test file

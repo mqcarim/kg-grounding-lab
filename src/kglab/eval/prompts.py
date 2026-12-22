@@ -1,0 +1,113 @@
+"""Prompt templates (``eval/prompts/*.txt``) and the one answer schema every arm is held to.
+
+``instruction.txt`` is the one instruction EVAL_DESIGN section 1 gives every arm with every question: answer
+from your sources, and abstain when they do not state the answer. Each arm adds its own template, which
+places the question (and, for the retrieval arms, the sources); ``closed_book.txt`` adds no sources.
+
+A template is identified by the SHA-256 of its bytes. The files are checked out with LF endings
+(``.gitattributes``), and a template holding a carriage return is refused, so the hash is the same on every
+platform.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from collections.abc import Mapping, Sequence
+from pathlib import Path
+from typing import Any
+
+from kglab import paths
+from kglab.eval import EvalError, canonical, sha256_text
+
+PROMPTS_DIR = paths.REPO / "eval" / "prompts"
+INSTRUCTION = "instruction"
+QUESTION_SLOT = "{question}"
+
+ANSWER_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "answer": {"type": "array", "items": {"type": "string"}},
+        "abstain": {"type": "boolean"},
+        "citations": {"type": "array", "items": {"type": "string"}},
+        "quotes": {"type": "array", "items": {"type": "string"}},
+    },
+    "required": ["answer", "abstain", "citations", "quotes"],
+    "additionalProperties": False,
+}
+SCHEMA_SHA = sha256_text(canonical(ANSWER_SCHEMA))
+
+
+class MalformedAnswerError(EvalError):
+    """The model's output is not an answer of :data:`ANSWER_SCHEMA`."""
+
+
+def template_path(name: str, folder: Path | None = None) -> Path:
+    return (folder or PROMPTS_DIR) / f"{name.removesuffix('.txt')}.txt"
+
+
+def template_bytes(name: str, folder: Path | None = None) -> bytes:
+    data = template_path(name, folder).read_bytes()
+    if b"\r" in data:
+        msg = f"prompt template {name} holds a carriage return; templates are LF only"
+        raise EvalError(msg)
+    return data
+
+
+def template_sha(name: str, folder: Path | None = None) -> str:
+    """The SHA-256 of a template file's bytes."""
+    return hashlib.sha256(template_bytes(name, folder)).hexdigest()
+
+
+def template_text(name: str, folder: Path | None = None) -> str:
+    return template_bytes(name, folder).decode("utf-8")
+
+
+def combined_sha(names: Sequence[str], folder: Path | None = None) -> str:
+    """One hash for the templates a prompt is built from: the SHA-256 of the canonical JSON of
+    ``[[name, template_sha], ...]`` in the order given."""
+    return sha256_text(canonical([[n, template_sha(n, folder)] for n in names]))
+
+
+def fill(template: str, question: str) -> str:
+    """The template with the question in its one ``{question}`` slot (no other formatting is applied, so a
+    brace in a question is kept as it is)."""
+    if template.count(QUESTION_SLOT) != 1:
+        msg = f"a template must hold {QUESTION_SLOT} exactly once"
+        raise EvalError(msg)
+    return template.replace(QUESTION_SLOT, question)
+
+
+def _strings(value: Any) -> bool:
+    return isinstance(value, list) and all(isinstance(v, str) for v in value)
+
+
+def parse_answer(content: str) -> dict[str, Any]:
+    """The answer in the model's output, checked against :data:`ANSWER_SCHEMA`. Raises
+    :class:`MalformedAnswerError` with a reason that quotes none of the output."""
+    try:
+        data = json.loads(content)
+    except json.JSONDecodeError as exc:
+        msg = f"not JSON ({exc.msg} at character {exc.pos})"
+        raise MalformedAnswerError(msg) from None
+    if not isinstance(data, dict):
+        msg = f"not a JSON object but a {type(data).__name__}"
+        raise MalformedAnswerError(msg)
+    required = ANSWER_SCHEMA["required"]
+    if missing := [k for k in required if k not in data]:
+        msg = f"missing field(s): {', '.join(missing)}"
+        raise MalformedAnswerError(msg)
+    if extra := sorted(k for k in data if k not in required):
+        msg = f"{len(extra)} field(s) the schema does not allow"
+        raise MalformedAnswerError(msg)
+    if not isinstance(data["abstain"], bool):
+        msg = "abstain is not a boolean"
+        raise MalformedAnswerError(msg)
+    if bad := [k for k in ("answer", "citations", "quotes") if not _strings(data[k])]:
+        msg = f"not a list of strings: {', '.join(bad)}"
+        raise MalformedAnswerError(msg)
+    return {k: data[k] for k in required}
+
+
+def messages(system: str, user: str) -> list[Mapping[str, str]]:
+    return [{"role": "system", "content": system}, {"role": "user", "content": user}]
