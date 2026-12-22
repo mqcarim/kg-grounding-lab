@@ -32,7 +32,8 @@ def test_the_schema_text_is_deterministic_and_compact(schema: kg_schema.Schema) 
     text = kg_schema.schema_text(schema)
     assert text == kg_schema.schema_text(kg_schema.load())
     assert text.endswith("\n") and "\r" not in text
-    assert len(text) < 12_000  # about 2,400 tokens at four characters a token
+    assert len(text) < 16_000  # about 4,000 tokens at four characters a token
+    terms = [line.split(" # ")[0] for line in text.splitlines()]  # without the property's comment
     for line in (
         "PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>",
         "kgl:Country < dcterms:Location, skos:Concept",
@@ -41,7 +42,13 @@ def test_the_schema_text_is_deterministic_and_compact(schema: kg_schema.Schema) 
         "kgl:financedBy: kgl:Project -> kgl:Organisation; shortcut, filled from kgv:role-lender",
         "kgl:approvalDate: kgl:Project -> literal; shortcut, filled from kgv:milestone-approval",
     ):
-        assert line in text.splitlines(), line
+        assert line in terms, line
+    assert "kgl:hasDocument: kgl:Project -> kgl:Document # A document about the project." in text.splitlines()
+    assert (
+        "kgl:partOfSourceProject: kgl:Project -> kgl:SourceProject # The project, as the source numbers it,"
+        in text
+    )
+    assert not re.search(r"\(D-\d", text)  # no pointers into the decision log
     assert 'kgv:flow-type "Financial flow types": kgv:flow-commitment "Commitment"' in text
     assert "<http://www.w3.org/ns/org#subOrganizationOf>" in text  # not a predeclared prefix: written in full
 

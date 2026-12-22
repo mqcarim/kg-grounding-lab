@@ -6,6 +6,7 @@ Each command is a thin wrapper: parsing and printing here, policy in pure functi
 from __future__ import annotations
 
 import argparse
+import hashlib
 import http.server
 import json
 import sys
@@ -1321,6 +1322,35 @@ def _eval_bench(args: argparse.Namespace) -> int:
     return 0
 
 
+def _eval_score(args: argparse.Namespace) -> int:
+    """Score a run against its questions' gold (EVAL_DESIGN section 3); writes ``score.json`` in the run."""
+    from kglab.eval import score  # noqa: PLC0415
+
+    run_dir = args.root / args.run_id
+    if not run_dir.is_dir():
+        raise EvalError(f"no run {args.run_id} in {args.root}")
+    questions = [json.loads(line) for line in args.questions.read_text(encoding="utf-8").splitlines() if line]
+    scored = score.score_run(run_dir, questions)
+    body = {
+        "run_id": args.run_id,
+        "questions_sha256": hashlib.sha256(args.questions.read_bytes()).hexdigest(),
+        "summary": score.summary(scored),
+        "items": [
+            {"question_id": s.question_id, "repeat": s.repeat, "outcome": s.outcome, "set_f1": s.f1}
+            for s in scored
+        ],
+    }
+    (run_dir / "score.json").write_text(
+        json.dumps(body, indent=1, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
+    )
+    for cat, row in body["summary"].items():
+        print(
+            f"({cat}) {row['items']} items: correct {row['correct']}, wrong {row['wrong']},"
+            f" abstained {row['abstained']}, failed {row['failed']}, unscored {row['unscored']}"
+        )
+    return 0
+
+
 def _eval(args: argparse.Namespace) -> int:
     """``kglab eval``: a refusal, a server failure or a bad questions file is one ``error:`` line, exit 1."""
     try:
@@ -1388,6 +1418,11 @@ def _eval_parser(sub: Any) -> None:
     ck = esub.add_parser("check", help="the Ollama server's version and the pinned digests (read-only)")
     ck.add_argument("--timeout", type=float, default=900.0, help=argparse.SUPPRESS)
     ck.set_defaults(eval_func=_eval_check)
+    sc = esub.add_parser("score", help="score a run against the gold answers; writes score.json in the run")
+    sc.add_argument("--run-id", required=True)
+    sc.add_argument("--questions", type=Path, required=True, help="the questions JSONL the run read")
+    sc.add_argument("--root", type=Path, default=paths.runs_root(), help="the runs folder (data/runs)")
+    sc.set_defaults(eval_func=_eval_score)
     for name, func, help_text in (
         ("run", _eval_run, "run one arm and model over a split; resumable"),
         ("bench", _eval_bench, "the dev benchmark: run, then bench.json (latency, tokens/s, processor)"),

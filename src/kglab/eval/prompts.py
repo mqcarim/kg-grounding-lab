@@ -7,7 +7,8 @@ places the question (and, for the retrieval arms, the sources); ``closed_book.tx
 ``kg_sparql_retry.txt`` (a failed check's message) and ``kg_sparql_verbalise.txt`` (the query's result and the
 question); its generation calls reply in :data:`SPARQL_SCHEMA`, its last call in the one answer schema.
 
-A template is identified by the SHA-256 of its bytes. The files are checked out with LF endings
+A template is read once per process (a run's prompts cannot change part way through) and identified by the
+SHA-256 of its bytes. The files are checked out with LF endings
 (``.gitattributes``), and a template holding a carriage return is refused, so the hash is the same on every
 platform.
 """
@@ -50,8 +51,16 @@ def template_path(name: str, folder: Path | None = None) -> Path:
     return (folder or PROMPTS_DIR) / f"{name.removesuffix('.txt')}.txt"
 
 
+_READ: dict[Path, bytes] = {}
+
+
 def template_bytes(name: str, folder: Path | None = None) -> bytes:
-    data = template_path(name, folder).read_bytes()
+    """The template file's bytes, read once per process: a run uses the templates as they were at its first
+    call, so a template edited while a run is going cannot change the run part way through."""
+    path = template_path(name, folder).resolve()
+    if path not in _READ:
+        _READ[path] = path.read_bytes()
+    data = _READ[path]
     if b"\r" in data:
         msg = f"prompt template {name} holds a carriage return; templates are LF only"
         raise EvalError(msg)

@@ -28,6 +28,7 @@ from kglab.namespaces import KGL, PREFIXES
 RDF_TYPE = PREFIXES["rdf"] + "type"
 XSD = PREFIXES["xsd"]
 _PLAIN_LOCAL = re.compile(r"[A-Za-z_][A-Za-z0-9_-]*")
+_DECISION_REF = re.compile(r"\s*\(D-\d{3}\)")  # "(D-017)": a pointer into the decision log, not schema
 _SCHEMA_QUERIES = {
     "classes": """SELECT ?c ?super WHERE {
         ?c a owl:Class . FILTER(isIRI(?c))
@@ -40,6 +41,10 @@ _SCHEMA_QUERIES = {
         OPTIONAL { ?p rdfs:range ?range . FILTER(isIRI(?range)) }
     }""",
     "shortcuts": "SELECT ?p ?from WHERE { ?from kgl:shortcutProperty ?p }",
+    "comments": """SELECT ?p ?comment WHERE {
+        VALUES ?kind { owl:ObjectProperty owl:DatatypeProperty owl:AnnotationProperty }
+        ?p a ?kind ; rdfs:comment ?comment . FILTER(lang(?comment) = "en" || lang(?comment) = "")
+    }""",
     "schemes": """SELECT ?s ?label WHERE {
         ?s a skos:ConceptScheme . OPTIONAL { ?s skos:prefLabel ?label }
     }""",
@@ -72,6 +77,7 @@ class Property:
     domain: str | None
     range: str | None
     shortcut_from: tuple[str, ...] = ()  # the roles or milestone types it is filled from (ONTOLOGY R2)
+    comment: str = ""  # its rdfs:comment, without references to the lab's decision log
 
 
 @dataclass(frozen=True)
@@ -145,6 +151,12 @@ def load(files: Sequence[Path] | None = None) -> Schema:
         p, source = _value(r["p"]), _value(r["from"])
         if p is not None and source is not None:
             shortcuts.setdefault(p, set()).add(source)
+    comments: dict[str, str] = {}
+    for r in rows("comments"):
+        p, text = _value(r["p"]), _value(r["comment"])
+        if p is not None and text is not None:
+            text = _DECISION_REF.sub("", " ".join(text.split()))
+            comments[p] = min(comments.get(p, text), text)  # the same text whatever the row order
     props: dict[str, Property] = {}
     for r in rows("properties"):
         p, kind = _value(r["p"]), _value(r["kind"])
@@ -155,6 +167,7 @@ def load(files: Sequence[Path] | None = None) -> Schema:
             domain=_value(r["domain"]),
             range=_value(r["range"]),
             shortcut_from=tuple(sorted(shortcuts.get(p, ()))),
+            comment=comments.get(p, ""),
         )
     labels = {_value(r["s"]): _value(r["label"]) or "" for r in rows("schemes")}
     members: dict[str, dict[str, str]] = {str(s): {} for s in labels}
@@ -189,7 +202,7 @@ def schema_text(schema: Schema, prefixes: Mapping[str, str] = PREFIXES) -> str:
     for c, sup in schema.classes.items():
         if c.startswith(str(KGL)):
             lines.append(compact(c) + (" < " + ", ".join(compact(s) for s in sup) if sup else ""))
-    lines += ["", "Properties (subject class -> object class or literal):"]
+    lines += ["", "Properties (subject class -> object class or literal; after # what it means):"]
     for p in schema.properties.values():
         if p.kind == "annotation" and not p.iri.startswith(str(KGL)):
             continue
@@ -197,6 +210,8 @@ def schema_text(schema: Schema, prefixes: Mapping[str, str] = PREFIXES) -> str:
         text = f"{compact(p.iri)}: {domain} -> {_range_text(p)}"
         if p.shortcut_from:
             text += "; shortcut, filled from " + ", ".join(compact(s) for s in p.shortcut_from)
+        if p.comment:
+            text += " # " + p.comment
         lines.append(text)
     lines += ["", "Concept schemes (a concept links to its scheme by skos:inScheme):"]
     for s in schema.schemes:

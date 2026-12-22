@@ -12,7 +12,7 @@ import pytest
 
 from kglab import materialise
 from kglab import store as store_mod
-from kglab.eval import EvalError, bench, fewshot, kg_schema, prompts
+from kglab.eval import EvalError, bench, context, fewshot, kg_schema, prompts
 from kglab.eval.cache import Cache
 from kglab.eval.kg import Execution, KnowledgeGraph
 from kglab.eval.kg_sparql import ABSTAIN, KgSparql, table
@@ -275,7 +275,7 @@ def test_the_run_manifest_hashes_the_arm_config_and_holds_no_text(tmp_path: Path
     config = result.manifest["arm"]["config"]
     assert config["few_shot"]["k"] == fewshot.K
     assert config["few_shot"]["pool_sha256"] == arm.pool.sha256
-    assert config["verbaliser"] == {"rows_shown": 50, "cell_chars": 200}
+    assert config["verbaliser"] == {"rows_shown": 50, "cell_chars": 200, "source_chars": context.SOURCE_CHARS}
     assert config["limit"]["max"] == 1000
     assert config["timeout_s"] == 10.0
     assert config["retries"] == 1
@@ -330,6 +330,21 @@ def test_the_table_shows_labels_counts_and_cuts(graph: KnowledgeGraph) -> None:
     unbound = Execution(variables=("x",), rows=((None,),))
     assert unbound.empty
     assert table(unbound, graph, rows_shown=5, cell_chars=5) == "?x\n-\n(1 row(s))"
+
+
+def test_the_table_keeps_to_the_shared_context_budget(graph: KnowledgeGraph) -> None:
+    ex = graph.execute(
+        "SELECT ?c ?n WHERE { ?c a kgl:Country ; kgl:iso3166Alpha3 ?n } ORDER BY ?n LIMIT 1000", timeout_s=10
+    )
+    full = table(ex, graph, rows_shown=50, cell_chars=200)
+    assert len(full) <= context.SOURCE_CHARS
+    small = table(ex, graph, rows_shown=50, cell_chars=200, budget=300)
+    lines = small.splitlines()
+    assert len(small) <= 300
+    shown = len(lines) - 2
+    assert 1 <= shown < 50
+    assert lines[-1] == f"({len(ex.rows)} row(s), the first {shown} shown)"
+    assert lines[1:-1] == full.splitlines()[1 : 1 + shown]  # whole rows, in order
 
 
 def test_the_open_store_must_match_the_build_report(tmp_path: Path, schema: kg_schema.Schema) -> None:

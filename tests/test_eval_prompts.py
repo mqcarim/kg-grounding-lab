@@ -41,6 +41,14 @@ def test_a_template_with_a_carriage_return_is_refused(tmp_path: Path) -> None:
         prompts.template_sha("x", tmp_path)
 
 
+def test_a_template_is_read_once_per_process(tmp_path: Path) -> None:
+    (tmp_path / "y.txt").write_bytes(b"First: {question}\n")
+    first = prompts.template_sha("y", tmp_path)
+    (tmp_path / "y.txt").write_bytes(b"Edited: {question}\n")
+    assert prompts.template_sha("y", tmp_path) == first
+    assert prompts.template_text("y", tmp_path) == "First: {question}\n"
+
+
 def test_closed_book_adds_no_sources() -> None:
     arm = arms.ClosedBook()
     messages, chunks, sha = arm.prompt(QUESTION)

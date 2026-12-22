@@ -32,7 +32,7 @@ from typing import Any
 
 import pyoxigraph as ox
 
-from kglab.eval import canonical, fewshot, kg_schema, prompts, sha256_text
+from kglab.eval import canonical, context, fewshot, kg_schema, prompts, sha256_text
 from kglab.eval.arms import BASE_STATUSES, Messages, Model, Outcome, Question
 from kglab.eval.cache import Record
 from kglab.eval.kg import ROW_CAP, Execution, KnowledgeGraph, report_sha
@@ -114,17 +114,27 @@ def _cell(term: Any, graph: KnowledgeGraph, chars: int) -> str:
     return text if len(text) <= chars else text[: chars - 1] + "…"
 
 
-def table(ex: Execution, graph: KnowledgeGraph, *, rows_shown: int, cell_chars: int) -> str:
+def table(
+    ex: Execution,
+    graph: KnowledgeGraph,
+    *,
+    rows_shown: int,
+    cell_chars: int,
+    budget: int = context.SOURCE_CHARS,
+) -> str:
     """The result as the verbaliser sees it: a header of variables, one line per row, values separated by
-    `` | ``, and a last line with the count."""
+    `` | ``, and a last line with the count. At most ``rows_shown`` rows, and only as many as fit the shared
+    context budget (:mod:`kglab.eval.context`) with the header and the count line."""
     if ex.boolean is not None:
         return f"ASK result: {'true' if ex.boolean else 'false'}"
-    lines = [" | ".join(f"?{v}" for v in ex.variables)]
-    lines += [" | ".join(_cell(t, graph, cell_chars) for t in row) for row in ex.rows[:rows_shown]]
+    header = " | ".join(f"?{v}" for v in ex.variables)
+    rows = [" | ".join(_cell(t, graph, cell_chars) for t in row) for row in ex.rows[:rows_shown]]
     count = f"{len(ex.rows)}{'+' if ex.truncated else ''} row(s)"
-    if len(ex.rows) > rows_shown:
-        count += f", the first {rows_shown} shown"
-    return "\n".join([*lines, f"({count})"])
+    room = budget - len(header) - len(f"({count}, the first {len(rows)} shown)") - 2
+    shown = context.fit(rows, budget=room) if rows and room > 0 else ()
+    if len(ex.rows) > len(shown):
+        count += f", the first {len(shown)} shown"
+    return "\n".join([header, *shown, f"({count})"])
 
 
 @dataclass
@@ -189,7 +199,11 @@ class KgSparql:
             "limit": {"max": MAX_LIMIT, "required_for": "SELECT without aggregates at the top level"},
             "timeout_s": self.timeout_s,
             "row_cap": ROW_CAP,
-            "verbaliser": {"rows_shown": self.rows_shown, "cell_chars": self.cell_chars},
+            "verbaliser": {
+                "rows_shown": self.rows_shown,
+                "cell_chars": self.cell_chars,
+                "source_chars": context.SOURCE_CHARS,
+            },
             "empty_and_admissible": "abstain without the verbaliser",
             "validator_version": VALIDATOR_VERSION,
         }
