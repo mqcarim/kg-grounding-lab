@@ -352,7 +352,7 @@ Listed after the Phase 2 audit (finding 6); each closes with a commit, or with t
 2. The packs (`packs-v1`, D-020) and the scenario in force at day 30. The owner sits the packs. *Built
    2026-12-18 (D-028, [PACKS.md](PACKS.md)); the tag and the delivery note close the build, the owner's
    verdicts the item.* *Closed 2026-12-22 as declined, on the council's reading of the owner's message (D-031):
-   the declined scenario is in force (its own commit, `SCENARIO_IN_FORCE.md`); the owner's written word
+   the declined scenario is in force ([SCENARIO_IN_FORCE.md](SCENARIO_IN_FORCE.md)); the owner's written word
    before `prereg-v1` reopens it.*
 3. The D-002 trigger, read from the census and pack A (D-022). The owner's line at the closing signature.
    *Closed 2026-12-22 (D-031): the trigger fires, the scope is not widened, and the line stands as "not ratified

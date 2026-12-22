@@ -14,6 +14,12 @@ equal by a test, which also requires a CHANGELOG entry.
 
 ## [Unreleased]
 
+### Added
+- **The scenario in force (D-022, D-031).** [SCENARIO_IN_FORCE.md](docs/SCENARIO_IN_FORCE.md): no owner export
+  came back, so S0 applies. (a) to (e) reach their test targets, (f) is short as before, gold reads only
+  questions tagged `none` or `registry-exact`, and the D-002 trigger fires without widening.
+  `kglab feasibility --check --census` reports every file unchanged.
+
 ### Changed
 - **The packs closed as declined, on the council's reading (D-031, post hoc).** After the owner's "just do it
   all yourself.. finish up now", a council (Opus 5.5, Sonnet 5.5, Fable 5.2; chair Fable 5.2) ruled 3 to 0
