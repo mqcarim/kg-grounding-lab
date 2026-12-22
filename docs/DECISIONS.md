@@ -1756,9 +1756,13 @@ changes anything else in the gold dataset is not covered and needs its own decis
 ## D-031 The packs closed as declined, on the council's reading. *Adopted 2026-12-22 by a council under the owner's delegation (papers in [reviews/2026-12-22-owner-items/](reviews/2026-12-22-owner-items/README.md)). Post hoc: it sets D-022's expiry to 2026-12-22 and adds a reversal window to D-022 (marked there). No rule, count, floor, ladder, trigger row or acceptance criterion changes.*
 
 **What the owner wrote.** On 2026-12-20, after Claude Sonnet 5.5 had answered the packs (D-029): "labelling
-done.. do whatver you can and finish up". On 2026-12-22: "just do it all yoursflef now. or dispatch sonnet..
-finish up now.. make sure all is excellen before you say youre done". The standing delegation (D-022): "keep
-going until everything is done.. dont wait for me.. any questions.. fomr council and cinsult fable".
+done.. do whatver you can and finish up. at the end tell me whats left forme". On 2026-12-21: "do the checks or
+send prompt. lemm know what i neeed for zanadu". On 2026-12-22: "just do it all yoursflef now. or dispatch
+sonnet.. finish up now.. make sure all is excellen before you say youre done". The standing delegation
+(D-022): "keep going until everything is done.. dont wait for me.. any questions.. fomr council and cinsult
+fable". The brief the council read quoted the first message without its last sentence and left out the second;
+an audit of this entry found both, and they are given here in full. The reversal window and the line to the
+owner answer "whats left forme".
 
 **The question.** Three readings were open: the owner declines to sit the packs (D-020's declined path); the
 owner wants AI answers to stand in for the owner's verification; or nothing changes until the expiry of
@@ -1770,7 +1774,7 @@ blind; the chair (Fable 5.2) ruled.
   (d) on what the owner verifies, and EVAL_DESIGN section 2 forbids gold "over the pipeline's own output".
   Sonnet 5.5 is one of the two models whose labels the packs check (D-029), so its answers, or a fresh
   Claude-family model's, would be the labellers agreeing with themselves. That would change an acceptance
-  criterion, which the owner's kickoff rule reserves to an explicit, informed yes. No AI answer is ingested,
+  criterion, which the owner's kickoff rule (quoted in the council's brief) reserves to an explicit, informed yes. No AI answer is ingested,
   goes into any `gold-links` version, or counts toward the D-002 trigger. No AI-rated gold, scenario or
   trigger count is built (D-029 stands: "no figure of the lab uses it").
 - *The packs are closed as declined, expiry 2026-12-22.* Under either reading the owner will not sit the

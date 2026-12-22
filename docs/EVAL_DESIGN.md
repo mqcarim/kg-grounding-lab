@@ -323,7 +323,9 @@ About 280 judgements in total:
 
 Separately, the verification packs of D-020 (entity resolution, enrichment, the project census): about 4.5
 hours in five sittings, with a 30-day expiry (D-022; corrected from 3 to 3.75 hours by D-028, an estimate, not
-measured; [PACKS.md](PACKS.md)). The entity-resolution gold itself is AI-labelled (D-012).
+measured; [PACKS.md](PACKS.md)). The entity-resolution gold itself is AI-labelled (D-012). *Closed 2026-12-22
+as declined, on the council's reading (D-031); a written word from the owner before `prereg-v1` restores the
+expiry of 2027-01-18.*
 
 ## Changes to this design
 

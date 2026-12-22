@@ -33,12 +33,13 @@ closing signature.
   gold answer reads a resolved organisation, a DAC link or a cross-source project match, and no table uses the
   word "verified" for those layers (D-020 as amended by D-022).
 - **The D-002 trigger fires on both of D-022's rows for packs not returned:** the census pack (0 project pairs
-  confirmed; no cross-source stratum) and pack A (fewer than 100 organisation pairs verified). The scope is
-  **not widened**: widening happens only on the owner's written yes, and none was given. The frozen census runs
-  on the widened scope offline, after the packs, and gates nothing (D-022).
+  confirmed; no cross-source stratum) and pack A (not returned, so the trigger fires on D-002's organisation
+  condition). The scope is **not widened**: widening happens only on the owner's written yes, and none was
+  given. The frozen census runs on the widened scope offline, after the packs, and gates nothing (D-022).
 - **The defaults stand.** (f): "absent by rule and by committed patterns; not audited by the owner". The
   trigger rule: "not ratified by the owner". The gate's signature (D-016 item 11): not given.
 - **Nothing in the frozen pool changes.** `kglab feasibility --check --census` reports every file unchanged
   (run 2026-12-22, after D-031).
 
-Next: `prereg-v1` (EVAL_DESIGN, "Open before `prereg-v1`"), not before the owner has read D-031.
+Next: the open items before `prereg-v1` (EVAL_DESIGN, "Open before `prereg-v1`"), which is not tagged before the
+owner has read D-031. Still the owner's: the 20 (e) checks (EVAL_DESIGN section 9), which D-031 does not close.
