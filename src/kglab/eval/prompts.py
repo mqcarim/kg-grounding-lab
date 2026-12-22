@@ -2,7 +2,10 @@
 
 ``instruction.txt`` is the one instruction EVAL_DESIGN section 1 gives every arm with every question: answer
 from your sources, and abstain when they do not state the answer. Each arm adds its own template, which
-places the question (and, for the retrieval arms, the sources); ``closed_book.txt`` adds no sources.
+places the question (and, for the retrieval arms, the sources); ``closed_book.txt`` adds no sources. The
+``kg_sparql`` arm has three: ``kg_sparql_generate.txt`` (the schema, the examples and the question),
+``kg_sparql_retry.txt`` (a failed check's message) and ``kg_sparql_verbalise.txt`` (the query's result and the
+question); its generation calls reply in :data:`SPARQL_SCHEMA`, its last call in the one answer schema.
 
 A template is identified by the SHA-256 of its bytes. The files are checked out with LF endings
 (``.gitattributes``), and a template holding a carriage return is refused, so the hash is the same on every
@@ -13,6 +16,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
@@ -78,6 +82,18 @@ def fill(template: str, question: str) -> str:
     return template.replace(QUESTION_SLOT, question)
 
 
+def fill_slots(template: str, values: Mapping[str, str]) -> str:
+    """The template with each ``{name}`` of ``values`` filled. Each slot must appear exactly once; the
+    filling is one pass, so a brace in a filled value (a query, a question) is never read as a slot, and any
+    other brace in the template is kept as it is."""
+    for name in values:
+        if template.count("{" + name + "}") != 1:
+            msg = f"a template must hold {{{name}}} exactly once"
+            raise EvalError(msg)
+    pattern = re.compile("|".join(re.escape("{" + n + "}") for n in values))
+    return pattern.sub(lambda m: values[m.group(0)[1:-1]], template)
+
+
 def _strings(value: Any) -> bool:
     return isinstance(value, list) and all(isinstance(v, str) for v in value)
 
@@ -107,6 +123,35 @@ def parse_answer(content: str) -> dict[str, Any]:
         msg = f"not a list of strings: {', '.join(bad)}"
         raise MalformedAnswerError(msg)
     return {k: data[k] for k in required}
+
+
+SPARQL_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {"sparql": {"type": "string"}},
+    "required": ["sparql"],
+    "additionalProperties": False,
+}
+SPARQL_SCHEMA_SHA = sha256_text(canonical(SPARQL_SCHEMA))
+
+
+def parse_sparql(content: str) -> dict[str, Any]:
+    """The query in a ``kg_sparql`` generation reply, checked against :data:`SPARQL_SCHEMA` (one non-empty
+    ``sparql`` string). Raises :class:`MalformedAnswerError` with a reason that quotes none of the output."""
+    try:
+        data = json.loads(content)
+    except json.JSONDecodeError as exc:
+        msg = f"not JSON ({exc.msg} at character {exc.pos})"
+        raise MalformedAnswerError(msg) from None
+    if not isinstance(data, dict):
+        msg = f"not a JSON object but a {type(data).__name__}"
+        raise MalformedAnswerError(msg)
+    if set(data) != {"sparql"}:
+        msg = "not exactly one field, sparql"
+        raise MalformedAnswerError(msg)
+    if not isinstance(data["sparql"], str) or not data["sparql"].strip():
+        msg = "sparql is not a non-empty string"
+        raise MalformedAnswerError(msg)
+    return {"sparql": data["sparql"]}
 
 
 def messages(system: str, user: str) -> list[Mapping[str, str]]:

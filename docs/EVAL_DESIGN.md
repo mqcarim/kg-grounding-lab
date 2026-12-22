@@ -32,6 +32,23 @@ and the number of configurations tried per arm is reported; all arms share one c
 is tuned with the same effort as the others, since C1 to C4 each predict that an arm beats vector. Determinism means
 replay from the committed cache, not regeneration.
 
+**As built, before tuning (2026-12-23; the values are fixed at `dev-freeze`).**
+- `kg_sparql`: a schema text generated from the ontology and vocabularies (about 2,400 tokens); 4 few-shot
+  examples, ranked by a hash of the question and example ids, at most one per family, never from the asked
+  question's family nor its (f) twin's, drawn from the dev questions' gold queries and the 17 competency-question
+  fixtures; a `LIMIT` of at most 1,000 on any SELECT without aggregation; `FROM` refused; a 10 s execution limit;
+  at most 50 result rows, with labels, shown to the verbaliser. *Completions of this section's wording:*
+  "allowed terms" are checked against every IRI in the graph as built, since instances and the large code lists
+  live only there; and the empty-result check is stricter than allowed terms plus domain and range, which every
+  query already passes: each string literal in a required pattern must exist as a value of its property, and each
+  IRI constant's type must fit the property's domain or range.
+- `vector`: BM25 (k1 1.2, b 0.75, a fixed tokeniser) and bge-small (the revision `kglab.enrich` pins) over
+  218,461 units (214,752 local chunks, 2,305 open-text chunks, 1,404 fact sheets), the top 100 of each fused by
+  reciprocal rank (k = 60), the top 50 reranked by a pinned cross-encoder (ms-marco-MiniLM-L-6-v2), the top 10
+  kept before the shared context budget cuts them. A quarter of the fact sheets are longer than the models' 512
+  tokens, which BM25 reads whole and the dense model and reranker only in part; whether to split them is settled
+  on dev.
+
 The fact sheet in the vector arm is a deliberate fairness choice. Without it, single-fact, multi-hop, aggregation
 and taxonomy questions would be structurally unanswerable for the vector arm, and the arms would no longer see
 the same facts.

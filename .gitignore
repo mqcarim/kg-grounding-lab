@@ -42,3 +42,6 @@ Thumbs.db
 .idea/
 site/node_modules/
 _site/
+
+# The vector arm's dense index: embeddings of local-use text are never committed (D-001 item 3)
+data/index/

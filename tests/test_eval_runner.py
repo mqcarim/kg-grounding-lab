@@ -7,12 +7,14 @@ from pathlib import Path
 
 import pytest
 
-from kglab.eval import EvalError, guard, prompts
+from kglab.eval import EvalError, arms, guard, prompts
 from kglab.eval.cache import Cache
 from kglab.eval.guard import GuardRefusalError
 from kglab.eval.models import ModelPinError
-from kglab.eval.runner import RunResult, RunSpec, read_questions, run
+from kglab.eval.ollama import ChatOptions
+from kglab.eval.runner import Calls, RunResult, RunSpec, read_questions, run
 from tests._eval_fake import GOOD, OPTIONS, QWEN, FakeOllama, sealed_repo, write_questions
+from tests._paths import REPO
 
 
 def _spec(tmp_path: Path, questions: Path, **kw: object) -> RunSpec:
@@ -272,3 +274,34 @@ def test_a_test_run_cannot_be_limited(tmp_path: Path) -> None:
     with pytest.raises(EvalError, match="--limit is for dev only"):
         _run(_spec(tmp_path, questions, split="test", run_id="t", limit=1), fake, tmp_path)
     assert fake.requests == []
+
+
+def test_closed_book_still_finds_a_committed_record_without_a_call(tmp_path: Path) -> None:
+    """The multi-call runner keeps closed_book's D-001 keys: a record of the committed dev benchmark is found
+    in the cache, and nothing is sent or written."""
+    root = REPO / "data" / "runs"
+    run_id = "dev-bench-closed-book-qwen3-8b"
+    committed = (
+        root
+        / run_id
+        / "cache"
+        / "02"
+        / ("024c2556d9d8ec7560038836876b935aaf25aad34386dbda307cb8109960bd76.json")
+    )
+    before = committed.read_bytes()
+    manifest = json.loads((root / run_id / "manifest.json").read_text(encoding="utf-8"))
+    options = ChatOptions(**{k: v for k, v in manifest["options"].items() if k != "temperature"})
+    questions = read_questions(REPO / "data" / "questions" / "v1" / "dev-bench.jsonl", "dev")
+    question = next(q for q in questions if q.id == "a-document-project|wds-13093989")
+    fake = FakeOllama(answer=lambda *_: pytest.fail("a cached call was sent"))
+    arm = arms.ClosedBook()
+    assert arms.config_sha(arm) == manifest["arm"]["config_sha256"]
+    calls = Calls(Cache(root, run_id), fake.client(), QWEN, options, arm, question.id, 1)
+    outcome = arm.answer(question, calls)
+    assert calls.keys == [committed.stem]
+    assert (calls.called, calls.cached) == (0, 1)
+    assert outcome.status == "ok"
+    assert outcome.answer is not None
+    assert outcome.answer["citations"] == ["wds-13093989"]
+    assert fake.requests == []
+    assert committed.read_bytes() == before

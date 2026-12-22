@@ -1295,7 +1295,14 @@ def _eval_run(args: argparse.Namespace) -> int:
         f"run {args.run_id}: {counts['items']} item(s), {result.called} called,"
         f" {result.cached} from the cache;"
         f" ok {counts['ok']}, malformed {counts['malformed']}, refused {counts['refused']}"
+        + (f", invalid {counts['invalid']}" if "invalid" in counts else "")
     )
+    if validity := result.manifest.get("validity"):
+        floor = validity["floor"]
+        print(
+            f"valid queries: {validity['valid']} of {validity['items']};"
+            f" on (a) to (d), the floor's questions: {floor['valid']} of {floor['items']}"
+        )
     print(f"manifest: {result.run_dir / 'manifest.json'}")
     return 0
 
@@ -1399,6 +1406,46 @@ def _eval_parser(sub: Any) -> None:
         r.add_argument("--timeout", type=float, default=900.0, help="seconds to wait for one answer")
         r.add_argument("--root", type=Path, default=paths.runs_root(), help="the runs folder (data/runs)")
         r.set_defaults(eval_func=func)
+
+
+def _retrieval_parser(sub: Any) -> None:
+    """``kglab retrieval``: the ``vector`` arm's dense index and run files (:mod:`kglab.retrieval`)."""
+
+    def run(args: argparse.Namespace) -> int:
+        from kglab.retrieval import RetrievalError, commands  # noqa: PLC0415 - needs the enrich group
+
+        opts = commands.Options(
+            index_dir=args.index_dir,
+            download=args.download,
+            open_only=args.open_only,
+            batch_size=args.batch_size,
+            threads=args.threads,
+            config=args.config,
+        )
+        try:
+            if args.retrieval_command == "index":
+                return commands.index(opts)
+            return commands.search_questions(opts, args.questions, args.out)
+        except RetrievalError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 1
+
+    rv = sub.add_parser("retrieval", help="the vector arm's retrieval: dense index and run files (local)")
+    rv.set_defaults(func=run)
+    rsub = rv.add_subparsers(dest="retrieval_command", required=True)
+    ix = rsub.add_parser("index", help="build or resume the dense index (gitignored); writes its manifest")
+    se = rsub.add_parser("search", help="write a run file per question: unit ids and scores per stage")
+    se.add_argument("--questions", type=Path, required=True, help="a questions JSONL file (id, question)")
+    se.add_argument("--out", type=Path, required=True, help="the folder the run files go to")
+    for p in (ix, se):
+        p.add_argument("--index-dir", type=Path, default=paths.REPO / "data" / "index", help="local index")
+        p.add_argument("--download", action="store_true", help="fetch a pinned model if not cached")
+        p.add_argument("--open-only", action="store_true", help="the open text slice and fact sheets only")
+        p.add_argument("--batch-size", type=_positive, default=64, help="texts per embedding batch")
+        p.add_argument("--threads", type=_positive, help="CPU threads for the models (default: all)")
+        p.add_argument(
+            "--config", type=Path, help="a JSON file of retrieval settings (default: the defaults)"
+        )
 
 
 ACCEPT_HELP = (
@@ -1611,6 +1658,7 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915 - one block per 
     n2.set_defaults(func=_enrich)
     _eval_parser(sub)
     _questions_parser(sub)
+    _retrieval_parser(sub)
     return parser
 
 

@@ -142,3 +142,51 @@ def sealed_repo(root: Path, questions: str) -> Path:
         encoding="utf-8",
     )
     return root
+
+
+# ------------------------------------------------------------------------------------------------- kg_sparql
+
+GENERATE_START = "This step writes a query"
+RETRY_START = "The query failed a check"
+VERBALISE_START = "Your source is the result of a query"
+
+
+def stage_of(messages: list[dict[str, str]]) -> str:
+    """Which ``kg_sparql`` call a request is, from its last user message."""
+    last = messages[-1]["content"]
+    starts = {"generate": GENERATE_START, "retry": RETRY_START, "verbalise": VERBALISE_START}
+    for stage, start in starts.items():
+        if last.startswith(start):
+            return stage
+    msg = "not a kg_sparql request"
+    raise AssertionError(msg)
+
+
+def asked(messages: list[dict[str, str]]) -> str:
+    """The question of a ``kg_sparql`` request (the generation message's, or the verbaliser's, last line)."""
+    for m in messages:
+        if m["role"] == "user" and (
+            m["content"].startswith(GENERATE_START) or m["content"].startswith(VERBALISE_START)
+        ):
+            return m["content"].rstrip("\n").rsplit("\n", 1)[-1].removeprefix("Question: ")
+    msg = "no question in the request"
+    raise AssertionError(msg)
+
+
+@dataclass
+class KgScript:
+    """A fake model for ``kg_sparql``: per question, the queries it writes (generation, then retry) and the
+    answer it verbalises. A query of ``None`` is a reply that is not JSON."""
+
+    queries: dict[str, list[str | None]]
+    answers: dict[str, list[str]] = field(default_factory=dict)
+    seen: list[tuple[str, list[dict[str, str]]]] = field(default_factory=list)
+
+    def __call__(self, _model: str, messages: list[dict[str, str]]) -> str:
+        stage = stage_of(messages)
+        self.seen.append((stage, messages))
+        question = asked(messages)
+        if stage == "verbalise":
+            return json.dumps(GOOD | {"answer": self.answers.get(question, ["x"])})
+        query = self.queries[question][0 if stage == "generate" else 1]
+        return "not json" if query is None else json.dumps({"sparql": query})

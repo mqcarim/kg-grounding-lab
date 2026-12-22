@@ -11,7 +11,10 @@
   ``abstain`` equal, every repeat parsed), and the share whose repeats wrote the same bytes;
 * totals: items, statuses, latency mean and median, tokens and throughput.
 
-Times come from the records, so a resumed benchmark reports each item's own call, not the resume.
+Times come from the records, so a resumed benchmark reports each item's own call, not the resume. For an arm
+that makes more than one call per item (``kg_sparql``), an item's latency, load time and token counts are the
+sums over its calls, its status and answer are the item's, its row adds the number of calls, and two repeats
+write the same bytes when every call of the one wrote the same bytes as the other's.
 """
 
 from __future__ import annotations
@@ -39,34 +42,44 @@ def _seconds(ns: int) -> float:
     return round(ns / NS, 3)
 
 
-def item_row(item: Item, record: Record) -> dict[str, Any]:
-    t, u = record.timings, record.usage
-    return {
+def _multi(item: Item) -> bool:
+    """An item of a multi-call arm: its key names the item record, not one of its calls."""
+    return item.key not in item.calls
+
+
+def item_row(item: Item, records: Sequence[Record]) -> dict[str, Any]:
+    def total(field: str, part: str = "timings") -> int:
+        return sum(int(getattr(r, part)[field]) for r in records)
+
+    row = {
         "question_id": item.question_id,
         "repeat": item.repeat,
-        "status": record.status,
-        "latency_s": _seconds(t["total_duration"]),
-        "wall_s": _seconds(t["wall_ns"]),
-        "load_s": _seconds(t["load_duration"]),
-        "prompt_eval_count": u["prompt_eval_count"],
-        "eval_count": u["eval_count"],
-        "prompt_tokens_per_s": _rate(u["prompt_eval_count"], t["prompt_eval_duration"]),
-        "eval_tokens_per_s": _rate(u["eval_count"], t["eval_duration"]),
+        "status": item.status,
+        "latency_s": _seconds(total("total_duration")),
+        "wall_s": _seconds(total("wall_ns")),
+        "load_s": _seconds(total("load_duration")),
+        "prompt_eval_count": total("prompt_eval_count", "usage"),
+        "eval_count": total("eval_count", "usage"),
+        "prompt_tokens_per_s": _rate(total("prompt_eval_count", "usage"), total("prompt_eval_duration")),
+        "eval_tokens_per_s": _rate(total("eval_count", "usage"), total("eval_duration")),
     }
+    if _multi(item):
+        row["calls"] = len(records)
+    return row
 
 
-def _answer(record: Record) -> tuple[tuple[str, ...], bool] | None:
-    if record.answer is None:
+def _answer(item: Item) -> tuple[tuple[str, ...], bool] | None:
+    if item.answer is None:
         return None
-    return tuple(record.answer["answer"]), bool(record.answer["abstain"])
+    return tuple(item.answer["answer"]), bool(item.answer["abstain"])
 
 
-def agreement(items: Sequence[Item], records: Sequence[Record]) -> dict[str, Any]:
+def agreement(items: Sequence[Item], records: Sequence[Sequence[Record]]) -> dict[str, Any]:
     """The share of questions whose repeats agree: same answer (all parsed), and same output bytes."""
-    by_question: dict[str, list[Record]] = {}
-    for item, record in zip(items, records, strict=True):
-        by_question.setdefault(item.question_id, []).append(record)
-    repeated = [rs for rs in by_question.values() if len(rs) > 1]
+    by_question: dict[str, list[tuple[Item, Sequence[Record]]]] = {}
+    for item, rs in zip(items, records, strict=True):
+        by_question.setdefault(item.question_id, []).append((item, rs))
+    repeated = [xs for xs in by_question.values() if len(xs) > 1]
     if not repeated:
         return {
             "questions": 0,
@@ -75,8 +88,8 @@ def agreement(items: Sequence[Item], records: Sequence[Record]) -> dict[str, Any
             "same_output": None,
             "same_output_share": None,
         }
-    same_answer = sum(1 for rs in repeated if None not in (a := {_answer(r) for r in rs}) and len(a) == 1)
-    same_output = sum(1 for rs in repeated if len({r.output_sha256 for r in rs}) == 1)
+    same_answer = sum(1 for xs in repeated if None not in (a := {_answer(i) for i, _ in xs}) and len(a) == 1)
+    same_output = sum(1 for xs in repeated if len({tuple(r.output_sha256 for r in rs) for _, rs in xs}) == 1)
     return {
         "questions": len(repeated),
         "same_answer": same_answer,
@@ -88,7 +101,8 @@ def agreement(items: Sequence[Item], records: Sequence[Record]) -> dict[str, Any
 
 def totals(rows: Sequence[dict[str, Any]], records: Sequence[Record]) -> dict[str, Any]:
     latencies = [r["latency_s"] for r in rows]
-    statuses = {s: sum(1 for r in rows if r["status"] == s) for s in ("ok", "malformed", "refused")}
+    names = ("ok", "malformed", "refused", *(("invalid",) if any("calls" in r for r in rows) else ()))
+    statuses = {s: sum(1 for r in rows if r["status"] == s) for s in names}
     prompt_tokens = sum(r.usage["prompt_eval_count"] for r in records)
     eval_tokens = sum(r.usage["eval_count"] for r in records)
     return {
@@ -117,9 +131,11 @@ def processor(loaded: Sequence[LoadedModel]) -> list[dict[str, Any]]:
     return list(seen.values())
 
 
-def report(result: RunResult, records: Sequence[Record], loaded: Sequence[LoadedModel]) -> dict[str, Any]:
-    """The content of ``bench.json``."""
-    rows = [item_row(i, r) for i, r in zip(result.items, records, strict=True)]
+def report(
+    result: RunResult, records: Sequence[Sequence[Record]], loaded: Sequence[LoadedModel]
+) -> dict[str, Any]:
+    """The content of ``bench.json``; ``records`` holds each item's call records, in order."""
+    rows = [item_row(i, rs) for i, rs in zip(result.items, records, strict=True)]
     m = result.manifest
     return {
         "run_id": m["run_id"],
@@ -133,7 +149,7 @@ def report(result: RunResult, records: Sequence[Record], loaded: Sequence[Loaded
         "items": rows,
         "processor": processor(loaded),
         "agreement": agreement(result.items, records),
-        "totals": totals(rows, records),
+        "totals": totals(rows, [r for rs in records for r in rs]),
     }
 
 
@@ -156,13 +172,16 @@ def bench(  # noqa: PLR0913 - keyword-only, as the runner's
     if not loaded:  # every item came from the cache: the state now is the best there is
         sample()
     cache = Cache(spec.root, spec.run_id)
-    records = []
+    records: list[list[Record]] = []
     for item in result.items:
-        record = cache.get(item.key)
-        if record is None:  # the runner wrote every item; a gap means the cache changed under it
-            msg = f"item {item.question_id} repeat {item.repeat} has no record"
-            raise EvalError(msg)
-        records.append(record)
+        found = []
+        for key in item.calls:
+            record = cache.get(key)
+            if record is None:  # the runner wrote every call; a gap means the cache changed under it
+                msg = f"item {item.question_id} repeat {item.repeat} has no record"
+                raise EvalError(msg)
+            found.append(record)
+        records.append(found)
     body = report(result, records, loaded)
     path = result.run_dir / "bench.json"
     write_atomic(path, json.dumps(body, indent=2, sort_keys=True, ensure_ascii=False) + "\n")

@@ -3,29 +3,38 @@
 The order is fixed. The guard first (:func:`kglab.eval.guard.allow`: dev always, test only under the tag,
 the seal and the run-once ledger). Then the questions file: every row must be of the split asked for. Then
 the server's digest of the model must be the pinned one. Then, for each question and each repeat index
-``0..repeat-1`` (part of the key's ``params``, so repeats have keys of their own), an item already in the
-cache is skipped; any other is sent to the model, its answer parsed against the one schema, and its record
-written. An answer that does not parse is cached as a ``malformed`` record and an answer over a quote cap as
-a ``refused`` one (its answer withheld): both score 0 and neither is retried. A failure of the server or the
-network stops the run with an error and writes nothing for that item, so running the same command again
-resumes it.
+``0..repeat-1`` (part of the key's ``params``, so repeats have keys of their own), the arm answers through
+its sequence of model calls (:class:`kglab.eval.arms.Model`): a call whose record is in the cache is not
+sent again; any other is sent to the model, its reply parsed against the call's schema, and its record
+written. A reply that does not parse is cached as a ``malformed`` record and an answer over a quote cap as a
+``refused`` one (its answer withheld); a ``closed_book`` item that ends so scores 0 and is never retried. A
+failure of the server or the network stops the run with an error and writes nothing for that call, so
+running the same command again resumes it from the next call not yet cached.
+
+An arm that can make more than one call (``kg_sparql``) also gets an item record per question and repeat,
+``<root>/<run_id>/items/<key[:2]>/<key>.json``: the final status and answer, the addresses of its calls, its
+non-model steps (query hashes, failed checks, row counts) and, apart, their times. Items are recomputed on a
+resume (the non-model steps are deterministic and cheap); a file whose content differs only in its times is
+left as it is. ``closed_book``'s item is its one call's record, as before.
 
 ``<root>/<run_id>/manifest.json`` records the commit, the model and its digest, the arm and its config hash,
-the prompt template hashes, the split, the questions file's hash, the counts and the times. It holds no
-question or prompt text. A resume with other settings than the manifest's is refused.
+the corpus hash (for an arm that reads one), the prompt template hashes, the split, the questions file's
+hash, the counts and the times, and for ``kg_sparql`` the ``validity`` summary that the SPARQL floor
+(EVAL_DESIGN section 5) is computed from. It holds no question or prompt text. A resume with other settings
+than the manifest's is refused.
 """
 
 from __future__ import annotations
 
 import json
 import time
-from collections.abc import Callable, Mapping
-from dataclasses import dataclass, replace
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from kglab.eval import EvalError, arms, guard, models, prompts, sha256_text
+from kglab.eval import EvalError, arms, canonical, guard, models, prompts, sha256_text
 from kglab.eval.cache import Cache, KeyFields, QuoteCapError, Record, check_run_id, write_atomic
 from kglab.eval.ollama import ChatOptions, ChatResult, Client
 
@@ -47,9 +56,16 @@ class RunSpec:
 
 @dataclass(frozen=True)
 class Item:
+    """One question and repeat. ``key`` is the record of the item: the one call's for a single-call arm,
+    the item record's (under ``items/``) for a multi-call arm. ``calls`` are the call records, in order."""
+
     question_id: str
     repeat: int
     key: str
+    calls: tuple[str, ...] = ()
+    status: str = ""
+    answer: Mapping[str, Any] | None = None
+    category: str = ""
 
 
 @dataclass(frozen=True)
@@ -98,15 +114,18 @@ def read_questions(path: Path, split: str) -> list[arms.Question]:
     return found
 
 
-def params(options: ChatOptions, repeat: int) -> dict[str, Any]:
-    """The key's ``params``: the sampling options, thinking off, the answer schema's hash and the repeat."""
-    return {**options.as_dict(), "think": False, "format_sha256": prompts.SCHEMA_SHA, "repeat": repeat}
+def params(options: ChatOptions, repeat: int, format_sha256: str = prompts.SCHEMA_SHA) -> dict[str, Any]:
+    """The key's ``params``: the sampling options, thinking off, the reply schema's hash and the repeat. A
+    call of a multi-call arm adds its ``stage`` and what else its messages depend on."""
+    return {**options.as_dict(), "think": False, "format_sha256": format_sha256, "repeat": repeat}
 
 
-def make_record(fields: KeyFields, result: ChatResult, wall_ns: int) -> Record:
+def make_record(
+    fields: KeyFields, result: ChatResult, wall_ns: int, parse: arms.Parse = prompts.parse_answer
+) -> Record:
     """The record of one call: ``ok`` with the parsed answer, or ``malformed`` with the reason."""
     try:
-        answer: dict[str, Any] | None = prompts.parse_answer(result.content)
+        answer: dict[str, Any] | None = parse(result.content)
         status, error = "ok", None
     except prompts.MalformedAnswerError as exc:
         answer, status, error = None, "malformed", str(exc)
@@ -152,6 +171,143 @@ def _settings(spec: RunSpec, arm: arms.Arm, pin: models.PinnedModel) -> dict[str
         "options": spec.options.as_dict(),
         "repeat": spec.repeat,
         "limit": spec.limit,
+    } | ({"corpus_manifest_sha": arm.corpus_manifest_sha} if arm.corpus_manifest_sha is not None else {})
+
+
+@dataclass
+class Calls:
+    """The :class:`kglab.eval.arms.Model` the runner hands an arm for one question and repeat: each call
+    goes through the cache, and a call whose record exists is never sent again."""
+
+    cache: Cache
+    client: Client
+    pin: models.PinnedModel
+    options: ChatOptions
+    arm: arms.Arm
+    question_id: str
+    repeat: int
+    after_call: Callable[[], None] | None = None
+    clock: Callable[[], int] = time.perf_counter_ns
+    keys: list[str] = field(default_factory=list)
+    called: int = 0
+    cached: int = 0
+
+    def __call__(  # noqa: PLR0913 - the Model protocol
+        self,
+        messages: arms.Messages,
+        *,
+        schema: Mapping[str, Any],
+        template_sha: str,
+        parse: arms.Parse = prompts.parse_answer,
+        stage: str | None = None,
+        chunks: arms.Chunks = (),
+        extra: Mapping[str, Any] | None = None,
+    ) -> Record:
+        p = params(self.options, self.repeat, sha256_text(canonical(dict(schema))))
+        if stage is not None:
+            p["stage"] = stage
+        if clash := sorted(set(p) & set(extra or {})):
+            msg = f"a call's extra params may not replace {', '.join(clash)}"
+            raise EvalError(msg)
+        p.update(extra or {})
+        fields = KeyFields(
+            arm=self.arm.name,
+            question_id=self.question_id,
+            model=self.pin.ref,
+            params=p,
+            prompt_template_sha=template_sha,
+            chunks=chunks,
+            corpus_manifest_sha=self.arm.corpus_manifest_sha,
+        )
+        self.keys.append(fields.key)
+        record = self.cache.get(fields.key)
+        if record is not None:
+            self.cached += 1
+            return record
+        began = self.clock()
+        result = self.client.chat(self.pin.name, messages, options=self.options, schema=schema)
+        record = store(self.cache, make_record(fields, result, self.clock() - began, parse))
+        self.called += 1
+        if self.after_call is not None:
+            self.after_call()
+        return record
+
+
+def item_key(arm: arms.Arm, question_id: str, repeat: int, model: str) -> str:
+    """The address of a multi-call arm's item record: its arm, config, corpus, question, repeat and model."""
+    return sha256_text(
+        canonical(
+            {
+                "arm": arm.name,
+                "config_sha256": arms.config_sha(arm),
+                "corpus_manifest_sha": arm.corpus_manifest_sha,
+                "question_id": question_id,
+                "repeat": repeat,
+                "model": model,
+            }
+        )
+    )
+
+
+def item_path(run_dir: Path, key: str) -> Path:
+    return run_dir / "items" / key[:2] / f"{key}.json"
+
+
+def write_item(run_dir: Path, key: str, body: Mapping[str, Any]) -> Path:
+    """Write an item record, unless the file there differs from ``body`` in its ``timings`` alone."""
+    path = item_path(run_dir, key)
+    text = canonical(dict(body)) + "\n"
+    if path.is_file():
+        old, new = json.loads(path.read_text(encoding="utf-8")), json.loads(text)
+        if {k: v for k, v in old.items() if k != "timings"} == {
+            k: v for k, v in new.items() if k != "timings"
+        }:
+            return path
+    write_atomic(path, text)
+    return path
+
+
+def _share(n: int, d: int) -> float | None:
+    return round(n / d, 4) if d else None
+
+
+FLOOR_CATEGORIES = ("a", "b", "c", "d")  # the floor is measured on the KG-answerable dev questions
+
+
+def validity_summary(items: Sequence[tuple[Item, Mapping[str, Any]]]) -> dict[str, Any]:
+    """The ``kg_sparql`` validity of a run (EVAL_DESIGN section 5): valid or not after at most one retry, the
+    failed checks of the final and of the first query, the retries, the valid and empty results, per category
+    and over the floor's categories (a) to (d). Counted per item (question and repeat)."""
+
+    def count(rows: Sequence[tuple[Item, Mapping[str, Any]]]) -> dict[str, Any]:
+        valid = sum(1 for _, v in rows if v["valid"])
+        return {
+            "items": len(rows),
+            "valid": valid,
+            "invalid": len(rows) - valid,
+            "rate": _share(valid, len(rows)),
+        }
+
+    failed: dict[str, int] = {}
+    first: dict[str, int] = {}
+    for _, v in items:
+        for check in v["failed"]:
+            failed[check] = failed.get(check, 0) + 1
+        for check in v["first_failed"]:
+            first[check] = first.get(check, 0) + 1
+    retried = [v for _, v in items if v["retried"]]
+    categories = sorted({i.category for i, _ in items})
+    return {
+        **count(items),
+        "retried": len(retried),
+        "valid_first_try": sum(1 for _, v in items if v["valid"] and not v["retried"]),
+        "valid_after_retry": sum(1 for v in retried if v["valid"]),
+        "valid_and_empty": sum(1 for _, v in items if v["valid"] and v["empty"]),
+        "failed_checks": dict(sorted(failed.items())),
+        "first_failed_checks": dict(sorted(first.items())),
+        "by_category": {c: count([x for x in items if x[0].category == c]) for c in categories},
+        "floor": {"categories": list(FLOOR_CATEGORIES)}
+        | count([x for x in items if x[0].category in FLOOR_CATEGORIES]),
     }
 
 
@@ -168,6 +324,34 @@ def _open_manifest(path: Path, settings: dict[str, Any], start: dict[str, Any]) 
         msg = f"run {settings['run_id']} exists with other settings ({', '.join(diff)}); use a new run id"
         raise EvalError(msg)
     return {**old, "status": "running", "resumes": [*old.get("resumes", []), start]}
+
+
+def _item_body(  # noqa: PLR0913 - one item's parts
+    *,
+    arm: arms.Arm,
+    question: arms.Question,
+    repeat: int,
+    pin: models.PinnedModel,
+    key: str,
+    calls: Sequence[str],
+    outcome: arms.Outcome,
+) -> dict[str, Any]:
+    return {
+        "address": key,
+        "arm": arm.name,
+        "config_sha256": arms.config_sha(arm),
+        "corpus_manifest_sha": arm.corpus_manifest_sha,
+        "question_id": question.id,
+        "category": question.category,
+        "repeat": repeat,
+        "model": pin.ref,
+        "status": outcome.status,
+        "answer": None if outcome.answer is None else dict(outcome.answer),
+        "calls": list(calls),
+        "steps": [dict(s) for s in outcome.steps],
+        "validity": None if outcome.validity is None else dict(outcome.validity),
+        "timings": dict(outcome.timings),
+    }
 
 
 def run(  # noqa: PLR0913 - keyword-only; tests replace the server, arm, pins and clock
@@ -214,32 +398,41 @@ def run(  # noqa: PLR0913 - keyword-only; tests replace the server, arm, pins an
 
     cache = Cache(spec.root, spec.run_id)
     items: list[Item] = []
+    validities: list[tuple[Item, Mapping[str, Any]]] = []
     called = cached = 0
-    statuses: dict[str, int] = {"ok": 0, "malformed": 0, "refused": 0}
+    statuses: dict[str, int] = dict.fromkeys(arm.statuses, 0)
     for question in questions:
-        messages, chunks, template_sha = arm.prompt(question)
         for r in range(spec.repeat):
-            fields = KeyFields(
-                arm=arm.name,
-                question_id=question.id,
-                model=pin.ref,
-                params=params(spec.options, r),
-                prompt_template_sha=template_sha,
-                chunks=chunks,
-                corpus_manifest_sha=arm.corpus_manifest_sha,
-            )
-            items.append(Item(question.id, r, fields.key))
-            record = cache.get(fields.key)
-            if record is not None:
-                cached += 1
+            calls = Calls(cache, client, pin, spec.options, arm, question.id, r, after_call, clock)
+            outcome = arm.answer(question, calls)
+            called, cached = called + calls.called, cached + calls.cached
+            if arm.multi_call:
+                key = item_key(arm, question.id, r, pin.ref)
+                write_item(
+                    run_dir,
+                    key,
+                    _item_body(
+                        arm=arm,
+                        question=question,
+                        repeat=r,
+                        pin=pin,
+                        key=key,
+                        calls=calls.keys,
+                        outcome=outcome,
+                    ),
+                )
+            elif len(calls.keys) == 1:
+                key = calls.keys[0]
             else:
-                began = clock()
-                result = client.chat(pin.name, messages, options=spec.options, schema=prompts.ANSWER_SCHEMA)
-                record = store(cache, make_record(fields, result, clock() - began))
-                called += 1
-                if after_call is not None:
-                    after_call()
-            statuses[record.status] += 1
+                msg = f"arm {arm.name} is single-call but made {len(calls.keys)} calls"
+                raise EvalError(msg)
+            item = Item(
+                question.id, r, key, tuple(calls.keys), outcome.status, outcome.answer, question.category
+            )
+            items.append(item)
+            statuses[outcome.status] += 1
+            if outcome.validity is not None:
+                validities.append((item, outcome.validity))
 
     manifest.update(
         status="complete",
@@ -252,6 +445,8 @@ def run(  # noqa: PLR0913 - keyword-only; tests replace the server, arm, pins an
             **statuses,
         },
     )
+    if validities:
+        manifest["validity"] = validity_summary(validities)
     _write_manifest(manifest_path, manifest)
     guard.complete(spec.split, repo_root=repo_root, run_id=spec.run_id, arm=arm.name, model=pin.name)
     return RunResult(run_dir=run_dir, manifest=manifest, items=tuple(items), called=called, cached=cached)

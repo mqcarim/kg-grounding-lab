@@ -15,6 +15,14 @@ equal by a test, which also requires a CHANGELOG entry.
 ## [Unreleased]
 
 ### Added
+- **The KG arm and the retrieval library (D-033 step 5, before tuning).** `kg_sparql`
+  (`src/kglab/eval/kg_sparql.py` and its validator `sparql_check.py`): a generated schema text, four few-shot
+  examples never from the asked question's family, a validator (syntax, allowed terms, domain and range,
+  `LIMIT`, empty-result admissibility, a 10 s limit), one retry shown the error, then a verbaliser; the runner now
+  caches each model call of a multi-call arm apart, and closed-book's committed records are still found.
+  `kglab retrieval index | search` (`src/kglab/retrieval/`): BM25, bge-small, reciprocal-rank fusion, a pinned
+  cross-encoder, one fact sheet per project; the dense index stays local (`data/index/`, git-ignored), and run
+  files hold ids and scores only. EVAL_DESIGN section 1 records the values as built.
 - **The dev question set (D-033 step 4).** `kglab questions --split dev` reruns the frozen census in memory,
   refuses unless it writes `instances.jsonl`, `table.json` and `families.jsonl` as committed, climbs the ladder
   under S0 (its counts checked against `table.json`), and writes [data/questions/v1](data/questions/v1):
