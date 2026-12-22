@@ -1254,7 +1254,8 @@ deposit first.)
    measured once, on the final dev set. No arm runs on a test-country item before `prereg-v1`.
 
 **Amended by D-031 (marked, 2026-12-22, post hoc):** the expiry is set to 2026-12-22 on the council's reading
-of the owner's message, and a written word from the owner before the `prereg-v1` tag restores 2027-01-18.
+of the owner's message, and a written word from the owner before the `prereg-v1` tag restores 2027-01-18. The owner
+confirmed the closure in writing the same day, which closes that window (D-032).
 
 **D-020 amended (marked).** The packs are tagged `packs-v1` and delivered with a dated note: a reminder at day
 21; a pack not returned by day 30 counts as declined, unless the owner sets another date in writing first. On
@@ -1803,6 +1804,24 @@ the reading is the council's, and answered it with the reversal window.
 **What follows.** A "scenario in force" commit of its own (`docs/SCENARIO_IN_FORCE.md`) records what came back
 and the outcomes D-022 then fixes. PACKS_DELIVERY, EVAL_DESIGN and the README say the packs are
 closed.
+
+## D-032 The owner confirms D-031. *Recorded 2026-12-22, before `prereg-v1`. The owner's written word; no rule, count, date, floor, ladder, trigger row or acceptance criterion changes.*
+
+**What the owner wrote.** Told that the packs were closed as declined on the council's reading and that a
+written word before `prereg-v1` would reopen them, the owner answered: "1. you have my g ahead.. are we happy
+that this is noe excellent, world class?". Asked "Shall I record your go-ahead as confirming D-031 and start
+the pre-registration step?", the owner answered: "yes confirm D-031 and start the pre-registration".
+
+**What it settles.**
+- D-031's ruling stands as the owner's choice, not only the council's reading: the packs are declined, expiry
+  2026-12-22, and the scenario in force is S0 ([SCENARIO_IN_FORCE.md](SCENARIO_IN_FORCE.md)).
+- The reversal window of D-031 is closed by the owner's word. A verdict the owner sends later goes into a
+  marked post-hoc `gold-links` version 2, for descriptive tables only (D-022).
+- Nothing else is signed for the owner. The (f) audit stays "not audited by the owner", the D-002 trigger line
+  "not ratified by the owner", and the gate's signature (D-016 item 11) unsigned; confirming a ruling is not
+  verifying its answers. The D-029 answer files stay local (`labels/`, never committed).
+- The pre-registration step starts: the open items before `prereg-v1` (EVAL_DESIGN), each closed by a commit,
+  then an independent audit, then the tag.
 
 ## Proposed for the owner's decision (Phase 3 pre-registration)
 

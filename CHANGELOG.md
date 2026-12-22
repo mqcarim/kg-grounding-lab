@@ -15,6 +15,9 @@ equal by a test, which also requires a CHANGELOG entry.
 ## [Unreleased]
 
 ### Added
+- **The owner confirms D-031 (D-032).** The owner confirmed in writing that the packs stay closed as declined,
+  so the reversal window is closed and the pre-registration step starts. Nothing is signed for the owner: the
+  (f) audit, the trigger line and the gate's signature stay as D-031 left them.
 - **A DOI (D-016 item 7).** Zenodo archived v0.5.2 on 2026-12-22 as
   [10.5281/zenodo.25520728](https://doi.org/10.5281/zenodo.25520728); the concept DOI
   [10.5281/zenodo.25520727](https://doi.org/10.5281/zenodo.25520727) resolves to the latest version and is now

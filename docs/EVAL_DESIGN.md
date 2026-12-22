@@ -324,8 +324,7 @@ About 280 judgements in total:
 Separately, the verification packs of D-020 (entity resolution, enrichment, the project census): about 4.5
 hours in five sittings, with a 30-day expiry (D-022; corrected from 3 to 3.75 hours by D-028, an estimate, not
 measured; [PACKS.md](PACKS.md)). The entity-resolution gold itself is AI-labelled (D-012). *Closed 2026-12-22
-as declined, on the council's reading (D-031); a written word from the owner before `prereg-v1` restores the
-expiry of 2027-01-18.*
+as declined, on the council's reading (D-031), which the owner confirmed in writing (D-032).*
 
 ## Changes to this design
 
@@ -342,6 +341,7 @@ expiry of 2027-01-18.*
 | 2026-12-17 | Section 1: one instruction to answer or abstain for every arm. Section 2: (f)'s gold is absent by rule and by committed patterns, audited by the owner; (f) is short by construction; (d) is "taxonomy and code lists"; three (a) templates are (f)'s answerable twins; the owner's (e) checks ask the no-value question. Section 3: (f) scored on the structured field, with its twins as descriptive controls. Section 4: C3's condition; C4 and C5 also over (a)–(d); H-S2 not assessed; the wording of claims (M8). Section 9: the (f) audit's 1.5 hours | D-027 (M6), before the pool-complete marker |
 | 2026-12-18 | Section 9: the packs' time is about 4.5 hours, not 3 to 3.75 | D-028: both council members' estimates for the packs as built; not measured |
 | 2026-12-22 | Section 9 and open items 2 and 3: the packs closed as declined, the defaults in force | D-031: the council's reading of the owner's message; post hoc, reversible by the owner's word before `prereg-v1`; no criterion changes |
+| 2026-12-22 | Section 9 and open item 2: the owner confirms the closure | D-032: the owner's written word; the reversal window closes; nothing else changes |
 
 ### Open before `prereg-v1`
 
@@ -354,8 +354,8 @@ Listed after the Phase 2 audit (finding 6); each closes with a commit, or with t
 2. The packs (`packs-v1`, D-020) and the scenario in force at day 30. The owner sits the packs. *Built
    2026-12-18 (D-028, [PACKS.md](PACKS.md)); the tag and the delivery note close the build, the owner's
    verdicts the item.* *Closed 2026-12-22 as declined, on the council's reading of the owner's message (D-031):
-   the declined scenario is in force ([SCENARIO_IN_FORCE.md](SCENARIO_IN_FORCE.md)); the owner's written word
-   before `prereg-v1` reopens it.*
+   the declined scenario is in force ([SCENARIO_IN_FORCE.md](SCENARIO_IN_FORCE.md)). The owner confirmed it
+   in writing the same day (D-032).*
 3. The D-002 trigger, read from the census and pack A (D-022). The owner's line at the closing signature.
    *Closed 2026-12-22 (D-031): the trigger fires, the scope is not widened, and the line stands as "not ratified
    by the owner".*

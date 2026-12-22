@@ -1,9 +1,8 @@
 # The scenario in force (D-022; D-031)
 
 *Recorded 2026-12-22. The packs were closed as declined on 2026-12-22, on a council's reading of the owner's
-message (D-031); D-022 sets the expiry and says what follows from it, and this file records what it fixes. A
-written word from the owner before the `prereg-v1` tag reopens the packs (D-031) and replaces this file by a
-new marked one. Post hoc in its date only: every outcome below was fixed by D-022 before any template existed.*
+message (D-031), which the owner confirmed in writing the same day (D-032); D-022 sets the expiry and says
+what follows from it, and this file records what it fixes. Post hoc in its date only: every outcome below was fixed by D-022 before any template existed.*
 
 ## What came back
 
@@ -41,5 +40,5 @@ closing signature.
 - **Nothing in the frozen pool changes.** `kglab feasibility --check --census` reports every file unchanged
   (run 2026-12-22, after D-031).
 
-Next: the open items before `prereg-v1` (EVAL_DESIGN, "Open before `prereg-v1`"), which is not tagged before the
-owner has read D-031. Still the owner's: the 20 (e) checks (EVAL_DESIGN section 9), which D-031 does not close.
+Next: the open items before `prereg-v1` (EVAL_DESIGN, "Open before `prereg-v1`"). The owner read D-031 and
+confirmed it (D-032). Still the owner's: the 20 (e) checks (EVAL_DESIGN section 9), which D-031 does not close.
