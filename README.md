@@ -424,4 +424,6 @@ see [DATA_SOURCES.md](DATA_SOURCES.md) and [data/README.md](data/README.md).
 This is a non-commercial research project. World Bank project documents are used under the World Bank's
 non-commercial terms. They are fetched by script, indexed locally and **never redistributed**.
 
-To cite this work, see [CITATION.cff](CITATION.cff).
+To cite this work, see [CITATION.cff](CITATION.cff). Zenodo archives each release: the DOI
+[10.5281/zenodo.25520727](https://doi.org/10.5281/zenodo.25520727) resolves to the latest version, and
+[10.5281/zenodo.25520728](https://doi.org/10.5281/zenodo.25520728) is v0.5.2.

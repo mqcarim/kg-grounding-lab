@@ -15,6 +15,11 @@ equal by a test, which also requires a CHANGELOG entry.
 ## [Unreleased]
 
 ### Added
+- **A DOI (D-016 item 7).** Zenodo archived v0.5.2 on 2026-12-22 as
+  [10.5281/zenodo.25520728](https://doi.org/10.5281/zenodo.25520728); the concept DOI
+  [10.5281/zenodo.25520727](https://doi.org/10.5281/zenodo.25520727) resolves to the latest version and is now
+  in CITATION.cff. README and [DATASHEET.md](docs/DATASHEET.md) cite both. The record holds the source tree; no
+  separate Zenodo dataset record exists yet.
 - **The scenario in force (D-022, D-031).** [SCENARIO_IN_FORCE.md](docs/SCENARIO_IN_FORCE.md): no owner export
   came back, so S0 applies. (a) to (e) reach their test targets, (f) is short as before, gold reads only
   questions tagged `none` or `registry-exact`, and the D-002 trigger fires without widening.
@@ -40,8 +45,7 @@ The feasibility census and its pool (D-022 to D-027), the gold dataset, the owne
   are logged in `POOL-log.jsonl` under D-030; the census, rerun, writes every table byte for byte as before.
   MAINTAINING's step 11 now says how to do this at each release.
 - **Software Heritage holds the repository (D-016 item 7).** Saved 2026-12-18; a new save, requested
-  2026-12-21, takes in `packs-v1`. [DATASHEET.md](docs/DATASHEET.md) links the origin; Zenodo still waits on
-  the owner's login.
+  2026-12-21, takes in `packs-v1`. [DATASHEET.md](docs/DATASHEET.md) links the origin.
 - **An AI rater on the packs, recorded apart (D-029, post hoc).** Claude Sonnet 5.5 answered the four packs
   at the owner's request; [the paper](docs/reviews/2026-12-20-packs-ai-rater/README.md) compares its answers
   with the packs' AI labels (every decoy caught; 11 of 338 compared items disagree). It is not the owner's

@@ -190,8 +190,11 @@ Scope choices (regions, sectors, years) shape what a question can reach (DATA_SO
 files pinned by tag or commit (see `croissant.json`), and the graph on [the project
 site](https://mqcarim.github.io/kg-grounding-lab/). Software Heritage archives the repository
 ([origin](https://archive.softwareheritage.org/browse/origin/?origin_url=https://github.com/mqcarim/kg-grounding-lab);
-saved 2026-12-18, a new save requested 2026-12-21). A Zenodo deposit is planned and needs the owner's login
-(D-016 item 7, Ask 6); no DOI exists yet.
+saved 2026-12-18, a new save requested 2026-12-21). Zenodo archives each GitHub release as a software record
+(D-016 item 7, Ask 6): DOI [10.5281/zenodo.25520727](https://doi.org/10.5281/zenodo.25520727) for all versions,
+[10.5281/zenodo.25520728](https://doi.org/10.5281/zenodo.25520728) for v0.5.2, published 2026-12-22. The record
+holds the source tree at the tag; the source-file deposit stays a GitHub release asset, and no separate Zenodo
+dataset record exists yet.
 
 **Licence.** The lab's own labels and data products are CC BY 4.0; the ontology, shapes and vocabularies too
 (D-016, D-017). Attribution: "kg-grounding-lab (Qasim Carim), https://github.com/mqcarim/kg-grounding-lab, CC BY
