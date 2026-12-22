@@ -1253,6 +1253,9 @@ deposit first.)
    gold for tagged instances, the `ProjectMatch` rebuild, the sealed test file, `prereg-v1`. The SPARQL floor is
    measured once, on the final dev set. No arm runs on a test-country item before `prereg-v1`.
 
+**Amended by D-031 (marked, 2026-12-22, post hoc):** the expiry is set to 2026-12-22 on the council's reading
+of the owner's message, and a written word from the owner before the `prereg-v1` tag restores 2027-01-18.
+
 **D-020 amended (marked).** The packs are tagged `packs-v1` and delivered with a dated note: a reminder at day
 21; a pack not returned by day 30 counts as declined, unless the owner sets another date in writing first. On
 or after day 30 a "scenario in force" commit records what came back; from it the ladder and the trigger table
@@ -1723,6 +1726,9 @@ until the owner has sat the packs, or until the expiry, because they answer the 
 stay open to the owner until 2027-01-18 as [PACKS_DELIVERY.md](PACKS_DELIVERY.md) says. Without the owner's
 exports, the "scenario in force" commit records them as declined.
 
+*Amended by D-031 (marked, 2026-12-22):* the packs were closed as declined on 2026-12-22, on the council's
+reading of the owner's message; the answer files stay local until the reversal window closes at `prereg-v1`.
+
 ## D-030 A release's version triples in the frozen gold dataset. *Recorded 2026-12-22, at release 0.5.2, after `feasibility-v1`. A change no earlier decision provides for, logged in `eval/templates/POOL-log.jsonl` as the marker requires (D-027, M1); no template, rule, count or answer changes. Recorded by the maintainer and reviewed by an independent chair (Fable 5.2), not a council: like FEASIBILITY.md section 1 step 6, it changes neither what is asked nor which bindings are candidates.*
 
 The gold dataset holds the ontology and the vocabularies, with the provenance graph's SHA-256 of each schema
@@ -1746,6 +1752,53 @@ changes in the one line for `gold-dataset.json`, and is logged with it. The tabl
 that follow from them) is logged the same way, citing this entry: log `gold-dataset.json`, rerun the census,
 check that only `design.json` changed and only in that input's hash, and log `design.json`. A release that
 changes anything else in the gold dataset is not covered and needs its own decision.
+
+## D-031 The packs closed as declined, on the council's reading. *Adopted 2026-12-22 by a council under the owner's delegation (papers in [reviews/2026-12-22-owner-items/](reviews/2026-12-22-owner-items/README.md)). Post hoc: it sets D-022's expiry to 2026-12-22 and adds a reversal window to D-022 (marked there). No rule, count, floor, ladder, trigger row or acceptance criterion changes.*
+
+**What the owner wrote.** On 2026-12-20, after Claude Sonnet 5.5 had answered the packs (D-029): "labelling
+done.. do whatver you can and finish up". On 2026-12-22: "just do it all yoursflef now. or dispatch sonnet..
+finish up now.. make sure all is excellen before you say youre done". The standing delegation (D-022): "keep
+going until everything is done.. dont wait for me.. any questions.. fomr council and cinsult fable".
+
+**The question.** Three readings were open: the owner declines to sit the packs (D-020's declined path); the
+owner wants AI answers to stand in for the owner's verification; or nothing changes until the expiry of
+2027-01-18. Three members (methodology, Opus 5.5; sceptical reviewer, Sonnet 5.5; delivery, Fable 5.2) wrote
+blind; the chair (Fable 5.2) ruled.
+
+**The ruling.**
+- *AI answers do not stand in for the owner (3 to 0).* D-016 item 1 and D-020 rest the gold answers of (a) to
+  (d) on what the owner verifies, and EVAL_DESIGN section 2 forbids gold "over the pipeline's own output".
+  Sonnet 5.5 is one of the two models whose labels the packs check (D-029), so its answers, or a fresh
+  Claude-family model's, would be the labellers agreeing with themselves. That would change an acceptance
+  criterion, which the owner's kickoff rule reserves to an explicit, informed yes. No AI answer is ingested,
+  goes into any `gold-links` version, or counts toward the D-002 trigger. No AI-rated gold, scenario or
+  trigger count is built (D-029 stands: "no figure of the lab uses it").
+- *The packs are closed as declined, expiry 2026-12-22.* Under either reading the owner will not sit the
+  packs, so only the date was open, and "finish up now" answers it. This is **the council's reading under
+  the delegation, not the owner's words**: the record does not say "the owner declined". The declined
+  scenario (S0) is the least favourable in [TABLE.md](../data/feasibility/v1/TABLE.md), and no arm has run, so
+  no outcome could have steered the date.
+- *The defaults apply.* The (f) audit: "not audited by the owner"; H-S2 not assessed (D-027, A2.4). The
+  closing-signature line: "not ratified by the owner"; never widened (D-022). The gate's signature (D-016 item
+  11) stays unsigned. Nothing is signed for the owner.
+- *Reversal window (new, post hoc to D-022).* A written word from the owner before the `prereg-v1` tag
+  restores the expiry of 2027-01-18, by a new marked entry; the owner may then sit the packs as delivered.
+  After the tag, D-022 applies as written: a later verdict goes into a marked post-hoc `gold-links` version 2,
+  for descriptive tables only.
+- *The (f) audit by an AI* is optional and has no standing. It would be labelled "AI read, post hoc,
+  Claude-family; not the owner's audit", stored under `labels/` (never in `f-audit-verdicts.json`, which has no
+  rater field and which the census scores as the owner's), and would change no item, status or heading. It
+  was not done: D-001 item 9 lets local-use text go to a model provider only once its terms are recorded in
+  DATA_SOURCES §2a, which they are not yet (EVAL_DESIGN, open item 7).
+- *The D-029 answer files stay local* until the window closes.
+
+**Dissent (recorded).** The sceptical reviewer would have asked the owner one closed question ("decline the
+packs now: yes or no?") and held the scenario in force until a written yes. The chair adopted its point that
+the reading is the council's, and answered it with the reversal window.
+
+**What follows.** A "scenario in force" commit of its own (`docs/SCENARIO_IN_FORCE.md`) records what came back
+and the outcomes D-022 then fixes. PACKS_DELIVERY, EVAL_DESIGN and the README say the packs are
+closed.
 
 ## Proposed for the owner's decision (Phase 3 pre-registration)
 

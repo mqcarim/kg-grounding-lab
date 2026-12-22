@@ -1,5 +1,11 @@
 # The verification packs: delivery note (D-020; D-022 plan step 7)
 
+> **Closed 2026-12-22 as declined, on the council's reading of the owner's message (D-031).** No owner export
+> came back; AI answers were not used in the owner's place (D-029, D-031). The reminder of 2027-01-09 is
+> withdrawn. The (f) audit stands as "not audited by the owner", and the trigger line as "not ratified by the
+> owner"; nothing is widened. A written word from the owner before the `prereg-v1` tag restores the expiry of
+> 2027-01-18. The note below is kept as delivered.
+
 **Delivered 2026-12-19**, at the tag `packs-v1` (commit `cdfc8d3`). **Reminder: 2027-01-09** (day 21).
 **Expiry: 2027-01-18** (day 30). A pack not returned by the expiry counts as declined, unless the owner sets
 another date in writing first (D-022). On or after the expiry a "scenario in force" commit records what came

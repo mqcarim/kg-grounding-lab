@@ -25,8 +25,8 @@ test questions; until then it is a proposal ([docs/EVAL_DESIGN.md](docs/EVAL_DES
 |---|---|---|
 | 0 | Sources, licences, data policy | Done: [DATA_SOURCES.md](DATA_SOURCES.md), [decisions D-001 to D-005](docs/DECISIONS.md) |
 | 1 | Ontology, SHACL shapes, rules, regression suite | Done: ontology 0.5.2, [docs/ONTOLOGY.md](docs/ONTOLOGY.md) |
-| 2 | Ingestion, entity resolution, SKOS enrichment, document chunks, store | In progress: fetch, normalise, graph build, validation, store and SPARQL endpoint done ([D-009](docs/DECISIONS.md)); entity resolution: version 2 on a fresh holdout, precision 1.000, recall 0.855 among scored and similar-name pairs and 0.73 over the frame (version 1: 0.23), the recall target met on the point estimate but not established at 95% by D-013's sample; a post-hoc addendum puts frame-wide recall at 0.73 and at least 0.62 at 95% ([D-010, D-012, D-013, D-019](docs/DECISIONS.md)); enrichment done: 167 World Bank sectors and themes linked to DAC codes, covering 67% of the projects' uses, both AI labellers agreeing, owner verification pending ([D-014, D-020](docs/DECISIONS.md)); documents done: 1,512 World Bank project documents indexed and chunked locally, and the open text of 1,983 records in the graph ([D-015](docs/DECISIONS.md)) |
-| 3 | Pre-registered question set and acceptance criteria | In progress: the feasibility census is run and frozen ([D-022 to D-027](docs/DECISIONS.md), [docs/FEASIBILITY.md](docs/FEASIBILITY.md), tags `pool-complete` and `feasibility-v1`): 122 templates in 107 families; (a) to (e) reach their test targets under every scenario, (f) is short as ruled before the marker ([TABLE.md](data/feasibility/v1/TABLE.md)). The owner's verification packs are built ([docs/PACKS.md](docs/PACKS.md), D-028). Next: the owner sits the packs and the (f) audit, then `prereg-v1`; draft design in [docs/EVAL_DESIGN.md](docs/EVAL_DESIGN.md) |
+| 2 | Ingestion, entity resolution, SKOS enrichment, document chunks, store | In progress: fetch, normalise, graph build, validation, store and SPARQL endpoint done ([D-009](docs/DECISIONS.md)); entity resolution: version 2 on a fresh holdout, precision 1.000, recall 0.855 among scored and similar-name pairs and 0.73 over the frame (version 1: 0.23), the recall target met on the point estimate but not established at 95% by D-013's sample; a post-hoc addendum puts frame-wide recall at 0.73 and at least 0.62 at 95% ([D-010, D-012, D-013, D-019](docs/DECISIONS.md)); enrichment done: 167 World Bank sectors and themes linked to DAC codes, covering 67% of the projects' uses, both AI labellers agreeing; AI-rated, not independently verified, as the owner's packs closed unsat on 2026-12-22 ([D-014, D-020, D-031](docs/DECISIONS.md)); documents done: 1,512 World Bank project documents indexed and chunked locally, and the open text of 1,983 records in the graph ([D-015](docs/DECISIONS.md)) |
+| 3 | Pre-registered question set and acceptance criteria | In progress: the feasibility census is run and frozen ([D-022 to D-027](docs/DECISIONS.md), [docs/FEASIBILITY.md](docs/FEASIBILITY.md), tags `pool-complete` and `feasibility-v1`): 122 templates in 107 families; (a) to (e) reach their test targets under every scenario, (f) is short as ruled before the marker ([TABLE.md](data/feasibility/v1/TABLE.md)). The owner's verification packs were built ([docs/PACKS.md](docs/PACKS.md), D-028) and closed unsat on 2026-12-22 (D-031): the declined scenario is in force, so gold reads only questions tagged `none` or `registry-exact`, the D-002 trigger fires without widening, and (f) is not audited by the owner. Next: `prereg-v1`; draft design in [docs/EVAL_DESIGN.md](docs/EVAL_DESIGN.md) |
 | 4 | The three arms, across local and API models | Not started |
 | 5 | Metrics, scorecard, methodology | Not started |
 
@@ -292,10 +292,11 @@ flowchart LR
 - **Coverage by use, not only by concept.** The linked concepts carry 5,016 of the projects' 7,516 uses of a
   sector or theme (67%; sectors 87%, themes 61%), recomputed by `kglab enrich --evaluate`. The gaps matter: three
   energy sectors the labellers left unlinked (LZ, LP and LC) carry 162 of the energy sectors' 434 uses.
-- **Not yet measured by a person.** The links' accuracy rests on two models of one family agreeing. The owner's
-  enrichment pack ([D-020](docs/DECISIONS.md)) replaces the first 30-link spot-check: every decision a gold
-  answer crosses (non-links included), then a random 40 of the rest, with 10 decoys. Gold answers read only
-  links the owner has verified.
+- **Not measured by a person.** The links' accuracy rests on two models of one family agreeing. The owner's
+  enrichment pack ([D-020](docs/DECISIONS.md)), which replaced the first 30-link spot-check, was closed unsat on
+  2026-12-22 ([D-031](docs/DECISIONS.md)). Gold answers read only links the owner has verified, so none reads
+  these links. An AI rater's answers on the packs are reported apart and count for nothing
+  ([D-029](docs/reviews/2026-12-20-packs-ai-rater/README.md)).
 
 ## Project documents
 

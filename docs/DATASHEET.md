@@ -141,14 +141,16 @@ Fellegi-Sunter model, and clusters at 0.95 (D-010, D-013).
   under the first prompt were discarded and kept unused in `data/census/discarded/` (D-018).
 - *Post hoc.* The recall addendum (D-019) was designed after D-013's result was known; its estimates are marked
   post hoc, and D-013's verdict stands as written.
-- *Owner verification pending.* D-020 sets packs for the owner to verify ER merges and misses, the anchor
+- *No owner verification.* D-020 set packs for the owner to verify ER merges and misses, the anchor
   organisations' names, an enrichment whitelist plus 40 random links, and the census accepted, review and near-
-  miss pairs, each with decoys. None is done yet: the census key is marked pending the owner (D-018), and
-  `data/gold-links/`, where verdicts go (D-020), does not exist. The first enrichment spot-check of 30 links is
-  drawn (`enrich/evaluation.json` `spot_check`); D-020's enrichment pack replaces it once the feasibility census
-  freezes the whitelist. The links carry 67% of the projects' uses of a sector or theme (`usage`). The census count is the number of pairs the owner confirms; the 34 is
-  the AI key's count, not the census count (D-018). Phase 3 gold answers will read only owner-verified links
-  (D-016 item 1).
+  miss pairs, each with decoys (tag `packs-v1`). They were closed unsat on 2026-12-22, on a council's reading of
+  the owner's message (D-031): no person has verified these layers, the census key stays the AI's, and
+  `data/gold-links/`, where verdicts would go (D-020), does not exist. An AI rater's answers on the packs are
+  reported apart and count for nothing (D-029). The first enrichment spot-check of 30 links was
+  drawn (`enrich/evaluation.json` `spot_check`); D-020's enrichment pack replaced it and was closed unsat with
+  the others. The links carry 67% of the projects' uses of a sector or theme (`usage`). The census count is the
+  number of pairs the owner confirms, which is 0; the 34 is the AI key's count, not the census count (D-018).
+  Phase 3 gold answers read only owner-verified links (D-016 item 1), so none reads these layers.
 
 **Headline measures** (AI key, not verified by hand).
 

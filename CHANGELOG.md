@@ -14,6 +14,14 @@ equal by a test, which also requires a CHANGELOG entry.
 
 ## [Unreleased]
 
+### Changed
+- **The packs closed as declined, on the council's reading (D-031, post hoc).** After the owner's "just do it
+  all yourself.. finish up now", a council (Opus 5.5, Sonnet 5.5, Fable 5.2; chair Fable 5.2) ruled 3 to 0
+  that AI answers do not stand in for the owner's verification, and set D-022's expiry to 2026-12-22. The
+  declined scenario is in force; the (f) audit is "not audited by the owner", the trigger line "not ratified by
+  the owner", and nothing is widened. The owner's written word before `prereg-v1` restores 2027-01-18. The
+  papers are in `docs/reviews/2026-12-22-owner-items/`; PACKS_DELIVERY, EVAL_DESIGN and the README say so.
+
 ## [0.5.2] - 2026-12-22
 
 The feasibility census and its pool (D-022 to D-027), the gold dataset, the owner's verification packs
