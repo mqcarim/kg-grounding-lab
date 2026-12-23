@@ -141,6 +141,20 @@ def test_the_build_manifest_records_counts_model_corpus_and_time_and_sums_resume
     assert dense.read_manifest(tmp_path / "none.json") is None
 
 
+def test_the_index_identity_is_what_was_built_not_when_or_where(tmp_path: Path) -> None:
+    c = synthetic_corpus(tmp_path / "chunks")
+    result = dense.build(c, fake_embed, tmp_path / "i")
+    vectors = dense.load(c, tmp_path / "i")
+    sha = dense.vectors_sha256(vectors)
+    assert sha == dense.vectors_sha256(vectors.copy()) != dense.vectors_sha256(vectors * 2)
+    body = dense.manifest(c, result, headers=True, batch_size=64, vectors=sha)
+    assert body["vectors_sha256"] == sha
+    again = {**body, "runs": [], "total": {}, "runtime": {"cpus": 1}}  # another day, another machine
+    assert dense.identity_sha256(again) == dense.identity_sha256(body)
+    assert dense.identity_sha256({**body, "vectors_sha256": "0" * 64}) != dense.identity_sha256(body)
+    assert dense.identity_sha256({**body, "unit_headers": False}) != dense.identity_sha256(body)
+
+
 def test_a_model_folder_is_used_only_with_every_pinned_file_and_hash(tmp_path: Path) -> None:
     pin = models.ModelPin("m", "org/m", "a" * 40, {"config.json": "0" * 64}, "MIT", 2)
     with pytest.raises(RetrievalError, match="--download"):

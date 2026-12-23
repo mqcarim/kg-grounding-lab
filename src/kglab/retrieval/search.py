@@ -23,6 +23,7 @@ question's SHA-256: no text and no vector.
 
 from __future__ import annotations
 
+import copy
 import json
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
@@ -41,6 +42,9 @@ from kglab.retrieval.corpus import Corpus
 if TYPE_CHECKING:
     from kglab.retrieval.models import Vectors
 
+# ``reranked`` lists the units kept: the best BM25 units first when the config's ``lexical_first`` is above 0
+# (then not sorted by score, and possibly units fusion left out), the rest by the rerank. The config's hash,
+# in every run file, tells the two readings apart.
 RUN_FORMAT = "retrieval-run-1"
 STAGES = ("bm25", "dense", "fused", "reranked")
 PLACES = 6
@@ -80,14 +84,44 @@ class Retriever:
         self.texts = [corpus.indexed_text(i, headers=config.unit_headers) for i in range(len(corpus))]
         self.bm25 = BM25(self.texts, k1=config.bm25_k1, b=config.bm25_b)
 
+    def with_config(self, config: RetrievalConfig) -> Retriever:
+        """This retriever under another config, sharing the corpus, the vectors and the models; BM25 is built
+        again only when its settings differ. The query embedding's settings must be the same."""
+        same_query = ("query_prefix", "embedding_model", "embedding_revision", "reranker_model")
+        if any(getattr(config, n) != getattr(self.config, n) for n in (*same_query, "reranker_revision")):
+            msg = "another config may change retrieval settings, not the models or the query prefix"
+            raise RetrievalError(msg)
+        other = copy.copy(self)
+        other.config = config
+        if (config.unit_headers, config.header_version) != (
+            self.config.unit_headers,
+            self.config.header_version,
+        ):
+            other.texts = [
+                self.corpus.indexed_text(i, headers=config.unit_headers) for i in range(len(self.corpus))
+            ]
+        if (config.tokeniser, config.bm25_k1, config.bm25_b, config.unit_headers) != (
+            self.config.tokeniser,
+            self.config.bm25_k1,
+            self.config.bm25_b,
+            self.config.unit_headers,
+        ):
+            other.bm25 = BM25(other.texts, k1=config.bm25_k1, b=config.bm25_b)
+        return other
+
     def stages(self, query: str) -> dict[str, Stage]:
         c = self.config
         lexical = self.bm25.top(query, c.bm25_top_k)
         q = self.embed([c.query_prefix + query])
         semantic = top_k((self.vectors @ q[0]).astype(np.float64), c.dense_top_k)
         fused = rrf([[p for p, _ in lexical], [p for p, _ in semantic]], c.rrf_k)[: c.fused_top_k]
-        first = [p for p, _ in lexical[: c.lexical_first]]
-        read = [p for p, _ in fused] + [p for p in first if p not in {q for q, _ in fused}]
+        first = [p for p, _ in lexical[: c.lexical_first]]  # fewer when BM25 found fewer
+        if c.factsheet_first:  # BM25's best fact sheet, next, when it is not kept already
+            sheet = next((p for p, _ in lexical if self.corpus.units[p].kind == "factsheet"), None)
+            if sheet is not None and sheet not in first:
+                first.append(sheet)
+        in_fused = {p for p, _ in fused}
+        read = [p for p, _ in fused] + [p for p in first if p not in in_fused]
         logits = self.rerank(query, [self.texts[p] for p in read]) if read else []
         if len(logits) != len(read):
             msg = f"the reranker returned {len(logits)} scores for {len(read)} passages"

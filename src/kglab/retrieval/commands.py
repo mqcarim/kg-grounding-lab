@@ -1,4 +1,4 @@
-"""``kglab retrieval index`` and ``kglab retrieval search``: parsing is in :mod:`kglab.cli`, the work here.
+"""``kglab retrieval index``, ``search`` and ``grid``: parsing is in :mod:`kglab.cli`, the work here.
 
 Both read the whole corpus: the committed tables and index, and the local texts and chunk lists
 (``--open-only``: the open text slice and the fact sheets alone, which need nothing beyond the repository).
@@ -9,12 +9,12 @@ from __future__ import annotations
 
 import json
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from kglab import paths
-from kglab.retrieval import RetrievalError, dense, models, search
+from kglab import documents, paths
+from kglab.retrieval import RetrievalError, dense, grid, models, search
 from kglab.retrieval.config import RetrievalConfig
 from kglab.retrieval.corpus import Corpus, load_corpus
 
@@ -69,12 +69,14 @@ def index(
         say(f"  embedded {done:,} of {total:,}")
 
     result = dense.build(corpus, embed, opts.index_dir, headers=headers, progress=progress)
+    vectors = dense.vectors_sha256(dense.load(corpus, opts.index_dir, headers=headers))
     body = dense.manifest(
         corpus,
         result,
         headers=headers,
         batch_size=opts.batch_size,
         previous=dense.read_manifest(opts.manifest),
+        vectors=vectors,
     )
     dense.write_manifest(body, opts.manifest)
     rate = f", {result.units_per_second} units/s" if result.units_per_second else ""
@@ -126,3 +128,61 @@ def search_questions(  # noqa: PLR0913 - the injectable parts are keyword-only
         f" in {time.perf_counter() - start:.1f} s; {out}"
     )
     return 0
+
+
+def _shown(retriever: search.Retriever, ids: Sequence[str]) -> tuple[Sequence[str], str]:
+    """The ids and text the ``vector`` arm shows for the kept ids (``Vector.show``)."""
+    from kglab.eval import vector  # noqa: PLC0415 - the eval arm imports this package
+
+    corpus = retriever.corpus
+    positions = [corpus.positions[i] for i in ids]
+    blocks = [vector.source_block(corpus.units[p].id, corpus.texts[p]) for p in positions]
+    kept = vector.fit_blocks(blocks)
+    return list(ids[: len(kept)]), vector.JOINER.join(kept)
+
+
+def grid_questions(  # noqa: PLR0913 - the injectable parts are keyword-only
+    opts: Options,
+    questions: Path,
+    out: Path,
+    *,
+    corpus: Corpus | None = None,
+    embed: models.Embed | None = None,
+    rerank: models.Rerank | None = None,
+    say: Callable[[str], None] = print,
+) -> int:
+    """Measure every config of :data:`kglab.retrieval.grid.GRID` on a questions file; write ``grid.json``."""
+    from kglab.eval import guard  # noqa: PLC0415 - kept out of the index command's imports
+
+    project_of = {
+        r.id: r.project if r.project.startswith("wb-") else f"wb-{r.project}" for r in documents.read_index()
+    }
+    asked = grid.read_questions(questions, project_of)
+    corpus = corpus or _corpus(opts, say)
+    base = opts.settings()
+    vectors = dense.load(corpus, opts.index_dir, headers=base.unit_headers)
+    cache = opts.model_dir or paths.model_cache()
+    embed = embed or models.embedder(
+        cache, download=opts.download, batch_size=opts.batch_size, threads=opts.threads
+    )
+    rerank = grid.memo_rerank(rerank or models.reranker(cache, download=opts.download))
+    start = time.perf_counter()
+    body = grid.run(search.Retriever(corpus, base, vectors, embed, rerank), asked, _shown, say=say)
+    body |= {
+        "questions_file": questions.name,
+        "corpus_manifest_sha256": corpus.manifest_sha256,
+        "dense_index_sha256": _index_identity(opts.manifest),
+        "git": {"commit": guard.git_head(paths.REPO), "dirty": guard.git_dirty(paths.REPO)},
+        "seconds": round(time.perf_counter() - start, 1),
+    }
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "grid.json").write_text(
+        json.dumps(body, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n"
+    )
+    say(f"chosen: {json.dumps(body['chosen_settings'], sort_keys=True)}; {out / 'grid.json'}")
+    return 0
+
+
+def _index_identity(manifest: Path) -> str | None:
+    body = dense.read_manifest(manifest)
+    return dense.identity_sha256(body) if body is not None else None

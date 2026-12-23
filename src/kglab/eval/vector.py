@@ -73,12 +73,15 @@ def fit_blocks(blocks: Sequence[str], budget: int = context.SOURCE_CHARS) -> tup
 @dataclass(frozen=True)
 class Shown:
     """The units a prompt shows: their ids (the ids the model may cite), the key's chunks, the sources text,
-    and whether the one unit shown was cut to the budget."""
+    whether the one unit shown was cut to the budget, and the blocks of local-use units alone (``local``):
+    the text the write-time screen checks answers against (:mod:`kglab.eval.screen`). Fact sheets and the
+    open text slice are open data, so an answer may repeat them (a long code-list label, say)."""
 
     ids: tuple[str, ...]
     chunks: Chunks
     text: str
     cut: bool
+    local: str = ""
 
     @property
     def chars(self) -> int:
@@ -217,6 +220,7 @@ class Vector:
             chunks=tuple((corpus.units[p].id, corpus.units[p].text_sha256) for p in shown),
             text=JOINER.join(kept) if kept else NO_SOURCES,
             cut=bool(kept) and kept[0] != blocks[0],
+            local=JOINER.join(b for b, p in zip(kept, shown, strict=True) if corpus.units[p].kind == "local"),
         )
 
     def template_sha(self) -> str:
@@ -255,7 +259,7 @@ class Vector:
             schema=prompts.ANSWER_SCHEMA,
             template_sha=self.template_sha(),
             chunks=shown.chunks,
-            local=shown.text,
+            local=shown.local,
         )
         cited = [] if record.answer is None else [str(c) for c in record.answer["citations"]]
         allowed = set(shown.ids)

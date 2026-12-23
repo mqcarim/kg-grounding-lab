@@ -38,7 +38,11 @@ QUESTION_SLOT = "{question}"
 # (EVAL_DESIGN section 1, "Tuning on dev"): the as-built schema had none, 16 of the vector arm's 66 answers
 # broke the quote caps, and a reply that kept repeating itself stopped a hybrid_ppr run. At 150 characters
 # seven quotes of 26 to 29 words still fitted, so a quote's cap is 125: 25 words fit in it only when they
-# average under four letters.
+# average under four letters. At 125, with the instruction's 25 words, about a quarter of the quotes
+# reached the cap and were cut (step 5's second review), so the instruction asks for 20 words, which fit,
+# and the record still checks 25. A cited id is written alone: hybrid_ppr's facts write a resource as
+# "id [label]", and 8 to 10 such citations a run were cut at 100 characters, so the arms whose sources
+# carry labels are told to cite the id without it.
 ANSWER_ITEMS, ANSWER_CHARS = 20, 200
 CITATION_ITEMS, CITATION_CHARS = 10, 100
 QUOTE_ITEMS, QUOTE_CHARS = 2, 125

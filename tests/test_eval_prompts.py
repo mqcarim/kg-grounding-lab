@@ -23,7 +23,7 @@ def test_the_one_instruction_says_answer_from_your_sources_or_abstain() -> None:
     assert "If your sources do not state the answer, abstain." in text
     for field in ("answer", "abstain", "citations", "quotes"):
         assert f'"{field}"' in text
-    assert "25 words" in text
+    assert "20 words" in text  # under the 25-word cap the record checks, so that a quote fits QUOTE_CHARS
     for name in ("kg-grounding", "world bank", "iati", "corpus", "lab"):
         # no prompt names the lab or its corpus (EVAL_DESIGN section 1)
         assert not re.search(rf"\b{name}\b", text, re.IGNORECASE)
@@ -108,3 +108,9 @@ def test_a_malformed_answer_is_named_without_quoting_it(content: str, match: str
         prompts.parse_answer(content)
     assert "Rwanda" not in str(info.value)
     assert "secret" not in str(info.value)
+
+
+def test_the_arms_whose_sources_carry_labels_cite_the_id_without_its_label() -> None:
+    for name in ("hybrid_ppr", "kg_sparql_verbalise"):
+        assert "each id alone, without its label." in prompts.template_text(name), name
+    assert "without its label" not in prompts.template_text("vector")  # its passages carry no label

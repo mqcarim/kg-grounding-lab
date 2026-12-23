@@ -8,11 +8,14 @@ next one resumes: a unit whose id is in a shard with the same indexed-text SHA-2
 unit whose text or header changed is embedded again, and the newest shard wins.
 
 What is committed is the build manifest (:func:`manifest`): the counts, the model pin, the corpus manifest
-SHA, the timings and the runtime, no text and no vector.
+SHA, the SHA-256 of the vectors in corpus order, the timings and the runtime, no text and no vector. Its
+identity (:func:`identity_sha256`) leaves out the timings and the runtime, so the same index built again, on
+another day or machine, has the same identity when its vectors are the same.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import platform
@@ -41,6 +44,7 @@ else:
 INDEX_DIR = paths.REPO / "data" / "index"  # gitignored
 MANIFEST = paths.REPO / "data" / "retrieval" / "index-manifest.json"  # committed
 FORMAT = "dense-index-1"
+NOT_IDENTITY = ("runs", "total", "runtime")  # when and where a build ran, not what it built
 SHARD = 512
 DIM = 384
 
@@ -185,6 +189,17 @@ def load(
     return out
 
 
+def vectors_sha256(vectors: Vectors) -> str:
+    """The SHA-256 of the vectors in corpus order, as little-endian float32 bytes."""
+    return hashlib.sha256(np.ascontiguousarray(vectors, dtype="<f4").tobytes()).hexdigest()
+
+
+def identity_sha256(body: Mapping[str, Any]) -> str:
+    """The SHA-256 of a build manifest without :data:`NOT_IDENTITY`: what was built, not when or where."""
+    kept = {k: v for k, v in body.items() if k not in NOT_IDENTITY}
+    return hashlib.sha256(json.dumps(kept, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
 def _version(package: str) -> str | None:
     try:
         return metadata.version(package)
@@ -200,6 +215,7 @@ def manifest(  # noqa: PLR0913 - keyword-only record fields
     batch_size: int,
     model: models.ModelPin = models.EMBEDDING,
     previous: Mapping[str, Any] | None = None,
+    vectors: str | None = None,
 ) -> dict[str, Any]:
     """The committed record of a build: what was indexed, with what, how long it took, and on what. A resumed
     build of the same corpus with the same model keeps the earlier runs (``previous``, the last manifest), so
@@ -232,6 +248,7 @@ def manifest(  # noqa: PLR0913 - keyword-only record fields
         "dim": DIM,
         "max_tokens": 512,
         "shard_size": SHARD,
+        "vectors_sha256": vectors,
         "runs": runs,
         "total": {
             "embedded": embedded,

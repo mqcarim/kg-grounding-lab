@@ -54,8 +54,8 @@ replay from the committed cache, not regeneration.
 - `hybrid_ppr`: entity linking without a model (identifiers, ISO codes and the local parts of instance IRIs
   matched case-sensitively; labels and titles of at least 4 characters as whole words; longest match first; a
   name held by more than 10 nodes links none); personalised PageRank over the instance graph (damping 0.85,
-  power iteration to an L1 change below 1e-10 or 200 iterations, about 142 being needed (100 as built, at
-  which no dev question converged); schema, provenance and code-list edges left
+  power iteration to an L1 change below 1e-10 or 200 iterations, 102 to 137 being needed on dev (100 as
+  built, at which no dev question converged); schema, provenance and code-list edges left
   out, since on the store as built they make hubs of everything: a currency links 1,641 records); the facts of
   the 50 best-ranked nodes and the `vector` arm's retrieved units, under the shared budget, the facts taking up
   to half and either side passing on what it leaves. On the store as built: 28,172 nodes and 53,060 edges; the
@@ -84,7 +84,7 @@ those whose final query passed every check (the floor's measure, section 5). Con
 | `vector` 02 | `dev-tune-vector-qwen3-8b-02` | the capped answer schema (all four arms, from `b5e97a9`) | | 15 of 50 | 0 of 6 |
 | `hybrid_ppr` 02 | `dev-tune-hybrid-ppr-qwen3-8b-02` | the capped answer schema | | 28 of 50 | 0 of 6 |
 | `closed_book` 04 | `dev-tune-closed-book-qwen3-8b-04` | the capped answer schema | | 0 of 50 | 6 of 6 |
-| `kg_sparql` 05 | `dev-tune-kg-sparql-qwen3-8b-05` | the capped answer schema | 37 of 50 | 19 of 50 | 4 of 6 |
+| `kg_sparql` 05 | `dev-tune-kg-sparql-qwen3-8b-05` | the capped answer schema; the instruction's quotes line; validator 3 and the few-shot pool without the test fixtures (the first review's fixes) | 37 of 50 | 19 of 50 | 4 of 6 |
 | `vector` 03 | `dev-tune-vector-qwen3-8b-03` | the instruction: use only what the sources state about the thing the question names, a value given for another one is not the answer; quotes capped at 125 characters (all four arms, from `bac6660`) | | 14 of 50 | 0 of 6 |
 | `hybrid_ppr` 03 | `dev-tune-hybrid-ppr-qwen3-8b-03` | the same instruction and quote cap | | 30 of 50 | 0 of 6 |
 | `closed_book` 05 | `dev-tune-closed-book-qwen3-8b-05` | the same instruction and quote cap | | 0 of 50 | 6 of 6 |
@@ -109,25 +109,30 @@ stopped for repeating as a malformed call; the schema is in every call's key, so
 the test split; the instruction's changes are shared by every arm. Under the caps no reply ran past `num_predict` or
 stopped for repeating, in any arm. Seven quotes of 26 to 29 words still fit in 150 characters and were withheld
 (two in `vector`, four in `hybrid_ppr`, one of them on (f)), and four (e) answers copied 12 words of a source
-(one in `vector`, three in `hybrid_ppr`); (e) is not scored on dev. The caps change only the reply's bounds, so
-`kg_sparql` 05 against 04 (19 against 20 correct, 37 against 35 valid) is read as the model's run-to-run
-variation, not as an effect. `vector` and `hybrid_ppr` answered every (f) question.
+(one in `vector`, three in `hybrid_ppr`); (e) is not scored on dev. `kg_sparql` 05 carries more than the caps
+(corrected after the second review; it had been read as run-to-run variation): validator 3, the few-shot pool
+without the test fixtures, and the instruction's quotes line, which is also the system message of its
+query-writing call, so 25 of its 66 generated queries changed (19 against 20 correct, 37 against 35 valid). `vector` and `hybrid_ppr` answered every (f) question.
 
-In those runs `vector` and `hybrid_ppr` took the (f) values from other projects' sources, so the next configuration tells every arm to use only what its sources state about the thing the question names, and caps a quote at 125 characters, under which 25 words fit only when they average under four letters. No quote was withheld under it, in any arm; five (e) answers copied 12 words of a source (two in `vector`, three in `hybrid_ppr`). `vector` abstained on 7 of the 50 (a)–(d) questions where it had on 3, and `hybrid_ppr` gained two, but neither abstained on any (f) question. Read from the committed retrieval records: on the three disbursement questions BM25 ranked the named project's fact sheet first, and fusion and the rerank left it out, so the model read only other projects' documents; on the three DAC questions the model read the named project's fact sheet and gave the DAC match of its World Bank sector as the project's purpose code. `closed_book` gave a document's id as its project on two (a) questions, both wrong. `kg_sparql` 06 against 05 is again read as variation. The next configuration keeps BM25's best unit first in `vector` and in `hybrid_ppr`'s passages, and lets PageRank converge: the named fact sheet then led the reranked list on all 37 dev questions where BM25 ranked a fact sheet first. `vector` gained four (two on (a), two on (d)) and `hybrid_ppr` one; neither abstained on any (f) question, the disbursement values again coming from other projects' documents. Under fact sheet template 2 `vector` gained four (one on (b), three on (c)) and `hybrid_ppr` four (three on (c), one on (d)); `vector` still answered none of the 4 study-region questions, `hybrid_ppr` one; both kept the 2 answerable twins of the DAC (f) template, and neither abstained on any (f) question, the DAC values now coming from the right sheet's other lines. The line on left-out fields was aimed at (f) alone and moved nothing there, so the next template drops it. One `vector` answer on (d) was withheld for repeating 12 words of a DAC label shown in a fact sheet: open data, which the screen was meant to leave alone (it checked every shown unit, not the local-use ones only); the next configuration screens local-use units alone.
+In those runs `vector` and `hybrid_ppr` took the (f) values from other projects' sources, so the next configuration tells every arm to use only what its sources state about the thing the question names, and caps a quote at 125 characters, under which 25 words fit only when they average under four letters. No quote was withheld under it, in any arm; five (e) answers copied 12 words of a source (two in `vector`, three in `hybrid_ppr`). `vector` abstained on 7 of the 50 (a)–(d) questions where it had on 3, and `hybrid_ppr` gained two, but neither abstained on any (f) question. Read from the committed retrieval records: on the three disbursement questions BM25 ranked the named project's fact sheet first, and fusion and the rerank left it out, so the model read only other projects' documents; on the three DAC questions the model read the named project's fact sheet and gave the DAC match of its World Bank sector as the project's purpose code. `closed_book` gave a document's id as its project on two (a) questions, both wrong. `kg_sparql` 06 changed only by the shared
+instruction, which again rewrote its queries: 31 of 66 differ (valid 37 to 39, correct 19 both times), so a shared
+edit to the answer instruction moves `kg_sparql`'s validity by about 2 of 50. The next configuration keeps BM25's best unit first in `vector` and in `hybrid_ppr`'s passages, and lets PageRank converge. BM25's best unit then led the reranked list on every question, as the setting makes it (a consistency check: it was a fact sheet on 37 of 66); of the 9 named-project questions whose fact sheet fusion and the rerank had left out, the 5 where BM25 ranked it first were fixed and the other 4 (BM25 ranks 7, 10, 20 and 91, a document chunk first) were not. `vector` gained four (two on (a), two on (d)) and `hybrid_ppr` one, which cannot be assigned to either of its two changes (the retrieval, and PageRank, which then converged on 66 of 66 questions in 102 to 137 iterations, against 0 of 66 at the cap of 100); neither abstained on any (f) question, the disbursement values again coming from other projects' documents. Under fact sheet template 2 `vector` gained four (one on (b), three on (c)) and `hybrid_ppr` four (three on (c), one on (d)); `vector` still answered none of the 4 study-region questions, `hybrid_ppr` one; both kept the 2 answerable twins of the DAC (f) template, and neither abstained on any (f) question. The line on left-out fields was aimed at (f) alone and moved nothing there, so the next template drops it. One `vector` answer on (d) was withheld for repeating 12 words of a DAC label shown in a fact sheet: open data, which the screen was meant to leave alone (it checked every shown unit, not the local-use ones only); the next configuration screens local-use units alone.
 
 The fact sheet in the vector arm is a deliberate fairness choice. Without it, single-fact, multi-hop, aggregation
 and taxonomy questions would be structurally unanswerable for the vector arm, and the arms would no longer see
-the same facts. Template `factsheet-2` (dev tuning, round 3) changes three things, all three taken from dev
-failures and adopted for fidelity to the graph, whatever (f) then shows. It adds each country's study region
-(`kgl:inRegion`), which `kg_sparql` and `hybrid_ppr` reach in the graph and `vector` answered on 0 of the 4 dev
-questions that ask it. It words a sector's or theme's crosswalk match as the concept's ("the crosswalk's DAC close
-match for this sector"), since the graph keeps it apart from the project's own purpose codes and `factsheet-1`'s
-wording was read as the project's code on all three dev DAC questions of (f). And its second line, the same in
-every sheet, says that a field with no recorded value is left out. No field is named as absent: lines such as
-"DAC purpose codes: none recorded" would write the (f) templates into 1,404 sheets on the strength of 6 dev items,
-and the graph holds no absence triples either (an independent adviser's reading, logged in the step 5 review). A fall
-in correct (a)–(d) answers or a rise in abstention on (f)'s answerable twins on dev withdraws that line. An empty
-result remains a structural advantage of `kg_sparql` on (f), and is reported as such.
+the same facts. Template `factsheet-3` changes two things from the as-built template, both taken from dev
+failures. It writes each country's study region after the country ("Kenya (country-KEN), study region Eastern
+Africa (…)"): a two-hop fact (project, country, `kgl:inRegion`) joined in advance so that text retrieval can reach
+it, as `kg_sparql` reaches it by a query and `hybrid_ppr` by a walk; `vector` answered none of the 4 dev questions
+that ask it. This strengthens the baseline; it is not a reading of one fact. And it words a sector's or theme's
+crosswalk match as the concept's ("the sector's DAC close match …"), since the graph keeps it apart from the
+project's own purpose codes and `factsheet-1`'s wording ("DAC close match …" after the sector) was read as the
+project's code on all three dev DAC questions of (f). Template 2 also had a line, the same in every sheet, saying
+that a field with no recorded value is left out; it was aimed at (f) alone, moved nothing there, and template 3
+drops it. No field is ever named as absent: lines such as "DAC purpose codes: none recorded" would write the (f)
+templates into 1,404 sheets on the strength of 6 dev items, and the graph holds no absence triples either (an
+independent adviser's reading, logged in the step 5 review). An empty query result remains a structural advantage
+of `kg_sparql` on (f), and is reported as such.
 
 **Models:**
 - **Primary (confirmatory):** `qwen3:8b`, with `think=false`, temperature 0 and a fixed seed. The quantisation
@@ -469,11 +474,14 @@ the top-ranked chunks only. Two lines do:
 - Embedding the chunks once, locally, is a new runtime line. It is measured with the dev benchmark, before the
   tag, and recorded here. *Measured 2026-12-23:* the dense index of 218,461 units (bge-small, 384 dimensions,
   512 tokens at most, CPU only, 8 threads of 16, through fastembed 0.10.0 and onnxruntime 1.32.0) was built in
-  several sittings, since a build resumes from its whole shards. The last sitting embedded 61,277 units in
-  2,150 s, 28.5 units a second, while other jobs shared the machine; at that rate the whole index takes about
+  several sittings, since a build resumes from its whole shards. The last full sitting embedded 61,277 units in
+  2,150 s, 28.5 units a second (the manifest as of `5148de3`; a later build re-embeds only the units whose text
+  changed and records its own timings), while other jobs shared the machine; at that rate the whole index takes about
   2.1 hours (inferred, not measured end to end). It costs no money. The build's manifest is committed
   ([`data/retrieval/index-manifest.json`](../data/retrieval/index-manifest.json): unit counts, the corpus and
-  scope hashes, the runtime's versions; no text), and every `vector` and `hybrid_ppr` run records its hash.
+  scope hashes, the SHA-256 of the vectors, the runtime's versions; no text), and every `vector` and `hybrid_ppr`
+  run records its identity: the manifest's hash without the timings and the runtime, so the same vectors built
+  again have the same identity (runs before the second review recorded the hash of the whole file).
 - GraphRAG's index keeps its $3 cap, so it indexes only the documents its 40 questions draw on, chosen by a rule
   committed before the index is built. If that is too few to be a fair test, GraphRAG is dropped, as the
   spending controls already allow.

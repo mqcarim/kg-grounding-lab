@@ -5,6 +5,7 @@ from __future__ import annotations
 import http.server
 import json
 import re
+import sys
 import threading
 import time
 from collections.abc import Iterator
@@ -13,7 +14,7 @@ from typing import Any, ClassVar
 import pytest
 
 from kglab.eval import ollama, prompts
-from kglab.eval.ollama import Client, ForbiddenEndpointError, LoadedModel, OllamaError
+from kglab.eval.ollama import Client, ForbiddenEndpointError, LoadedModel, OllamaError, RepeatLimitError
 from tests._eval_fake import OPTIONS, QWEN, FakeOllama
 
 FORBIDDEN = [
@@ -159,15 +160,26 @@ class _Stub(http.server.BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         length = int(self.headers["Content-Length"])
-        self.seen.append(f"POST {self.path} {self.rfile.read(length).decode()}")
-        self._send(503, b'{"error": "busy"}')
+        body = self.rfile.read(length).decode()
+        self.seen.append(f"POST {self.path} {body}")
+        if '"model": "repeats"' in body:  # the message the server sent in the step 5 incident, verbatim
+            self._send(500, b'{"error":"prediction aborted, token repeat limit reached"}')
+        else:
+            self._send(503, b'{"error": "busy"}')
+
+
+class _StubServer(http.server.ThreadingHTTPServer):
+    def handle_error(self, request: Any, client_address: Any) -> None:
+        """A client that gave up (the timeout test) is expected; anything else is printed as usual."""
+        if not isinstance(sys.exc_info()[1], ConnectionError):
+            super().handle_error(request, client_address)
 
 
 @pytest.fixture
 def stub() -> Iterator[str]:
     _Stub.seen = []
     _Stub.delay = 0.0
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _Stub)
+    server = _StubServer(("127.0.0.1", 0), _Stub)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
@@ -185,6 +197,15 @@ def test_the_urllib_transport_reads_answers_and_names_errors(stub: str) -> None:
     with pytest.raises(OllamaError, match=re.escape('HTTP 503: {"error": "busy"}')):
         client.chat("m", [{"role": "user", "content": "x"}], options=OPTIONS, schema={})
     assert _Stub.seen[-1].startswith('POST /api/chat {"model": "m"')
+
+
+def test_the_servers_repeat_limit_over_http_is_a_repeat_limit_error_not_a_failure(stub: str) -> None:
+    client = Client(base=stub)
+    with pytest.raises(RepeatLimitError, match="stopped a repeating reply of repeats"):
+        client.chat("repeats", [{"role": "user", "content": "x"}], options=OPTIONS, schema={})
+    with pytest.raises(OllamaError) as other:  # another HTTP error stays a plain server failure
+        client.chat("m", [{"role": "user", "content": "x"}], options=OPTIONS, schema={})
+    assert not isinstance(other.value, RepeatLimitError)
 
 
 def test_a_redirect_is_refused_not_followed(stub: str) -> None:

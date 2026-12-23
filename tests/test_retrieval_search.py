@@ -4,6 +4,7 @@ commands; kglab.cli). Synthetic text and stand-in models only."""
 from __future__ import annotations
 
 import json
+from collections import Counter
 from collections.abc import Sequence
 from dataclasses import replace
 from pathlib import Path
@@ -11,8 +12,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from kglab import cli
-from kglab.retrieval import RetrievalError, commands, dense, search
+from kglab import cli, paths
+from kglab.retrieval import RetrievalError, bm25, commands, dense, search
 from kglab.retrieval.config import QUERY_PREFIX, RetrievalConfig
 from kglab.retrieval.corpus import Corpus
 from tests._retrieval_fake import fake_embed, fake_rerank, synthetic_corpus
@@ -37,7 +38,7 @@ def test_the_config_holds_every_setting_and_its_hash_follows_each_one() -> None:
     c = RetrievalConfig()
     assert (c.bm25_k1, c.bm25_b, c.bm25_top_k, c.dense_top_k) == (1.2, 0.75, 100, 100)
     assert (c.rrf_k, c.fused_top_k, c.rerank_n, c.unit_headers) == (60, 50, 10, True)
-    assert c.lexical_first == 1
+    assert (c.lexical_first, c.factsheet_first) == (1, 0)
     assert c.query_prefix == QUERY_PREFIX and c.tokeniser == "tok-1"
     assert c.embedding_model == "BAAI/bge-small-en-v1.5"
     assert c.reranker_model == "Xenova/ms-marco-MiniLM-L-6-v2"
@@ -51,13 +52,18 @@ def test_the_config_holds_every_setting_and_its_hash_follows_each_one() -> None:
         {"query_prefix": ""},
         {"lexical_first": 0},
         {"lexical_first": 2},
+        {"factsheet_first": 1},
     ):
         hashes.add(RetrievalConfig(**change).sha256)
-    assert len(hashes) == 8
+    assert len(hashes) == 9
     with pytest.raises(ValueError, match="lexical_first must be between 0 and rerank_n"):
         RetrievalConfig(lexical_first=11)
     with pytest.raises(ValueError, match="lexical_first must be between 0 and rerank_n"):
         RetrievalConfig(lexical_first=-1)
+    with pytest.raises(ValueError, match="factsheet_first must be 0 or 1"):
+        RetrievalConfig(factsheet_first=2)
+    with pytest.raises(ValueError, match="factsheet_first must be 0 or 1"):
+        RetrievalConfig(lexical_first=10, factsheet_first=1)
 
 
 def test_lexical_first_0_is_the_as_built_config_and_round_trips() -> None:
@@ -119,6 +125,74 @@ def test_lexical_first_keeps_the_best_bm25_units_first_even_when_the_rerank_woul
     first = stages["bm25"].positions[:3]
     assert stages["reranked"].positions == first
     assert read == [len(set(stages["fused"].positions) | set(first))]
+
+
+def test_an_as_built_runs_recorded_config_reads_as_built_only_with_lexical_first_0() -> None:
+    manifest = paths.REPO / "data" / "runs" / "dev-tune-vector-qwen3-8b-02" / "manifest.json"
+    recorded = json.loads(manifest.read_text(encoding="utf-8"))["arm"]["config"]["retrieval"]
+    assert "lexical_first" not in recorded["config"]
+    assert (
+        RetrievalConfig.from_dict(recorded["config"]).sha256 != recorded["config_sha256"]
+    )  # today's default
+    as_built = RetrievalConfig.from_dict({**recorded["config"], "lexical_first": 0})
+    assert as_built.sha256 == recorded["config_sha256"]
+
+
+def test_settings_added_in_tuning_keep_the_hashes_the_committed_runs_record() -> None:
+    for run, config in (
+        ("dev-tune-vector-qwen3-8b-02", RetrievalConfig(lexical_first=0)),
+        ("dev-tune-vector-qwen3-8b-04", RetrievalConfig(lexical_first=1, factsheet_first=0)),
+    ):
+        manifest = paths.REPO / "data" / "runs" / run / "manifest.json"
+        recorded = json.loads(manifest.read_text(encoding="utf-8"))["arm"]["config"]["retrieval"]
+        assert config.sha256 == recorded["config_sha256"], run
+
+
+def test_factsheet_first_keeps_bm25s_best_fact_sheet_next_even_when_the_rerank_would_drop_it(
+    tmp_path: Path,
+) -> None:
+    def contrary(q: str, passages: Sequence[str]) -> list[float]:  # ranks every fact sheet last
+        scores = fake_rerank(q, passages)
+        return [
+            -100.0 if p.startswith("Project fact sheet") else s for p, s in zip(passages, scores, strict=True)
+        ]
+
+    c = synthetic_corpus(tmp_path / "chunks")
+    sheets = {p for p, u in enumerate(c.units) if u.kind == "factsheet"}
+    query = "Which project is document wds-900001 a document of? Canal"  # a chunk first, a sheet later
+    base = RetrievalConfig(bm25_top_k=13, dense_top_k=5, fused_top_k=6, rerank_n=3, lexical_first=1)
+    vectors = fake_embed([c.indexed_text(i, headers=base.unit_headers) for i in range(len(c))])
+    plain = search.Retriever(c, base, vectors, fake_embed, contrary).stages(query)
+    lexical = plain["bm25"].positions
+    best_sheet = next(p for p in lexical if p in sheets)
+    assert lexical[0] not in sheets and best_sheet not in plain["reranked"].positions  # the case it is for
+    tuned = search.Retriever(c, replace(base, factsheet_first=1), vectors, fake_embed, contrary).stages(query)
+    kept = tuned["reranked"].positions
+    assert kept[:2] == (lexical[0], best_sheet) and len(kept) == 3 == len(set(kept))
+    # when BM25's best unit is a fact sheet, it is kept once, and the rerank fills the rest
+    sheet_query = "Project fact sheet: identifier P900002, title Canal"
+    once = search.Retriever(c, replace(base, factsheet_first=1), vectors, fake_embed, contrary).stages(
+        sheet_query
+    )
+    assert once["bm25"].positions[0] in sheets
+    assert once["reranked"].positions[0] == once["bm25"].positions[0]
+    assert len(once["reranked"].positions) == 3 == len(set(once["reranked"].positions))
+
+
+def test_lexical_first_keeps_what_bm25_found_when_it_found_fewer_or_nothing(tmp_path: Path) -> None:
+    c = synthetic_corpus(tmp_path / "chunks")
+    config = RetrievalConfig(bm25_top_k=5, dense_top_k=5, fused_top_k=6, rerank_n=3, lexical_first=3)
+    vectors = fake_embed([c.indexed_text(i, headers=config.unit_headers) for i in range(len(c))])
+    r = search.Retriever(c, config, vectors, fake_embed, fake_rerank)
+    df = Counter(tok for text in r.texts for tok in set(bm25.tokens(text)))
+    rare = next(tok for tok, n in sorted(df.items()) if n == 1)  # a word only one unit holds
+    one = r.bm25.top(rare, 5)
+    assert len(one) == 1  # BM25 found fewer units than lexical_first
+    stages = r.stages(rare)
+    kept = stages["reranked"].positions
+    assert kept[: len(one)] == tuple(p for p, _ in one) and len(kept) == 3 == len(set(kept))
+    none = r.stages("zzzz qqqq")  # no BM25 hit: the rerank keeps the dense units alone
+    assert none["bm25"].positions == () and len(none["reranked"].positions) == 3
 
 
 def test_a_run_file_holds_ids_scores_and_hashes_and_no_text(tmp_path: Path) -> None:

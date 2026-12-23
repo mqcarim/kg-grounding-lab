@@ -1498,6 +1498,8 @@ def _retrieval_parser(sub: Any) -> None:
         try:
             if args.retrieval_command == "index":
                 return commands.index(opts)
+            if args.retrieval_command == "grid":
+                return commands.grid_questions(opts, args.questions, args.out)
             return commands.search_questions(opts, args.questions, args.out)
         except RetrievalError as exc:
             print(f"error: {exc}", file=sys.stderr)
@@ -1510,7 +1512,10 @@ def _retrieval_parser(sub: Any) -> None:
     se = rsub.add_parser("search", help="write a run file per question: unit ids and scores per stage")
     se.add_argument("--questions", type=Path, required=True, help="a questions JSONL file (id, question)")
     se.add_argument("--out", type=Path, required=True, help="the folder the run files go to")
-    for p in (ix, se):
+    gr = rsub.add_parser("grid", help="measure the declared grid of retrieval settings on dev (no model)")
+    gr.add_argument("--questions", type=Path, required=True, help="the dev questions JSONL file")
+    gr.add_argument("--out", type=Path, required=True, help="the folder grid.json goes to")
+    for p in (ix, se, gr):
         p.add_argument("--index-dir", type=Path, default=paths.REPO / "data" / "index", help="local index")
         p.add_argument("--download", action="store_true", help="fetch a pinned model if not cached")
         p.add_argument("--open-only", action="store_true", help="the open text slice and fact sheets only")

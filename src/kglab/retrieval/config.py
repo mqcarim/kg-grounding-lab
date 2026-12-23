@@ -34,6 +34,7 @@ from kglab.retrieval import models
 from kglab.retrieval.bm25 import TOKENISER
 from kglab.retrieval.corpus import HEADER_VERSION
 
+ADDED_IN_TUNING = ("lexical_first", "factsheet_first")  # 0 is as built
 QUERY_PREFIX = "Represent this sentence for searching relevant passages: "  # as kglab.enrich.QUERY_PREFIX
 
 
@@ -49,6 +50,7 @@ class RetrievalConfig:
     fused_top_k: int = 50
     rerank_n: int = 10
     lexical_first: int = 1
+    factsheet_first: int = 0
     unit_headers: bool = True
     header_version: str = HEADER_VERSION
     embedding_model: str = models.EMBEDDING.name
@@ -64,6 +66,9 @@ class RetrievalConfig:
         if not 0 <= self.lexical_first <= self.rerank_n:
             msg = "lexical_first must be between 0 and rerank_n (the units it keeps are among those kept)"
             raise ValueError(msg)
+        if self.factsheet_first not in (0, 1) or self.lexical_first + self.factsheet_first > self.rerank_n:
+            msg = "factsheet_first must be 0 or 1, and with lexical_first at most rerank_n"
+            raise ValueError(msg)
         if self.rerank_n > self.fused_top_k:
             msg = "rerank_n cannot exceed fused_top_k (the reranker keeps some of what it reads)"
             raise ValueError(msg)
@@ -73,13 +78,19 @@ class RetrievalConfig:
 
     @property
     def sha256(self) -> str:
-        """The SHA-256 of the canonical JSON of every setting; ``lexical_first`` only when it is not 0, so
-        that the as-built config, which had no such setting, keeps the hash its committed run files record."""
+        """The SHA-256 of the canonical JSON of every setting; a setting added in dev tuning
+        (:data:`ADDED_IN_TUNING`) only when it is not 0, so that the as-built config, which had no such
+        setting, keeps the hash its committed run files record."""
         data = self.as_dict()
-        if not data["lexical_first"]:
-            del data["lexical_first"]
+        for name in ADDED_IN_TUNING:
+            if not data[name]:
+                del data[name]
         return sha256_text(canonical(data))
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> RetrievalConfig:
+        """A config from a dict; a setting it leaves out keeps its default. A config recorded before a
+        setting existed therefore reads with today's default: the as-built runs' ``retrieval.config`` has no
+        ``lexical_first`` and reads as 1, with another hash, unless ``lexical_first: 0`` is added, which gives
+        back the recorded ``config_sha256``."""
         return cls(**dict(data))

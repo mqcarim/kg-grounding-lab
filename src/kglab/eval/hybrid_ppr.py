@@ -801,7 +801,15 @@ class HybridPpr:
                 "cut": cut,
             },
         }
-        shown = {"facts": facts_text, "sources": BLOCK_JOINER.join(shown_blocks), "chunks": chunks}
+        local = BLOCK_JOINER.join(  # the local-use passages: what the screen checks (kglab.eval.vector.Shown)
+            b for b, p in zip(shown_blocks, positions, strict=False) if corpus.units[p].kind == "local"
+        )
+        shown = {
+            "facts": facts_text,
+            "sources": BLOCK_JOINER.join(shown_blocks),
+            "chunks": chunks,
+            "local": local,
+        }
         timings = {"link_ns": t1 - t0, "ppr_ns": t2 - t1, "facts_ns": t3 - t2, "retrieve_ns": t4 - t3}
         return shown, steps, timings
 
@@ -823,7 +831,7 @@ class HybridPpr:
             schema=prompts.ANSWER_SCHEMA,
             template_sha=prompts.combined_sha(TEMPLATES, self.folder),
             chunks=shown["chunks"],
-            local=shown["sources"],
+            local=shown["local"],
             extra={"facts_sha256": steps["facts"]["sha256"], "passages_cut": steps["passages"]["cut"]},
         )
         ordered = [{"stage": k, **v} for k, v in steps.items()]

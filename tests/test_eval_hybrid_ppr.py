@@ -337,6 +337,12 @@ def test_the_passages_come_from_the_run_file_and_a_resume_reuses_it(
     assert steps["passages"]["run_sha256"] == sha256_text(canonical(body))
     assert [u for u, _ in steps["passages"]["retrieved"]] == [e["id"] for e in body["stages"]["reranked"]]
     assert "dense_index_manifest_sha256" in first.config
+    # only the local-use passages are screened (kglab.eval.screen): fact sheets and open text are open data
+    kinds = {u.id: u.kind for u in corpus.units}
+    local_ids = [u for u, _ in shown["chunks"] if kinds[u] == "local"]
+    assert all(f"[{u}]" in shown["local"] for u in local_ids)
+    assert not any(f"[{u}]" in shown["local"] for u, _ in shown["chunks"] if kinds[u] != "local")
+    assert local_ids and any(kinds[u] != "local" for u, _ in shown["chunks"])  # both kinds are shown here
 
     # a resume reads the recorded ranking and never ranks again
     def never(*_: Any) -> Any:

@@ -10,7 +10,6 @@ computations, which would change the call's chunks, hence its key, and send a se
 
 from __future__ import annotations
 
-import hashlib
 import json
 import time
 from collections.abc import Callable, Mapping
@@ -26,13 +25,14 @@ RUN_FOLDER = "retrieval"  # the run files' folder in the run's folder
 
 
 def index_manifest_sha256(path: Path = dense.MANIFEST) -> str | None:
-    """The SHA-256 of the dense index's build manifest, or None when there is none or it is not JSON."""
+    """The dense index's identity (:func:`kglab.retrieval.dense.identity_sha256`: its build manifest without
+    the timings and the runtime), or None when there is no manifest or it is not a JSON object. Runs made
+    before step 5's second review recorded the SHA-256 of the whole file, timings included."""
     try:
-        data = path.read_bytes()
-        json.loads(data)
+        body = json.loads(path.read_bytes())
     except (OSError, ValueError):
         return None
-    return hashlib.sha256(data).hexdigest()
+    return dense.identity_sha256(body) if isinstance(body, dict) else None
 
 
 @dataclass

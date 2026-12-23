@@ -14,7 +14,7 @@ from typing import Any
 
 import pytest
 
-from kglab.eval import EvalError, arms, canonical, context, prompts, sha256_text
+from kglab.eval import EvalError, arms, canonical, context, prompts, screen, sha256_text
 from kglab.eval.cache import Cache, KeyFields
 from kglab.eval.runner import RunResult, RunSpec, item_path, run
 from kglab.eval.vector import (
@@ -187,6 +187,24 @@ def test_the_budget_keeps_whole_units_in_rank_order(tmp_path: Path) -> None:
     assert (empty.ids, empty.chunks, empty.text, empty.chars) == ((), (), NO_SOURCES, 0)
 
 
+def test_only_local_use_units_are_screened_so_an_answer_may_repeat_an_open_fact_sheet(tmp_path: Path) -> None:
+    label = "Multisector aid for basic social services and other social infrastructure in rural districts"
+    texts = _texts() | {"factsheet:wb-P900001": f"Project fact sheet: wb-P900001\nDAC purpose codes: {label}"}
+    arm = _arm(_corpus(texts))
+    arm.begin_run(tmp_path)
+    chunk = next(u.id for u in arm.corpus.units if u.kind == "local")
+    shown = arm.show(["factsheet:wb-P900001", chunk])
+    assert shown.ids == ("factsheet:wb-P900001", chunk)
+    assert label in shown.text and label not in shown.local and shown.local.startswith(f"[{chunk}]")
+    copied = " ".join(texts[chunk].split()[:14])
+    check = screen.Screen()
+    assert check.problems({"answer": [label]}, local=shown.local, shown=shown.text) == []  # open data
+    assert check.problems({"answer": [copied]}, local=shown.local, shown=shown.text) == [
+        "answer 1 shares 12 words in a row with a source shown"
+    ]
+    assert arm.show(["factsheet:wb-P900001"]).local == ""  # no local-use unit, nothing to screen
+
+
 def test_the_shared_budget_holds_long_units(tmp_path: Path) -> None:
     long = {k: (v + " ") * 200 for k, v in _texts().items()}  # about 40,000 characters each
     arm = _arm(_corpus(long))
@@ -336,7 +354,9 @@ def test_the_config_names_every_setting_and_its_hash_follows_them(tmp_path: Path
     manifest.write_text('{"format": "dense-index-1"}\n', encoding="utf-8", newline="\n")
     with_manifest = _arm()
     with_manifest.dense_manifest_sha256 = index_manifest_sha256(manifest)
-    assert with_manifest.dense_manifest_sha256 == sha256_text('{"format": "dense-index-1"}\n')
+    assert with_manifest.dense_manifest_sha256 == dense.identity_sha256({"format": "dense-index-1"})
+    manifest.write_text('{"format": "dense-index-1", "runs": [1]}\n', encoding="utf-8", newline="\n")
+    assert index_manifest_sha256(manifest) == with_manifest.dense_manifest_sha256  # timings are not identity
     shas.add(arms.config_sha(with_manifest))
     assert len(shas) == 3
     assert arms.config_sha(_arm()) == arms.config_sha(arm)  # the same inputs, the same config
