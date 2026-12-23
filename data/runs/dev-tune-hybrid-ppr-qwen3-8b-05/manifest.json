@@ -1,0 +1,178 @@
+{
+  "answer_schema_sha256": "3a0de4e02ce1dee53733bf0b3ea7c1b1cd0b34b9e841bbfc846c24511babff73",
+  "arm": {
+    "config": {
+      "dense_index_manifest_sha256": "e1d706fa29cf24829e5e6c6047714f260e265bf464fb9f0e19d7bb1f8e6b4ae0",
+      "fact_share": 0.5,
+      "facts": {
+        "cell_chars": 200,
+        "excluded_predicates": [
+          "http://purl.org/dc/terms/license",
+          "http://purl.org/dc/terms/source",
+          "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+          "http://www.w3.org/2000/01/rdf-schema#isDefinedBy",
+          "http://www.w3.org/2000/01/rdf-schema#seeAlso",
+          "https://w3id.org/kg-grounding-lab/ont#accessTier",
+          "https://w3id.org/kg-grounding-lab/ont#chunkOf",
+          "https://w3id.org/kg-grounding-lab/ont#sha256",
+          "https://w3id.org/kg-grounding-lab/ont#shortcutProperty",
+          "https://w3id.org/kg-grounding-lab/ont#textSha256"
+        ],
+        "rank": "subject score, object score, then terms; deduplicated",
+        "top_nodes": 50
+      },
+      "linker": {
+        "max_senses": 10,
+        "min_id_chars": 2,
+        "min_label_chars": 4,
+        "normalisation": "NFKC; labels casefolded; white space collapsed",
+        "overlaps": "longest first, then leftmost; an overlapping shorter match is dropped",
+        "rules": {
+          "identifier": {
+            "case": "kept",
+            "predicates": [
+              "http://purl.org/dc/terms/identifier",
+              "http://www.w3.org/2004/02/skos/core#notation",
+              "https://w3id.org/kg-grounding-lab/ont#iso3166Alpha2",
+              "https://w3id.org/kg-grounding-lab/ont#iso3166Alpha3"
+            ]
+          },
+          "iri": {
+            "case": "kept",
+            "kinds": [
+              "https://w3id.org/kg-grounding-lab/id/project/",
+              "https://w3id.org/kg-grounding-lab/id/source-project/",
+              "https://w3id.org/kg-grounding-lab/id/organisation/",
+              "https://w3id.org/kg-grounding-lab/id/document/"
+            ]
+          },
+          "label": {
+            "case": "folded",
+            "predicates": [
+              "http://www.w3.org/2004/02/skos/core#prefLabel",
+              "http://www.w3.org/2004/02/skos/core#altLabel",
+              "http://purl.org/dc/terms/title"
+            ]
+          }
+        },
+        "words": {
+          "identifier": "letters, digits, - and _",
+          "label": "letters and digits"
+        }
+      },
+      "ppr": {
+        "damping": 0.85,
+        "dangling": "to the seeds",
+        "edges": "distinct IRI-to-IRI triples, both directions, no self-loops",
+        "excluded_graphs": [
+          "https://w3id.org/kg-grounding-lab/id/graph/ontology",
+          "https://w3id.org/kg-grounding-lab/id/graph/prov"
+        ],
+        "excluded_namespaces": [
+          "http://www.w3.org/2002/07/owl#",
+          "http://www.w3.org/ns/prov#"
+        ],
+        "excluded_predicates": [
+          "http://purl.org/dc/terms/license",
+          "http://purl.org/dc/terms/source",
+          "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+          "http://www.w3.org/2000/01/rdf-schema#isDefinedBy",
+          "http://www.w3.org/2000/01/rdf-schema#seeAlso",
+          "http://www.w3.org/2004/02/skos/core#hasTopConcept",
+          "http://www.w3.org/2004/02/skos/core#inScheme",
+          "http://www.w3.org/2004/02/skos/core#topConceptOf",
+          "https://w3id.org/kg-grounding-lab/ont#accessTier",
+          "https://w3id.org/kg-grounding-lab/ont#chunkOf",
+          "https://w3id.org/kg-grounding-lab/ont#currency",
+          "https://w3id.org/kg-grounding-lab/ont#documentType",
+          "https://w3id.org/kg-grounding-lab/ont#flowType",
+          "https://w3id.org/kg-grounding-lab/ont#hasSafeguardCategory",
+          "https://w3id.org/kg-grounding-lab/ont#hasStatus",
+          "https://w3id.org/kg-grounding-lab/ont#instrument",
+          "https://w3id.org/kg-grounding-lab/ont#milestoneType",
+          "https://w3id.org/kg-grounding-lab/ont#participationRole",
+          "https://w3id.org/kg-grounding-lab/ont#sha256",
+          "https://w3id.org/kg-grounding-lab/ont#shortcutProperty",
+          "https://w3id.org/kg-grounding-lab/ont#significance",
+          "https://w3id.org/kg-grounding-lab/ont#sourceStatus",
+          "https://w3id.org/kg-grounding-lab/ont#textSha256"
+        ],
+        "excluded_subjects": "https://w3id.org/kg-grounding-lab/id/graph/",
+        "max_iterations": 200,
+        "seeds": "the linked nodes, equal weight",
+        "tolerance": 1e-10
+      },
+      "retrieval_config_sha256": "71fed8c721d400a5c95e2f33c0299f9c529106a6f172f036d34a32605cc6fc06",
+      "source_chars": 12000,
+      "templates": {
+        "hybrid_ppr": "68c881c2ec23b71a2885c1e0049bfa562045578ef2900f16e7a851b01cd8bc79",
+        "instruction": "76c47b5b9aa97e1f74148927c064f64fa5ccac41410991827d44fe23cae5757f"
+      }
+    },
+    "config_sha256": "c5baa3ae4363678cf1df458687ccde9387153ec3751ec56654ea9ca05b955729",
+    "name": "hybrid_ppr"
+  },
+  "context": {
+    "calls": 66,
+    "length_stops": 0,
+    "max_prompt_tokens": 5638,
+    "num_ctx": 8192,
+    "num_predict": 512,
+    "over": 0,
+    "repeat_stops": 0
+  },
+  "corpus_manifest_sha": "9feef4853f080b80a9f5dac6547a57a5bfb6b2bce3c8de98f8039be89dca3568",
+  "counts": {
+    "cached": 0,
+    "called": 66,
+    "items": 66,
+    "malformed": 0,
+    "ok": 63,
+    "questions": 66,
+    "refused": 3
+  },
+  "finished": "2026-12-23T16:27:15Z",
+  "git": {
+    "commit": "58762c27dd8a3afbe9ca533962b6ba40eefd242e",
+    "dirty": false
+  },
+  "limit": null,
+  "model": {
+    "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "name": "qwen3:8b"
+  },
+  "options": {
+    "num_ctx": 8192,
+    "num_predict": 512,
+    "seed": 42,
+    "temperature": 0
+  },
+  "prompt_templates": {
+    "hybrid_ppr": "68c881c2ec23b71a2885c1e0049bfa562045578ef2900f16e7a851b01cd8bc79",
+    "instruction": "76c47b5b9aa97e1f74148927c064f64fa5ccac41410991827d44fe23cae5757f"
+  },
+  "questions": {
+    "asked_sha256": "9f0bdf21c835003ead319b64c17c0882bd0afdc1661c08c0dce98612ddd26e46",
+    "file": "dev.jsonl",
+    "sha256": "1ddc3a0ba79f6ea3ff0e1cb3d44c0df4290977098779ac5b4cebf8738e4065de"
+  },
+  "repeat": 1,
+  "resumes": [],
+  "run_id": "dev-tune-hybrid-ppr-qwen3-8b-05",
+  "screen": {
+    "answer_words": 25,
+    "known_names": 950,
+    "known_names_sha256": "4e993146375734230dcd7575a168304619c93e53a226c64a0aa42c4b882a460e",
+    "name_rules": [
+      "email",
+      "honorific",
+      "phone",
+      "role"
+    ],
+    "overlap_words": 12
+  },
+  "server_version": "0.40.25",
+  "split": "dev",
+  "started": "2026-12-23T15:50:09Z",
+  "status": "complete"
+}
