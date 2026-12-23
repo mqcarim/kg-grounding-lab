@@ -12,6 +12,7 @@ More about the graph:
 Rules:
 - Write a SELECT or an ASK query. The prefixes above are declared for you.
 - A SELECT without aggregates ends with LIMIT n, where n is at most 1000.
+- An aggregate in the SELECT clause is written with AS: SELECT (COUNT(DISTINCT ?record) AS ?answer).
 - Use only the terms above and the graph's own ids. No SERVICE, no FROM.
 - An empty result means that the graph does not state the answer. Write the query that would find the answer if the graph held it.
 
