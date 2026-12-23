@@ -48,6 +48,36 @@ replay from the committed cache, not regeneration.
   kept before the shared context budget cuts them. A quarter of the fact sheets are longer than the models' 512
   tokens, which BM25 reads whole and the dense model and reranker only in part; whether to split them is settled
   on dev.
+- `hybrid_ppr`: entity linking without a model (identifiers, ISO codes and the local parts of instance IRIs
+  matched case-sensitively; labels and titles of at least 4 characters as whole words; longest match first; a
+  name held by more than 10 nodes links none); personalised PageRank over the instance graph (damping 0.85,
+  power iteration to an L1 change below 1e-10 or 100 iterations; schema, provenance and code-list edges left
+  out, since on the store as built they make hubs of everything: a currency links 1,641 records); the facts of
+  the 50 best-ranked nodes and the `vector` arm's retrieved units, under the shared budget, the facts taking up
+  to half and either side passing on what it leaves. On the store as built: 28,172 nodes and 53,060 edges; the
+  adjacency is built once a run in about 8 s, and PageRank takes 0.3 s a question (median).
+- **One context budget** for the three grounded arms: 12,000 characters of source text in a prompt (about
+  3,000 tokens; `kglab.eval.context`), counted in characters so that it needs no model's tokeniser. Whole
+  items are kept in rank order: result rows for `kg_sparql`, units for `vector`, facts and units for
+  `hybrid_ppr`. Only a first item that is longer than the whole budget is cut.
+
+**Tuning on dev (D-033 step 5).** Every configuration tried is listed here, with its committed run, before
+`dev-freeze`; "correct" is the section 3 score on the 50 dev questions of (a) to (d), and "valid" the share of
+those whose final query passed every check (the floor's measure, section 5). Configurations tried so far:
+`kg_sparql` 3, `closed_book` 2, `vector` 0, `hybrid_ppr` 0.
+
+| Arm, configuration | Run (`data/runs/`) | What changed | Valid (a)–(d) | Correct (a)–(d) | (f) abstained |
+|---|---|---|---|---|---|
+| `closed_book` 01 | `dev-bench-closed-book-qwen3-8b` (20 questions, twice) | as built | | 0 of 32 | 2 of 2 |
+| `kg_sparql` 01 | `dev-tune-kg-sparql-qwen3-8b-01` | as built | 42 of 50 | 12 of 50 | 2 of 6 |
+| `kg_sparql` 02 | `dev-tune-kg-sparql-qwen3-8b-02` | answers as values; property comments in the schema text; two lines on reading the schema (a property's direction, the ADB source project); the shared budget on the result table | 42 of 50 | 14 of 50 | 3 of 6 |
+| `closed_book` 02 | `dev-tune-closed-book-qwen3-8b-02` | answers as values; "your only source is what you already know", cite nothing | | 0 of 50 | 6 of 6 |
+| `kg_sparql` 03 | `dev-tune-kg-sparql-qwen3-8b-03` | validator 2: the empty-result check reads a node's most specific types and the IRIs a `VALUES` block binds | 35 of 50 | 19 of 50 | 3 of 6 |
+
+Validator 2 lowered "valid" because it is stricter, not because the queries got worse: seven queries that ran in
+reverse, or on the wrong node, had passed as "valid and empty", an abstention, and now fail the check, which
+also lets the one retry repair five others. The changes come from reading the dev runs' failures, never from
+the test split; the instruction's changes are shared by every arm.
 
 The fact sheet in the vector arm is a deliberate fairness choice. Without it, single-fact, multi-hop, aggregation
 and taxonomy questions would be structurally unanswerable for the vector arm, and the arms would no longer see
@@ -364,11 +394,14 @@ the repeat: a rerun does not reproduce a run, so results are replayed from the c
 grounded arms' prompts are longer; their runtime is measured when they are built, and the estimate above is
 replaced then.
 
-**Found on dev, for the tuning step.** The shared instruction ("answer from your sources, and abstain when they
-do not state the answer") leaves the closed-book arm no sources, so read literally it should always abstain and
-could never flag a memorised answer (section 4, "Memorisation"); qwen3:8b instead answered, citing documents it
-was not given. The closed-book wording, and the answer format (it answered in sentences, not values), are
-settled on dev before `dev-freeze`, and the choice is logged here.
+**Found on dev, for the tuning step, and settled (configuration 02).** The shared instruction ("answer from
+your sources, and abstain when they do not state the answer") left the closed-book arm no sources, so read
+literally it should always abstain and could never flag a memorised answer (section 4, "Memorisation");
+qwen3:8b instead answered, citing documents it was not given. The closed-book template now says that the
+model's only source is what it already knows, and to cite nothing; on the 66 dev questions it then abstained on
+64 and cited nothing. The answer format is settled in the shared instruction: each answer string is the value
+alone (an id or a name, not both; a date as YYYY-MM-DD; a number in full digits), since the first runs answered
+in sentences or as "id [label]", which section 3 scores as wrong.
 
 **The corpus as built (2026-12-16).** These figures were set when the corpus was planned at about 200 documents.
 D-015 built 1,512 documents and 214,752 chunks. The API lines do not depend on corpus size: each prompt holds
