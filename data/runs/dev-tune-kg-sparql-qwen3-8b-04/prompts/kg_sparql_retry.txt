@@ -1,0 +1,3 @@
+The query failed a check: {error}
+
+Write a corrected query for the same question. Reply with one JSON object and nothing else: {"sparql": "<the query>"}.

@@ -1,0 +1,160 @@
+{
+  "answer_schema_sha256": "7008557604ce8e77a06ce05549e0469076f359a76f93af09638a9b4fb5e644fd",
+  "arm": {
+    "config": {
+      "empty_and_admissible": "abstain without the verbaliser",
+      "few_shot": {
+        "example_limit": 100,
+        "k": 4,
+        "pool_sha256": "2bf79e06ec5e984305fd9111100bee751bc8cb9e6f150451b4dcb337d56b3dc0",
+        "pool_size": 73,
+        "rule": "sha256(question_id + newline + example_id) order; one per family; not the question's family nor its (f)/(a) twin's"
+      },
+      "limit": {
+        "max": 1000,
+        "required_for": "SELECT without aggregates at the top level"
+      },
+      "prefixes_sha256": "2837cc5514400f27bf3222553f5f97a0b257884fbd2fb9270118e83b3e80e5d1",
+      "retries": 1,
+      "row_cap": 1000,
+      "schema_files": [
+        "kgl.ttl",
+        "geography.ttl",
+        "mappings.ttl",
+        "schemes.ttl"
+      ],
+      "schema_text_sha256": "313ad6fd4dbdb5c491347d34f6a421d75bfbe7b961fca2b99f81243dfde37ced",
+      "sparql_schema_sha256": "a03d86aaf9a28c668b77a208c0cbc4ab76c9e42805ba8da2bbe679d3441243c8",
+      "templates": {
+        "instruction": "5f344a610297c4d7120b61f5cf67fa155481e9cb45883129ffb41e6f1e76b94e",
+        "kg_sparql_generate": "f172329997103da60c41687fae38c804aa0e238cf11940aea2f559ab3a4da04d",
+        "kg_sparql_retry": "9481bc323e7030dda3cc80b40638828c48f2c57a9102cbbbe8626e9a627c413d",
+        "kg_sparql_verbalise": "1b4fc62b93be4ac1aad6959ffcc01a80a54f03df6d41800418282604014b162a"
+      },
+      "timeout_s": 10.0,
+      "validator_version": 2,
+      "verbaliser": {
+        "cell_chars": 200,
+        "rows_shown": 50,
+        "source_chars": 12000
+      }
+    },
+    "config_sha256": "3cb9d31c097d93a35f716e5db665e3244c560e68a122844cd4e16e24cc776d76",
+    "name": "kg_sparql"
+  },
+  "corpus_manifest_sha": "12d961ef3252dcd74469ad60a06f8d7a5b167fc68262b1799b0ab3c89b68a5d8",
+  "counts": {
+    "cached": 0,
+    "called": 132,
+    "invalid": 21,
+    "items": 66,
+    "malformed": 0,
+    "ok": 45,
+    "questions": 66,
+    "refused": 0
+  },
+  "finished": "2026-12-23T02:18:16Z",
+  "git": {
+    "commit": "dd1ba5a21dfc57d201c0c2eb24691422f1453bea",
+    "dirty": false
+  },
+  "limit": null,
+  "model": {
+    "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "name": "qwen3:8b"
+  },
+  "options": {
+    "num_ctx": 8192,
+    "num_predict": 512,
+    "seed": 42,
+    "temperature": 0
+  },
+  "prompt_templates": {
+    "instruction": "5f344a610297c4d7120b61f5cf67fa155481e9cb45883129ffb41e6f1e76b94e",
+    "kg_sparql_generate": "f172329997103da60c41687fae38c804aa0e238cf11940aea2f559ab3a4da04d",
+    "kg_sparql_retry": "9481bc323e7030dda3cc80b40638828c48f2c57a9102cbbbe8626e9a627c413d",
+    "kg_sparql_verbalise": "1b4fc62b93be4ac1aad6959ffcc01a80a54f03df6d41800418282604014b162a"
+  },
+  "questions": {
+    "file": "dev.jsonl",
+    "sha256": "1ddc3a0ba79f6ea3ff0e1cb3d44c0df4290977098779ac5b4cebf8738e4065de"
+  },
+  "repeat": 1,
+  "resumes": [],
+  "run_id": "dev-tune-kg-sparql-qwen3-8b-04",
+  "server_version": "0.40.23",
+  "split": "dev",
+  "started": "2026-12-23T01:42:20Z",
+  "status": "complete",
+  "validity": {
+    "by_category": {
+      "a": {
+        "invalid": 3,
+        "items": 10,
+        "rate": 0.7,
+        "valid": 7
+      },
+      "b": {
+        "invalid": 5,
+        "items": 14,
+        "rate": 0.6429,
+        "valid": 9
+      },
+      "c": {
+        "invalid": 2,
+        "items": 12,
+        "rate": 0.8333,
+        "valid": 10
+      },
+      "d": {
+        "invalid": 5,
+        "items": 14,
+        "rate": 0.6429,
+        "valid": 9
+      },
+      "e": {
+        "invalid": 6,
+        "items": 10,
+        "rate": 0.4,
+        "valid": 4
+      },
+      "f": {
+        "invalid": 0,
+        "items": 6,
+        "rate": 1.0,
+        "valid": 6
+      }
+    },
+    "failed_checks": {
+      "admissibility": 6,
+      "syntax": 4,
+      "terms": 11
+    },
+    "first_failed_checks": {
+      "admissibility": 12,
+      "limit": 5,
+      "syntax": 4,
+      "terms": 12
+    },
+    "floor": {
+      "categories": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "invalid": 15,
+      "items": 50,
+      "rate": 0.7,
+      "valid": 35
+    },
+    "invalid": 21,
+    "items": 66,
+    "rate": 0.6818,
+    "retried": 31,
+    "valid": 45,
+    "valid_after_retry": 10,
+    "valid_and_empty": 10,
+    "valid_first_try": 35
+  }
+}
