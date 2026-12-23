@@ -1,5 +1,5 @@
 {
-  "corpus_manifest_sha256": "795f1c44f3d0262cad7a9422a9a7c89eeb55b86d822ed463535a19bac09738aa",
+  "corpus_manifest_sha256": "0b677e652a4e7dad6b19a0c91d62e408c34a50ea8587eb31ab18cc7249f7f907",
   "dim": 384,
   "embedding_model": {
     "files": [
@@ -37,10 +37,10 @@
     {
       "batch_size": 64,
       "embedded": 1404,
-      "finished_at": "2026-12-23T16:36:46+00:00",
+      "finished_at": "2026-12-23T21:09:26+00:00",
       "reused": 217057,
-      "seconds": 94.932,
-      "units_per_second": 14.79
+      "seconds": 116.478,
+      "units_per_second": 12.05
     }
   ],
   "runtime": {
@@ -55,8 +55,8 @@
   "shard_size": 512,
   "total": {
     "embedded": 1404,
-    "seconds": 94.932,
-    "units_per_second": 14.79
+    "seconds": 116.478,
+    "units_per_second": 12.05
   },
   "unit_headers": true,
   "units": {
@@ -65,5 +65,5 @@
     "open": 2305,
     "total": 218461
   },
-  "vectors_sha256": "57a3dd472895e9be3cf94cdff00bf90e60b1802bc061d61a9725ac5d7e5bcad1"
+  "vectors_sha256": "b6e54e5eaa5ff383190319bbf34b2af7164ea748ed6a87c2f1d9dfee410c1af8"
 }
