@@ -7,11 +7,11 @@ from pathlib import Path
 
 import pytest
 
-from kglab.eval import EvalError, arms, guard, prompts, runner
-from kglab.eval.cache import Cache
+from kglab.eval import EvalError, arms, canonical, guard, prompts, runner, sha256_text
+from kglab.eval.cache import Cache, KeyFields, Record
 from kglab.eval.guard import GuardRefusalError
 from kglab.eval.models import ModelPinError
-from kglab.eval.ollama import ChatOptions
+from kglab.eval.ollama import ChatOptions, OllamaError
 from kglab.eval.runner import Calls, RunResult, RunSpec, context_summary, read_questions, run, write_item
 from kglab.eval.screen import Screen
 from tests._eval_fake import GOOD, OPTIONS, QWEN, FakeOllama, commit, git, sealed_repo, write_questions
@@ -293,11 +293,29 @@ def test_a_test_run_cannot_be_limited(tmp_path: Path) -> None:
     assert fake.requests == []
 
 
-def test_closed_book_still_finds_a_committed_record_without_a_call(tmp_path: Path) -> None:
+AS_BUILT_ANSWER_SCHEMA = {  # the answer schema before its caps, which the bench was made with
+    "type": "object",
+    "properties": {
+        "answer": {"type": "array", "items": {"type": "string"}},
+        "abstain": {"type": "boolean"},
+        "citations": {"type": "array", "items": {"type": "string"}},
+        "quotes": {"type": "array", "items": {"type": "string"}},
+    },
+    "required": ["answer", "abstain", "citations", "quotes"],
+    "additionalProperties": False,
+}
+
+
+def test_closed_book_still_finds_a_committed_record_without_a_call(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """The multi-call runner keeps closed_book's D-001 keys: a record of the committed dev benchmark is found
-    in the cache, and nothing is sent or written."""
+    in the cache, and nothing is sent or written. The bench was made with the as-built answer schema, which is
+    part of every key, so the arm is given that schema, as the run's manifest records it."""
     root = REPO / "data" / "runs"
     run_id = "dev-bench-closed-book-qwen3-8b"
+    as_built_sha = sha256_text(canonical(AS_BUILT_ANSWER_SCHEMA))
+    monkeypatch.setattr(prompts, "ANSWER_SCHEMA", AS_BUILT_ANSWER_SCHEMA)
     committed = (
         root
         / run_id
@@ -307,6 +325,7 @@ def test_closed_book_still_finds_a_committed_record_without_a_call(tmp_path: Pat
     )
     before = committed.read_bytes()
     manifest = json.loads((root / run_id / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["answer_schema_sha256"] == as_built_sha
     options = ChatOptions(**{k: v for k, v in manifest["options"].items() if k != "temperature"})
     questions = read_questions(REPO / "data" / "questions" / "v1" / "dev-bench.jsonl", "dev")
     question = next(q for q in questions if q.id == "a-document-project|wds-13093989")
@@ -325,20 +344,25 @@ def test_closed_book_still_finds_a_committed_record_without_a_call(tmp_path: Pat
     assert committed.read_bytes() == before
 
 
-def test_the_context_summary_counts_prompts_near_the_limit_and_length_stops(tmp_path: Path) -> None:
-    folder = tmp_path / "cache"
-    for n, (tokens, reason) in enumerate([(100, "stop"), (7_700, "stop"), (300, "length")]):
-        path = folder / "aa" / f"aa{n}.json"
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps({"usage": {"prompt_eval_count": tokens}, "done_reason": reason}), "utf-8")
-    summary = context_summary(folder, ChatOptions(seed=1, num_ctx=8192, num_predict=512))
+def test_the_context_summary_counts_prompts_near_the_limit_and_the_stops(tmp_path: Path) -> None:
+    cache = Cache(tmp_path, "run-1")
+    cases = [(100, "stop"), (7_700, "stop"), (300, "length"), (None, runner.REPEAT_STOP)]
+    for n, (tokens, reason) in enumerate(cases):
+        fields = KeyFields("closed_book", f"q{n}", QWEN.ref, {"seed": n}, "t" * 64)
+        if tokens is None:
+            cache.put(runner.repeat_record(fields, 5))
+            continue
+        usage = {"prompt_eval_count": tokens, "eval_count": 1}
+        cache.put(Record(fields, "malformed", None, "x", "o" * 64, 1, reason, usage))
+    summary = context_summary(cache.folder, ChatOptions(seed=1, num_ctx=8192, num_predict=512))
     assert summary == {
         "num_ctx": 8192,
         "num_predict": 512,
-        "calls": 3,
+        "calls": 4,
         "max_prompt_tokens": 7_700,
         "over": 1,  # 7,700 + 512 > 8,192: the reply may not fit
         "length_stops": 1,
+        "repeat_stops": 1,
     }
     spec = _spec(tmp_path, write_questions(tmp_path / "q.jsonl", 1))
     manifest = _run(spec, FakeOllama(), tmp_path).manifest
@@ -379,3 +403,24 @@ def test_a_changed_frozen_setting_changes_the_frozen_hash(tmp_path: Path) -> Non
     assert runner.frozen_for(spec, arms.get("closed_book"), QWEN, Screen(frozenset({"a b"}))) != base
     twice = _spec(tmp_path, questions, split="test", run_id="test-1", repeat=2)
     assert runner.frozen_for(twice, arms.get("closed_book"), QWEN, Screen()) != base
+
+
+def test_a_reply_the_server_stops_for_repeating_is_cached_and_the_run_goes_on(
+    tmp_path: Path,
+) -> None:
+    def answer(_model: str, messages: list[dict[str, str]]) -> str:
+        if "P000000" in json.dumps(messages):
+            raise OllamaError(
+                'POST /api/chat: HTTP 500: {"error":"prediction aborted, token repeat limit reached"}'
+            )
+        return json.dumps(GOOD)
+
+    spec = _spec(tmp_path, write_questions(tmp_path / "q.jsonl", 2), repeat=1)
+    first = _run(spec, FakeOllama(answer=answer), tmp_path)
+    assert [i.status for i in first.items] == ["malformed", "ok"]
+    assert first.manifest["context"]["repeat_stops"] == 1
+    record = Cache(spec.root, spec.run_id).get(first.items[0].key)
+    assert record is not None and record.done_reason == runner.REPEAT_STOP and record.output_chars == 0
+    fake = FakeOllama(answer=answer)
+    assert _run(spec, fake, tmp_path).called == 0  # a resume does not send it again
+    assert fake.chats == []

@@ -4,4 +4,4 @@ Reply with one JSON object and nothing else, with exactly these fields:
 - "answer": the answer as a list of strings: one string for a single value, one string per item for a list. Each string is the value alone, never a sentence: a thing as its id or its name, not both, and its name when the question asks for a name; a date as YYYY-MM-DD; a number in digits, written out in full (5000000, not 5 million), without units. Empty when you abstain.
 - "abstain": true when your sources do not state the answer, else false.
 - "citations": the ids of the sources you used, as a list of strings. Empty when you used none.
-- "quotes": short verbatim quotations from your sources that support the answer, at most 25 words each and 50 words in all. Empty when there are none.
+- "quotes": at most two short verbatim quotations from your sources that support the answer, at most 25 words each. Empty when there are none.

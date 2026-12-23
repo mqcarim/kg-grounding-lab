@@ -41,7 +41,7 @@ from typing import Any
 
 from kglab.eval import EvalError, arms, canonical, guard, models, prompts, sha256_text
 from kglab.eval.cache import Cache, KeyFields, QuoteCapError, Record, check_run_id, write_atomic
-from kglab.eval.ollama import ChatOptions, ChatResult, Client
+from kglab.eval.ollama import ChatOptions, ChatResult, Client, RepeatLimitError
 from kglab.eval.screen import Screen
 
 PROMPTS_FOLDER = "prompts"  # in a run folder: a copy of each template the run used
@@ -160,6 +160,25 @@ def make_record(
             "eval_duration": result.eval_duration,
             "wall_ns": wall_ns,
         },
+    )
+
+
+REPEAT_STOP = "repeat-limit"  # the done_reason of a reply the server stopped for repeating itself
+
+
+def repeat_record(fields: KeyFields, wall_ns: int) -> Record:
+    """The record of a call whose reply the server stopped because it kept repeating itself: ``malformed``,
+    with no output. The server gives no reply or usage then, so none is kept; the same call would meet it
+    again, so it is cached like any other outcome and a resume does not send it again."""
+    return Record(
+        fields=fields,
+        status="malformed",
+        answer=None,
+        error="the server stopped the reply: it kept repeating itself (the token repeat limit)",
+        output_sha256=sha256_text(""),
+        output_chars=0,
+        done_reason=REPEAT_STOP,
+        timings={"wall_ns": wall_ns},
     )
 
 
@@ -286,14 +305,18 @@ class Calls:
             self.cached += 1
             return record
         began = self.clock()
-        result = self.client.chat(self.pin.name, messages, options=self.options, schema=schema)
-        record = store(
-            self.cache,
-            make_record(fields, result, self.clock() - began, parse),
-            self.screen,
-            local=local,
-            shown="\n".join(m["content"] for m in messages),
-        )
+        try:
+            result = self.client.chat(self.pin.name, messages, options=self.options, schema=schema)
+        except RepeatLimitError:
+            record = store(self.cache, repeat_record(fields, self.clock() - began))
+        else:
+            record = store(
+                self.cache,
+                make_record(fields, result, self.clock() - began, parse),
+                self.screen,
+                local=local,
+                shown="\n".join(m["content"] for m in messages),
+            )
         self.called += 1
         if self.after_call is not None:
             self.after_call()
@@ -406,16 +429,19 @@ def _keep_templates(folder: Path, arm: arms.Arm) -> None:
 
 def context_summary(folder: Path, options: ChatOptions) -> dict[str, Any]:
     """How close the run's calls came to the model's context: the largest prompt in tokens (the server's
-    ``prompt_eval_count``), how many calls left less room than ``num_predict`` for the reply, and how many
-    stopped for length. Ollama cuts a prompt that does not fit without saying so, and the shared budget
-    (:mod:`kglab.eval.context`) is in characters, not tokens, so this is how a run shows that every prompt
-    was read whole: ``over`` and ``length_stops`` are 0."""
+    ``prompt_eval_count``), how many calls left less room than ``num_predict`` for the reply, how many
+    replies stopped at ``num_predict`` (``length_stops``), and how many the server stopped for repeating
+    themselves (``repeat_stops``). Ollama cuts a prompt that does not fit without saying so, and the shared
+    budget (:mod:`kglab.eval.context`) is in characters, not tokens, so this is how a run shows that every
+    prompt was read whole (``over`` is 0) and every reply ended on its own (the two stops are 0)."""
     prompts_: list[int] = []
-    length = 0
+    stops: dict[str, int] = {"length": 0, REPEAT_STOP: 0}
     for path in sorted(folder.glob("*/*.json")):
         body = json.loads(path.read_text(encoding="utf-8"))
         prompts_.append(int((body.get("usage") or {}).get("prompt_eval_count") or 0))
-        length += body.get("done_reason") == "length"
+        reason = (body.get("output") or {}).get("done_reason")
+        if reason in stops:
+            stops[reason] += 1
     room = options.num_ctx - options.num_predict
     return {
         "num_ctx": options.num_ctx,
@@ -423,7 +449,8 @@ def context_summary(folder: Path, options: ChatOptions) -> dict[str, Any]:
         "calls": len(prompts_),
         "max_prompt_tokens": max(prompts_, default=0),
         "over": sum(1 for n in prompts_ if n > room),
-        "length_stops": length,
+        "length_stops": stops["length"],
+        "repeat_stops": stops[REPEAT_STOP],
     }
 
 

@@ -38,6 +38,14 @@ class OllamaError(EvalError):
     """The server could not be reached, refused a request, or answered with something unexpected."""
 
 
+class RepeatLimitError(OllamaError):
+    """The server stopped a reply that kept repeating itself (its token repeat limit): an outcome of the
+    model's, which the same call meets again, not a failure of the server."""
+
+
+REPEAT_LIMIT = "token repeat limit reached"  # the server's HTTP 500 message for it
+
+
 class ForbiddenEndpointError(OllamaError):
     """A request to a path the harness may not call (anything that could change the server's models)."""
 
@@ -207,7 +215,13 @@ class Client:
             "format": dict(schema),
             "options": options.as_dict(),
         }
-        data = self._call("POST", "/api/chat", payload)
+        try:
+            data = self._call("POST", "/api/chat", payload)
+        except OllamaError as exc:
+            if REPEAT_LIMIT in str(exc):
+                msg = f"POST /api/chat: the server stopped a repeating reply of {model} ({REPEAT_LIMIT})"
+                raise RepeatLimitError(msg) from exc
+            raise
         message = data.get("message")
         if (
             not data.get("done")

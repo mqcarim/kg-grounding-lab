@@ -1307,7 +1307,8 @@ def _eval_run(args: argparse.Namespace) -> int:
     ctx = result.manifest["context"]
     print(
         f"context: largest prompt {ctx['max_prompt_tokens']} tokens of num_ctx {ctx['num_ctx']};"
-        f" {ctx['over']} call(s) short of reply room, {ctx['length_stops']} stopped for length"
+        f" {ctx['over']} call(s) short of reply room, {ctx['length_stops']} stopped for length,"
+        f" {ctx['repeat_stops']} stopped for repeating"
     )
     print(f"manifest: {result.run_dir / 'manifest.json'}")
     return 0

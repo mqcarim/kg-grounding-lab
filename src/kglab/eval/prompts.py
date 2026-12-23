@@ -30,13 +30,29 @@ PROMPTS_DIR = paths.REPO / "eval" / "prompts"
 INSTRUCTION = "instruction"
 QUESTION_SLOT = "{question}"
 
+# The server holds the reply to the schema while it is written (a grammar), so these caps cannot be
+# broken, only reached: a string at its cap is cut. Each is in characters, the grammar's unit, and set so
+# that the word caps (D-001 item 4 and the write-time screen: 25 words a string, 50 words of quotes in all)
+# are rarely reached first; those are still checked when a record is written. A gold set holds at most 10
+# values (kglab.feasibility.templates.MAX_SET), so the answer's cap never cuts a correct set. Set on dev
+# (EVAL_DESIGN section 1, "Tuning on dev"): the as-built schema had none, 16 of the vector arm's 66 answers
+# broke the quote caps, and a reply that kept repeating itself stopped a hybrid_ppr run.
+ANSWER_ITEMS, ANSWER_CHARS = 20, 200
+CITATION_ITEMS, CITATION_CHARS = 10, 100
+QUOTE_ITEMS, QUOTE_CHARS = 2, 150
+
+
+def _capped(items: int, chars: int) -> dict[str, Any]:
+    return {"type": "array", "maxItems": items, "items": {"type": "string", "maxLength": chars}}
+
+
 ANSWER_SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {
-        "answer": {"type": "array", "items": {"type": "string"}},
+        "answer": _capped(ANSWER_ITEMS, ANSWER_CHARS),
         "abstain": {"type": "boolean"},
-        "citations": {"type": "array", "items": {"type": "string"}},
-        "quotes": {"type": "array", "items": {"type": "string"}},
+        "citations": _capped(CITATION_ITEMS, CITATION_CHARS),
+        "quotes": _capped(QUOTE_ITEMS, QUOTE_CHARS),
     },
     "required": ["answer", "abstain", "citations", "quotes"],
     "additionalProperties": False,
