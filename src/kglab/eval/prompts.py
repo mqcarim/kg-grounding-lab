@@ -36,10 +36,12 @@ QUESTION_SLOT = "{question}"
 # are rarely reached first; those are still checked when a record is written. A gold set holds at most 10
 # values (kglab.feasibility.templates.MAX_SET), so the answer's cap never cuts a correct set. Set on dev
 # (EVAL_DESIGN section 1, "Tuning on dev"): the as-built schema had none, 16 of the vector arm's 66 answers
-# broke the quote caps, and a reply that kept repeating itself stopped a hybrid_ppr run.
+# broke the quote caps, and a reply that kept repeating itself stopped a hybrid_ppr run. At 150 characters
+# seven quotes of 26 to 29 words still fitted, so a quote's cap is 125: 25 words fit in it only when they
+# average under four letters.
 ANSWER_ITEMS, ANSWER_CHARS = 20, 200
 CITATION_ITEMS, CITATION_CHARS = 10, 100
-QUOTE_ITEMS, QUOTE_CHARS = 2, 150
+QUOTE_ITEMS, QUOTE_CHARS = 2, 125
 
 
 def _capped(items: int, chars: int) -> dict[str, Any]:

@@ -18,9 +18,9 @@ QUESTION = arms.Question("q1", "dev", "a", "a-fam", "a-t1", "What is {this}?")
 
 def test_the_one_instruction_says_answer_from_your_sources_or_abstain() -> None:
     text = prompts.template_text("instruction")
-    assert text.startswith(
-        "Answer the question from your sources. If your sources do not state the answer, abstain."
-    )
+    assert text.startswith("Answer the question from your sources. ")
+    assert "a value they give for another one is not the answer." in text
+    assert "If your sources do not state the answer, abstain." in text
     for field in ("answer", "abstain", "citations", "quotes"):
         assert f'"{field}"' in text
     assert "25 words" in text
