@@ -214,6 +214,41 @@ def test_admissibility_needs_constants_the_graph_holds(schema: kg_schema.Schema,
     assert "not in the graph: kgl:approvedOn" in failures(unknown)[0]
 
 
+def test_admissibility_reads_values_and_most_specific_types(schema: kg_schema.Schema, terms: Terms) -> None:
+    project = "https://w3id.org/kg-grounding-lab/id/project/wb-P000001"
+    document = "https://w3id.org/kg-grounding-lab/id/document/wds-1"
+    prov_entity = "http://www.w3.org/ns/prov#Entity"
+    lookup = FakeLookup(
+        set(),
+        {
+            project: frozenset({str(KGL.Project), prov_entity}),
+            document: frozenset({str(KGL.Document), prov_entity}),
+        },
+    )
+
+    def failures(text: str) -> list[str]:  # the type messages (document:wds-1 is not in the fixture graph)
+        found = [
+            f.message.split(": ", 1)[1] for f in admissibility_failures(analyse(text), schema, terms, lookup)
+        ]
+        return [m for m in found if " is a " in m]
+
+    # prov:Entity is a superclass of both kgl:Document and kgl:Project: it does not make the document fit
+    reversed_ = "SELECT ?p WHERE { document:wds-1 kgl:hasDocument ?p } LIMIT 5"
+    assert failures(reversed_) == [
+        "document:wds-1 is a kgl:Document, but kgl:hasDocument applies to kgl:Project"
+    ]
+    assert failures("SELECT ?d WHERE { project:wb-P000001 kgl:hasDocument ?d } LIMIT 5") == []
+    # a variable that a required VALUES block binds to IRIs counts as those IRIs
+    bound = "SELECT ?p WHERE { VALUES ?d { document:wds-1 } ?d kgl:hasDocument ?p } LIMIT 5"
+    assert failures(bound) == [
+        "document:wds-1 (the value of ?d) is a kgl:Document, but kgl:hasDocument applies to kgl:Project"
+    ]
+    optional = "SELECT ?p WHERE { ?d kgl:hasDocument ?p OPTIONAL { VALUES ?d { document:wds-1 } } } LIMIT 5"
+    assert failures(optional) == []  # an optional VALUES binds nothing for sure
+    mixed = 'SELECT ?p WHERE { VALUES ?d { document:wds-1 "x" } ?d kgl:hasDocument ?p } LIMIT 5'
+    assert failures(mixed) == []  # not IRIs only: not read as constants
+
+
 def test_every_fixture_example_passes_the_static_checks(schema: kg_schema.Schema, terms: Terms) -> None:
     """The competency questions are written for the fixture, so every check applies, terms included."""
     for e in fewshot.cq_examples():

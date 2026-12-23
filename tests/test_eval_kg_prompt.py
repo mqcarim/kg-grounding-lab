@@ -62,6 +62,10 @@ def test_the_schema_reads_classes_properties_and_schemes(schema: kg_schema.Schem
     assert schema.compatible([str(KGL.Country)], PREFIXES["skos"] + "Concept")
     assert schema.compatible([PREFIXES["skos"] + "Concept"], str(KGL.Sector))
     assert not schema.compatible([str(KGL.Country)], str(KGL.Project))
+    document = [PREFIXES["prov"] + "Entity", "http://xmlns.com/foaf/0.1/Document", str(KGL.Document)]
+    assert schema.most_specific(document) == {str(KGL.Document)}
+    assert not schema.compatible(document, str(KGL.Project))  # prov:Entity is above both: it does not count
+    assert schema.compatible(document, PREFIXES["prov"] + "Entity")
     vocab = "".join(p.read_text("utf-8") for p in sorted((REPO / "ontology" / "vocab").glob("*.ttl")))
     assert len(schema.schemes) == len(re.findall(r"^kgv:[\w-]+ a skos:ConceptScheme", vocab, re.M))
     assert schema.files == ("kgl.ttl", "geography.ttl", "mappings.ttl", "schemes.ttl")

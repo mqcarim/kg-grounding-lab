@@ -116,11 +116,21 @@ class Schema:
         """``cls`` and every class it is a subclass of (reflexive, transitive)."""
         return self._closure.get(cls, frozenset({cls}))
 
+    def most_specific(self, types: Iterable[str]) -> frozenset[str]:
+        """``types`` without any that is a superclass of another of them: a node typed ``prov:Entity`` and
+        ``kgl:Document`` is a ``kgl:Document``."""
+        given = frozenset(types)
+        return frozenset(t for t in given if not any(o != t and t in self.supers(o) for o in given))
+
     def compatible(self, types: Iterable[str], expected: str) -> bool:
-        """Whether a node of any of ``types`` can be an instance of ``expected``: one is a subclass of the
-        other (a node stated to be a ``skos:Concept`` may be a ``kgl:Sector``; a ``kgl:Country`` is never a
-        ``kgl:Project``)."""
-        return any(expected in self.supers(t) or t in self.supers(expected) for t in types)
+        """Whether a node of ``types`` can be an instance of ``expected``: one of its most specific types is a
+        subclass of the other or a superclass of it (a node stated to be a ``skos:Concept`` only may be a
+        ``kgl:Sector``; a ``kgl:Country`` is never a ``kgl:Project``). Only the most specific types count, so
+        a broad type that a node also carries (``prov:Entity``, a superclass of both ``kgl:Document`` and
+        ``kgl:Project``) does not make a document fit a property of projects."""
+        return any(
+            expected in self.supers(t) or t in self.supers(expected) for t in self.most_specific(types)
+        )
 
 
 def _value(term: object) -> str | None:

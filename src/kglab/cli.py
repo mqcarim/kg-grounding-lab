@@ -1351,6 +1351,21 @@ def _eval_score(args: argparse.Namespace) -> int:
     return 0
 
 
+def _eval_names(args: argparse.Namespace) -> int:
+    """The person-name scan of a run's answers (D-001 item 8): exit 1 on a hit; the text is never printed."""
+    from kglab.eval import names  # noqa: PLC0415
+
+    run_dir = args.root / args.run_id
+    if not run_dir.is_dir():
+        raise EvalError(f"no run {args.run_id} in {args.root}")
+    known = names.known_names()
+    hits = names.scan(run_dir, known)
+    for hit in hits:
+        print(f"{hit.file}: {hit.field}: {hit.rule}")
+    print(f"{args.run_id}: {len(hits)} hit(s); {len(known)} listed contact(s) checked")
+    return 1 if hits else 0
+
+
 def _eval(args: argparse.Namespace) -> int:
     """``kglab eval``: a refusal, a server failure or a bad questions file is one ``error:`` line, exit 1."""
     try:
@@ -1423,6 +1438,12 @@ def _eval_parser(sub: Any) -> None:
     sc.add_argument("--questions", type=Path, required=True, help="the questions JSONL the run read")
     sc.add_argument("--root", type=Path, default=paths.runs_root(), help="the runs folder (data/runs)")
     sc.set_defaults(eval_func=_eval_score)
+    nm = esub.add_parser(
+        "names", help="scan a run's answers for person names (D-001 item 8); exit 1 on a hit"
+    )
+    nm.add_argument("--run-id", required=True)
+    nm.add_argument("--root", type=Path, default=paths.runs_root(), help="the runs folder (data/runs)")
+    nm.set_defaults(eval_func=_eval_names)
     for name, func, help_text in (
         ("run", _eval_run, "run one arm and model over a split; resumable"),
         ("bench", _eval_bench, "the dev benchmark: run, then bench.json (latency, tokens/s, processor)"),

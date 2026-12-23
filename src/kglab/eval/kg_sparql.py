@@ -56,7 +56,9 @@ TIMEOUT_S = 10.0  # EVAL_DESIGN section 5
 RETRIES = 1
 ROWS_SHOWN = 50  # rows of the result the verbaliser sees
 CELL_CHARS = 200  # characters of one value the verbaliser sees
-VALIDATOR_VERSION = 1  # raise when a check of kglab.eval.sparql_check changes what it accepts
+# Raise when a check of kglab.eval.sparql_check changes what it accepts. 2: a node's type is judged by its
+# most specific types (kg_schema.Schema.compatible).
+VALIDATOR_VERSION = 2
 ABSTAIN: dict[str, Any] = {"answer": [], "abstain": True, "citations": [], "quotes": []}
 FORMAT_MESSAGE = 'the reply was not one JSON object with a non-empty "sparql" string'
 

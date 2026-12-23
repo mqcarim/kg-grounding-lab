@@ -25,7 +25,9 @@ written for the model, which the one retry is shown. The checks, in order:
   hold (every class and property exists, domains and ranges are consistent), and in every required pattern
   (not under ``OPTIONAL``, ``MINUS``, ``NOT EXISTS`` or one branch of ``UNION``) a string literal object is a
   value the graph holds for that property, and an IRI subject or object has a type in the graph compatible
-  with the property's domain or range. An empty result that fails it is not "no answer" but a failed check.
+  with the property's domain or range (judged by its most specific types). A variable that a required
+  ``VALUES`` block binds to IRIs only counts as those IRIs. An empty result that fails it is not "no answer"
+  but a failed check.
 
 A message names only the query's own terms (variables, IRIs, literals), never prompt or question text.
 """
@@ -33,7 +35,7 @@ A message names only the query's own terms (variables, IRIs, literals), never pr
 from __future__ import annotations
 
 from collections.abc import Iterable, Iterator, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Protocol
 
 import pyoxigraph as ox
@@ -132,6 +134,7 @@ class Analysis:
     dataset: bool  # FROM or FROM NAMED
     aggregate: bool  # GROUP BY or an aggregate at the top level
     limit: int | None
+    bound: Mapping[Variable, frozenset[URIRef]] = field(default_factory=dict)  # required VALUES of IRIs only
 
 
 class Lookup(Protocol):
@@ -231,6 +234,33 @@ def _patterns(node: Any, required: bool, out: list[Pattern], flags: dict[str, bo
             _patterns(value, required, out, flags)
 
 
+def _bindings(node: Any, required: bool, out: dict[Variable, set[URIRef]], mixed: set[Variable]) -> None:
+    """The IRIs each variable is bound to by a ``VALUES`` block that is not optional (under ``OPTIONAL``,
+    ``MINUS``, ``NOT EXISTS`` or a ``UNION`` branch); a variable bound to anything but an IRI is ``mixed``."""
+    if isinstance(node, CompValue):
+        name = node.name
+        if name == "values":
+            if required:
+                for row in node.get("res") or ():
+                    for var, value in row.items():
+                        if isinstance(value, URIRef):
+                            out.setdefault(var, set()).add(value)
+                        else:
+                            mixed.add(var)
+            return
+        if name in ("LeftJoin", "Minus"):
+            _bindings(node.p1, required, out, mixed)
+            _bindings(node.p2, False, out, mixed)
+            return
+        if name in ("Union", "Builtin_NOTEXISTS"):
+            return
+        for value in node.values():
+            _bindings(value, required, out, mixed)
+    elif isinstance(node, list | tuple):
+        for value in node:
+            _bindings(value, required, out, mixed)
+
+
 def _aggregate(root: CompValue) -> bool:
     node = root.get("p")
     while isinstance(node, CompValue):
@@ -266,6 +296,9 @@ def analyse(text: str, prefixes: Mapping[str, str] = PREFIXES) -> Analysis:
     patterns: list[Pattern] = []
     flags = {"service": False}
     _patterns(root, True, patterns, flags)
+    bound: dict[Variable, set[URIRef]] = {}
+    mixed: set[Variable] = set()
+    _bindings(root, True, bound, mixed)
     return Analysis(
         form=form,
         iris=frozenset(iris),
@@ -274,6 +307,7 @@ def analyse(text: str, prefixes: Mapping[str, str] = PREFIXES) -> Analysis:
         dataset=bool(root.get("datasetClause")),
         aggregate=_aggregate(root),
         limit=_limit(root),
+        bound={v: frozenset(iris) for v, iris in sorted(bound.items()) if v not in mixed},
     )
 
 
@@ -462,12 +496,20 @@ def admissibility_failures(a: Analysis, schema: Schema, terms: Terms, lookup: Lo
         declared = schema.properties.get(prop)
         if declared is None:
             continue
-        for node, expected, word in ((p.s, declared.domain, "applies to"), (p.o, declared.range, "leads to")):
-            if isinstance(node, URIRef) and expected is not None and not expected.startswith(XSD):
+        for term, expected, word in ((p.s, declared.domain, "applies to"), (p.o, declared.range, "leads to")):
+            if expected is None or expected.startswith(XSD):
+                continue
+            nodes = sorted(a.bound.get(term, ())) if isinstance(term, Variable) else [term]
+            for node in nodes:
+                if not isinstance(node, URIRef):
+                    continue
                 found = lookup.types(str(node))
                 if found and not schema.compatible(found, expected):
-                    kinds = ", ".join(sorted(compact(t) for t in found))
-                    out.append(f"{show(node)} is a {kinds}, but {compact(prop)} {word} {compact(expected)}")
+                    kinds = ", ".join(sorted(compact(t) for t in schema.most_specific(found)))
+                    via = f" (the value of {show(term)})" if node is not term else ""
+                    out.append(
+                        f"{show(node)}{via} is a {kinds}, but {compact(prop)} {word} {compact(expected)}"
+                    )
     return [
         Failure("admissibility", "the query returned no rows, which cannot be read as no answer: " + m)
         for m in dict.fromkeys(out)
