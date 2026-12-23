@@ -5,7 +5,8 @@ from your sources, and abstain when they do not state the answer. Each arm adds 
 places the question (and, for the retrieval arms, the sources); ``closed_book.txt`` adds no sources. The
 ``kg_sparql`` arm has three: ``kg_sparql_generate.txt`` (the schema, the examples and the question),
 ``kg_sparql_retry.txt`` (a failed check's message) and ``kg_sparql_verbalise.txt`` (the query's result and the
-question); its generation calls reply in :data:`SPARQL_SCHEMA`, its last call in the one answer schema.
+question); its generation calls reply in :data:`SPARQL_SCHEMA`, its last call in the one answer schema. The
+``vector`` arm has one, ``vector.txt`` (the retrieved sources and the question).
 
 A template is read once per process (a run's prompts cannot change part way through) and identified by the
 SHA-256 of its bytes. The files are checked out with LF endings

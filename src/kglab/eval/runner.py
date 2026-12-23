@@ -15,7 +15,9 @@ An arm that can make more than one call (``kg_sparql``) also gets an item record
 ``<root>/<run_id>/items/<key[:2]>/<key>.json``: the final status and answer, the addresses of its calls, its
 non-model steps (query hashes, failed checks, row counts) and, apart, their times. Items are recomputed on a
 resume (the non-model steps are deterministic and cheap); a file whose content differs only in its times is
-left as it is. ``closed_book``'s item is its one call's record, as before.
+left as it is. ``closed_book``'s item is its one call's record, as before. ``vector`` makes one call but also
+gets an item record (its retrieval); an arm with a ``begin_run(run_dir)`` method is told the run's folder
+before the first question, so it can write files of its own there (``vector``'s retrieval run files).
 
 ``<root>/<run_id>/manifest.json`` records the commit, the model and its digest, the arm and its config hash,
 the corpus hash (for an arm that reads one), the prompt template hashes, the split, the questions file's
@@ -407,6 +409,8 @@ def run(  # noqa: PLR0913 - keyword-only; tests replace the server, arm, pins an
     models.check(client.tags(), names=[pin.name], pins=pins)
 
     run_dir = spec.root / spec.run_id
+    if (begin := getattr(arm, "begin_run", None)) is not None:
+        begin(run_dir)  # an arm that writes files of its own (vector's retrieval run files) learns where
     manifest_path = run_dir / "manifest.json"
     start = {
         "started": _now(),

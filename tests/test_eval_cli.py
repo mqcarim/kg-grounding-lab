@@ -93,7 +93,7 @@ def test_a_refused_test_run_is_one_error_line(
 
 def test_an_unbuilt_arm_is_a_usage_error(tmp_path: Path) -> None:
     args = _args(tmp_path, "run")
-    args[args.index("--arm") + 1] = "vector"
+    args[args.index("--arm") + 1] = "no_such_arm"
     with pytest.raises(SystemExit) as info:
         cli.main(args)
     assert info.value.code == 2

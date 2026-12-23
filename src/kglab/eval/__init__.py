@@ -9,6 +9,9 @@
 * :mod:`kglab.eval.kg_sparql` - the ``kg_sparql`` arm: generate, at most one retry, verbalise;
 * :mod:`kglab.eval.kg_schema`, :mod:`kglab.eval.fewshot`, :mod:`kglab.eval.sparql_check` and
   :mod:`kglab.eval.kg` - its schema text, few-shot examples, query validator and read-only graph;
+* :mod:`kglab.eval.vector` - the ``vector`` arm: retrieval (:mod:`kglab.retrieval`), the sources, one call;
+* :mod:`kglab.eval.hybrid_ppr` - the ``hybrid_ppr`` arm: entity linking, personalised PageRank over the graph,
+  the graph's facts and the retrieved passages under one budget, one call;
 * :mod:`kglab.eval.runner` - one resumable run of one arm and one model over one split;
 * :mod:`kglab.eval.bench` - the dev benchmark: latency, tokens per second, the processor split, agreement.
 """

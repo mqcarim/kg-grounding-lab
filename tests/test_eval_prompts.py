@@ -68,8 +68,8 @@ def test_closed_book_adds_no_sources() -> None:
 
 
 def test_an_arm_not_built_yet_is_refused() -> None:
-    with pytest.raises(EvalError, match="unknown arm 'vector'"):
-        arms.get("vector")
+    with pytest.raises(EvalError, match="unknown arm 'no_such_arm'"):
+        arms.get("no_such_arm")
 
 
 def test_a_template_needs_exactly_one_question_slot() -> None:

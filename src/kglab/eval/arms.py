@@ -1,4 +1,4 @@
-"""The arms of EVAL_DESIGN section 1: ``closed_book`` and ``kg_sparql`` so far; the others come later.
+"""The arms of EVAL_DESIGN section 1: ``closed_book``, ``kg_sparql``, ``vector`` and ``hybrid_ppr``.
 
 An arm answers a question through a sequence of model calls. The runner hands it a :class:`Model`: each
 call names its messages, the JSON schema the reply is held to, the hash of the templates the messages were
@@ -135,7 +135,7 @@ class ClosedBook:
         return {name: prompts.template_sha(name, self.folder) for name in self.templates}
 
 
-ARMS = ("closed_book", "kg_sparql")
+ARMS = ("closed_book", "kg_sparql", "vector", "hybrid_ppr")
 
 
 def get(name: str) -> Arm:
@@ -145,5 +145,19 @@ def get(name: str) -> Arm:
         from kglab.eval import kg_sparql  # noqa: PLC0415 - it reads the ontology and the few-shot pool
 
         return kg_sparql.KgSparql.build()
+    if name == "vector":
+        try:
+            from kglab.eval import vector  # noqa: PLC0415 - it needs numpy (the enrich group)
+        except ModuleNotFoundError as exc:
+            msg = f"the vector arm needs the enrich dependency group ({exc.name} is missing)"
+            raise EvalError(msg) from exc
+        return vector.Vector.build()
+    if name == "hybrid_ppr":
+        try:
+            from kglab.eval import hybrid_ppr  # noqa: PLC0415 - it opens the graph and the retrieval corpus
+        except ModuleNotFoundError as exc:
+            msg = f"the hybrid_ppr arm needs the enrich dependency group ({exc.name} is missing)"
+            raise EvalError(msg) from exc
+        return hybrid_ppr.HybridPpr.build()
     msg = f"unknown arm {name!r}; built so far: {', '.join(ARMS)}"
     raise EvalError(msg)
