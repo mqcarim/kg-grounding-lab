@@ -64,7 +64,7 @@ replay from the committed cache, not regeneration.
 **Tuning on dev (D-033 step 5).** Every configuration tried is listed here, with its committed run, before
 `dev-freeze`; "correct" is the section 3 score on the 50 dev questions of (a) to (d), and "valid" the share of
 those whose final query passed every check (the floor's measure, section 5). Configurations tried so far:
-`kg_sparql` 4, `closed_book` 2, `vector` 0, `hybrid_ppr` 0.
+`kg_sparql` 4, `closed_book` 3, `vector` 0, `hybrid_ppr` 0.
 
 | Arm, configuration | Run (`data/runs/`) | What changed | Valid (a)–(d) | Correct (a)–(d) | (f) abstained |
 |---|---|---|---|---|---|
@@ -74,10 +74,12 @@ those whose final query passed every check (the floor's measure, section 5). Con
 | `closed_book` 02 | `dev-tune-closed-book-qwen3-8b-02` | answers as values; "your only source is what you already know", cite nothing | | 0 of 50 | 6 of 6 |
 | `kg_sparql` 03 | `dev-tune-kg-sparql-qwen3-8b-03` | validator 2: the empty-result check reads a node's most specific types and the IRIs a `VALUES` block binds | 35 of 50 | 19 of 50 | 3 of 6 |
 | `kg_sparql` 04 | `dev-tune-kg-sparql-qwen3-8b-04` | a name in the answer when the question asks for one; an aggregate in the SELECT clause is written with `AS` | 35 of 50 | 20 of 50 | 4 of 6 |
+| `closed_book` 03 | `dev-tune-closed-book-qwen3-8b-03` | configuration 04's instruction (a name when the question asks for one), shared by every arm; made after the review's fixes | | 0 of 50 | 6 of 6 |
 
 Validator 2 lowered "valid" because it is stricter, not because the queries got worse: seven queries that ran in
 reverse, or on the wrong node, had passed as "valid and empty", an abstention, and now fail the check, which
-also lets the one retry repair five others. The changes come from reading the dev runs' failures, never from
+also lets the one retry repair five others. With configuration 04's instruction, `closed_book` gave a value on 7 of the 14
+(d) questions, all wrong, where configuration 02 had abstained on 64 of the 66. The changes come from reading the dev runs' failures, never from
 the test split; the instruction's changes are shared by every arm.
 
 The fact sheet in the vector arm is a deliberate fairness choice. Without it, single-fact, multi-hop, aggregation
