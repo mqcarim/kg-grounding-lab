@@ -56,7 +56,9 @@ def test_closed_book_adds_no_sources() -> None:
     assert arm.corpus_manifest_sha is None
     assert [m["role"] for m in messages] == ["system", "user"]
     assert messages[0]["content"] == prompts.template_text("instruction")
-    assert messages[1]["content"] == "Question: What is {this}?\n"
+    assert messages[1]["content"].endswith("\n\nQuestion: What is {this}?\n")  # the brace kept as it is
+    assert "your only source is what you already know" in messages[1]["content"]  # memory, not documents
+    assert "Cite nothing" in messages[1]["content"]
     assert sha == prompts.combined_sha(["instruction", "closed_book"])
     assert dict(arm.template_shas()) == {
         "instruction": prompts.template_sha("instruction"),

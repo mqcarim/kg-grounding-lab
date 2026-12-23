@@ -5,6 +5,8 @@ More about the graph:
 - Every record, document and source project carries dcterms:identifier, its source's own id as a plain string: "P162671", "XM-DAC-46004-51264-001-LN4513", "wds-13093989", "48424-002". Records and documents carry dcterms:title; documents carry dcterms:issued.
 - Their IRIs: project:wb-P162671 (a World Bank project), project:iati-XM-DAC-46004-51264-001-LN4513 (an IATI activity), document:wds-13093989, sourceproject:adb-48424-002 (an ADB project number), organisation:world-bank.
 - Concepts carry skos:prefLabel, skos:notation (their code, such as "21030") and skos:inScheme; a narrower concept links to its parent by skos:broader. The code lists of the sources are the schemes kgv:dac5 (DAC 5-digit purpose codes, such as kgv:dac5-21030), kgv:dac3 (DAC 3-digit categories, such as kgv:dac3-210, the skos:broader of each dac5 code), kgv:wb-sector (such as kgv:wb-sector-AL), kgv:wb-theme (such as kgv:wb-theme-43), kgv:currency (such as kgv:currency-USD), kgv:iati-policy-marker and kgv:wb-instrument.
+- A property links its subject class to its object class, in the order listed: ?project kgl:hasDocument ?document, never the reverse.
+- An ADB project number (sourceproject:adb-48424-002) is not a record: the records that are its operations link to it by kgl:partOfSourceProject, and the facts (sectors, countries, dates, financing) are stated on those records.
 - Dates (the properties ending in Date, kgl:milestoneDate, kgl:valueDate, dcterms:issued) are xsd:date literals; amounts and shares are xsd:decimal literals.
 
 Rules:

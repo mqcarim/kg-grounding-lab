@@ -21,7 +21,8 @@ left as it is. ``closed_book``'s item is its one call's record, as before.
 the corpus hash (for an arm that reads one), the prompt template hashes, the split, the questions file's
 hash, the counts and the times, and for ``kg_sparql`` the ``validity`` summary that the SPARQL floor
 (EVAL_DESIGN section 5) is computed from. It holds no question or prompt text. A resume with other settings
-than the manifest's is refused.
+than the manifest's is refused. ``<root>/<run_id>/prompts/`` keeps a copy of each prompt template the run
+used (instructions only, never a source), so a committed run replays after the templates change.
 """
 
 from __future__ import annotations
@@ -38,6 +39,7 @@ from kglab.eval import EvalError, arms, canonical, guard, models, prompts, sha25
 from kglab.eval.cache import Cache, KeyFields, QuoteCapError, Record, check_run_id, write_atomic
 from kglab.eval.ollama import ChatOptions, ChatResult, Client
 
+PROMPTS_FOLDER = "prompts"  # in a run folder: a copy of each template the run used
 QUESTION_FIELDS = ("id", "split", "category", "family", "template", "question")
 
 
@@ -311,6 +313,24 @@ def validity_summary(items: Sequence[tuple[Item, Mapping[str, Any]]]) -> dict[st
     }
 
 
+def _keep_templates(folder: Path, arm: arms.Arm) -> None:
+    """Copy each prompt template the arm uses into the run's ``prompts/`` folder, so a committed run holds
+    the exact templates it was made with and replays after the templates in ``eval/prompts`` change
+    (``ClosedBook(folder=<run>/prompts)``). A template already there must be the same bytes: a resume has
+    the same template hashes, or :func:`_open_manifest` has refused it."""
+    source = getattr(arm, "folder", None)
+    for name in sorted(arm.template_shas()):
+        data = prompts.template_bytes(name, source)
+        path = prompts.template_path(name, folder)
+        if path.is_file():
+            if path.read_bytes() != data:
+                msg = f"the run's copy of template {name} differs from the template in use; use a new run id"
+                raise EvalError(msg)
+            continue
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+
+
 def _write_manifest(path: Path, manifest: Mapping[str, Any]) -> None:
     write_atomic(path, json.dumps(manifest, indent=2, sort_keys=True, ensure_ascii=False) + "\n")
 
@@ -394,6 +414,7 @@ def run(  # noqa: PLR0913 - keyword-only; tests replace the server, arm, pins an
         "server_version": client.version(),
     }
     manifest = _open_manifest(manifest_path, _settings(spec, arm, pin), start)
+    _keep_templates(run_dir / PROMPTS_FOLDER, arm)
     _write_manifest(manifest_path, manifest)
 
     cache = Cache(spec.root, spec.run_id)

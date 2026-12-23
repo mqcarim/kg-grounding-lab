@@ -109,6 +109,17 @@ def test_the_manifest_records_the_run_and_no_text(tmp_path: Path) -> None:
         text = path.read_text(encoding="utf-8")
         assert "Which country" not in text  # no question text
         assert "Answer the question" not in text  # no prompt text
+    kept = spec.root / "dev-1" / "prompts"
+    assert sorted(p.name for p in kept.iterdir()) == ["closed_book.txt", "instruction.txt"]
+    assert (kept / "instruction.txt").read_bytes() == prompts.template_bytes("instruction")
+
+
+def test_a_run_whose_template_copy_differs_is_refused(tmp_path: Path) -> None:
+    spec = _spec(tmp_path, write_questions(tmp_path / "q.jsonl", 1))
+    _run(spec, FakeOllama(), tmp_path)
+    (spec.root / "dev-1" / "prompts" / "closed_book.txt").write_bytes(b"Edited: {question}\n")
+    with pytest.raises(EvalError, match="copy of template closed_book differs"):
+        _run(spec, FakeOllama(), tmp_path)
 
 
 def test_a_crashed_run_resumes_where_it_stopped(tmp_path: Path) -> None:
@@ -123,11 +134,9 @@ def test_a_crashed_run_resumes_where_it_stopped(tmp_path: Path) -> None:
     fake = FakeOllama()
     result = _run(spec, fake, tmp_path)
     assert (result.called, result.cached) == (4, 2)
+    template = prompts.template_text("closed_book")
     assert [c["messages"][1]["content"] for c in fake.chats] == [
-        "Question: Which country is project P000001 in?\n",
-        "Question: Which country is project P000001 in?\n",
-        "Question: Which country is project P000002 in?\n",
-        "Question: Which country is project P000002 in?\n",
+        prompts.fill(template, f"Which country is project P00000{n} in?") for n in (1, 1, 2, 2)
     ]
     assert len(_record_files(spec)) == 6
     manifest = json.loads((spec.root / "dev-1" / "manifest.json").read_text(encoding="utf-8"))
@@ -294,7 +303,8 @@ def test_closed_book_still_finds_a_committed_record_without_a_call(tmp_path: Pat
     questions = read_questions(REPO / "data" / "questions" / "v1" / "dev-bench.jsonl", "dev")
     question = next(q for q in questions if q.id == "a-document-project|wds-13093989")
     fake = FakeOllama(answer=lambda *_: pytest.fail("a cached call was sent"))
-    arm = arms.ClosedBook()
+    arm = arms.ClosedBook(folder=root / run_id / "prompts")  # the templates the run was made with
+    assert dict(arm.template_shas()) == manifest["prompt_templates"]
     assert arms.config_sha(arm) == manifest["arm"]["config_sha256"]
     calls = Calls(Cache(root, run_id), fake.client(), QWEN, options, arm, question.id, 1)
     outcome = arm.answer(question, calls)
