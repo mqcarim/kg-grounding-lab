@@ -67,7 +67,7 @@ replay from the committed cache, not regeneration.
 **Tuning on dev (D-033 step 5).** Every configuration tried is listed here, with its committed run, before
 `dev-freeze`; "correct" is the section 3 score on the 50 dev questions of (a) to (d), and "valid" the share of
 those whose final query passed every check (the floor's measure, section 5). Configurations tried so far:
-`kg_sparql` 6, `closed_book` 5, `vector` 3, `hybrid_ppr` 3.
+`kg_sparql` 6, `closed_book` 5, `vector` 4, `hybrid_ppr` 4.
 
 | Arm, configuration | Run (`data/runs/`) | What changed | Valid (a)–(d) | Correct (a)–(d) | (f) abstained |
 |---|---|---|---|---|---|
@@ -88,6 +88,8 @@ those whose final query passed every check (the floor's measure, section 5). Con
 | `hybrid_ppr` 03 | `dev-tune-hybrid-ppr-qwen3-8b-03` | the same instruction and quote cap | | 30 of 50 | 0 of 6 |
 | `closed_book` 05 | `dev-tune-closed-book-qwen3-8b-05` | the same instruction and quote cap | | 0 of 50 | 6 of 6 |
 | `kg_sparql` 06 | `dev-tune-kg-sparql-qwen3-8b-06` | the same instruction and quote cap | 39 of 50 | 19 of 50 | 4 of 6 |
+| `vector` 04 | `dev-tune-vector-qwen3-8b-04` | the best BM25 unit always kept first (from `695484d`) | | 18 of 50 | 0 of 6 |
+| `hybrid_ppr` 04 | `dev-tune-hybrid-ppr-qwen3-8b-04` | the best BM25 unit always kept first; PageRank up to 200 iterations | | 31 of 50 | 0 of 6 |
 
 Validator 2 lowered "valid" because it is stricter, not because the queries got worse: seven queries that ran in
 reverse, or on the wrong node, had passed as "valid and empty", an abstention, and now fail the check, which
@@ -108,7 +110,7 @@ stopped for repeating, in any arm. Seven quotes of 26 to 29 words still fit in 1
 `kg_sparql` 05 against 04 (19 against 20 correct, 37 against 35 valid) is read as the model's run-to-run
 variation, not as an effect. `vector` and `hybrid_ppr` answered every (f) question.
 
-In those runs `vector` and `hybrid_ppr` took the (f) values from other projects' sources, so the next configuration tells every arm to use only what its sources state about the thing the question names, and caps a quote at 125 characters, under which 25 words fit only when they average under four letters. No quote was withheld under it, in any arm; five (e) answers copied 12 words of a source (two in `vector`, three in `hybrid_ppr`). `vector` abstained on 7 of the 50 (a)–(d) questions where it had on 3, and `hybrid_ppr` gained two, but neither abstained on any (f) question. Read from the committed retrieval records: on the three disbursement questions BM25 ranked the named project's fact sheet first, and fusion and the rerank left it out, so the model read only other projects' documents; on the three DAC questions the model read the named project's fact sheet and gave the DAC match of its World Bank sector as the project's purpose code. `closed_book` gave a document's id as its project on two (a) questions, both wrong. `kg_sparql` 06 against 05 is again read as variation.
+In those runs `vector` and `hybrid_ppr` took the (f) values from other projects' sources, so the next configuration tells every arm to use only what its sources state about the thing the question names, and caps a quote at 125 characters, under which 25 words fit only when they average under four letters. No quote was withheld under it, in any arm; five (e) answers copied 12 words of a source (two in `vector`, three in `hybrid_ppr`). `vector` abstained on 7 of the 50 (a)–(d) questions where it had on 3, and `hybrid_ppr` gained two, but neither abstained on any (f) question. Read from the committed retrieval records: on the three disbursement questions BM25 ranked the named project's fact sheet first, and fusion and the rerank left it out, so the model read only other projects' documents; on the three DAC questions the model read the named project's fact sheet and gave the DAC match of its World Bank sector as the project's purpose code. `closed_book` gave a document's id as its project on two (a) questions, both wrong. `kg_sparql` 06 against 05 is again read as variation. The next configuration keeps BM25's best unit first in `vector` and in `hybrid_ppr`'s passages, and lets PageRank converge: the named fact sheet then led the reranked list on all 37 dev questions where BM25 ranked a fact sheet first. `vector` gained four (two on (a), two on (d)) and `hybrid_ppr` one; neither abstained on any (f) question, the disbursement values again coming from other projects' documents.
 
 The fact sheet in the vector arm is a deliberate fairness choice. Without it, single-fact, multi-hop, aggregation
 and taxonomy questions would be structurally unanswerable for the vector arm, and the arms would no longer see

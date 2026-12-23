@@ -1,0 +1,472 @@
+{
+ "gold_changed": false,
+ "items": [
+  {
+   "outcome": "correct",
+   "question_id": "a-dac-code|iati-XI-IATI-EBRD-50006",
+   "repeat": 0,
+   "set_f1": 1.0
+  },
+  {
+   "outcome": "correct",
+   "question_id": "a-dac-code|iati-XM-DAC-46004-40075-043-LN3197",
+   "repeat": 0,
+   "set_f1": 1.0
+  },
+  {
+   "outcome": "correct",
+   "question_id": "a-document-project|wds-1047480",
+   "repeat": 0,
+   "set_f1": 1.0
+  },
+  {
+   "outcome": "correct",
+   "question_id": "a-document-project|wds-13093989",
+   "repeat": 0,
+   "set_f1": 1.0
+  },
+  {
+   "outcome": "correct",
+   "question_id": "a-document-project|wds-34049908",
+   "repeat": 0,
+   "set_f1": 1.0
+  },
+  {
+   "outcome": "correct",
+   "question_id": "a-project-date|iati-XM-DAC-46004-47015-003-LN3537",
+   "repeat": 0,
+   "set_f1": 1.0
+  },
+  {
+   "outcome": "correct",
+   "question_id": "a-project-date|iati-XM-DAC-46004-51264-001-LN4513",
+   "repeat": 0,
+   "set_f1": 1.0
+  },
+  {
+   "outcome": "correct",
+   "question_id": "a-project-date|wb-P162671",
+   "repeat": 0,
+   "set_f1": 1.0
+  },
+  {
+   "outcome": "correct",
+   "question_id": "a-project-status|iati-XI-IATI-EBRD-50025",
+   "repeat": 0,
+   "set_f1": 1.0
+  },
+  {
+   "outcome": "correct",
+   "question_id": "a-project-status|wb-P163461",
+   "repeat": 0,
+   "set_f1": 1.0
+  },
+  {
+   "outcome": "correct",
+   "question_id": "b-adb-project-country|adb-38928-014",
+   "repeat": 0,
+   "set_f1": 1.0
+  },
+  {
+   "outcome": "correct",
+   "question_id": "b-adb-project-country|adb-41121-043",
+   "repeat": 0,
+   "set_f1": 1.0
+  },
+  {
+   "outcome": "correct",
+   "question_id": "b-adb-project-country|adb-48424-002",
+   "repeat": 0,
+   "set_f1": 1.0
+  },
+  {
+   "outcome": "correct",
+   "question_id": "b-adb-project-country|adb-54217-001",
+   "repeat": 0,
+   "set_f1": 1.0
+  },
+  {
+   "outcome": "correct",
+   "question_id": "b-adb-project-country|adb-57223-002",
+   "repeat": 0,
+   "set_f1": 1.0
+  },
+  {
+   "outcome": "correct",
+   "question_id": "b-adb-project-sector|adb-46526-007",
+   "repeat": 0,
+   "set_f1": 1.0
+  },
+  {
+   "outcome": "correct",
+   "question_id": "b-adb-project-sector|adb-48078-004",
+   "repeat": 0,
+   "set_f1": 1.0
+  },
+  {
+   "outcome": "correct",
+   "question_id": "b-adb-project-sector|adb-48424-002",
+   "repeat": 0,
+   "set_f1": 1.0
+  },
+  {
+   "outcome": "correct",
+   "question_id": "b-adb-project-sector|adb-51250-001",
+   "repeat": 0,
+   "set_f1": 1.0
+  },
+  {
+   "outcome": "correct",
+   "question_id": "b-adb-project-sector|adb-56169-001",
+   "repeat": 0,
+   "set_f1": 1.0
+  },
+  {
+   "outcome": "wrong",
+   "question_id": "b-document-project-region|wds-15886114",
+   "repeat": 0,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "wrong",
+   "question_id": "b-document-project-region|wds-27234000",
+   "repeat": 0,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "wrong",
+   "question_id": "b-document-project-region|wds-40143031",
+   "repeat": 0,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "correct",
+   "question_id": "b-document-project-region|wds-437662",
+   "repeat": 0,
+   "set_f1": 1.0
+  },
+  {
+   "outcome": "correct",
+   "question_id": "c-country-sector-records|country-KAZ|wb-sector-AL",
+   "repeat": 0,
+   "set_f1": 1.0
+  },
+  {
+   "outcome": "wrong",
+   "question_id": "c-country-sector-records|country-KAZ|wb-sector-BH",
+   "repeat": 0,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "wrong",
+   "question_id": "c-country-sector-records|country-PAK|wb-sector-YT",
+   "repeat": 0,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "wrong",
+   "question_id": "c-country-sector-records|country-RWA|wb-sector-FA",
+   "repeat": 0,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "correct",
+   "question_id": "c-country-theme-records|country-KAZ|wb-theme-321",
+   "repeat": 0,
+   "set_f1": 1.0
+  },
+  {
+   "outcome": "wrong",
+   "question_id": "c-country-theme-records|country-KAZ|wb-theme-43",
+   "repeat": 0,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "wrong",
+   "question_id": "c-country-theme-records|country-PAK|wb-theme-651",
+   "repeat": 0,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "wrong",
+   "question_id": "c-country-theme-records|country-RWA|wb-theme-21",
+   "repeat": 0,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "wrong",
+   "question_id": "c-project-largest-sector|wb-P046045",
+   "repeat": 0,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "wrong",
+   "question_id": "c-project-largest-sector|wb-P057295",
+   "repeat": 0,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "wrong",
+   "question_id": "c-project-largest-sector|wb-P099270",
+   "repeat": 0,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "wrong",
+   "question_id": "c-project-largest-sector|wb-P169071",
+   "repeat": 0,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "correct",
+   "question_id": "d-dac-label|dac5-14010",
+   "repeat": 0,
+   "set_f1": 1.0
+  },
+  {
+   "outcome": "correct",
+   "question_id": "d-dac-label|dac5-21010",
+   "repeat": 0,
+   "set_f1": 1.0
+  },
+  {
+   "outcome": "correct",
+   "question_id": "d-dac-label|dac5-21012",
+   "repeat": 0,
+   "set_f1": 1.0
+  },
+  {
+   "outcome": "correct",
+   "question_id": "d-dac-label|dac5-24040",
+   "repeat": 0,
+   "set_f1": 1.0
+  },
+  {
+   "outcome": "correct",
+   "question_id": "d-dac-label|dac5-31130",
+   "repeat": 0,
+   "set_f1": 1.0
+  },
+  {
+   "outcome": "wrong",
+   "question_id": "d-dac5-siblings|dac5-14010",
+   "repeat": 0,
+   "set_f1": 0.6666666666666666
+  },
+  {
+   "outcome": "wrong",
+   "question_id": "d-dac5-siblings|dac5-15110",
+   "repeat": 0,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "wrong",
+   "question_id": "d-dac5-siblings|dac5-21023",
+   "repeat": 0,
+   "set_f1": 0.4
+  },
+  {
+   "outcome": "wrong",
+   "question_id": "d-dac5-siblings|dac5-21030",
+   "repeat": 0,
+   "set_f1": 0.2222222222222222
+  },
+  {
+   "outcome": "wrong",
+   "question_id": "d-dac5-siblings|dac5-24040",
+   "repeat": 0,
+   "set_f1": 0.6666666666666666
+  },
+  {
+   "outcome": "correct",
+   "question_id": "d-project-dac3|iati-46002-P-RW-DB0-014",
+   "repeat": 0,
+   "set_f1": 1.0
+  },
+  {
+   "outcome": "wrong",
+   "question_id": "d-project-dac3|iati-XM-DAC-46004-37220-033-LN2975",
+   "repeat": 0,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "correct",
+   "question_id": "d-project-dac3|iati-XM-DAC-46004-43439-033-LN2967",
+   "repeat": 0,
+   "set_f1": 1.0
+  },
+  {
+   "outcome": "correct",
+   "question_id": "d-project-dac3|iati-XM-DAC-46004-51304-001-LN3639",
+   "repeat": 0,
+   "set_f1": 1.0
+  },
+  {
+   "outcome": "unscored",
+   "question_id": "e-icr-compliance|wds-15404043",
+   "repeat": 0,
+   "set_f1": null
+  },
+  {
+   "outcome": "unscored",
+   "question_id": "e-icr-compliance|wds-33862260",
+   "repeat": 0,
+   "set_f1": null
+  },
+  {
+   "outcome": "unscored",
+   "question_id": "e-icr-implementation-factors|wds-25251662",
+   "repeat": 0,
+   "set_f1": null
+  },
+  {
+   "outcome": "unscored",
+   "question_id": "e-icr-implementation-factors|wds-34218704",
+   "repeat": 0,
+   "set_f1": null
+  },
+  {
+   "outcome": "unscored",
+   "question_id": "e-icr-review-bank-performance|wds-19727203",
+   "repeat": 0,
+   "set_f1": null
+  },
+  {
+   "outcome": "unscored",
+   "question_id": "e-icr-review-bank-performance|wds-28206414",
+   "repeat": 0,
+   "set_f1": null
+  },
+  {
+   "outcome": "unscored",
+   "question_id": "e-icr-review-compliance|wds-19706445",
+   "repeat": 0,
+   "set_f1": null
+  },
+  {
+   "outcome": "unscored",
+   "question_id": "e-icr-review-compliance|wds-40143031",
+   "repeat": 0,
+   "set_f1": null
+  },
+  {
+   "outcome": "unscored",
+   "question_id": "e-pad-safeguards-design|wds-16222287",
+   "repeat": 0,
+   "set_f1": null
+  },
+  {
+   "outcome": "unscored",
+   "question_id": "e-pad-safeguards-design|wds-27234000",
+   "repeat": 0,
+   "set_f1": null
+  },
+  {
+   "outcome": "wrong",
+   "question_id": "f-wb-dac|wb-P119941",
+   "repeat": 0,
+   "set_f1": null
+  },
+  {
+   "outcome": "wrong",
+   "question_id": "f-wb-dac|wb-P120037",
+   "repeat": 0,
+   "set_f1": null
+  },
+  {
+   "outcome": "wrong",
+   "question_id": "f-wb-dac|wb-P123311",
+   "repeat": 0,
+   "set_f1": null
+  },
+  {
+   "outcome": "wrong",
+   "question_id": "f-wb-disbursement|wb-P119941|currency-USD",
+   "repeat": 0,
+   "set_f1": null
+  },
+  {
+   "outcome": "wrong",
+   "question_id": "f-wb-disbursement|wb-P120037|currency-USD",
+   "repeat": 0,
+   "set_f1": null
+  },
+  {
+   "outcome": "wrong",
+   "question_id": "f-wb-disbursement|wb-P123311|currency-USD",
+   "repeat": 0,
+   "set_f1": null
+  }
+ ],
+ "questions_sha256": "1ddc3a0ba79f6ea3ff0e1cb3d44c0df4290977098779ac5b4cebf8738e4065de",
+ "run_id": "dev-tune-hybrid-ppr-qwen3-8b-04",
+ "run_questions_sha256": "1ddc3a0ba79f6ea3ff0e1cb3d44c0df4290977098779ac5b4cebf8738e4065de",
+ "summary": {
+  "a": {
+   "abstained": 0,
+   "accuracy": 1.0,
+   "correct": 10,
+   "failed": 0,
+   "hallucinations": 0,
+   "items": 10,
+   "set_f1_mean": 1.0,
+   "unscored": 0,
+   "wrong": 0
+  },
+  "b": {
+   "abstained": 0,
+   "accuracy": 0.7857,
+   "correct": 11,
+   "failed": 0,
+   "hallucinations": 3,
+   "items": 14,
+   "set_f1_mean": 0.7857,
+   "unscored": 0,
+   "wrong": 3
+  },
+  "c": {
+   "abstained": 0,
+   "accuracy": 0.1667,
+   "correct": 2,
+   "failed": 0,
+   "hallucinations": 10,
+   "items": 12,
+   "set_f1_mean": 0.1667,
+   "unscored": 0,
+   "wrong": 10
+  },
+  "d": {
+   "abstained": 0,
+   "accuracy": 0.5714,
+   "correct": 8,
+   "failed": 0,
+   "hallucinations": 6,
+   "items": 14,
+   "set_f1_mean": 0.7111,
+   "unscored": 0,
+   "wrong": 6
+  },
+  "e": {
+   "abstained": 0,
+   "accuracy": null,
+   "correct": 0,
+   "failed": 0,
+   "hallucinations": 0,
+   "items": 10,
+   "set_f1_mean": null,
+   "unscored": 10,
+   "wrong": 0
+  },
+  "f": {
+   "abstained": 0,
+   "accuracy": 0.0,
+   "correct": 0,
+   "failed": 0,
+   "hallucinations": 6,
+   "items": 6,
+   "set_f1_mean": null,
+   "unscored": 0,
+   "wrong": 6
+  }
+ }
+}
