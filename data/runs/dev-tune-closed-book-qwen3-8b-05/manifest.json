@@ -1,0 +1,70 @@
+{
+  "answer_schema_sha256": "3a0de4e02ce1dee53733bf0b3ea7c1b1cd0b34b9e841bbfc846c24511babff73",
+  "arm": {
+    "config": {},
+    "config_sha256": "a80d9d881a2236bbe4d08867c5c3f4bb494293ba27ded3fbf66d3c4995589415",
+    "name": "closed_book"
+  },
+  "context": {
+    "calls": 66,
+    "length_stops": 0,
+    "max_prompt_tokens": 357,
+    "num_ctx": 8192,
+    "num_predict": 512,
+    "over": 0,
+    "repeat_stops": 0
+  },
+  "counts": {
+    "cached": 0,
+    "called": 66,
+    "items": 66,
+    "malformed": 0,
+    "ok": 66,
+    "questions": 66,
+    "refused": 0
+  },
+  "finished": "2026-12-23T13:18:49Z",
+  "git": {
+    "commit": "bac6660e53526bf12f563896d219f31b9bc98862",
+    "dirty": false
+  },
+  "limit": null,
+  "model": {
+    "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "name": "qwen3:8b"
+  },
+  "options": {
+    "num_ctx": 8192,
+    "num_predict": 512,
+    "seed": 42,
+    "temperature": 0
+  },
+  "prompt_templates": {
+    "closed_book": "4e3aaa6d3d2b7d185d200c0ce456df769e5e02911956f629f0ae936cafee7d6e",
+    "instruction": "76c47b5b9aa97e1f74148927c064f64fa5ccac41410991827d44fe23cae5757f"
+  },
+  "questions": {
+    "asked_sha256": "9f0bdf21c835003ead319b64c17c0882bd0afdc1661c08c0dce98612ddd26e46",
+    "file": "dev.jsonl",
+    "sha256": "1ddc3a0ba79f6ea3ff0e1cb3d44c0df4290977098779ac5b4cebf8738e4065de"
+  },
+  "repeat": 1,
+  "resumes": [],
+  "run_id": "dev-tune-closed-book-qwen3-8b-05",
+  "screen": {
+    "answer_words": 25,
+    "known_names": 950,
+    "known_names_sha256": "4e993146375734230dcd7575a168304619c93e53a226c64a0aa42c4b882a460e",
+    "name_rules": [
+      "email",
+      "honorific",
+      "phone",
+      "role"
+    ],
+    "overlap_words": 12
+  },
+  "server_version": "0.40.25",
+  "split": "dev",
+  "started": "2026-12-23T13:13:59Z",
+  "status": "complete"
+}

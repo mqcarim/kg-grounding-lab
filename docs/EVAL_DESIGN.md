@@ -64,7 +64,7 @@ replay from the committed cache, not regeneration.
 **Tuning on dev (D-033 step 5).** Every configuration tried is listed here, with its committed run, before
 `dev-freeze`; "correct" is the section 3 score on the 50 dev questions of (a) to (d), and "valid" the share of
 those whose final query passed every check (the floor's measure, section 5). Configurations tried so far:
-`kg_sparql` 5, `closed_book` 4, `vector` 2, `hybrid_ppr` 2.
+`kg_sparql` 6, `closed_book` 5, `vector` 3, `hybrid_ppr` 3.
 
 | Arm, configuration | Run (`data/runs/`) | What changed | Valid (a)–(d) | Correct (a)–(d) | (f) abstained |
 |---|---|---|---|---|---|
@@ -81,6 +81,10 @@ those whose final query passed every check (the floor's measure, section 5). Con
 | `hybrid_ppr` 02 | `dev-tune-hybrid-ppr-qwen3-8b-02` | the capped answer schema | | 28 of 50 | 0 of 6 |
 | `closed_book` 04 | `dev-tune-closed-book-qwen3-8b-04` | the capped answer schema | | 0 of 50 | 6 of 6 |
 | `kg_sparql` 05 | `dev-tune-kg-sparql-qwen3-8b-05` | the capped answer schema | 37 of 50 | 19 of 50 | 4 of 6 |
+| `vector` 03 | `dev-tune-vector-qwen3-8b-03` | the instruction: use only what the sources state about the thing the question names, a value given for another one is not the answer; quotes capped at 125 characters (all four arms, from `bac6660`) | | 14 of 50 | 0 of 6 |
+| `hybrid_ppr` 03 | `dev-tune-hybrid-ppr-qwen3-8b-03` | the same instruction and quote cap | | 30 of 50 | 0 of 6 |
+| `closed_book` 05 | `dev-tune-closed-book-qwen3-8b-05` | the same instruction and quote cap | | 0 of 50 | 6 of 6 |
+| `kg_sparql` 06 | `dev-tune-kg-sparql-qwen3-8b-06` | the same instruction and quote cap | 39 of 50 | 19 of 50 | 4 of 6 |
 
 Validator 2 lowered "valid" because it is stricter, not because the queries got worse: seven queries that ran in
 reverse, or on the wrong node, had passed as "valid and empty", an abstention, and now fail the check, which
@@ -100,6 +104,8 @@ stopped for repeating, in any arm. Seven quotes of 26 to 29 words still fit in 1
 (one in `vector`, three in `hybrid_ppr`); (e) is not scored on dev. The caps change only the reply's bounds, so
 `kg_sparql` 05 against 04 (19 against 20 correct, 37 against 35 valid) is read as the model's run-to-run
 variation, not as an effect. `vector` and `hybrid_ppr` answered every (f) question.
+
+In those runs `vector` and `hybrid_ppr` took the (f) values from other projects' sources, so the next configuration tells every arm to use only what its sources state about the thing the question names, and caps a quote at 125 characters, under which 25 words fit only when they average under four letters. No quote was withheld under it, in any arm; five (e) answers copied 12 words of a source (two in `vector`, three in `hybrid_ppr`). `vector` abstained on 7 of the 50 (a)–(d) questions where it had on 3, and `hybrid_ppr` gained two, but neither abstained on any (f) question. Read from the committed retrieval records: on the three disbursement questions BM25 ranked the named project's fact sheet first, and fusion and the rerank left it out, so the model read only other projects' documents; on the three DAC questions the model read the named project's fact sheet and gave the DAC match of its World Bank sector as the project's purpose code. `closed_book` gave a document's id as its project on two (a) questions, both wrong. `kg_sparql` 06 against 05 is again read as variation.
 
 The fact sheet in the vector arm is a deliberate fairness choice. Without it, single-fact, multi-hop, aggregation
 and taxonomy questions would be structurally unanswerable for the vector arm, and the arms would no longer see

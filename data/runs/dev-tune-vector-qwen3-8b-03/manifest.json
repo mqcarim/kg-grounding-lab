@@ -1,0 +1,110 @@
+{
+  "answer_schema_sha256": "3a0de4e02ce1dee53733bf0b3ea7c1b1cd0b34b9e841bbfc846c24511babff73",
+  "arm": {
+    "config": {
+      "corpus_manifest_sha256": "8ea01b0913a556d369981d42e491f3bb0cd22f8789c78b200693c44b0884a429",
+      "dense_index_manifest_sha256": "76bd148677285760cea833257810f0ac5030d73b636574c3ac27982c3c7f3583",
+      "retrieval": {
+        "config": {
+          "bm25_b": 0.75,
+          "bm25_k1": 1.2,
+          "bm25_top_k": 100,
+          "dense_top_k": 100,
+          "embedding_model": "BAAI/bge-small-en-v1.5",
+          "embedding_revision": "aa8f8b060edb00e03bfdd08813a2949946c8ba55",
+          "fused_top_k": 50,
+          "header_version": "hdr-1",
+          "query_prefix": "Represent this sentence for searching relevant passages: ",
+          "rerank_n": 10,
+          "reranker_model": "Xenova/ms-marco-MiniLM-L-6-v2",
+          "reranker_revision": "a09144355adeed5f58c8ed011d209bf8ee5a1fec",
+          "rrf_k": 60,
+          "tokeniser": "tok-1",
+          "unit_headers": true
+        },
+        "config_sha256": "ef2cb634fa6c07d1d86b1f6a5d6f4231a000f4a03d917b2c1848657c07974da6"
+      },
+      "source_block": {
+        "joiner": "\n\n",
+        "shows": "[unit id] on its own line, then the unit's own text, without its index header",
+        "version": "src-1"
+      },
+      "source_chars": 12000,
+      "templates": {
+        "instruction": "76c47b5b9aa97e1f74148927c064f64fa5ccac41410991827d44fe23cae5757f",
+        "vector": "1716f6d66626a73765b52329acb7941f98ad19b506ffbd5f30ea5abfe287f126"
+      },
+      "units": {
+        "factsheet": 1404,
+        "local": 214752,
+        "open": 2305,
+        "total": 218461
+      }
+    },
+    "config_sha256": "c8e9e6e4f08b182e8cb19fa885e335de6646d48ab4290733a3f82f82ce5e26c4",
+    "name": "vector"
+  },
+  "context": {
+    "calls": 66,
+    "length_stops": 0,
+    "max_prompt_tokens": 4831,
+    "num_ctx": 8192,
+    "num_predict": 512,
+    "over": 0,
+    "repeat_stops": 0
+  },
+  "corpus_manifest_sha": "8ea01b0913a556d369981d42e491f3bb0cd22f8789c78b200693c44b0884a429",
+  "counts": {
+    "cached": 0,
+    "called": 66,
+    "items": 66,
+    "malformed": 0,
+    "ok": 64,
+    "questions": 66,
+    "refused": 2
+  },
+  "finished": "2026-12-23T12:41:06Z",
+  "git": {
+    "commit": "bac6660e53526bf12f563896d219f31b9bc98862",
+    "dirty": false
+  },
+  "limit": null,
+  "model": {
+    "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "name": "qwen3:8b"
+  },
+  "options": {
+    "num_ctx": 8192,
+    "num_predict": 512,
+    "seed": 42,
+    "temperature": 0
+  },
+  "prompt_templates": {
+    "instruction": "76c47b5b9aa97e1f74148927c064f64fa5ccac41410991827d44fe23cae5757f",
+    "vector": "1716f6d66626a73765b52329acb7941f98ad19b506ffbd5f30ea5abfe287f126"
+  },
+  "questions": {
+    "asked_sha256": "9f0bdf21c835003ead319b64c17c0882bd0afdc1661c08c0dce98612ddd26e46",
+    "file": "dev.jsonl",
+    "sha256": "1ddc3a0ba79f6ea3ff0e1cb3d44c0df4290977098779ac5b4cebf8738e4065de"
+  },
+  "repeat": 1,
+  "resumes": [],
+  "run_id": "dev-tune-vector-qwen3-8b-03",
+  "screen": {
+    "answer_words": 25,
+    "known_names": 950,
+    "known_names_sha256": "4e993146375734230dcd7575a168304619c93e53a226c64a0aa42c4b882a460e",
+    "name_rules": [
+      "email",
+      "honorific",
+      "phone",
+      "role"
+    ],
+    "overlap_words": 12
+  },
+  "server_version": "0.40.25",
+  "split": "dev",
+  "started": "2026-12-23T12:06:39Z",
+  "status": "complete"
+}
