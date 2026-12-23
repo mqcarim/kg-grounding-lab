@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from kglab.retrieval import RetrievalError, commands, dense, grid, search
-from kglab.retrieval.config import RetrievalConfig
+from kglab.retrieval.config import AS_BUILT, RetrievalConfig
 from tests._retrieval_fake import fake_embed, fake_rerank, synthetic_corpus
 
 ROWS = [
@@ -49,7 +49,7 @@ def test_the_grid_starts_at_the_as_built_settings_and_every_entry_is_a_valid_con
     assert len(grid.GRID) == 2 * 2 * 4 * 2 == len({json.dumps(dict(g), sort_keys=True) for g in grid.GRID})
     shas = {RetrievalConfig(**g).sha256 for g in grid.GRID}
     assert len(shas) == len(grid.GRID)
-    assert RetrievalConfig(**grid.GRID[0]).sha256 == RetrievalConfig(lexical_first=0).sha256  # as built
+    assert RetrievalConfig(**grid.GRID[0]).sha256 == RetrievalConfig(**AS_BUILT).sha256  # as built
 
 
 def test_questions_carry_their_gold_strings_and_anchor_and_counts_are_not_measured(tmp_path: Path) -> None:

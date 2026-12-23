@@ -1,0 +1,1103 @@
+{
+  "base_config": {
+    "bm25_b": 0.75,
+    "bm25_k1": 1.2,
+    "bm25_top_k": 100,
+    "dense_top_k": 100,
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "embedding_revision": "aa8f8b060edb00e03bfdd08813a2949946c8ba55",
+    "factsheet_first": 0,
+    "fused_top_k": 50,
+    "header_version": "hdr-1",
+    "lexical_first": 1,
+    "query_prefix": "Represent this sentence for searching relevant passages: ",
+    "rerank_n": 10,
+    "reranker_model": "Xenova/ms-marco-MiniLM-L-6-v2",
+    "reranker_revision": "a09144355adeed5f58c8ed011d209bf8ee5a1fec",
+    "rrf_k": 60,
+    "tokeniser": "tok-1",
+    "unit_headers": true
+  },
+  "chosen": 14,
+  "chosen_config": {
+    "bm25_b": 0.1,
+    "bm25_k1": 1.2,
+    "bm25_top_k": 100,
+    "dense_top_k": 100,
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "embedding_revision": "aa8f8b060edb00e03bfdd08813a2949946c8ba55",
+    "factsheet_first": 1,
+    "fused_top_k": 50,
+    "header_version": "hdr-1",
+    "lexical_first": 0,
+    "query_prefix": "Represent this sentence for searching relevant passages: ",
+    "rerank_n": 10,
+    "reranker_model": "Xenova/ms-marco-MiniLM-L-6-v2",
+    "reranker_revision": "a09144355adeed5f58c8ed011d209bf8ee5a1fec",
+    "rrf_k": 60,
+    "tokeniser": "tok-1",
+    "unit_headers": true
+  },
+  "chosen_settings": {
+    "bm25_b": 0.1,
+    "factsheet_first": 1,
+    "lexical_first": 0,
+    "rerank_n": 10
+  },
+  "corpus_manifest_sha256": "795f1c44f3d0262cad7a9422a9a7c89eeb55b86d822ed463535a19bac09738aa",
+  "dense_index_sha256": "0d2b959a4fcf06273d0bfb713639cdc9fcac6ba9c1a484ec57ac1defb62a5dd0",
+  "format": "retrieval-grid-1",
+  "git": {
+    "commit": "2263b43808d37d36c2810cc590d4dcc2655e3007",
+    "dirty": false
+  },
+  "questions": [
+    "a-document-project|wds-13093989",
+    "a-document-project|wds-1047480",
+    "a-document-project|wds-34049908",
+    "a-project-date|iati-XM-DAC-46004-51264-001-LN4513",
+    "a-project-date|iati-XM-DAC-46004-47015-003-LN3537",
+    "a-project-date|wb-P162671",
+    "a-project-status|iati-XI-IATI-EBRD-50025",
+    "a-project-status|wb-P163461",
+    "a-dac-code|iati-XI-IATI-EBRD-50006",
+    "a-dac-code|iati-XM-DAC-46004-40075-043-LN3197",
+    "b-adb-project-sector|adb-48424-002",
+    "b-adb-project-sector|adb-48078-004",
+    "b-adb-project-sector|adb-51250-001",
+    "b-adb-project-sector|adb-46526-007",
+    "b-adb-project-country|adb-41121-043",
+    "b-adb-project-country|adb-57223-002",
+    "b-adb-project-country|adb-48424-002",
+    "b-document-project-region|wds-40143031",
+    "b-document-project-region|wds-27234000",
+    "b-document-project-region|wds-437662",
+    "b-adb-project-country|adb-38928-014",
+    "b-document-project-region|wds-15886114",
+    "b-adb-project-sector|adb-56169-001",
+    "b-adb-project-country|adb-54217-001",
+    "c-project-largest-sector|wb-P099270",
+    "c-project-largest-sector|wb-P169071",
+    "c-project-largest-sector|wb-P057295",
+    "c-country-sector-records|country-KAZ|wb-sector-AL",
+    "c-country-sector-records|country-PAK|wb-sector-YT",
+    "c-country-theme-records|country-KAZ|wb-theme-43",
+    "c-country-theme-records|country-PAK|wb-theme-651",
+    "c-country-sector-records|country-RWA|wb-sector-FA",
+    "c-country-theme-records|country-RWA|wb-theme-21",
+    "c-project-largest-sector|wb-P046045",
+    "c-country-sector-records|country-KAZ|wb-sector-BH",
+    "c-country-theme-records|country-KAZ|wb-theme-321",
+    "d-dac5-siblings|dac5-21030",
+    "d-dac5-siblings|dac5-15110",
+    "d-dac5-siblings|dac5-14010",
+    "d-dac5-siblings|dac5-24040",
+    "d-dac-label|dac5-24040",
+    "d-dac-label|dac5-21012",
+    "d-dac-label|dac5-14010",
+    "d-project-dac3|iati-XM-DAC-46004-51304-001-LN3639",
+    "d-project-dac3|iati-XM-DAC-46004-37220-033-LN2975",
+    "d-project-dac3|iati-46002-P-RW-DB0-014",
+    "d-dac-label|dac5-31130",
+    "d-project-dac3|iati-XM-DAC-46004-43439-033-LN2967",
+    "d-dac5-siblings|dac5-21023",
+    "d-dac-label|dac5-21010"
+  ],
+  "questions_file": "dev.jsonl",
+  "questions_sha256": "6afad4639a22f267b282ebf4d82cb36c9b565e589780e9e8812a60b244a1e420",
+  "rows": [
+    {
+      "anchor_shown": 9,
+      "anchors": 22,
+      "config_sha256": "ef2cb634fa6c07d1d86b1f6a5d6f4231a000f4a03d917b2c1848657c07974da6",
+      "gold_measured": 42,
+      "gold_shown": 34,
+      "gold_shown_by_category": {
+        "a": [
+          6,
+          10
+        ],
+        "b": [
+          12,
+          14
+        ],
+        "c": [
+          3,
+          4
+        ],
+        "d": [
+          13,
+          14
+        ]
+      },
+      "settings": {
+        "bm25_b": 0.75,
+        "factsheet_first": 0,
+        "lexical_first": 0,
+        "rerank_n": 10
+      }
+    },
+    {
+      "anchor_shown": 9,
+      "anchors": 22,
+      "config_sha256": "7019532d23fe9e8cdd61431952efada893e8bb6ca9de512f6e1eb3d1307d04d9",
+      "gold_measured": 42,
+      "gold_shown": 35,
+      "gold_shown_by_category": {
+        "a": [
+          7,
+          10
+        ],
+        "b": [
+          12,
+          14
+        ],
+        "c": [
+          3,
+          4
+        ],
+        "d": [
+          13,
+          14
+        ]
+      },
+      "settings": {
+        "bm25_b": 0.75,
+        "factsheet_first": 0,
+        "lexical_first": 0,
+        "rerank_n": 20
+      }
+    },
+    {
+      "anchor_shown": 9,
+      "anchors": 22,
+      "config_sha256": "6bf7929fdf53a12363bf87227c81913fad9438972347684a0414e58d54cfeec0",
+      "gold_measured": 42,
+      "gold_shown": 34,
+      "gold_shown_by_category": {
+        "a": [
+          6,
+          10
+        ],
+        "b": [
+          12,
+          14
+        ],
+        "c": [
+          3,
+          4
+        ],
+        "d": [
+          13,
+          14
+        ]
+      },
+      "settings": {
+        "bm25_b": 0.5,
+        "factsheet_first": 0,
+        "lexical_first": 0,
+        "rerank_n": 10
+      }
+    },
+    {
+      "anchor_shown": 9,
+      "anchors": 22,
+      "config_sha256": "7afe556222884a3a07039ce38fe0881bf1bc9c8731045ec9e12beada6545f1ff",
+      "gold_measured": 42,
+      "gold_shown": 34,
+      "gold_shown_by_category": {
+        "a": [
+          6,
+          10
+        ],
+        "b": [
+          12,
+          14
+        ],
+        "c": [
+          3,
+          4
+        ],
+        "d": [
+          13,
+          14
+        ]
+      },
+      "settings": {
+        "bm25_b": 0.5,
+        "factsheet_first": 0,
+        "lexical_first": 0,
+        "rerank_n": 20
+      }
+    },
+    {
+      "anchor_shown": 9,
+      "anchors": 22,
+      "config_sha256": "72669e31522f19969d1ed395717ffda30898c578e4e4b54ac4309b1d7c944005",
+      "gold_measured": 42,
+      "gold_shown": 35,
+      "gold_shown_by_category": {
+        "a": [
+          6,
+          10
+        ],
+        "b": [
+          12,
+          14
+        ],
+        "c": [
+          3,
+          4
+        ],
+        "d": [
+          14,
+          14
+        ]
+      },
+      "settings": {
+        "bm25_b": 0.3,
+        "factsheet_first": 0,
+        "lexical_first": 0,
+        "rerank_n": 10
+      }
+    },
+    {
+      "anchor_shown": 9,
+      "anchors": 22,
+      "config_sha256": "975b00d310d0019d09eabc26e2094690cfa0448b3ac9bd0293a8cec711f4fde3",
+      "gold_measured": 42,
+      "gold_shown": 35,
+      "gold_shown_by_category": {
+        "a": [
+          6,
+          10
+        ],
+        "b": [
+          12,
+          14
+        ],
+        "c": [
+          3,
+          4
+        ],
+        "d": [
+          14,
+          14
+        ]
+      },
+      "settings": {
+        "bm25_b": 0.3,
+        "factsheet_first": 0,
+        "lexical_first": 0,
+        "rerank_n": 20
+      }
+    },
+    {
+      "anchor_shown": 8,
+      "anchors": 22,
+      "config_sha256": "efb5c4fdc3e7a3451d6b9cfeccbb2645e787207afc4dbc870fa05b5922715bc3",
+      "gold_measured": 42,
+      "gold_shown": 35,
+      "gold_shown_by_category": {
+        "a": [
+          6,
+          10
+        ],
+        "b": [
+          12,
+          14
+        ],
+        "c": [
+          3,
+          4
+        ],
+        "d": [
+          14,
+          14
+        ]
+      },
+      "settings": {
+        "bm25_b": 0.1,
+        "factsheet_first": 0,
+        "lexical_first": 0,
+        "rerank_n": 10
+      }
+    },
+    {
+      "anchor_shown": 8,
+      "anchors": 22,
+      "config_sha256": "d78ce4f04726ab3d2837d726ea2de7bc78d69876473c19169122734b2431ed63",
+      "gold_measured": 42,
+      "gold_shown": 35,
+      "gold_shown_by_category": {
+        "a": [
+          6,
+          10
+        ],
+        "b": [
+          12,
+          14
+        ],
+        "c": [
+          3,
+          4
+        ],
+        "d": [
+          14,
+          14
+        ]
+      },
+      "settings": {
+        "bm25_b": 0.1,
+        "factsheet_first": 0,
+        "lexical_first": 0,
+        "rerank_n": 20
+      }
+    },
+    {
+      "anchor_shown": 15,
+      "anchors": 22,
+      "config_sha256": "76ffa7fe95be199e3ef9d7183c1b74848e8a1869b998437710c2930efe2484d8",
+      "gold_measured": 42,
+      "gold_shown": 36,
+      "gold_shown_by_category": {
+        "a": [
+          7,
+          10
+        ],
+        "b": [
+          12,
+          14
+        ],
+        "c": [
+          4,
+          4
+        ],
+        "d": [
+          13,
+          14
+        ]
+      },
+      "settings": {
+        "bm25_b": 0.75,
+        "factsheet_first": 1,
+        "lexical_first": 0,
+        "rerank_n": 10
+      }
+    },
+    {
+      "anchor_shown": 15,
+      "anchors": 22,
+      "config_sha256": "cceab04b6a02530671a570ae257d261082631d1453b91991dc657080275f90d5",
+      "gold_measured": 42,
+      "gold_shown": 37,
+      "gold_shown_by_category": {
+        "a": [
+          8,
+          10
+        ],
+        "b": [
+          12,
+          14
+        ],
+        "c": [
+          4,
+          4
+        ],
+        "d": [
+          13,
+          14
+        ]
+      },
+      "settings": {
+        "bm25_b": 0.75,
+        "factsheet_first": 1,
+        "lexical_first": 0,
+        "rerank_n": 20
+      }
+    },
+    {
+      "anchor_shown": 16,
+      "anchors": 22,
+      "config_sha256": "69eee40b428968a8f84eae579706117f72a603337bffee83f1dc27589be198df",
+      "gold_measured": 42,
+      "gold_shown": 37,
+      "gold_shown_by_category": {
+        "a": [
+          8,
+          10
+        ],
+        "b": [
+          12,
+          14
+        ],
+        "c": [
+          4,
+          4
+        ],
+        "d": [
+          13,
+          14
+        ]
+      },
+      "settings": {
+        "bm25_b": 0.5,
+        "factsheet_first": 1,
+        "lexical_first": 0,
+        "rerank_n": 10
+      }
+    },
+    {
+      "anchor_shown": 16,
+      "anchors": 22,
+      "config_sha256": "f2abe16cb0eb57c2e696292399dbdbe29bc83f5f6ab00375343071de9ce72025",
+      "gold_measured": 42,
+      "gold_shown": 37,
+      "gold_shown_by_category": {
+        "a": [
+          8,
+          10
+        ],
+        "b": [
+          12,
+          14
+        ],
+        "c": [
+          4,
+          4
+        ],
+        "d": [
+          13,
+          14
+        ]
+      },
+      "settings": {
+        "bm25_b": 0.5,
+        "factsheet_first": 1,
+        "lexical_first": 0,
+        "rerank_n": 20
+      }
+    },
+    {
+      "anchor_shown": 17,
+      "anchors": 22,
+      "config_sha256": "4ea3d5c0967a6c94d5f4fa3066796f556f486ef9f43b4c7cd3136836bccb0fb5",
+      "gold_measured": 42,
+      "gold_shown": 39,
+      "gold_shown_by_category": {
+        "a": [
+          9,
+          10
+        ],
+        "b": [
+          12,
+          14
+        ],
+        "c": [
+          4,
+          4
+        ],
+        "d": [
+          14,
+          14
+        ]
+      },
+      "settings": {
+        "bm25_b": 0.3,
+        "factsheet_first": 1,
+        "lexical_first": 0,
+        "rerank_n": 10
+      }
+    },
+    {
+      "anchor_shown": 17,
+      "anchors": 22,
+      "config_sha256": "2e811ae6b169c7cfb48d9a44c5205a446b1d2fe97c30ac2577395f0a01938186",
+      "gold_measured": 42,
+      "gold_shown": 39,
+      "gold_shown_by_category": {
+        "a": [
+          9,
+          10
+        ],
+        "b": [
+          12,
+          14
+        ],
+        "c": [
+          4,
+          4
+        ],
+        "d": [
+          14,
+          14
+        ]
+      },
+      "settings": {
+        "bm25_b": 0.3,
+        "factsheet_first": 1,
+        "lexical_first": 0,
+        "rerank_n": 20
+      }
+    },
+    {
+      "anchor_shown": 18,
+      "anchors": 22,
+      "config_sha256": "2b3b1e68b41f3e767a27e7425b656f1364632740e0503fec5c479b38dbd31e2b",
+      "gold_measured": 42,
+      "gold_shown": 40,
+      "gold_shown_by_category": {
+        "a": [
+          10,
+          10
+        ],
+        "b": [
+          12,
+          14
+        ],
+        "c": [
+          4,
+          4
+        ],
+        "d": [
+          14,
+          14
+        ]
+      },
+      "settings": {
+        "bm25_b": 0.1,
+        "factsheet_first": 1,
+        "lexical_first": 0,
+        "rerank_n": 10
+      }
+    },
+    {
+      "anchor_shown": 18,
+      "anchors": 22,
+      "config_sha256": "40a33e7958ff51a523976a8bc8da7df96cff1d29ebf4154d78a765891ebb6485",
+      "gold_measured": 42,
+      "gold_shown": 40,
+      "gold_shown_by_category": {
+        "a": [
+          10,
+          10
+        ],
+        "b": [
+          12,
+          14
+        ],
+        "c": [
+          4,
+          4
+        ],
+        "d": [
+          14,
+          14
+        ]
+      },
+      "settings": {
+        "bm25_b": 0.1,
+        "factsheet_first": 1,
+        "lexical_first": 0,
+        "rerank_n": 20
+      }
+    },
+    {
+      "anchor_shown": 11,
+      "anchors": 22,
+      "config_sha256": "71fed8c721d400a5c95e2f33c0299f9c529106a6f172f036d34a32605cc6fc06",
+      "gold_measured": 42,
+      "gold_shown": 35,
+      "gold_shown_by_category": {
+        "a": [
+          7,
+          10
+        ],
+        "b": [
+          12,
+          14
+        ],
+        "c": [
+          3,
+          4
+        ],
+        "d": [
+          13,
+          14
+        ]
+      },
+      "settings": {
+        "bm25_b": 0.75,
+        "factsheet_first": 0,
+        "lexical_first": 1,
+        "rerank_n": 10
+      }
+    },
+    {
+      "anchor_shown": 11,
+      "anchors": 22,
+      "config_sha256": "a59fbbd074f050c221001dc0e742b97609379f087d98115623b8abc09679e66e",
+      "gold_measured": 42,
+      "gold_shown": 35,
+      "gold_shown_by_category": {
+        "a": [
+          7,
+          10
+        ],
+        "b": [
+          12,
+          14
+        ],
+        "c": [
+          3,
+          4
+        ],
+        "d": [
+          13,
+          14
+        ]
+      },
+      "settings": {
+        "bm25_b": 0.75,
+        "factsheet_first": 0,
+        "lexical_first": 1,
+        "rerank_n": 20
+      }
+    },
+    {
+      "anchor_shown": 11,
+      "anchors": 22,
+      "config_sha256": "820ea3304e560cba285579ea001cdc156d33a4c2700de33083755683df585263",
+      "gold_measured": 42,
+      "gold_shown": 35,
+      "gold_shown_by_category": {
+        "a": [
+          7,
+          10
+        ],
+        "b": [
+          12,
+          14
+        ],
+        "c": [
+          3,
+          4
+        ],
+        "d": [
+          13,
+          14
+        ]
+      },
+      "settings": {
+        "bm25_b": 0.5,
+        "factsheet_first": 0,
+        "lexical_first": 1,
+        "rerank_n": 10
+      }
+    },
+    {
+      "anchor_shown": 11,
+      "anchors": 22,
+      "config_sha256": "f44b607f3eeba3f96f9371a6099dea1b9f2eb1d285ea5a47f73ca24c04f91004",
+      "gold_measured": 42,
+      "gold_shown": 35,
+      "gold_shown_by_category": {
+        "a": [
+          7,
+          10
+        ],
+        "b": [
+          12,
+          14
+        ],
+        "c": [
+          3,
+          4
+        ],
+        "d": [
+          13,
+          14
+        ]
+      },
+      "settings": {
+        "bm25_b": 0.5,
+        "factsheet_first": 0,
+        "lexical_first": 1,
+        "rerank_n": 20
+      }
+    },
+    {
+      "anchor_shown": 11,
+      "anchors": 22,
+      "config_sha256": "008f43ae89723190bf96a2aa49c14a196a425dd47f840f6c19420a092886cd65",
+      "gold_measured": 42,
+      "gold_shown": 36,
+      "gold_shown_by_category": {
+        "a": [
+          7,
+          10
+        ],
+        "b": [
+          12,
+          14
+        ],
+        "c": [
+          3,
+          4
+        ],
+        "d": [
+          14,
+          14
+        ]
+      },
+      "settings": {
+        "bm25_b": 0.3,
+        "factsheet_first": 0,
+        "lexical_first": 1,
+        "rerank_n": 10
+      }
+    },
+    {
+      "anchor_shown": 11,
+      "anchors": 22,
+      "config_sha256": "392e72dadb8b08f13e6ed5725a9db4aac32ac98d127ab6a8dbb5912b1446d78a",
+      "gold_measured": 42,
+      "gold_shown": 36,
+      "gold_shown_by_category": {
+        "a": [
+          7,
+          10
+        ],
+        "b": [
+          12,
+          14
+        ],
+        "c": [
+          3,
+          4
+        ],
+        "d": [
+          14,
+          14
+        ]
+      },
+      "settings": {
+        "bm25_b": 0.3,
+        "factsheet_first": 0,
+        "lexical_first": 1,
+        "rerank_n": 20
+      }
+    },
+    {
+      "anchor_shown": 11,
+      "anchors": 22,
+      "config_sha256": "329fc74131b1986e2d868481febc334a383789096e5847dd90cbede67b7a6e15",
+      "gold_measured": 42,
+      "gold_shown": 35,
+      "gold_shown_by_category": {
+        "a": [
+          6,
+          10
+        ],
+        "b": [
+          12,
+          14
+        ],
+        "c": [
+          3,
+          4
+        ],
+        "d": [
+          14,
+          14
+        ]
+      },
+      "settings": {
+        "bm25_b": 0.1,
+        "factsheet_first": 0,
+        "lexical_first": 1,
+        "rerank_n": 10
+      }
+    },
+    {
+      "anchor_shown": 11,
+      "anchors": 22,
+      "config_sha256": "f15783cc1180b34dfe8cfa7d5e01340e3cda992f8766b61cbd29736f75c7cdfc",
+      "gold_measured": 42,
+      "gold_shown": 35,
+      "gold_shown_by_category": {
+        "a": [
+          6,
+          10
+        ],
+        "b": [
+          12,
+          14
+        ],
+        "c": [
+          3,
+          4
+        ],
+        "d": [
+          14,
+          14
+        ]
+      },
+      "settings": {
+        "bm25_b": 0.1,
+        "factsheet_first": 0,
+        "lexical_first": 1,
+        "rerank_n": 20
+      }
+    },
+    {
+      "anchor_shown": 15,
+      "anchors": 22,
+      "config_sha256": "5e0f78530980d7aedecce4040c318198962a8853069031641a1a2818431cb707",
+      "gold_measured": 42,
+      "gold_shown": 37,
+      "gold_shown_by_category": {
+        "a": [
+          8,
+          10
+        ],
+        "b": [
+          12,
+          14
+        ],
+        "c": [
+          4,
+          4
+        ],
+        "d": [
+          13,
+          14
+        ]
+      },
+      "settings": {
+        "bm25_b": 0.75,
+        "factsheet_first": 1,
+        "lexical_first": 1,
+        "rerank_n": 10
+      }
+    },
+    {
+      "anchor_shown": 15,
+      "anchors": 22,
+      "config_sha256": "e4307f66a6309defcff528c20909eb4b345af8067673e1fe66ed681cf6abfd18",
+      "gold_measured": 42,
+      "gold_shown": 37,
+      "gold_shown_by_category": {
+        "a": [
+          8,
+          10
+        ],
+        "b": [
+          12,
+          14
+        ],
+        "c": [
+          4,
+          4
+        ],
+        "d": [
+          13,
+          14
+        ]
+      },
+      "settings": {
+        "bm25_b": 0.75,
+        "factsheet_first": 1,
+        "lexical_first": 1,
+        "rerank_n": 20
+      }
+    },
+    {
+      "anchor_shown": 16,
+      "anchors": 22,
+      "config_sha256": "2d3c885a0d88e4b47b2afef16a0a21f3054e62d539beb272755005777fa75253",
+      "gold_measured": 42,
+      "gold_shown": 38,
+      "gold_shown_by_category": {
+        "a": [
+          9,
+          10
+        ],
+        "b": [
+          12,
+          14
+        ],
+        "c": [
+          4,
+          4
+        ],
+        "d": [
+          13,
+          14
+        ]
+      },
+      "settings": {
+        "bm25_b": 0.5,
+        "factsheet_first": 1,
+        "lexical_first": 1,
+        "rerank_n": 10
+      }
+    },
+    {
+      "anchor_shown": 16,
+      "anchors": 22,
+      "config_sha256": "cffebf0364ccc2a71427962c7c6fdd08331efa0d25ef5a0aced68151284897e4",
+      "gold_measured": 42,
+      "gold_shown": 38,
+      "gold_shown_by_category": {
+        "a": [
+          9,
+          10
+        ],
+        "b": [
+          12,
+          14
+        ],
+        "c": [
+          4,
+          4
+        ],
+        "d": [
+          13,
+          14
+        ]
+      },
+      "settings": {
+        "bm25_b": 0.5,
+        "factsheet_first": 1,
+        "lexical_first": 1,
+        "rerank_n": 20
+      }
+    },
+    {
+      "anchor_shown": 17,
+      "anchors": 22,
+      "config_sha256": "2dd007af6829a34681e46eca2ef9c22805674dd82104dd5e94c487e058e28a18",
+      "gold_measured": 42,
+      "gold_shown": 40,
+      "gold_shown_by_category": {
+        "a": [
+          10,
+          10
+        ],
+        "b": [
+          12,
+          14
+        ],
+        "c": [
+          4,
+          4
+        ],
+        "d": [
+          14,
+          14
+        ]
+      },
+      "settings": {
+        "bm25_b": 0.3,
+        "factsheet_first": 1,
+        "lexical_first": 1,
+        "rerank_n": 10
+      }
+    },
+    {
+      "anchor_shown": 17,
+      "anchors": 22,
+      "config_sha256": "387e3d0bfd24863aa50b67e5f9f9e66a28b973b539a77416d25fdabc2d82e21c",
+      "gold_measured": 42,
+      "gold_shown": 40,
+      "gold_shown_by_category": {
+        "a": [
+          10,
+          10
+        ],
+        "b": [
+          12,
+          14
+        ],
+        "c": [
+          4,
+          4
+        ],
+        "d": [
+          14,
+          14
+        ]
+      },
+      "settings": {
+        "bm25_b": 0.3,
+        "factsheet_first": 1,
+        "lexical_first": 1,
+        "rerank_n": 20
+      }
+    },
+    {
+      "anchor_shown": 18,
+      "anchors": 22,
+      "config_sha256": "52104408d9b34a89aaf1151e1ae513f79cad67f5f4f3bb452528e9b3f852787e",
+      "gold_measured": 42,
+      "gold_shown": 40,
+      "gold_shown_by_category": {
+        "a": [
+          10,
+          10
+        ],
+        "b": [
+          12,
+          14
+        ],
+        "c": [
+          4,
+          4
+        ],
+        "d": [
+          14,
+          14
+        ]
+      },
+      "settings": {
+        "bm25_b": 0.1,
+        "factsheet_first": 1,
+        "lexical_first": 1,
+        "rerank_n": 10
+      }
+    },
+    {
+      "anchor_shown": 18,
+      "anchors": 22,
+      "config_sha256": "6c1d57e8b926e9a9dbc938f8fcab8f1d9b951e8d7af37dc0e68e3ecd74870be9",
+      "gold_measured": 42,
+      "gold_shown": 40,
+      "gold_shown_by_category": {
+        "a": [
+          10,
+          10
+        ],
+        "b": [
+          12,
+          14
+        ],
+        "c": [
+          4,
+          4
+        ],
+        "d": [
+          14,
+          14
+        ]
+      },
+      "settings": {
+        "bm25_b": 0.1,
+        "factsheet_first": 1,
+        "lexical_first": 1,
+        "rerank_n": 20
+      }
+    }
+  ],
+  "seconds": 813.9
+}

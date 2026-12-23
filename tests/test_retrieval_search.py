@@ -14,7 +14,7 @@ import pytest
 
 from kglab import cli, paths
 from kglab.retrieval import RetrievalError, bm25, commands, dense, search
-from kglab.retrieval.config import QUERY_PREFIX, RetrievalConfig
+from kglab.retrieval.config import AS_BUILT, QUERY_PREFIX, RetrievalConfig
 from kglab.retrieval.corpus import Corpus
 from tests._retrieval_fake import fake_embed, fake_rerank, synthetic_corpus
 
@@ -36,9 +36,9 @@ def test_rrf_sums_reciprocal_ranks_and_breaks_ties_by_position() -> None:
 
 def test_the_config_holds_every_setting_and_its_hash_follows_each_one() -> None:
     c = RetrievalConfig()
-    assert (c.bm25_k1, c.bm25_b, c.bm25_top_k, c.dense_top_k) == (1.2, 0.75, 100, 100)
+    assert (c.bm25_k1, c.bm25_b, c.bm25_top_k, c.dense_top_k) == (1.2, 0.1, 100, 100)
     assert (c.rrf_k, c.fused_top_k, c.rerank_n, c.unit_headers) == (60, 50, 10, True)
-    assert (c.lexical_first, c.factsheet_first) == (1, 0)
+    assert (c.lexical_first, c.factsheet_first) == (0, 1)
     assert c.query_prefix == QUERY_PREFIX and c.tokeniser == "tok-1"
     assert c.embedding_model == "BAAI/bge-small-en-v1.5"
     assert c.reranker_model == "Xenova/ms-marco-MiniLM-L-6-v2"
@@ -50,9 +50,9 @@ def test_the_config_holds_every_setting_and_its_hash_follows_each_one() -> None:
         {"bm25_b": 0.7},
         {"unit_headers": False},
         {"query_prefix": ""},
-        {"lexical_first": 0},
+        {"lexical_first": 1},
         {"lexical_first": 2},
-        {"factsheet_first": 1},
+        {"factsheet_first": 0},
     ):
         hashes.add(RetrievalConfig(**change).sha256)
     assert len(hashes) == 9
@@ -67,7 +67,7 @@ def test_the_config_holds_every_setting_and_its_hash_follows_each_one() -> None:
 
 
 def test_lexical_first_0_is_the_as_built_config_and_round_trips() -> None:
-    as_built = RetrievalConfig(lexical_first=0)
+    as_built = RetrievalConfig(**AS_BUILT)
     # the hash the as-built run files record (data/runs/dev-tune-vector-qwen3-8b-02/retrieval)
     assert as_built.sha256 == "ef2cb634fa6c07d1d86b1f6a5d6f4231a000f4a03d917b2c1848657c07974da6"
     for n in (0, 1, 2):
@@ -108,7 +108,7 @@ def test_lexical_first_keeps_the_best_bm25_units_first_even_when_the_rerank_woul
         return [-s for s in fake_rerank(q, passages)]
 
     c = synthetic_corpus(tmp_path / "chunks")
-    base = RetrievalConfig(bm25_top_k=5, dense_top_k=5, fused_top_k=6, rerank_n=3, lexical_first=0)
+    base = RetrievalConfig(bm25_top_k=5, dense_top_k=5, fused_top_k=6, rerank_n=3, **AS_BUILT)
     vectors = fake_embed([c.indexed_text(i, headers=base.unit_headers) for i in range(len(c))])
     as_built = search.Retriever(c, base, vectors, fake_embed, contrary).stages(query)
     best = as_built["bm25"].positions[0]
@@ -127,21 +127,21 @@ def test_lexical_first_keeps_the_best_bm25_units_first_even_when_the_rerank_woul
     assert read == [len(set(stages["fused"].positions) | set(first))]
 
 
-def test_an_as_built_runs_recorded_config_reads_as_built_only_with_lexical_first_0() -> None:
+def test_an_as_built_runs_recorded_config_reads_as_built_only_with_the_as_built_values() -> None:
     manifest = paths.REPO / "data" / "runs" / "dev-tune-vector-qwen3-8b-02" / "manifest.json"
     recorded = json.loads(manifest.read_text(encoding="utf-8"))["arm"]["config"]["retrieval"]
     assert "lexical_first" not in recorded["config"]
     assert (
         RetrievalConfig.from_dict(recorded["config"]).sha256 != recorded["config_sha256"]
     )  # today's default
-    as_built = RetrievalConfig.from_dict({**recorded["config"], "lexical_first": 0})
+    as_built = RetrievalConfig.from_dict({**recorded["config"], **AS_BUILT})
     assert as_built.sha256 == recorded["config_sha256"]
 
 
 def test_settings_added_in_tuning_keep_the_hashes_the_committed_runs_record() -> None:
     for run, config in (
-        ("dev-tune-vector-qwen3-8b-02", RetrievalConfig(lexical_first=0)),
-        ("dev-tune-vector-qwen3-8b-04", RetrievalConfig(lexical_first=1, factsheet_first=0)),
+        ("dev-tune-vector-qwen3-8b-02", RetrievalConfig(**AS_BUILT)),
+        ("dev-tune-vector-qwen3-8b-04", RetrievalConfig(**{**AS_BUILT, "lexical_first": 1})),
     ):
         manifest = paths.REPO / "data" / "runs" / run / "manifest.json"
         recorded = json.loads(manifest.read_text(encoding="utf-8"))["arm"]["config"]["retrieval"]
@@ -160,7 +160,9 @@ def test_factsheet_first_keeps_bm25s_best_fact_sheet_next_even_when_the_rerank_w
     c = synthetic_corpus(tmp_path / "chunks")
     sheets = {p for p, u in enumerate(c.units) if u.kind == "factsheet"}
     query = "Which project is document wds-900001 a document of? Canal"  # a chunk first, a sheet later
-    base = RetrievalConfig(bm25_top_k=13, dense_top_k=5, fused_top_k=6, rerank_n=3, lexical_first=1)
+    base = RetrievalConfig(
+        bm25_top_k=13, dense_top_k=5, fused_top_k=6, rerank_n=3, **{**AS_BUILT, "lexical_first": 1}
+    )
     vectors = fake_embed([c.indexed_text(i, headers=base.unit_headers) for i in range(len(c))])
     plain = search.Retriever(c, base, vectors, fake_embed, contrary).stages(query)
     lexical = plain["bm25"].positions
@@ -181,7 +183,9 @@ def test_factsheet_first_keeps_bm25s_best_fact_sheet_next_even_when_the_rerank_w
 
 def test_lexical_first_keeps_what_bm25_found_when_it_found_fewer_or_nothing(tmp_path: Path) -> None:
     c = synthetic_corpus(tmp_path / "chunks")
-    config = RetrievalConfig(bm25_top_k=5, dense_top_k=5, fused_top_k=6, rerank_n=3, lexical_first=3)
+    config = RetrievalConfig(
+        bm25_top_k=5, dense_top_k=5, fused_top_k=6, rerank_n=3, **{**AS_BUILT, "lexical_first": 3}
+    )
     vectors = fake_embed([c.indexed_text(i, headers=config.unit_headers) for i in range(len(c))])
     r = search.Retriever(c, config, vectors, fake_embed, fake_rerank)
     df = Counter(tok for text in r.texts for tok in set(bm25.tokens(text)))

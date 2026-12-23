@@ -1,21 +1,26 @@
 """Every setting that changes what the ``vector`` arm retrieves, in one object, hashed (D-033).
 
-The defaults are the starting point for tuning on dev, each with its reason:
+The defaults are the settings dev tuning chose, each with its reason. Four were tuned by the declared grid
+(:mod:`kglab.retrieval.grid`, ``data/runs/dev-grid-retrieval-01``: 32 settings measured on the dev questions
+without a model, chosen by a fixed rule); the others are as built:
 
-* ``bm25_k1 = 1.2``, ``bm25_b = 0.75``: the usual BM25 defaults (Robertson and Zaragoza 2009; Lucene's).
+* ``bm25_k1 = 1.2``: the usual BM25 default (Robertson and Zaragoza 2009; Lucene's).
+* ``bm25_b = 0.1`` (grid; 0.75 as built, the usual default): BM25's length penalty, nearly off. A fact sheet
+  is long, and at 0.75 a short chunk that names the same identifier outranked it.
 * ``bm25_top_k = dense_top_k = 100``: each first stage passes its best 100 to fusion; deep enough that a unit
   one retriever ranks low can still be lifted by the other.
 * ``rrf_k = 60``: reciprocal-rank fusion's constant from Cormack, Clarke and Buettcher (2009), used unchanged
   by most hybrid systems; it needs no score calibration between BM25 and cosine.
 * ``fused_top_k = 50``: the candidates the cross-encoder reads (about 1.7 s a question on this CPU).
-* ``rerank_n = 10``: the units kept after the rerank; the shared context budget (chair's plan, step 5) is
-  applied by the arm when it builds the prompt, and may keep fewer.
-* ``lexical_first = 1``: the best BM25 unit is always kept, first, and the rerank fills the rest. Set on dev
-  (EVAL_DESIGN section 1, "Tuning on dev"; as built, 0): the questions name a project by its identifier, which
-  BM25 matches exactly (the named project's fact sheet was its best unit for 15 of the 21 dev questions that
-  name one), while the dense model and the cross-encoder read identifiers poorly, and fusion and the rerank
-  left that fact sheet out of the 10 kept for 9 of the 21. First, so that the context budget, which cuts from
-  the end, keeps it.
+* ``rerank_n = 10`` (grid: 20 showed the model the same units, since the shared budget, applied by the arm
+  when it builds the prompt, keeps fewer than 10).
+* ``lexical_first = 0`` (grid; 0 as built, 1 in tuning rounds 2 and 3): the best BM25 units kept first. The
+  questions name a project by its identifier, which BM25 matches exactly, while the dense model and the
+  cross-encoder read identifiers poorly: as built, fusion and the rerank left the named project's fact sheet
+  out of the 10 kept for 9 of the 21 dev questions that name one. With ``factsheet_first`` on, keeping BM25's
+  best unit as well added nothing, so the rule chose 0.
+* ``factsheet_first = 1`` (grid; 0 as built): BM25's best fact sheet is kept, first, and the rerank fills the
+  rest. First, so that the context budget, which cuts from the end, keeps it.
 * ``query_prefix``: bge-small's instruction for short queries against passages (its model card); the
   documents are embedded without one.
 * ``unit_headers = True``: a chunk is indexed (BM25, dense, rerank) with a one-line header naming its
@@ -35,6 +40,8 @@ from kglab.retrieval.bm25 import TOKENISER
 from kglab.retrieval.corpus import HEADER_VERSION
 
 ADDED_IN_TUNING = ("lexical_first", "factsheet_first")  # 0 is as built
+# the as-built values of the settings dev tuning changed
+AS_BUILT: dict[str, Any] = {"bm25_b": 0.75, "lexical_first": 0, "factsheet_first": 0}
 QUERY_PREFIX = "Represent this sentence for searching relevant passages: "  # as kglab.enrich.QUERY_PREFIX
 
 
@@ -42,15 +49,15 @@ QUERY_PREFIX = "Represent this sentence for searching relevant passages: "  # as
 class RetrievalConfig:
     tokeniser: str = TOKENISER
     bm25_k1: float = 1.2
-    bm25_b: float = 0.75
+    bm25_b: float = 0.1
     bm25_top_k: int = 100
     dense_top_k: int = 100
     query_prefix: str = QUERY_PREFIX
     rrf_k: int = 60
     fused_top_k: int = 50
     rerank_n: int = 10
-    lexical_first: int = 1
-    factsheet_first: int = 0
+    lexical_first: int = 0
+    factsheet_first: int = 1
     unit_headers: bool = True
     header_version: str = HEADER_VERSION
     embedding_model: str = models.EMBEDDING.name
@@ -91,6 +98,6 @@ class RetrievalConfig:
     def from_dict(cls, data: Mapping[str, Any]) -> RetrievalConfig:
         """A config from a dict; a setting it leaves out keeps its default. A config recorded before a
         setting existed therefore reads with today's default: the as-built runs' ``retrieval.config`` has no
-        ``lexical_first`` and reads as 1, with another hash, unless ``lexical_first: 0`` is added, which gives
-        back the recorded ``config_sha256``."""
+        ``factsheet_first`` and reads as 1, with another hash, unless :data:`AS_BUILT`'s values are added,
+        which gives back the recorded ``config_sha256``."""
         return cls(**dict(data))

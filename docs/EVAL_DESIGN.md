@@ -42,15 +42,28 @@ replay from the committed cache, not regeneration.
   live only there; and the empty-result check is stricter than allowed terms plus domain and range, which every
   query already passes: each string literal in a required pattern must exist as a value of its property, and each
   IRI constant's type must fit the property's domain or range.
-- `vector`: BM25 (k1 1.2, b 0.75, a fixed tokeniser) and bge-small (the revision `kglab.enrich` pins) over
+- `vector`: BM25 (k1 1.2, b 0.1, a fixed tokeniser) and bge-small (the revision `kglab.enrich` pins) over
   218,461 units (214,752 local chunks, 2,305 open-text chunks, 1,404 fact sheets), the top 100 of each fused by
-  reciprocal rank (k = 60), the top 50 reranked by a pinned cross-encoder (ms-marco-MiniLM-L-6-v2), the top 10
-  kept before the shared context budget cuts them, the best BM25 unit always first (from dev tuning: as built,
-  fusion and the rerank left out the named project's fact sheet on 9 of the 21 dev questions that name a project
-  where BM25 ranked it first, 15 of 21). A quarter of the fact sheets are longer than the models' 512
-  tokens, which BM25 reads whole and the dense model and reranker only in part. They are not split: BM25's
-  best unit is kept first, the long lists (themes) come last in the template, and on dev the named fact sheet led
-  the reranked list wherever BM25 ranked it first (37 of 37).
+  reciprocal rank (k = 60), the top 50 reranked by a pinned cross-encoder (ms-marco-MiniLM-L-6-v2), BM25's best
+  fact sheet kept first and the rerank filling the rest to 10, before the shared context budget cuts them. Tuned
+  on dev (the table below): as built (b 0.75, no unit kept first), fusion and the rerank left the named
+  project's fact sheet out of the 10 kept for 9 of the 21 dev questions that name a project, since the dense
+  model and the cross-encoder read identifiers poorly and BM25's length penalty ranked a long fact sheet below
+  a short chunk naming the same identifier. **The retrieval grid** (`kglab retrieval grid`,
+  [`data/runs/dev-grid-retrieval-01`](../data/runs/dev-grid-retrieval-01/grid.json)) then measured 32 settings
+  on the dev questions without a model: `lexical_first` (BM25's best units kept first: 0, 1), `factsheet_first`
+  (BM25's best fact sheet kept first: 0, 1), BM25's `b` (0.75, 0.5, 0.3, 0.1) and `rerank_n` (10, 20). Its
+  measures and rule were fixed in code before it ran (a scratch prototype had run first on part of it): the
+  share of the (a)–(d) questions, counts left out, whose gold value or label appears in the text the arm would
+  show, then the share whose anchor's fact sheet it shows; ties go to the first in the grid's order, which starts
+  as built. As built: gold shown on 34 of 42, the anchor on 9 of 22; chosen (`b` 0.1, `factsheet_first` 1,
+  `lexical_first` 0, `rerank_n` 10): 40 of 42 and 18 of 22. `rerank_n` 20 showed the model the same units as
+  10, since the budget keeps fewer. Left as built, with the reason: `k1`, `bm25_top_k` and `dense_top_k`
+  (deep enough: the fused top 50 is what the reranker reads), `rrf_k` (the standard constant), `fused_top_k`
+  (the reranker's cost), the models, the query prefix, the unit headers and the shared budget (shared by every
+  arm). A long fact sheet is not split: BM25 reads it whole and it is kept first, so the dense model's and
+  the cross-encoder's 512 tokens only decide what fills the rest; the long lists (themes) come last in the
+  template.
 - `hybrid_ppr`: entity linking without a model (identifiers, ISO codes and the local parts of instance IRIs
   matched case-sensitively; labels and titles of at least 4 characters as whole words; longest match first; a
   name held by more than 10 nodes links none); personalised PageRank over the instance graph (damping 0.85,
