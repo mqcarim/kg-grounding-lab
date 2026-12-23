@@ -1,0 +1,48 @@
+{
+  "answer_schema_sha256": "7008557604ce8e77a06ce05549e0469076f359a76f93af09638a9b4fb5e644fd",
+  "arm": {
+    "config": {},
+    "config_sha256": "a80d9d881a2236bbe4d08867c5c3f4bb494293ba27ded3fbf66d3c4995589415",
+    "name": "closed_book"
+  },
+  "counts": {
+    "cached": 0,
+    "called": 66,
+    "items": 66,
+    "malformed": 0,
+    "ok": 66,
+    "questions": 66,
+    "refused": 0
+  },
+  "finished": "2026-12-23T00:45:16Z",
+  "git": {
+    "commit": "823245c817c83b9f79806a4a7bd45b2dbdef5ebd",
+    "dirty": true
+  },
+  "limit": null,
+  "model": {
+    "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "name": "qwen3:8b"
+  },
+  "options": {
+    "num_ctx": 8192,
+    "num_predict": 512,
+    "seed": 42,
+    "temperature": 0
+  },
+  "prompt_templates": {
+    "closed_book": "4e3aaa6d3d2b7d185d200c0ce456df769e5e02911956f629f0ae936cafee7d6e",
+    "instruction": "4cb6e4c1cbda2cc850c3669ba7a13c1fdf2a71aabc661f51cf07f1690dded1ca"
+  },
+  "questions": {
+    "file": "dev.jsonl",
+    "sha256": "a0f2d242d0be3acc0ca72e293114995f5a1e0e5d02883664fe9a891d044480e3"
+  },
+  "repeat": 1,
+  "resumes": [],
+  "run_id": "dev-tune-closed-book-qwen3-8b-02",
+  "server_version": "0.40.23",
+  "split": "dev",
+  "started": "2026-12-23T00:38:35Z",
+  "status": "complete"
+}
