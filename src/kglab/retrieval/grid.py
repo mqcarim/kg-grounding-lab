@@ -37,17 +37,23 @@ NOT_MEASURED = ("integer",)  # gold datatypes a chance match makes meaningless
 MIN_CHARS = 3
 
 # The grid, as built first: each setting's values, the as-built value first. lexical_first and
-# factsheet_first move what BM25 matched exactly to the front; bm25_b lowers BM25's length penalty, which
-# ranks a long fact sheet below a short chunk that names the same identifier; rerank_n is how many units the
-# rerank keeps before the budget cuts them.
+# factsheet_first move what BM25 matched exactly to the front, and factsheet_all looks for that fact sheet
+# among all of them, not only BM25's best units; bm25_b lowers BM25's length penalty, which ranks a long fact
+# sheet below a short chunk that names the same identifier; rerank_n is how many units the rerank keeps
+# before the budget cuts them. The first grid (data/runs/dev-grid-retrieval-01) had no factsheet_all: its 32
+# settings are the second grid's with factsheet_all 0. A combination the config refuses (factsheet_all
+# without factsheet_first) is left out.
 AXES: Mapping[str, tuple[Any, ...]] = {
     "lexical_first": (0, 1),
     "factsheet_first": (0, 1),
+    "factsheet_all": (0, 1),
     "bm25_b": (0.75, 0.5, 0.3, 0.1),
     "rerank_n": (10, 20),
 }
 GRID: tuple[Mapping[str, Any], ...] = tuple(
-    dict(zip(AXES, values, strict=True)) for values in itertools.product(*AXES.values())
+    settings
+    for values in itertools.product(*AXES.values())
+    if (settings := dict(zip(AXES, values, strict=True)))["factsheet_all"] <= settings["factsheet_first"]
 )
 
 

@@ -24,6 +24,7 @@ question's SHA-256: no text and no vector.
 from __future__ import annotations
 
 import copy
+import functools
 import json
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
@@ -35,7 +36,7 @@ import numpy as np
 
 from kglab.eval import canonical, sha256_text
 from kglab.retrieval import RetrievalError, models
-from kglab.retrieval.bm25 import BM25, top_k
+from kglab.retrieval.bm25 import BM25, Floats, Ints, top_k
 from kglab.retrieval.config import RetrievalConfig
 from kglab.retrieval.corpus import Corpus
 
@@ -109,15 +110,31 @@ class Retriever:
             other.bm25 = BM25(other.texts, k1=config.bm25_k1, b=config.bm25_b)
         return other
 
+    @functools.cached_property
+    def factsheet_positions(self) -> Ints:
+        """The corpus positions of the fact sheets, in corpus order."""
+        units = self.corpus.units
+        return np.array([p for p in range(len(units)) if units[p].kind == "factsheet"], dtype=np.int64)
+
+    def _best_factsheet(self, scores: Floats) -> int | None:
+        """The fact sheet with the best BM25 score of all (ties to the smaller position), if one scores."""
+        best = top_k(scores[self.factsheet_positions], 1, positive_only=True)
+        return int(self.factsheet_positions[best[0][0]]) if best else None
+
     def stages(self, query: str) -> dict[str, Stage]:
         c = self.config
-        lexical = self.bm25.top(query, c.bm25_top_k)
+        scores = self.bm25.scores(query)
+        lexical = top_k(scores, c.bm25_top_k, positive_only=True)
         q = self.embed([c.query_prefix + query])
         semantic = top_k((self.vectors @ q[0]).astype(np.float64), c.dense_top_k)
         fused = rrf([[p for p, _ in lexical], [p for p, _ in semantic]], c.rrf_k)[: c.fused_top_k]
         first = [p for p, _ in lexical[: c.lexical_first]]  # fewer when BM25 found fewer
         if c.factsheet_first:  # BM25's best fact sheet, next, when it is not kept already
-            sheet = next((p for p, _ in lexical if self.corpus.units[p].kind == "factsheet"), None)
+            sheet = (
+                self._best_factsheet(scores)
+                if c.factsheet_all
+                else next((p for p, _ in lexical if self.corpus.units[p].kind == "factsheet"), None)
+            )
             if sheet is not None and sheet not in first:
                 first.append(sheet)
         in_fused = {p for p, _ in fused}

@@ -21,6 +21,10 @@ without a model, chosen by a fixed rule); the others are as built:
   best unit as well added nothing, so the rule chose 0.
 * ``factsheet_first = 1`` (grid; 0 as built): BM25's best fact sheet is kept, first, and the rerank fills the
   rest. First, so that the context budget, which cuts from the end, keeps it.
+* ``factsheet_all = 0`` (added in tuning round 5, before the second grid): with 1, that fact sheet is the best
+  of all the fact sheets by BM25, not only of BM25's ``bm25_top_k``. A question that names a document and
+  asks about its project matches the project's fact sheet by the document id alone, and long chunks that
+  share the question's rarer words outranked it (rank 473 for one dev question).
 * ``query_prefix``: bge-small's instruction for short queries against passages (its model card); the
   documents are embedded without one.
 * ``unit_headers = True``: a chunk is indexed (BM25, dense, rerank) with a one-line header naming its
@@ -39,9 +43,9 @@ from kglab.retrieval import models
 from kglab.retrieval.bm25 import TOKENISER
 from kglab.retrieval.corpus import HEADER_VERSION
 
-ADDED_IN_TUNING = ("lexical_first", "factsheet_first")  # 0 is as built
+ADDED_IN_TUNING = ("lexical_first", "factsheet_first", "factsheet_all")  # 0 is as built
 # the as-built values of the settings dev tuning changed
-AS_BUILT: dict[str, Any] = {"bm25_b": 0.75, "lexical_first": 0, "factsheet_first": 0}
+AS_BUILT: dict[str, Any] = {"bm25_b": 0.75, "lexical_first": 0, "factsheet_first": 0, "factsheet_all": 0}
 QUERY_PREFIX = "Represent this sentence for searching relevant passages: "  # as kglab.enrich.QUERY_PREFIX
 
 
@@ -58,6 +62,7 @@ class RetrievalConfig:
     rerank_n: int = 10
     lexical_first: int = 0
     factsheet_first: int = 1
+    factsheet_all: int = 0
     unit_headers: bool = True
     header_version: str = HEADER_VERSION
     embedding_model: str = models.EMBEDDING.name
@@ -75,6 +80,9 @@ class RetrievalConfig:
             raise ValueError(msg)
         if self.factsheet_first not in (0, 1) or self.lexical_first + self.factsheet_first > self.rerank_n:
             msg = "factsheet_first must be 0 or 1, and with lexical_first at most rerank_n"
+            raise ValueError(msg)
+        if self.factsheet_all not in (0, 1) or self.factsheet_all > self.factsheet_first:
+            msg = "factsheet_all must be 0 or 1, and 1 only with factsheet_first"
             raise ValueError(msg)
         if self.rerank_n > self.fused_top_k:
             msg = "rerank_n cannot exceed fused_top_k (the reranker keeps some of what it reads)"

@@ -10,6 +10,7 @@ import pytest
 
 from kglab.retrieval import RetrievalError, commands, dense, grid, search
 from kglab.retrieval.config import AS_BUILT, RetrievalConfig
+from tests._paths import REPO
 from tests._retrieval_fake import fake_embed, fake_rerank, synthetic_corpus
 
 ROWS = [
@@ -45,11 +46,25 @@ def _questions(tmp_path: Path) -> Path:
 
 
 def test_the_grid_starts_at_the_as_built_settings_and_every_entry_is_a_valid_config() -> None:
-    assert grid.GRID[0] == {"lexical_first": 0, "factsheet_first": 0, "bm25_b": 0.75, "rerank_n": 10}
-    assert len(grid.GRID) == 2 * 2 * 4 * 2 == len({json.dumps(dict(g), sort_keys=True) for g in grid.GRID})
+    first = {"lexical_first": 0, "factsheet_first": 0, "factsheet_all": 0, "bm25_b": 0.75, "rerank_n": 10}
+    assert grid.GRID[0] == first
+    # factsheet_all only with factsheet_first: 3 of its 4 pairings
+    assert len(grid.GRID) == 2 * 3 * 4 * 2 == len({json.dumps(dict(g), sort_keys=True) for g in grid.GRID})
     shas = {RetrievalConfig(**g).sha256 for g in grid.GRID}
     assert len(shas) == len(grid.GRID)
     assert RetrievalConfig(**grid.GRID[0]).sha256 == RetrievalConfig(**AS_BUILT).sha256  # as built
+
+
+def test_the_first_grids_settings_are_the_second_grids_without_factsheet_all() -> None:
+    body = json.loads(
+        (REPO / "data" / "runs" / "dev-grid-retrieval-01" / "grid.json").read_text(encoding="utf-8")
+    )
+    recorded = [(row["settings"], row["config_sha256"]) for row in body["rows"]]
+    without = [
+        {k: v for k, v in g.items() if k != "factsheet_all"} for g in grid.GRID if not g["factsheet_all"]
+    ]
+    assert [s for s, _ in recorded] == without
+    assert [sha for _, sha in recorded] == [RetrievalConfig(**s).sha256 for s in without]
 
 
 def test_questions_carry_their_gold_strings_and_anchor_and_counts_are_not_measured(tmp_path: Path) -> None:

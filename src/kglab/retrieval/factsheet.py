@@ -8,7 +8,7 @@ the frozen enrichment links (D-014) and the vocabulary labels (``ontology/vocab`
 (a document is listed by id, type and date only), so fact sheets are open data and a sample is committed as a
 test fixture.
 
-**Template** (:data:`TEMPLATE`, ``factsheet-3``). One line per field, in this order, a field with no value
+**Template** (:data:`TEMPLATE`, ``factsheet-4``). One line per field, in this order, a field with no value
 left out; a list's items are separated by ``"; "`` and keep the record's order (documents: by id). Every
 concept is written as its English label with its graph id in brackets, so a question can match either.
 
@@ -18,14 +18,16 @@ concept is written as its English label with its graph id in brackets, so a ques
     Publisher: <organisation label> (<organisation id>)
     Source project: <the ADB project the activity belongs to>
     Status: <label> (status-N)
-    Countries: <label> (country-XXX)[, study region <label> (region-X)]; ...   (the country's kgl:inRegion)
+    Countries: <label> (country-XXX); ...
+    Study regions: <label> (region-X); ...             (the study region of each country, kgl:inRegion)
     Regions: <label> (iati-region-N); ...
     Dates: <milestone label> <YYYY-MM-DD>; ...        (approval, planned and actual start and end, closing)
     Financing: <flow> <amount> <currency code>[, instrument <label> (<id>)]; ...
     Organisations: <role label>: <name as published>[ [<IATI ref>]][ = <registry label>]; ...
     Documents: <document id> (<type label>[, <YYYY-MM-DD>]); ...
     Safeguards: <label> (<id>); ...
-    DAC purpose codes: <label> (dac5-N, category <label> (dac3-N)) <share>%; ...
+    DAC purpose codes: <label> (dac5-N) <share>%; ...
+    DAC categories of these purpose codes: <label> (dac3-N); ...   (each code's skos:broader, once)
     Policy markers: <label> (iati-policy-marker-N): <significance label> (significance-N); ...
     World Bank sectors: <label> (wb-sector-X) <share>%[, the sector's DAC close|broad match <label> (<id>)];
     World Bank themes: <label> (wb-theme-N[ under wb-theme-M]) <share>%[, the theme's DAC ...]; ...
@@ -59,7 +61,9 @@ from kglab.tables import Tables
 
 # 2: study regions, a line on left-out fields, the crosswalk as the concept's
 # 3: each study region after its country; the left-out line dropped (no effect on dev)
-TEMPLATE = "factsheet-3"
+# 4: the study regions on their own line again, and the DAC categories on their own line: under 3 the
+#    vector arm gave a country's study region, and a purpose code's category, as second answers
+TEMPLATE = "factsheet-4"
 DATE_ORDER = ("approval", "start-planned", "start-actual", "end-planned", "end-actual", "closing")
 _MATCH = {"dac5": "close", "dac3": "broad"}  # D-014: a purpose code is a closeMatch, a category a broadMatch
 
@@ -177,7 +181,7 @@ def _share(share: Decimal | None) -> str:
 
 
 def _classifications(record: facts.Record, ctx: Context) -> list[tuple[str, list[str]]]:
-    sectors, themes, dac, markers = [], [], [], []
+    sectors, themes, dac, categories, markers = [], [], [], [], []
     for c in record.classifications:
         cid = c.concept
         if cid.startswith("wb-sector-"):
@@ -185,27 +189,30 @@ def _classifications(record: facts.Record, ctx: Context) -> list[tuple[str, list
         elif cid.startswith("wb-theme-"):
             themes.append(f"{_theme(cid, ctx)}{_share(c.share)}{_dac_link(cid, ctx, 'theme')}")
         elif cid.startswith("dac5-"):
+            dac.append(f"{ctx.label(cid)} ({cid}){_share(c.share)}")
             parent = ctx.facts.broader.get(cid)
-            category = f", category {ctx.named(parent)}" if parent else ""
-            dac.append(f"{ctx.label(cid)} ({cid}{category}){_share(c.share)}")
+            if parent and ctx.named(parent) not in categories:
+                categories.append(ctx.named(parent))
         elif c.significance is not None:
             markers.append(f"{ctx.named(cid)}: {ctx.named(c.significance)}")
         else:  # pragma: no cover - every classification the twins read is one of the four
             markers.append(ctx.named(cid))
     return [
         ("DAC purpose codes", dac),
+        ("DAC categories of these purpose codes", categories),
         ("Policy markers", markers),
         ("World Bank sectors", sectors),
         ("World Bank themes", themes),
     ]
 
 
-def _country(cid: str, ctx: Context) -> str:
-    """A country with its study region, which is the country's (``kgl:inRegion``), not the project's: a
-    two-hop fact (project, country, region) joined in advance so that text retrieval can reach it, as the
-    graph arms reach it by a query or a walk (dev tuning, EVAL_DESIGN section 1)."""
-    region = ctx.facts.regions.get(cid)
-    return ctx.named(cid) + (f", study region {ctx.named(region)}" if region else "")
+def _study_regions(record: facts.Record, ctx: Context) -> list[str]:
+    """The study regions of the record's countries (``kgl:inRegion``, the country's, not the project's), each
+    once: a two-hop fact (project, country, region) joined in advance so that text retrieval can reach it, as
+    the graph arms reach it by a query or a walk (dev tuning, EVAL_DESIGN section 1)."""
+    return list(
+        dict.fromkeys(ctx.named(ctx.facts.regions[c]) for c in record.countries if c in ctx.facts.regions)
+    )
 
 
 def _organisation(m: build.MentionRow, ctx: Context) -> str:
@@ -227,7 +234,8 @@ def render(record: facts.Record, ctx: Context) -> str:
         ("Publisher", [f"{ctx.organisations.get(record.publisher, record.publisher)} ({record.publisher})"]),
         ("Source project", [record.source_project] if record.source_project else []),
         ("Status", [ctx.named(record.status)] if record.status else []),
-        ("Countries", [_country(c, ctx) for c in record.countries]),
+        ("Countries", [ctx.named(c) for c in record.countries]),
+        ("Study regions", _study_regions(record, ctx)),
         ("Regions", [ctx.named(r) for r in record.regions]),
         (
             "Dates",

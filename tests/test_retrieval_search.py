@@ -38,7 +38,7 @@ def test_the_config_holds_every_setting_and_its_hash_follows_each_one() -> None:
     c = RetrievalConfig()
     assert (c.bm25_k1, c.bm25_b, c.bm25_top_k, c.dense_top_k) == (1.2, 0.1, 100, 100)
     assert (c.rrf_k, c.fused_top_k, c.rerank_n, c.unit_headers) == (60, 50, 10, True)
-    assert (c.lexical_first, c.factsheet_first) == (0, 1)
+    assert (c.lexical_first, c.factsheet_first, c.factsheet_all) == (0, 1, 0)
     assert c.query_prefix == QUERY_PREFIX and c.tokeniser == "tok-1"
     assert c.embedding_model == "BAAI/bge-small-en-v1.5"
     assert c.reranker_model == "Xenova/ms-marco-MiniLM-L-6-v2"
@@ -53,9 +53,10 @@ def test_the_config_holds_every_setting_and_its_hash_follows_each_one() -> None:
         {"lexical_first": 1},
         {"lexical_first": 2},
         {"factsheet_first": 0},
+        {"factsheet_all": 1},
     ):
         hashes.add(RetrievalConfig(**change).sha256)
-    assert len(hashes) == 9
+    assert len(hashes) == 10
     with pytest.raises(ValueError, match="lexical_first must be between 0 and rerank_n"):
         RetrievalConfig(lexical_first=11)
     with pytest.raises(ValueError, match="lexical_first must be between 0 and rerank_n"):
@@ -64,6 +65,10 @@ def test_the_config_holds_every_setting_and_its_hash_follows_each_one() -> None:
         RetrievalConfig(factsheet_first=2)
     with pytest.raises(ValueError, match="factsheet_first must be 0 or 1"):
         RetrievalConfig(lexical_first=10, factsheet_first=1)
+    with pytest.raises(ValueError, match="factsheet_all must be 0 or 1, and 1 only with factsheet_first"):
+        RetrievalConfig(factsheet_first=0, factsheet_all=1)
+    with pytest.raises(ValueError, match="factsheet_all must be 0 or 1"):
+        RetrievalConfig(factsheet_all=2)
 
 
 def test_lexical_first_0_is_the_as_built_config_and_round_trips() -> None:
@@ -179,6 +184,33 @@ def test_factsheet_first_keeps_bm25s_best_fact_sheet_next_even_when_the_rerank_w
     assert once["bm25"].positions[0] in sheets
     assert once["reranked"].positions[0] == once["bm25"].positions[0]
     assert len(once["reranked"].positions) == 3 == len(set(once["reranked"].positions))
+
+
+def test_factsheet_all_finds_the_best_fact_sheet_beyond_bm25s_top_k(tmp_path: Path) -> None:
+    c = synthetic_corpus(tmp_path / "chunks")
+    sheets = [p for p, u in enumerate(c.units) if u.kind == "factsheet"]
+    query = "Which project is document wds-900001 a document of? Canal"
+    top = RetrievalConfig(bm25_top_k=1, dense_top_k=5, fused_top_k=6, rerank_n=3, factsheet_first=1)
+    vectors = fake_embed([c.indexed_text(i, headers=top.unit_headers) for i in range(len(c))])
+
+    def contrary(q: str, passages: Sequence[str]) -> list[float]:  # ranks every fact sheet last
+        return [
+            -100.0 if p.startswith("Project fact sheet") else s
+            for p, s in zip(passages, fake_rerank(q, passages), strict=True)
+        ]
+
+    r = search.Retriever(c, top, vectors, fake_embed, contrary)
+    scores = r.bm25.scores(query)
+    best = max(sheets, key=lambda p: (scores[p], -p))
+    assert scores[best] > 0 and r.stages(query)["bm25"].positions[0] not in sheets  # BM25's 1 is a chunk
+    assert list(r.factsheet_positions) == sheets
+    within = r.stages(query)["reranked"].positions  # no fact sheet among BM25's 1: nothing is kept first
+    every = r.with_config(replace(top, factsheet_all=1)).stages(query)["reranked"].positions
+    assert best not in within
+    assert every[0] == best and len(every) == 3 == len(set(every))
+    assert (
+        r.with_config(replace(top, factsheet_all=1)).stages("zzzz qqqq")["reranked"].positions
+    )  # none scores
 
 
 def test_lexical_first_keeps_what_bm25_found_when_it_found_fewer_or_nothing(tmp_path: Path) -> None:

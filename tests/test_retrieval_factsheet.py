@@ -25,6 +25,7 @@ ORDER = [
     "Source project",
     "Status",
     "Countries",
+    "Study regions",
     "Regions",
     "Dates",
     "Financing",
@@ -32,6 +33,7 @@ ORDER = [
     "Documents",
     "Safeguards",
     "DAC purpose codes",
+    "DAC categories of these purpose codes",
     "Policy markers",
     "World Bank sectors",
     "World Bank themes",
@@ -85,8 +87,10 @@ def test_a_world_bank_fact_sheet_holds_the_graphs_facts() -> None:
     text = factsheet.render(ctx.facts.records["wb-P116919"], ctx)
     assert "Identifier: P116919" in text
     assert "Status: Closed (status-4)" in text
-    # the country's study region (kgl:inRegion), written as the country's
-    assert "Countries: Kazakhstan (country-KAZ), study region Central Asia (region-central-asia)" in text
+    # the country alone, and its study region (kgl:inRegion) on a line of its own (template 4)
+    assert (
+        "\nCountries: Kazakhstan (country-KAZ)\nStudy regions: Central Asia (region-central-asia)\n" in text
+    )
     assert "Board approval 2010-11-16" in text
     assert "commitment 78000000 USD, instrument Investment Project Financing (wb-instrument-IPF)" in text
     # D-014's link, worded as the sector's: the record has no purpose code of its own
@@ -127,7 +131,12 @@ def test_an_iati_fact_sheet_names_its_dac_codes_with_their_category_and_its_orga
     ctx = _context()[0]
     rows = {r["id"]: r["text"] for r in _sample()}
     adb = next(text for rid, text in rows.items() if "XM-DAC-46004" in rid)
-    assert re.search(r"\(dac5-\d{5}, category .+ \(dac3-\d{3}\)\) \d+%", adb)
+    # each purpose code alone, and the categories over them on their own line, each once (template 4)
+    assert re.search(r"\nDAC purpose codes: [^\n(]+ \(dac5-\d{5}\) \d+%", adb)
+    assert "category" not in adb.split("\nDAC purpose codes: ", 1)[1].split("\n", 1)[0]
+    line = re.search(r"\nDAC categories of these purpose codes: (.+)", adb)
+    assert line and re.fullmatch(r"[^;]+ \(dac3-\d{3}\)(; [^;]+ \(dac3-\d{3}\))*", line.group(1))
+    assert len(set(line.group(1).split("; "))) == len(line.group(1).split("; "))
     assert "Source project: adb-" in adb
     assert "[XM-DAC-46004]" in adb
     gcf = next(text for rid, text in rows.items() if "41317" in rid)

@@ -23,10 +23,20 @@ def test_the_one_instruction_says_answer_from_your_sources_or_abstain() -> None:
     assert "If your sources do not state the answer, abstain." in text
     for field in ("answer", "abstain", "citations", "quotes"):
         assert f'"{field}"' in text
-    assert "20 words" in text  # under the 25-word cap the record checks, so that a quote fits QUOTE_CHARS
+    assert "20 words" in text  # under the 25-word cap the record checks (it cut no fewer quotes; prompts.py)
     for name in ("kg-grounding", "world bank", "iati", "corpus", "lab"):
         # no prompt names the lab or its corpus (EVAL_DESIGN section 1)
         assert not re.search(rf"\b{name}\b", text, re.IGNORECASE)
+
+
+def test_the_passage_arms_say_how_a_fact_sheet_writes_a_thing_and_ask_for_its_id_or_its_name() -> None:
+    # template 4's round: the vector arm had answered "Implementation (status-2)" (EVAL_DESIGN section 1)
+    for name in ("vector", "hybrid_ppr"):
+        text = prompts.template_text(name)
+        assert (
+            "a fact sheet writes a thing as its name followed by its id in round brackets" in text.casefold()
+        )
+        assert "id or its name, not both." in text
 
 
 def test_a_template_sha_is_the_sha256_of_its_bytes() -> None:
