@@ -8,8 +8,9 @@ For one question the four stages are (every count from :class:`~kglab.retrieval.
    each unit's vector;
 3. ``fused``: reciprocal-rank fusion of the two, ``score(u) = sum over the stages that rank u of
    1 / (rrf_k + rank)`` with ranks from 1, kept to ``fused_top_k``;
-4. ``reranked``: the cross-encoder's logit for (question, indexed text) of each fused unit, best first, kept
-   to ``rerank_n``.
+4. ``reranked``: the ``lexical_first`` best BM25 units first, in BM25 order, then the other fused units by the
+   cross-encoder's logit for (question, indexed text), best first, to ``rerank_n`` in all. Each unit's score
+   is its logit; a kept BM25 unit that fusion left out is read by the cross-encoder too.
 
 Ties always go to the unit with the smaller id (the corpus order), then, in the rerank, to the better fused
 rank, so a stage is a function of its inputs.
@@ -85,12 +86,16 @@ class Retriever:
         q = self.embed([c.query_prefix + query])
         semantic = top_k((self.vectors @ q[0]).astype(np.float64), c.dense_top_k)
         fused = rrf([[p for p, _ in lexical], [p for p, _ in semantic]], c.rrf_k)[: c.fused_top_k]
-        logits = self.rerank(query, [self.texts[p] for p, _ in fused]) if fused else []
-        if len(logits) != len(fused):
-            msg = f"the reranker returned {len(logits)} scores for {len(fused)} passages"
+        first = [p for p, _ in lexical[: c.lexical_first]]
+        read = [p for p, _ in fused] + [p for p in first if p not in {q for q, _ in fused}]
+        logits = self.rerank(query, [self.texts[p] for p in read]) if read else []
+        if len(logits) != len(read):
+            msg = f"the reranker returned {len(logits)} scores for {len(read)} passages"
             raise RetrievalError(msg)
-        order = sorted(range(len(fused)), key=lambda i: (-logits[i], i))[: c.rerank_n]
-        reranked = [(fused[i][0], float(logits[i])) for i in order]
+        score = dict(zip(read, (float(x) for x in logits), strict=True))
+        rest = sorted((i for i, p in enumerate(read) if p not in first), key=lambda i: (-logits[i], i))
+        reranked = [(p, score[p]) for p in first]
+        reranked += [(read[i], score[read[i]]) for i in rest[: c.rerank_n - len(first)]]
         return {
             name: Stage(tuple(p for p, _ in ranked), tuple(s for _, s in ranked))
             for name, ranked in zip(STAGES, (lexical, semantic, fused, reranked), strict=True)

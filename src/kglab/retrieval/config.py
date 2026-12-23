@@ -10,6 +10,12 @@ The defaults are the starting point for tuning on dev, each with its reason:
 * ``fused_top_k = 50``: the candidates the cross-encoder reads (about 1.7 s a question on this CPU).
 * ``rerank_n = 10``: the units kept after the rerank; the shared context budget (chair's plan, step 5) is
   applied by the arm when it builds the prompt, and may keep fewer.
+* ``lexical_first = 1``: the best BM25 unit is always kept, first, and the rerank fills the rest. Set on dev
+  (EVAL_DESIGN section 1, "Tuning on dev"; as built, 0): the questions name a project by its identifier, which
+  BM25 matches exactly (the named project's fact sheet was its best unit for 15 of the 21 dev questions that
+  name one), while the dense model and the cross-encoder read identifiers poorly, and fusion and the rerank
+  left that fact sheet out of the 10 kept for 9 of the 21. First, so that the context budget, which cuts from
+  the end, keeps it.
 * ``query_prefix``: bge-small's instruction for short queries against passages (its model card); the
   documents are embedded without one.
 * ``unit_headers = True``: a chunk is indexed (BM25, dense, rerank) with a one-line header naming its
@@ -42,6 +48,7 @@ class RetrievalConfig:
     rrf_k: int = 60
     fused_top_k: int = 50
     rerank_n: int = 10
+    lexical_first: int = 1
     unit_headers: bool = True
     header_version: str = HEADER_VERSION
     embedding_model: str = models.EMBEDDING.name
@@ -54,6 +61,9 @@ class RetrievalConfig:
             if getattr(self, name) < 1:
                 msg = f"{name} must be at least 1"
                 raise ValueError(msg)
+        if not 0 <= self.lexical_first <= self.rerank_n:
+            msg = "lexical_first must be between 0 and rerank_n (the units it keeps are among those kept)"
+            raise ValueError(msg)
         if self.rerank_n > self.fused_top_k:
             msg = "rerank_n cannot exceed fused_top_k (the reranker keeps some of what it reads)"
             raise ValueError(msg)
@@ -63,8 +73,12 @@ class RetrievalConfig:
 
     @property
     def sha256(self) -> str:
-        """The SHA-256 of the canonical JSON of every setting."""
-        return sha256_text(canonical(self.as_dict()))
+        """The SHA-256 of the canonical JSON of every setting; ``lexical_first`` only when it is not 0, so
+        that the as-built config, which had no such setting, keeps the hash its committed run files record."""
+        data = self.as_dict()
+        if not data["lexical_first"]:
+            del data["lexical_first"]
+        return sha256_text(canonical(data))
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> RetrievalConfig:

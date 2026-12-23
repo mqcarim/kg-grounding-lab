@@ -93,7 +93,9 @@ TEMPLATES = (prompts.INSTRUCTION, TEMPLATE)
 
 DAMPING = 0.85
 TOLERANCE = 1e-10
-MAX_ITERATIONS = 100
+# The L1 change shrinks by about the damping each iteration, so 1e-10 needs about 142 iterations; as built
+# the cap was 100 and no dev question converged (EVAL_DESIGN section 1, "Tuning on dev").
+MAX_ITERATIONS = 200
 TOP_NODES = 50  # the fact budget, not this, bounds what is shown; a lower node's facts rank last
 FACT_SHARE = 0.5
 MIN_LABEL_CHARS = 4

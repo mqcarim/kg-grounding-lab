@@ -45,13 +45,16 @@ replay from the committed cache, not regeneration.
 - `vector`: BM25 (k1 1.2, b 0.75, a fixed tokeniser) and bge-small (the revision `kglab.enrich` pins) over
   218,461 units (214,752 local chunks, 2,305 open-text chunks, 1,404 fact sheets), the top 100 of each fused by
   reciprocal rank (k = 60), the top 50 reranked by a pinned cross-encoder (ms-marco-MiniLM-L-6-v2), the top 10
-  kept before the shared context budget cuts them. A quarter of the fact sheets are longer than the models' 512
+  kept before the shared context budget cuts them, the best BM25 unit always first (from dev tuning: as built,
+  fusion and the rerank left out the named project's fact sheet on 9 of the 21 dev questions that name a project
+  where BM25 ranked it first, 15 of 21). A quarter of the fact sheets are longer than the models' 512
   tokens, which BM25 reads whole and the dense model and reranker only in part; whether to split them is settled
   on dev.
 - `hybrid_ppr`: entity linking without a model (identifiers, ISO codes and the local parts of instance IRIs
   matched case-sensitively; labels and titles of at least 4 characters as whole words; longest match first; a
   name held by more than 10 nodes links none); personalised PageRank over the instance graph (damping 0.85,
-  power iteration to an L1 change below 1e-10 or 100 iterations; schema, provenance and code-list edges left
+  power iteration to an L1 change below 1e-10 or 200 iterations, about 142 being needed (100 as built, at
+  which no dev question converged); schema, provenance and code-list edges left
   out, since on the store as built they make hubs of everything: a currency links 1,641 records); the facts of
   the 50 best-ranked nodes and the `vector` arm's retrieved units, under the shared budget, the facts taking up
   to half and either side passing on what it leaves. On the store as built: 28,172 nodes and 53,060 edges; the

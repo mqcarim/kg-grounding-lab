@@ -4,6 +4,8 @@ commands; kglab.cli). Synthetic text and stand-in models only."""
 from __future__ import annotations
 
 import json
+from collections.abc import Sequence
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -35,6 +37,7 @@ def test_the_config_holds_every_setting_and_its_hash_follows_each_one() -> None:
     c = RetrievalConfig()
     assert (c.bm25_k1, c.bm25_b, c.bm25_top_k, c.dense_top_k) == (1.2, 0.75, 100, 100)
     assert (c.rrf_k, c.fused_top_k, c.rerank_n, c.unit_headers) == (60, 50, 10, True)
+    assert c.lexical_first == 1
     assert c.query_prefix == QUERY_PREFIX and c.tokeniser == "tok-1"
     assert c.embedding_model == "BAAI/bge-small-en-v1.5"
     assert c.reranker_model == "Xenova/ms-marco-MiniLM-L-6-v2"
@@ -46,9 +49,25 @@ def test_the_config_holds_every_setting_and_its_hash_follows_each_one() -> None:
         {"bm25_b": 0.7},
         {"unit_headers": False},
         {"query_prefix": ""},
+        {"lexical_first": 0},
+        {"lexical_first": 2},
     ):
         hashes.add(RetrievalConfig(**change).sha256)
-    assert len(hashes) == 6
+    assert len(hashes) == 8
+    with pytest.raises(ValueError, match="lexical_first must be between 0 and rerank_n"):
+        RetrievalConfig(lexical_first=11)
+    with pytest.raises(ValueError, match="lexical_first must be between 0 and rerank_n"):
+        RetrievalConfig(lexical_first=-1)
+
+
+def test_lexical_first_0_is_the_as_built_config_and_round_trips() -> None:
+    as_built = RetrievalConfig(lexical_first=0)
+    # the hash the as-built run files record (data/runs/dev-tune-vector-qwen3-8b-02/retrieval)
+    assert as_built.sha256 == "ef2cb634fa6c07d1d86b1f6a5d6f4231a000f4a03d917b2c1848657c07974da6"
+    for n in (0, 1, 2):
+        c = RetrievalConfig(lexical_first=n)
+        assert RetrievalConfig.from_dict(c.as_dict()) == c
+        assert RetrievalConfig.from_dict(json.loads(json.dumps(c.as_dict()))) == c
     with pytest.raises(ValueError, match="rerank_n cannot exceed"):
         RetrievalConfig(rerank_n=60)
     with pytest.raises(ValueError, match="rrf_k must be at least 1"):
@@ -56,7 +75,9 @@ def test_the_config_holds_every_setting_and_its_hash_follows_each_one() -> None:
 
 
 def test_the_four_stages_rank_by_their_own_rules(tmp_path: Path) -> None:
-    r, c = _retriever(tmp_path)
+    r, c = _retriever(
+        tmp_path, RetrievalConfig(bm25_top_k=5, dense_top_k=5, fused_top_k=6, rerank_n=3, lexical_first=0)
+    )
     query = "Which project is document wds-900001 a document of?"
     stages = r.stages(query)
     assert set(stages) == set(search.STAGES)
@@ -68,6 +89,36 @@ def test_the_four_stages_rank_by_their_own_rules(tmp_path: Path) -> None:
     assert list(zip(fused.positions, fused.scores, strict=True)) == expected
     assert len(reranked.positions) == 3 and set(reranked.positions) <= set(fused.positions)
     assert list(reranked.scores) == sorted(reranked.scores, reverse=True)
+
+
+def test_lexical_first_keeps_the_best_bm25_units_first_even_when_the_rerank_would_drop_them(
+    tmp_path: Path,
+) -> None:
+    query = "Which project is document wds-900001 a document of?"
+    read: list[int] = []
+
+    def contrary(q: str, passages: Sequence[str]) -> list[float]:  # likes what the fake likes least
+        read.append(len(passages))
+        return [-s for s in fake_rerank(q, passages)]
+
+    c = synthetic_corpus(tmp_path / "chunks")
+    base = RetrievalConfig(bm25_top_k=5, dense_top_k=5, fused_top_k=6, rerank_n=3, lexical_first=0)
+    vectors = fake_embed([c.indexed_text(i, headers=base.unit_headers) for i in range(len(c))])
+    as_built = search.Retriever(c, base, vectors, fake_embed, contrary).stages(query)
+    best = as_built["bm25"].positions[0]
+    assert best not in as_built["reranked"].positions  # the case the setting is for
+    tuned = search.Retriever(c, replace(base, lexical_first=1), vectors, fake_embed, contrary).stages(query)
+    kept = tuned["reranked"]
+    assert kept.positions[0] == best and len(kept.positions) == 3 == len(set(kept.positions))
+    assert list(kept.scores[1:]) == sorted(kept.scores[1:], reverse=True)  # the rest by the rerank
+    assert kept.positions[1:] == as_built["reranked"].positions[:2]
+    # a kept BM25 unit that fusion left out is read by the reranker as well
+    read.clear()
+    narrow = replace(base, fused_top_k=3, lexical_first=3)
+    stages = search.Retriever(c, narrow, vectors, fake_embed, contrary).stages(query)
+    first = stages["bm25"].positions[:3]
+    assert stages["reranked"].positions == first
+    assert read == [len(set(stages["fused"].positions) | set(first))]
 
 
 def test_a_run_file_holds_ids_scores_and_hashes_and_no_text(tmp_path: Path) -> None:
