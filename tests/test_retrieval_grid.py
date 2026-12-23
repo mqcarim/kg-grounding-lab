@@ -5,9 +5,11 @@ from __future__ import annotations
 import json
 from collections.abc import Sequence
 from pathlib import Path
+from typing import Any
 
 import pytest
 
+from kglab.eval import guard
 from kglab.retrieval import RetrievalError, commands, dense, grid, search
 from kglab.retrieval.config import AS_BUILT, RetrievalConfig
 from tests._paths import REPO
@@ -105,7 +107,9 @@ def test_the_rule_chooses_the_most_gold_then_anchors_then_the_first() -> None:
         grid.choose([])
 
 
-def test_the_command_measures_every_config_and_records_no_unit_text(tmp_path: Path) -> None:
+def test_the_command_measures_every_config_and_records_no_unit_text(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     c = synthetic_corpus(tmp_path / "chunks")
     opts = commands.Options(
         index_dir=tmp_path / "index", manifest=tmp_path / "retrieval" / "index-manifest.json"
@@ -128,6 +132,19 @@ def test_the_command_measures_every_config_and_records_no_unit_text(tmp_path: Pa
     assert not any(t in text for t in c.texts if len(t) > 40)  # no unit text
     # the whole command writes grid.json with the corpus, the index and the code it ran on
     out = tmp_path / "grid"
+    order: list[str] = []
+    run, dirty = grid.run, guard.git_dirty
+
+    def read_tree(repo: Path) -> bool | None:
+        order.append("git")
+        return dirty(repo)
+
+    def measured(*args: Any, **kwargs: Any) -> dict[str, Any]:
+        order.append("grid")
+        return run(*args, **kwargs)
+
+    monkeypatch.setattr(guard, "git_dirty", read_tree)
+    monkeypatch.setattr(grid, "run", measured)
     code = commands.grid_questions(
         opts, _questions(tmp_path), out, corpus=c, embed=fake_embed, rerank=fake_rerank, say=said.append
     )
@@ -136,6 +153,7 @@ def test_the_command_measures_every_config_and_records_no_unit_text(tmp_path: Pa
     assert written["format"] == grid.FORMAT and len(written["rows"]) == len(grid.GRID)
     assert written["corpus_manifest_sha256"] == c.manifest_sha256
     assert written["dense_index_sha256"] is not None and set(written["git"]) == {"commit", "dirty"}
+    assert order == ["git", "grid"]  # the tree is read before the grid runs, not after
 
 
 def test_another_config_may_not_change_the_models_or_the_query_prefix(tmp_path: Path) -> None:

@@ -166,13 +166,15 @@ def grid_questions(  # noqa: PLR0913 - the injectable parts are keyword-only
         cache, download=opts.download, batch_size=opts.batch_size, threads=opts.threads
     )
     rerank = grid.memo_rerank(rerank or models.reranker(cache, download=opts.download))
+    # the code that runs, read before the grid: a file changed while it runs does not make it dirty
+    git = {"commit": guard.git_head(paths.REPO), "dirty": guard.git_dirty(paths.REPO)}
     start = time.perf_counter()
     body = grid.run(search.Retriever(corpus, base, vectors, embed, rerank), asked, _shown, say=say)
     body |= {
         "questions_file": questions.name,
         "corpus_manifest_sha256": corpus.manifest_sha256,
         "dense_index_sha256": _index_identity(opts.manifest),
-        "git": {"commit": guard.git_head(paths.REPO), "dirty": guard.git_dirty(paths.REPO)},
+        "git": git,
         "seconds": round(time.perf_counter() - start, 1),
     }
     out.mkdir(parents=True, exist_ok=True)
