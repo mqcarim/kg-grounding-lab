@@ -1,0 +1,68 @@
+{
+  "corpus_manifest_sha256": "8ea01b0913a556d369981d42e491f3bb0cd22f8789c78b200693c44b0884a429",
+  "dim": 384,
+  "embedding_model": {
+    "files": [
+      [
+        "13582bcf2effc85b7bf3d3f5532e686bc1c9ce86bb009d10f0ec33cbe92299dd",
+        "config.json"
+      ],
+      [
+        "51f1bd0addd6e859e42c2c8021a5e5461385bb676a649f4b269aa445449f2431",
+        "model_optimized.onnx"
+      ],
+      [
+        "5d5b662e421ea9fac075174bb0688ee0d9431699900b90662acd44b2a350503a",
+        "special_tokens_map.json"
+      ],
+      [
+        "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+        "tokenizer.json"
+      ],
+      [
+        "0b29c7bfc889e53b36d9dd3e686dd4300f6525110eaa98c76a5dafceb2029f53",
+        "tokenizer_config.json"
+      ]
+    ],
+    "licence": "MIT",
+    "name": "BAAI/bge-small-en-v1.5",
+    "revision": "aa8f8b060edb00e03bfdd08813a2949946c8ba55",
+    "size_bytes": 67179163,
+    "source": "Qdrant/bge-small-en-v1.5-onnx-Q"
+  },
+  "format": "dense-index-1",
+  "header_version": "hdr-1",
+  "max_tokens": 512,
+  "runs": [
+    {
+      "batch_size": 64,
+      "embedded": 61277,
+      "finished_at": "2026-12-23T08:50:24+00:00",
+      "reused": 157184,
+      "seconds": 2150.194,
+      "units_per_second": 28.5
+    }
+  ],
+  "runtime": {
+    "cpus": 16,
+    "fastembed": "0.10.0",
+    "numpy": "2.5.5",
+    "onnxruntime": "1.32.0",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.13"
+  },
+  "scope_sha256": "4f38c719762a31f098cea7a27088ccbcc8fc3c62c20fed676e4a520bf2d5f496",
+  "shard_size": 512,
+  "total": {
+    "embedded": 61277,
+    "seconds": 2150.194,
+    "units_per_second": 28.5
+  },
+  "unit_headers": true,
+  "units": {
+    "factsheet": 1404,
+    "local": 214752,
+    "open": 2305,
+    "total": 218461
+  }
+}

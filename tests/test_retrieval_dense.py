@@ -129,7 +129,8 @@ def test_the_build_manifest_records_counts_model_corpus_and_time_and_sums_resume
     assert body["corpus_manifest_sha256"] == c.manifest_sha256
     assert body["units"] == c.counts()
     assert body["embedding_model"] == models.EMBEDDING.as_dict()
-    assert body["embedding_model"]["files"]["model_optimized.onnx"].startswith("51f1bd0a")
+    files = {name: sha for sha, name in body["embedding_model"]["files"]}
+    assert files["model_optimized.onnx"].startswith("51f1bd0a")
     assert [r["embedded"] for r in body["runs"]] == [4, len(c) - 4]
     assert body["total"]["embedded"] == len(c)
     assert set(body["runtime"]) == {"python", "platform", "cpus", "fastembed", "onnxruntime", "numpy"}

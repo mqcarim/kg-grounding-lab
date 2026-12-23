@@ -72,7 +72,7 @@ include = [
     "/docs/MAINTAINING.md",
     "/data/normalised", "/data/er", "/data/enrich", "/data/census", "/data/feasibility", "/data/packs",
     "/data/documents",
-    "/data/manifests",
+    "/data/manifests", "/data/retrieval/index-manifest.json",
     "/data/build/build-report.json",
     "/site/src", "/site/questions", "/site/vendor.json", "/site/vendor-licences", "/site/package.json",
     "/site/package-lock.json",

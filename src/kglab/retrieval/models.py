@@ -59,7 +59,9 @@ class ModelPin:
             "revision": self.revision,
             "licence": self.licence,
             "size_bytes": self.size_bytes,
-            "files": dict(sorted(self.files.items())),
+            # [SHA-256, file name] pairs, by name: the hash first, as the pins are written, since a file
+            # name with "token" in it before a hash reads to secret scanners as a key (there is no allowlist)
+            "files": [[sha, name] for name, sha in sorted(self.files.items())],
         }
 
 

@@ -424,7 +424,13 @@ in sentences or as "id [label]", which section 3 scores as wrong.
 D-015 built 1,512 documents and 214,752 chunks. The API lines do not depend on corpus size: each prompt holds
 the top-ranked chunks only. Two lines do:
 - Embedding the chunks once, locally, is a new runtime line. It is measured with the dev benchmark, before the
-  tag, and recorded here.
+  tag, and recorded here. *Measured 2026-12-23:* the dense index of 218,461 units (bge-small, 384 dimensions,
+  512 tokens at most, CPU only, 8 threads of 16, through fastembed 0.10.0 and onnxruntime 1.32.0) was built in
+  several sittings, since a build resumes from its whole shards. The last sitting embedded 61,277 units in
+  2,150 s, 28.5 units a second, while other jobs shared the machine; at that rate the whole index takes about
+  2.1 hours (inferred, not measured end to end). It costs no money. The build's manifest is committed
+  ([`data/retrieval/index-manifest.json`](../data/retrieval/index-manifest.json): unit counts, the corpus and
+  scope hashes, the runtime's versions; no text), and every `vector` and `hybrid_ppr` run records its hash.
 - GraphRAG's index keeps its $3 cap, so it indexes only the documents its 40 questions draw on, chosen by a rule
   committed before the index is built. If that is too few to be a fair test, GraphRAG is dropped, as the
   spending controls already allow.
