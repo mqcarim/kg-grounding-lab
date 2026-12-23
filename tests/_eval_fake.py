@@ -9,7 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 import subprocess
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -20,6 +20,7 @@ from kglab.eval.ollama import ChatOptions, Client
 PINS = models.load()
 QWEN = PINS.get("qwen3:8b")
 OPTIONS = ChatOptions(seed=42, num_ctx=4096, num_predict=256)
+FROZEN = "f" * 64  # the frozen settings hash sealed_repo gives by default
 GOOD = {"answer": ["Rwanda"], "abstain": False, "citations": [], "quotes": []}
 
 
@@ -115,14 +116,22 @@ def commit(repo: Path, name: str) -> None:
     git(repo, "commit", "-q", "-m", name)
 
 
-def sealed_repo(root: Path, questions: str) -> Path:
-    """A checkout where the test split may run: prereg-v1 an ancestor of HEAD, the questions sealed in
-    acceptance.yaml, no ledger. The sealed file is ``test-questions.jsonl``."""
+def sealed_repo(root: Path, questions: str, frozen: Mapping[str, str] | None = None) -> Path:
+    """A clean checkout where the test split may run: prereg-v1 an ancestor of HEAD, the questions sealed in
+    acceptance.yaml, the settings hashes of ``frozen`` (by ``frozen.<arm>.<model>`` key; by default
+    :data:`FROZEN` for closed_book with both pinned models), no ledger. The sealed file is
+    ``test-questions.jsonl``, git-ignored as the real one is."""
     root.mkdir()
     git(root, "init", "-q")
     commit(root, "design.md")
     git(root, "tag", guard.TAG)
     commit(root, "runner.py")
+    (root / ".gitignore").write_text("test-questions.jsonl\n", encoding="utf-8")
+    frozen = (
+        frozen
+        if frozen is not None
+        else {guard.frozen_key("closed_book", m): FROZEN for m in ("qwen3:8b", "qwen2.5:3b")}
+    )
     sealed = root / "test-questions.jsonl"
     sealed.write_text(questions, encoding="utf-8")
     sha = hashlib.sha256(sealed.read_bytes()).hexdigest()
@@ -138,9 +147,11 @@ def sealed_repo(root: Path, questions: str) -> Path:
         "sealed:\n"
         "  test_questions: test-questions.jsonl  # git-ignored\n"
         f'  test_questions_sha256: "{sha}"\n'
-        "  test_gold_sha256: abc\n",
+        "  test_gold_sha256: abc\n" + "".join(f"{k}: {v}\n" for k, v in frozen.items()),
         encoding="utf-8",
     )
+    git(root, "add", ".gitignore", "acceptance.yaml")
+    git(root, "commit", "-q", "-m", "freeze")
     return root
 
 

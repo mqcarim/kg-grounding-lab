@@ -7,13 +7,14 @@ from pathlib import Path
 
 import pytest
 
-from kglab.eval import EvalError, arms, guard, prompts
+from kglab.eval import EvalError, arms, guard, prompts, runner
 from kglab.eval.cache import Cache
 from kglab.eval.guard import GuardRefusalError
 from kglab.eval.models import ModelPinError
 from kglab.eval.ollama import ChatOptions
-from kglab.eval.runner import Calls, RunResult, RunSpec, read_questions, run
-from tests._eval_fake import GOOD, OPTIONS, QWEN, FakeOllama, sealed_repo, write_questions
+from kglab.eval.runner import Calls, RunResult, RunSpec, context_summary, read_questions, run, write_item
+from kglab.eval.screen import Screen
+from tests._eval_fake import GOOD, OPTIONS, QWEN, FakeOllama, commit, git, sealed_repo, write_questions
 from tests._paths import REPO
 
 
@@ -33,6 +34,13 @@ def _spec(tmp_path: Path, questions: Path, **kw: object) -> RunSpec:
 
 def _run(spec: RunSpec, fake: FakeOllama, repo_root: Path) -> RunResult:
     return run(spec, client=fake.client(), repo_root=repo_root)
+
+
+def _frozen(questions: Path) -> dict[str, str]:
+    """The frozen settings of a closed_book test run with qwen3:8b (the questions are not frozen)."""
+    spec = _spec(questions.parent, questions, split="test", run_id="test-1", repeat=1)
+    sha = runner.frozen_for(spec, arms.get("closed_book"), QWEN, Screen())
+    return {guard.frozen_key("closed_book", QWEN.name): sha}
 
 
 def _record_files(spec: RunSpec) -> list[Path]:
@@ -218,7 +226,7 @@ def test_the_test_split_is_guarded_before_anything_else(tmp_path: Path) -> None:
 
 def test_a_test_run_completes_its_ledger_entry_once(tmp_path: Path) -> None:
     rows = write_questions(tmp_path / "q.jsonl", 2, split="test").read_text(encoding="utf-8")
-    repo = sealed_repo(tmp_path / "repo", rows)
+    repo = sealed_repo(tmp_path / "repo", rows, _frozen(tmp_path / "q.jsonl"))
     spec = _spec(tmp_path, repo / "test-questions.jsonl", split="test", run_id="test-1", repeat=1)
     result = _run(spec, FakeOllama(), repo)
     assert result.called == 2
@@ -232,7 +240,7 @@ def test_a_test_run_completes_its_ledger_entry_once(tmp_path: Path) -> None:
 
 def test_a_crashed_test_run_resumes_under_its_ledger_entry(tmp_path: Path) -> None:
     rows = write_questions(tmp_path / "q.jsonl", 2, split="test").read_text(encoding="utf-8")
-    repo = sealed_repo(tmp_path / "repo", rows)
+    repo = sealed_repo(tmp_path / "repo", rows, _frozen(tmp_path / "q.jsonl"))
     spec = _spec(tmp_path, repo / "test-questions.jsonl", split="test", run_id="test-1", repeat=1)
     with pytest.raises(ConnectionResetError):
         _run(spec, FakeOllama(fail_after=1), repo)
@@ -315,3 +323,59 @@ def test_closed_book_still_finds_a_committed_record_without_a_call(tmp_path: Pat
     assert outcome.answer["citations"] == ["wds-13093989"]
     assert fake.requests == []
     assert committed.read_bytes() == before
+
+
+def test_the_context_summary_counts_prompts_near_the_limit_and_length_stops(tmp_path: Path) -> None:
+    folder = tmp_path / "cache"
+    for n, (tokens, reason) in enumerate([(100, "stop"), (7_700, "stop"), (300, "length")]):
+        path = folder / "aa" / f"aa{n}.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"usage": {"prompt_eval_count": tokens}, "done_reason": reason}), "utf-8")
+    summary = context_summary(folder, ChatOptions(seed=1, num_ctx=8192, num_predict=512))
+    assert summary == {
+        "num_ctx": 8192,
+        "num_predict": 512,
+        "calls": 3,
+        "max_prompt_tokens": 7_700,
+        "over": 1,  # 7,700 + 512 > 8,192: the reply may not fit
+        "length_stops": 1,
+    }
+    spec = _spec(tmp_path, write_questions(tmp_path / "q.jsonl", 1))
+    manifest = _run(spec, FakeOllama(), tmp_path).manifest
+    assert manifest["context"]["calls"] == manifest["counts"]["called"] and manifest["context"]["over"] == 0
+
+
+def test_an_item_record_is_kept_when_only_its_timings_differ_and_refused_otherwise(tmp_path: Path) -> None:
+    body = {"key": "k1", "answer": ["a"], "timings": {"total_ns": 1}}
+    path = write_item(tmp_path, "k1", body)
+    write_item(tmp_path, "k1", {**body, "timings": {"total_ns": 2}})
+    assert json.loads(path.read_text(encoding="utf-8"))["timings"] == {"total_ns": 1}
+    with pytest.raises(EvalError, match=r"item k1 .*\(answer\): not overwritten"):
+        write_item(tmp_path, "k1", {**body, "answer": ["b"]})
+    assert json.loads(path.read_text(encoding="utf-8"))["answer"] == ["a"]
+
+
+def test_a_resume_at_another_commit_is_refused(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    git(repo, "init", "-q")
+    commit(repo, "runner.py")
+    spec = _spec(tmp_path, write_questions(tmp_path / "q.jsonl", 2), repeat=1)
+    with pytest.raises(ConnectionResetError):
+        _run(spec, FakeOllama(fail_after=1), repo)
+    commit(repo, "fix.py")
+    fake = FakeOllama()
+    with pytest.raises(EvalError, match=r"was started at commit .* use a new run id"):
+        _run(spec, fake, repo)
+    assert [path for method, path, _ in fake.requests if method == "POST"] == []  # no call was sent
+
+
+def test_a_changed_frozen_setting_changes_the_frozen_hash(tmp_path: Path) -> None:
+    questions = write_questions(tmp_path / "q.jsonl", 1, split="test")
+    spec = _spec(tmp_path, questions, split="test", run_id="test-1", repeat=1)
+    base = runner.frozen_for(spec, arms.get("closed_book"), QWEN, Screen())
+    other_id = _spec(tmp_path, questions, split="test", run_id="test-2", repeat=1)
+    assert runner.frozen_for(other_id, arms.get("closed_book"), QWEN, Screen()) == base
+    assert runner.frozen_for(spec, arms.get("closed_book"), QWEN, Screen(frozenset({"a b"}))) != base
+    twice = _spec(tmp_path, questions, split="test", run_id="test-1", repeat=2)
+    assert runner.frozen_for(twice, arms.get("closed_book"), QWEN, Screen()) != base

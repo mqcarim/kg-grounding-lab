@@ -78,7 +78,7 @@ import numpy.typing as npt
 import pyoxigraph as ox
 
 from kglab import paths
-from kglab.eval import EvalError, canonical, context, kg_schema, kg_sparql, prompts, sha256_text
+from kglab.eval import EvalError, canonical, context, kg_schema, kg_sparql, prompts, rankings, sha256_text
 from kglab.eval.arms import BASE_STATUSES, Model, Outcome, Question
 from kglab.eval.kg import KnowledgeGraph, report_sha
 from kglab.namespaces import GRAPH, ID, KGL, ONTOLOGY_GRAPH, PREFIXES, PROV_GRAPH
@@ -589,6 +589,7 @@ class HybridPpr:
     open_graph: Callable[[], KnowledgeGraph]
     open_retriever: Callable[[], Retriever]
     retrieval: RetrievalConfig = field(default_factory=RetrievalConfig)
+    dense_manifest_sha256: str | None = None  # the dense index's build manifest, as the vector arm records it
     folder: Path | None = None  # the templates' folder; eval/prompts by default
     damping: float = DAMPING
     tolerance: float = TOLERANCE
@@ -608,6 +609,7 @@ class HybridPpr:
     _adjacency: Adjacency | None = field(default=None, repr=False)
     _linker: Linker | None = field(default=None, repr=False)
     build_ns: dict[str, int] = field(default_factory=dict, repr=False)
+    _files: rankings.RunFiles = field(default_factory=rankings.RunFiles, repr=False)
 
     def __post_init__(self) -> None:
         if not 0 < self.damping < 1:
@@ -627,7 +629,12 @@ class HybridPpr:
             graph_sha=report_sha(),
             open_graph=lambda: KnowledgeGraph.open(schema),
             open_retriever=_retriever,
+            dense_manifest_sha256=rankings.index_manifest_sha256(),
         )
+
+    def begin_run(self, run_dir: Path) -> None:
+        """Called by the runner before the run's first question: the run files go under ``run_dir``."""
+        self._files.begin(run_dir)
 
     # ------------------------------------------------------------------------------- opened once per run
 
@@ -718,6 +725,7 @@ class HybridPpr:
             "fact_share": self.fact_share,
             "source_chars": self.source_chars,
             "retrieval_config_sha256": self.retrieval.sha256,
+            "dense_index_manifest_sha256": self.dense_manifest_sha256,
             "templates": dict(self.template_shas()),
         }
 
@@ -744,9 +752,19 @@ class HybridPpr:
             self.graph, ranking, [n for n, _ in top], cell_chars=self.cell_chars, budget=self.source_chars
         )
         t3 = clock()
-        stage = self.retriever.stages(question.question)["reranked"]
         corpus = self.retriever.corpus
-        units = [(corpus.units[p].id, corpus.texts[p], corpus.units[p].text_sha256) for p in stage.positions]
+        path, body, _ = self._files.ranking(
+            question,
+            lambda: self.retriever,
+            config_sha=self.retrieval.sha256,
+            corpus_sha=corpus.manifest_sha256,
+        )
+        try:
+            positions = [corpus.positions[i] for i in rankings.reranked_ids(body)]
+        except KeyError as exc:
+            msg = f"the run file names a unit the corpus does not hold: {exc.args[0]}"
+            raise EvalError(msg) from None
+        units = [(corpus.units[p].id, corpus.texts[p], corpus.units[p].text_sha256) for p in positions]
         t4 = clock()
         blocks = source_blocks((u, t) for u, t, _ in units)
         shown_facts, shown_blocks = split_budget(
@@ -773,6 +791,8 @@ class HybridPpr:
                 "sha256": sha256_text(facts_text),
             },
             "passages": {
+                "run_file": f"{rankings.RUN_FOLDER}/{path.name}",
+                "run_sha256": sha256_text(canonical(body)),
                 "retrieved": [[u, sha] for u, _, sha in units],
                 "shown": len(shown_blocks),
                 "chars": context.size(shown_blocks, BLOCK_JOINER),
@@ -801,6 +821,7 @@ class HybridPpr:
             schema=prompts.ANSWER_SCHEMA,
             template_sha=prompts.combined_sha(TEMPLATES, self.folder),
             chunks=shown["chunks"],
+            local=shown["sources"],
             extra={"facts_sha256": steps["facts"]["sha256"], "passages_cut": steps["passages"]["cut"]},
         )
         ordered = [{"stage": k, **v} for k, v in steps.items()]

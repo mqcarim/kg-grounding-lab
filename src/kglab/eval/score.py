@@ -3,11 +3,17 @@
 (a) to (d): exact match on the structured answer field. A string matches after Unicode NFKC, case folding,
 collapsed spaces and a trailing full stop removed; an entity answer matches its normalised id or any of its
 names and codes (the gold row's ``labels``); a number matches within a relative 0.5%; a set matches only if
-every gold value is matched and no answer string is left over (set-F1 is reported beside it).
+every gold value is matched and no answer string is left over (set-F1 is reported beside it). Answer strings
+that normalise alike count once, and answer strings are paired with gold values by a maximum matching, so two
+gold values that share a name cannot both be taken by one answer.
+
+**Abstaining** is giving no value in the answer field, on every category (section 3, "on the structured
+answer field"): the ``abstain`` flag is not read. An answer with a value and the flag set is an answer.
 
 (f): correct when the arm abstains, with no value in the answer field; for ``kg_sparql`` only if the query
 was valid and its empty result admissible. A malformed or refused answer, or a pipeline failure, scores 0
-everywhere, (f) included. (e) is judged, not scored here.
+everywhere, (f) included, and on (a) to (d) its set-F1 is 0, as an abstention's is. (e) is judged, not scored
+here.
 
 Every item is one of: ``correct``, ``wrong``, ``abstained`` (on an answerable question), ``failed``, or
 ``unscored`` ((e)). Hallucination: a wrong, non-abstained answer on (a) to (e), or any answer on (f).
@@ -15,6 +21,7 @@ Every item is one of: ``correct``, ``wrong``, ``abstained`` (on an answerable qu
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import unicodedata
@@ -24,6 +31,8 @@ from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
+
+from kglab.eval.runner import asked_sha256
 
 TOLERANCE = Decimal("0.005")  # relative, for numbers
 NUMERIC = frozenset({"decimal", "integer"})
@@ -64,19 +73,41 @@ def matches(answer: str, value: str, gold: Mapping[str, Any]) -> bool:
     return norm(answer) in names
 
 
-def set_f1(answer: Sequence[str], values: Sequence[str], gold: Mapping[str, Any]) -> float:
-    """Each answer string counts once, for the first gold value it names."""
-    hit: set[str] = set()
-    good = 0
+def distinct(answer: Iterable[str]) -> list[str]:
+    """The non-empty answer strings, each normalised form once, in their first order."""
+    seen: set[str] = set()
+    out = []
     for a in answer:
-        for v in values:
-            if v not in hit and matches(a, v, gold):
-                hit.add(v)
-                good += 1
-                break
+        key = norm(a)
+        if key and key not in seen:
+            seen.add(key)
+            out.append(a)
+    return out
+
+
+def _pairs(answer: Sequence[str], values: Sequence[str], gold: Mapping[str, Any]) -> int:
+    """The most (answer, gold value) pairs that match with each side used once (augmenting paths)."""
+    edges = [[j for j, v in enumerate(values) if matches(a, v, gold)] for a in answer]
+    owner: dict[int, int] = {}
+
+    def augment(i: int, seen: set[int]) -> bool:
+        for j in edges[i]:
+            if j not in seen:
+                seen.add(j)
+                if j not in owner or augment(owner[j], seen):
+                    owner[j] = i
+                    return True
+        return False
+
+    return sum(augment(i, set()) for i in range(len(answer)))
+
+
+def set_f1(answer: Sequence[str], values: Sequence[str], gold: Mapping[str, Any]) -> float:
+    """F1 of the answer strings against the gold values, over a maximum matching of the two."""
     if not answer or not values:
         return 1.0 if not answer and not values else 0.0
-    p, r = good / len(answer), len(hit) / len(values)
+    good = _pairs(answer, values, gold)
+    p, r = good / len(answer), good / len(values)
     return 0.0 if p + r == 0 else 2 * p * r / (p + r)
 
 
@@ -102,16 +133,18 @@ def score(
     if cat == "e":
         return out("unscored")
     if status != "ok" or answer is None:
-        return out("failed")
-    given = [str(x) for x in answer.get("answer", []) if str(x).strip()]
-    abstains = bool(answer.get("abstain")) or not given
+        return out("failed", f1=None if cat == "f" else 0.0)
+    given = distinct(str(x) for x in answer.get("answer", []))
     if cat == "f":
-        if abstains and not given:
+        if not given:
             return out("correct" if valid is not False else "failed")
         return out("wrong", hallucination=True)
-    if abstains:
+    if not given:
         return out("abstained", f1=0.0)
     values = list(gold["values"])
+    if gold["type"] != "set" and len(values) != 1:
+        msg = f"question {qid}: a gold of type {gold['type']} needs exactly one value, not {len(values)}"
+        raise ValueError(msg)
     f1 = set_f1(given, values, gold)
     if gold["type"] == "set":
         ok = f1 == 1.0
@@ -140,12 +173,59 @@ def run_answers(run_dir: Path) -> list[tuple[str, int, str, dict[str, Any] | Non
     return rows
 
 
-def score_run(run_dir: Path, questions: Iterable[Mapping[str, Any]]) -> list[Scored]:
+class ScoringRefusedError(ValueError):
+    """A run that cannot be scored as it stands: unfinished, incomplete, or against other questions."""
+
+
+def checked_questions(
+    run_dir: Path, questions_path: Path, *, gold_changed: bool = False
+) -> list[dict[str, Any]]:
+    """The questions of ``questions_path``, once the run at ``run_dir`` is shown to be complete and to have
+    asked them. Refused: a run whose manifest is not ``complete``; a questions file that is not the run's (by
+    its SHA-256, or, when only the gold may have changed, by ``asked_sha256``, which runs before it did not
+    record: for those, ``gold_changed`` says that the caller has checked it).
+    """
+    manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
+    if manifest.get("status") != "complete":
+        msg = f"run {run_dir.name} is {manifest.get('status')!r}, not complete: finish or resume it first"
+        raise ScoringRefusedError(msg)
+    data = questions_path.read_bytes()
+    recorded = manifest["questions"]
+    if hashlib.sha256(data).hexdigest() != recorded["sha256"]:
+        if "asked_sha256" in recorded:
+            if asked_sha256(questions_path) != recorded["asked_sha256"]:
+                msg = f"{questions_path.name} asks other questions than run {run_dir.name} asked"
+                raise ScoringRefusedError(msg)
+        elif not gold_changed:
+            msg = (
+                f"{questions_path.name} is not the file run {run_dir.name} read; if only its gold changed, "
+                "say so with --gold-changed"
+            )
+            raise ScoringRefusedError(msg)
+    rows = [json.loads(line) for line in data.decode("utf-8").splitlines() if line.strip()]
+    return rows[: manifest["limit"]] if manifest.get("limit") else rows
+
+
+def score_run(run_dir: Path, questions: Iterable[Mapping[str, Any]], repeat: int = 1) -> list[Scored]:
+    """Every item of the run, scored. Refused unless each question has exactly ``repeat`` items, numbered
+    from 0, and the run holds no item of another question."""
     by_id = {q["id"]: q for q in questions}
+    rows = run_answers(run_dir)
+    if unknown := sorted({qid for qid, *_ in rows} - set(by_id)):
+        msg = (
+            f"run {run_dir.name} answers {len(unknown)} question(s) the file does not hold: {unknown[0]} ..."
+        )
+        raise ScoringRefusedError(msg)
+    found = Counter((qid, rep) for qid, rep, *_ in rows)
+    expected = {(qid, r) for qid in by_id for r in range(repeat)}
+    if set(found) != expected or any(n != 1 for n in found.values()):
+        missing, extra = len(expected - set(found)), len(set(found) - expected)
+        msg = f"run {run_dir.name}: {missing} item(s) missing, {extra} extra, of {len(expected)}"
+        raise ScoringRefusedError(msg)
     out = []
-    for qid, repeat, status, answer, valid in run_answers(run_dir):
+    for qid, repeat_, status, answer, valid in rows:
         s = score(by_id[qid], status, answer, valid)
-        out.append(Scored(s.question_id, s.category, repeat, s.outcome, s.hallucination, s.f1))
+        out.append(Scored(s.question_id, s.category, repeat_, s.outcome, s.hallucination, s.f1))
     return sorted(out, key=lambda s: (s.category, s.question_id, s.repeat))
 
 

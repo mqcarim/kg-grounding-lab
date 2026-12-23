@@ -9,7 +9,7 @@ import pytest
 
 from kglab.eval import guard
 from kglab.eval.guard import GuardRefusalError
-from tests._eval_fake import commit, git, sealed_repo
+from tests._eval_fake import FROZEN, commit, git, sealed_repo
 
 ARM, MODEL = "closed_book", "qwen3:8b"
 
@@ -22,7 +22,9 @@ def repo(tmp_path: Path) -> Path:
 
 def _allow(repo: Path, run_id: str = "test-1", questions: Path | None = None) -> guard.Permit:
     q = questions if questions is not None else repo / "test-questions.jsonl"
-    return guard.allow("test", repo_root=repo, run_id=run_id, arm=ARM, model=MODEL, questions=q)
+    return guard.allow(
+        "test", repo_root=repo, run_id=run_id, arm=ARM, model=MODEL, questions=q, settings_sha256=FROZEN
+    )
 
 
 def _ledger(repo: Path) -> list[dict[str, object]]:
@@ -142,6 +144,7 @@ def test_another_arm_or_model_has_its_own_entry(repo: Path) -> None:
         arm=ARM,
         model="qwen2.5:3b",
         questions=repo / "test-questions.jsonl",
+        settings_sha256=FROZEN,
     )
     assert [e["status"] for e in _ledger(repo)] == ["complete", "running"]
 
@@ -156,6 +159,7 @@ def test_a_run_id_belongs_to_one_arm_and_model(repo: Path) -> None:
             arm=ARM,
             model="qwen2.5:3b",
             questions=repo / "test-questions.jsonl",
+            settings_sha256=FROZEN,
         )
 
 
@@ -207,3 +211,32 @@ def test_the_yaml_reader_takes_nested_scalars_and_skips_lists_and_blocks() -> No
         guard.flat_keys("a:\n  b: 1\na:\n  b: 2\n")
     with pytest.raises(GuardRefusalError, match="not a 'key: value' line"):
         guard.flat_keys("just words\n")
+
+
+def test_a_changed_or_untracked_file_outside_the_runs_is_refused(repo: Path) -> None:
+    (repo / "runner.py").write_text("changed", encoding="utf-8")
+    with pytest.raises(GuardRefusalError, match=r"working tree has 1 uncommitted or untracked file\(s\)"):
+        _allow(repo)
+    git(repo, "checkout", "--", "runner.py")
+    (repo / "helper.py").write_text("new", encoding="utf-8")
+    with pytest.raises(GuardRefusalError, match="working tree has 1 uncommitted"):
+        _allow(repo)
+    (repo / "helper.py").unlink()
+    (repo / guard.RUNS_FOLDER / "test-1").mkdir(parents=True)
+    (repo / guard.RUNS_FOLDER / "test-1" / "manifest.json").write_text("{}", encoding="utf-8")
+    assert _allow(repo) == guard.Permit("test", resumed=False)  # what runs write is not code
+
+
+def test_settings_other_than_the_frozen_ones_are_refused(repo: Path) -> None:
+    q = repo / "test-questions.jsonl"
+    with pytest.raises(GuardRefusalError, match=r"settings have SHA-256 eeeeeeeeeeee, not the frozen"):
+        guard.allow(
+            "test", repo_root=repo, run_id="t", arm=ARM, model=MODEL, questions=q, settings_sha256="e" * 64
+        )
+    with pytest.raises(GuardRefusalError, match="settings were not given"):
+        guard.allow("test", repo_root=repo, run_id="t", arm=ARM, model=MODEL, questions=q)
+    with pytest.raises(GuardRefusalError, match=r"does not give frozen\.vector\.qwen3-8b"):
+        guard.allow(
+            "test", repo_root=repo, run_id="t", arm="vector", model=MODEL, questions=q, settings_sha256=FROZEN
+        )
+    assert guard.frozen_key("hybrid_ppr", "qwen2.5:3b") == "frozen.hybrid_ppr.qwen2-5-3b"

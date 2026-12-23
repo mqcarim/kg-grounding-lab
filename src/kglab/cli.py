@@ -1304,6 +1304,11 @@ def _eval_run(args: argparse.Namespace) -> int:
             f"valid queries: {validity['valid']} of {validity['items']};"
             f" on (a) to (d), the floor's questions: {floor['valid']} of {floor['items']}"
         )
+    ctx = result.manifest["context"]
+    print(
+        f"context: largest prompt {ctx['max_prompt_tokens']} tokens of num_ctx {ctx['num_ctx']};"
+        f" {ctx['over']} call(s) short of reply room, {ctx['length_stops']} stopped for length"
+    )
     print(f"manifest: {result.run_dir / 'manifest.json'}")
     return 0
 
@@ -1329,11 +1334,17 @@ def _eval_score(args: argparse.Namespace) -> int:
     run_dir = args.root / args.run_id
     if not run_dir.is_dir():
         raise EvalError(f"no run {args.run_id} in {args.root}")
-    questions = [json.loads(line) for line in args.questions.read_text(encoding="utf-8").splitlines() if line]
-    scored = score.score_run(run_dir, questions)
+    try:
+        questions = score.checked_questions(run_dir, args.questions, gold_changed=args.gold_changed)
+        manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
+        scored = score.score_run(run_dir, questions, repeat=int(manifest["repeat"]))
+    except score.ScoringRefusedError as exc:
+        raise EvalError(str(exc)) from None
     body = {
         "run_id": args.run_id,
         "questions_sha256": hashlib.sha256(args.questions.read_bytes()).hexdigest(),
+        "run_questions_sha256": manifest["questions"]["sha256"],
+        "gold_changed": args.gold_changed,
         "summary": score.summary(scored),
         "items": [
             {"question_id": s.question_id, "repeat": s.repeat, "outcome": s.outcome, "set_f1": s.f1}
@@ -1437,6 +1448,11 @@ def _eval_parser(sub: Any) -> None:
     sc.add_argument("--run-id", required=True)
     sc.add_argument("--questions", type=Path, required=True, help="the questions JSONL the run read")
     sc.add_argument("--root", type=Path, default=paths.runs_root(), help="the runs folder (data/runs)")
+    sc.add_argument(
+        "--gold-changed",
+        action="store_true",
+        help="the questions file differs from the run's only in its gold (runs before asked_sha256)",
+    )
     sc.set_defaults(eval_func=_eval_score)
     nm = esub.add_parser(
         "names", help="scan a run's answers for person names (D-001 item 8); exit 1 on a hit"

@@ -1,4 +1,5 @@
 {
+ "gold_changed": true,
  "items": [
   {
    "outcome": "correct",
@@ -148,13 +149,13 @@
    "outcome": "failed",
    "question_id": "c-country-sector-records|country-KAZ|wb-sector-AL",
    "repeat": 0,
-   "set_f1": null
+   "set_f1": 0.0
   },
   {
    "outcome": "failed",
    "question_id": "c-country-sector-records|country-KAZ|wb-sector-BH",
    "repeat": 0,
-   "set_f1": null
+   "set_f1": 0.0
   },
   {
    "outcome": "wrong",
@@ -250,25 +251,25 @@
    "outcome": "failed",
    "question_id": "d-dac5-siblings|dac5-14010",
    "repeat": 0,
-   "set_f1": null
+   "set_f1": 0.0
   },
   {
    "outcome": "failed",
    "question_id": "d-dac5-siblings|dac5-15110",
    "repeat": 0,
-   "set_f1": null
+   "set_f1": 0.0
   },
   {
    "outcome": "failed",
    "question_id": "d-dac5-siblings|dac5-21023",
    "repeat": 0,
-   "set_f1": null
+   "set_f1": 0.0
   },
   {
    "outcome": "failed",
    "question_id": "d-dac5-siblings|dac5-21030",
    "repeat": 0,
-   "set_f1": null
+   "set_f1": 0.0
   },
   {
    "outcome": "abstained",
@@ -280,7 +281,7 @@
    "outcome": "failed",
    "question_id": "d-project-dac3|iati-46002-P-RW-DB0-014",
    "repeat": 0,
-   "set_f1": null
+   "set_f1": 0.0
   },
   {
    "outcome": "wrong",
@@ -292,13 +293,13 @@
    "outcome": "failed",
    "question_id": "d-project-dac3|iati-XM-DAC-46004-43439-033-LN2967",
    "repeat": 0,
-   "set_f1": null
+   "set_f1": 0.0
   },
   {
    "outcome": "failed",
    "question_id": "d-project-dac3|iati-XM-DAC-46004-51304-001-LN3639",
    "repeat": 0,
-   "set_f1": null
+   "set_f1": 0.0
   },
   {
    "outcome": "unscored",
@@ -399,6 +400,7 @@
  ],
  "questions_sha256": "1ddc3a0ba79f6ea3ff0e1cb3d44c0df4290977098779ac5b4cebf8738e4065de",
  "run_id": "dev-tune-kg-sparql-qwen3-8b-01",
+ "run_questions_sha256": "a0f2d242d0be3acc0ca72e293114995f5a1e0e5d02883664fe9a891d044480e3",
  "summary": {
   "a": {
    "abstained": 4,
@@ -440,7 +442,7 @@
    "failed": 7,
    "hallucinations": 1,
    "items": 14,
-   "set_f1_mean": 0.5714,
+   "set_f1_mean": 0.2857,
    "unscored": 0,
    "wrong": 1
   },

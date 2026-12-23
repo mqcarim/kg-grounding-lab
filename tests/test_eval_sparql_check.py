@@ -174,6 +174,8 @@ def test_compatible_types_pass(schema: kg_schema.Schema, terms: Terms) -> None:
         ("SELECT ?p WHERE { ?p a kgl:Project }", True),
         ("SELECT ?p WHERE { ?p a kgl:Project } LIMIT 1000", False),
         ("SELECT ?p WHERE { ?p a kgl:Project } LIMIT 1001", True),
+        ("SELECT ?p WHERE { ?p a kgl:Project } LIMIT 0", True),  # empty whatever the graph holds
+        ("SELECT ?p WHERE { ?p a kgl:Project } LIMIT 1", False),
         ("SELECT (COUNT(?p) AS ?n) WHERE { ?p a kgl:Project }", False),
         ("SELECT ?c (COUNT(?p) AS ?n) WHERE { ?p kgl:locatedIn ?c } GROUP BY ?c ORDER BY ?c", False),
         ("SELECT ?c (COUNT(?p) AS ?n) WHERE { ?p kgl:locatedIn ?c } GROUP BY ?c LIMIT 5000", True),
@@ -212,6 +214,21 @@ def test_admissibility_needs_constants_the_graph_holds(schema: kg_schema.Schema,
     assert failures(absent) == []  # a missing value is the absence an empty result may report
     unknown = "SELECT ?d WHERE { ?p kgl:approvedOn ?d } LIMIT 5"
     assert "not in the graph: kgl:approvedOn" in failures(unknown)[0]
+    filtered = 'SELECT ?p WHERE { ?p dcterms:identifier ?id FILTER(?id = "P00001") } LIMIT 5'
+    assert failures(filtered) == [
+        "the query returned no rows, which cannot be read as no answer: no node has"
+        ' "P00001" as its dcterms:identifier (the FILTER on ?id); check the constant\'s spelling and form'
+    ]
+    assert failures(filtered.replace("P00001", "P000001")) == []
+    either = 'SELECT ?p WHERE { ?p dcterms:identifier ?id FILTER(?id IN ("P00001", "P000001")) } LIMIT 5'
+    assert failures(either) == []  # one of them is held
+    reversed_ = 'SELECT ?p WHERE { ?p dcterms:identifier ?id FILTER("nope" = ?id && ?p != ?id) } LIMIT 5'
+    assert len(failures(reversed_)) == 1
+    optional = "SELECT ?p WHERE { ?p a kgl:Project"
+    optional += ' OPTIONAL { ?p dcterms:identifier ?id FILTER(?id = "x") } } LIMIT 5'
+    assert failures(optional) == []
+    alternatives = 'SELECT ?p WHERE { ?p dcterms:identifier ?id FILTER(?id = "x" || ?id = "y") } LIMIT 5'
+    assert failures(alternatives) == []  # an OR is not read
 
 
 def test_admissibility_reads_values_and_most_specific_types(schema: kg_schema.Schema, terms: Terms) -> None:

@@ -1,4 +1,5 @@
 {
+ "gold_changed": true,
  "items": [
   {
    "outcome": "abstained",
@@ -243,6 +244,7 @@
  ],
  "questions_sha256": "560f7bfa663c86ef7678b3fcbf2ac325d72cf797391f12dc6f47705ad34c5337",
  "run_id": "dev-bench-closed-book-qwen3-8b",
+ "run_questions_sha256": "300d5a76910a6346054f0c6d4469909fc5e130f2baf27eaf0e601bd4eb91503e",
  "summary": {
   "a": {
    "abstained": 4,

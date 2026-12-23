@@ -8,7 +8,16 @@ b. ``acceptance.yaml`` at the repository root names the sealed questions file (`
    and its SHA-256 (``sealed.test_questions_sha256``), the file there has that hash, and the questions file
    the run reads is that file (same hash);
 c. the run-once ledger ``data/runs/test-ledger.json`` has no entry for this arm and model, or has one with
-   this run id and status ``running`` (a resume after a crash).
+   this run id and status ``running`` (a resume after a crash);
+d. the working tree is clean: no tracked file differs from ``HEAD`` and no file git would track is untracked,
+   outside ``data/runs/`` (where runs write), so the commit the manifest records is the code that ran;
+e. ``acceptance.yaml`` gives ``frozen.<arm>.<model>`` (the model's name with every character but letters,
+   digits and ``_`` turned into ``-``, so ``qwen3:8b`` is ``qwen3-8b``), and it is the SHA-256 of the
+   run's frozen settings (:func:`kglab.eval.runner.frozen_sha256`: the arm's config, the prompt templates,
+   the answer schema, the model's digest, the options, the repeats, the corpus and the write-time screen).
+
+A resume of any run at another commit than the one it started at is refused by the runner
+(:func:`kglab.eval.runner.run`), on dev as on test.
 
 The ledger holds one entry per arm and model (the model by name: a new digest does not buy a second run).
 :func:`allow` writes the entry with status ``running`` when a test run starts; :func:`complete` marks it
@@ -20,6 +29,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import subprocess
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -34,6 +44,8 @@ ACCEPTANCE = "acceptance.yaml"
 LEDGER = Path("data") / "runs" / "test-ledger.json"
 SEALED_PATH_KEY = "sealed.test_questions"
 SEALED_SHA_KEY = "sealed.test_questions_sha256"
+FROZEN_KEY = "frozen"
+RUNS_FOLDER = "data/runs"  # where runs write: the clean-tree check leaves it out
 SPLITS = ("dev", "test")
 
 
@@ -176,6 +188,45 @@ def seal_problem(repo_root: Path, questions: Path | None) -> str | None:  # noqa
     return None
 
 
+def tree_problem(repo_root: Path) -> str | None:
+    """(d) Why the working tree is not clean outside the runs' folder, if it is not."""
+    try:
+        done = _git(
+            repo_root, "status", "--porcelain", "--untracked-files=all", "--", ".", f":(exclude){RUNS_FOLDER}"
+        )
+    except OSError:
+        return "git is not available, so the working tree cannot be checked"
+    if done.returncode != 0:
+        return f"git status failed: {done.stderr.strip()}"
+    if changed := done.stdout.splitlines():
+        return f"the working tree has {len(changed)} uncommitted or untracked file(s) outside {RUNS_FOLDER}"
+    return None
+
+
+def frozen_key(arm: str, model: str) -> str:
+    """The ``acceptance.yaml`` key of an arm and model's frozen settings hash."""
+    return f"{FROZEN_KEY}.{arm}.{re.sub(r'[^A-Za-z0-9_]', '-', model)}"
+
+
+def frozen_problem(repo_root: Path, *, arm: str, model: str, settings_sha256: str | None) -> str | None:
+    """(e) Why the run's settings are not the frozen ones, if they are not."""
+    acceptance = repo_root / ACCEPTANCE
+    if not acceptance.is_file():
+        return None  # (b) names the missing file
+    try:
+        keys = flat_keys(acceptance.read_text(encoding="utf-8"))
+    except GuardRefusalError:
+        return None  # (b) names the error
+    key = frozen_key(arm, model)
+    if not (frozen := keys.get(key)):
+        return f"{ACCEPTANCE} does not give {key}"
+    if settings_sha256 is None:
+        return "the run's settings were not given, so they cannot be checked against the frozen ones"
+    if settings_sha256 != frozen.lower():
+        return f"the run's settings have SHA-256 {settings_sha256[:12]}, not the frozen {key}"
+    return None
+
+
 def read_ledger(repo_root: Path) -> list[dict[str, Any]]:
     path = repo_root / LEDGER
     if not path.is_file():
@@ -233,6 +284,7 @@ def allow(  # noqa: PLR0913 - keyword-only; the ledger needs arm and model
     arm: str = "",
     model: str = "",
     questions: Path | None = None,
+    settings_sha256: str | None = None,
 ) -> Permit:
     """Whether this run may go on. ``dev`` always may. For ``test`` every check in the module docstring must
     pass; then the ledger entry is written with status ``running`` (or left as it is, on a resume).
@@ -253,6 +305,8 @@ def allow(  # noqa: PLR0913 - keyword-only; the ledger needs arm and model
             tag_problem(repo_root),
             seal_problem(repo_root, questions),
             ledger_problem(runs, run_id=run_id, arm=arm, model=model),
+            tree_problem(repo_root),
+            frozen_problem(repo_root, arm=arm, model=model, settings_sha256=settings_sha256),
         )
         if r
     ]

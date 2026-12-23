@@ -19,15 +19,17 @@ written for the model, which the one retry is shown. The checks, in order:
   ``!`` are not checked). Also a literal object of a property whose values are resources, or a resource
   object of one whose values are literals (from the ontology's declarations and the graph's own values);
 * ``limit``: a ``SELECT`` without aggregates (no ``GROUP BY`` and no aggregate in the projection, at the top
-  level) needs ``LIMIT n`` with ``n <= 1000``; any ``LIMIT`` is at most 1000;
+  level) needs ``LIMIT n`` with ``n <= 1000``; any ``LIMIT`` is at most 1000 and at least 1 (``LIMIT 0`` is
+  empty whatever the graph holds, which must never pass as an admissible empty result);
 * ``timeout`` and ``execution``: it runs within 10 s without an evaluation error (see :mod:`kglab.eval.kg`);
 * ``admissibility`` (RESEARCH_NOTES Q3), only for an empty result: the checks ``terms`` and ``domain-range``
   hold (every class and property exists, domains and ranges are consistent), and in every required pattern
   (not under ``OPTIONAL``, ``MINUS``, ``NOT EXISTS`` or one branch of ``UNION``) a string literal object is a
   value the graph holds for that property, and an IRI subject or object has a type in the graph compatible
   with the property's domain or range (judged by its most specific types). A variable that a required
-  ``VALUES`` block binds to IRIs only counts as those IRIs. An empty result that fails it is not "no answer"
-  but a failed check.
+  ``VALUES`` block binds to IRIs only counts as those IRIs, and a variable that a required ``FILTER`` holds
+  equal to string literals (``?id = "P1"``, ``?id IN ("P1", "P2")``) counts as those literals: at least one of
+  them must be a value of the property. An empty result that fails it is not "no answer" but a failed check.
 
 A message names only the query's own terms (variables, IRIs, literals), never prompt or question text.
 """
@@ -135,6 +137,8 @@ class Analysis:
     aggregate: bool  # GROUP BY or an aggregate at the top level
     limit: int | None
     bound: Mapping[Variable, frozenset[URIRef]] = field(default_factory=dict)  # required VALUES of IRIs only
+    # a required FILTER's equalities: each variable to the literal sets it must be one of (all of them hold)
+    equals: Mapping[Variable, tuple[frozenset[Literal], ...]] = field(default_factory=dict)
 
 
 class Lookup(Protocol):
@@ -261,6 +265,47 @@ def _bindings(node: Any, required: bool, out: dict[Variable, set[URIRef]], mixed
             _bindings(value, required, out, mixed)
 
 
+def _equalities(expr: Any, out: dict[Variable, list[frozenset[Literal]]]) -> None:
+    """``?v = "x"``, ``"x" = ?v`` and ``?v IN ("x", ...)`` of a filter expression, through ``&&`` only."""
+    if not isinstance(expr, CompValue):
+        return
+    if expr.name == "ConditionalAndExpression":
+        for part in [expr.expr, *(expr.other or [])]:
+            _equalities(part, out)
+    elif expr.name == "RelationalExpression":
+        left, op, right = expr.expr, expr.op, expr.other
+        if op == "=" and isinstance(right, Variable) and isinstance(left, Literal):
+            left, right = right, left
+        if op == "=" and isinstance(left, Variable) and isinstance(right, Literal):
+            out.setdefault(left, []).append(frozenset({right}))
+        elif (
+            op == "IN" and isinstance(left, Variable) and right and all(isinstance(x, Literal) for x in right)
+        ):
+            out.setdefault(left, []).append(frozenset(right))
+
+
+def _filters(node: Any, required: bool, out: dict[Variable, list[frozenset[Literal]]]) -> None:
+    """The equalities of every ``FILTER`` that is not optional (see :func:`_bindings`)."""
+    if isinstance(node, CompValue):
+        name = node.name
+        if name == "Filter":
+            if required:
+                _equalities(node.expr, out)
+            _filters(node.p, required, out)
+            return
+        if name in ("LeftJoin", "Minus"):
+            _filters(node.p1, required, out)
+            _filters(node.p2, False, out)
+            return
+        if name in ("Union", "Builtin_NOTEXISTS", "Builtin_EXISTS"):
+            return
+        for value in node.values():
+            _filters(value, required, out)
+    elif isinstance(node, list | tuple):
+        for value in node:
+            _filters(value, required, out)
+
+
 def _aggregate(root: CompValue) -> bool:
     node = root.get("p")
     while isinstance(node, CompValue):
@@ -299,6 +344,8 @@ def analyse(text: str, prefixes: Mapping[str, str] = PREFIXES) -> Analysis:
     bound: dict[Variable, set[URIRef]] = {}
     mixed: set[Variable] = set()
     _bindings(root, True, bound, mixed)
+    equals: dict[Variable, list[frozenset[Literal]]] = {}
+    _filters(root, True, equals)
     return Analysis(
         form=form,
         iris=frozenset(iris),
@@ -308,6 +355,7 @@ def analyse(text: str, prefixes: Mapping[str, str] = PREFIXES) -> Analysis:
         aggregate=_aggregate(root),
         limit=_limit(root),
         bound={v: frozenset(iris) for v, iris in sorted(bound.items()) if v not in mixed},
+        equals={v: tuple(sets) for v, sets in sorted(equals.items())},
     )
 
 
@@ -459,6 +507,10 @@ def limit_failures(a: Analysis) -> list[Failure]:
         return []
     if a.limit is not None and a.limit > MAX_LIMIT:
         return [Failure("limit", f"LIMIT {a.limit} is over {MAX_LIMIT}")]
+    if a.limit is not None and a.limit < 1:
+        return [
+            Failure("limit", f"LIMIT {a.limit} returns no row whatever the graph holds; use LIMIT 1 or more")
+        ]
     if a.limit is None and not a.aggregate:
         return [
             Failure("limit", f"a SELECT without aggregates must end with LIMIT n, with n at most {MAX_LIMIT}")
@@ -493,6 +545,19 @@ def admissibility_failures(a: Analysis, schema: Schema, terms: Terms, lookup: Lo
             out.append(
                 f"no node has {show(p.o)} as its {compact(prop)}; check the constant's spelling and form"
             )
+        if isinstance(p.o, Variable):
+            for allowed in a.equals.get(p.o, ()):
+                strings = sorted(lit for lit in allowed if _string_literal(lit))
+                if (
+                    strings
+                    and len(strings) == len(allowed)
+                    and not any(lookup.occurs(prop, s) for s in strings)
+                ):
+                    shown = ", ".join(show(s) for s in strings)
+                    out.append(
+                        f"no node has {shown} as its {compact(prop)} (the FILTER on {show(p.o)}); check the"
+                        " constant's spelling and form"
+                    )
         declared = schema.properties.get(prop)
         if declared is None:
             continue

@@ -191,3 +191,15 @@ def test_the_arm_builds_from_the_repository_without_opening_the_store() -> None:
     assert arm.multi_call
     assert arm.statuses == ("ok", "malformed", "refused", "invalid")
     assert arms.config_sha(arm) == arms.config_sha(arms.get("kg_sparql"))
+
+
+def test_a_template_is_never_shown_the_fixture_it_was_written_from(pool: fewshot.Pool) -> None:
+    templates = fewshot.read_templates()
+    named = {t.family: t.cq for t in templates.values() if t.cq}
+    assert len(named) == 14
+    for family, cq in named.items():
+        fixture = {f for f in pool.excluded(family) if f.startswith("cq:")}
+        assert len(fixture) == 1 and fixture.pop().startswith(f"cq:{cq.lower()}-"), family
+        for n in range(40):  # whatever the question id, the hash order never reaches it
+            chosen = pool.choose(f"{family}|probe-{n}", family)
+            assert not any(e.id.startswith(f"cq:{cq.lower()}-") for e in chosen)

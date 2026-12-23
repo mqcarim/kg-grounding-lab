@@ -188,6 +188,12 @@ questions and 528 items** with paraphrases; dev 66, of which 50 are (a)–(d). C
   - Abstaining on an answerable question scores 0.
   - Malformed output or a pipeline failure scores 0 everywhere, including on (f). Broken SPARQL earns no refusal
     credit.
+  - An answer withheld when its record is written scores 0 everywhere, including on (f), as a failure
+    (`kglab.eval.screen`, 2026-12-23). An answer and a citation are each at most 25 words; neither may share
+    12 words in a row with the local-use text the call showed, apart from words the rest of the prompt (the
+    question, instructions, open-data facts) also holds; and no answer, citation or quote may hold an e-mail
+    address, a phone number, an honorific or role before a name, or a listed IATI contact (D-001 item 8). The
+    rules are deterministic and fixed with the arms at `dev-freeze`; withheld items are counted per arm.
   - A KG abstention counts only if the query was valid and the empty result passed the admissibility check.
 - **Also reported:** the three-way table (correct / wrong / abstained), coverage and selective accuracy.
 - **Traceability:**
@@ -286,6 +292,14 @@ is re-run without them as a sensitivity analysis.
 
 **Validity** means the final query, after at most one retry, parses, passes the validator and runs within 10 s.
 It is measured on the 50 KG-answerable dev questions (a–d).
+
+*Limits of the 10 s rule (2026-12-23, from the step 5 code review).* The limit is wall-clock on a shared
+machine, and a query past it is abandoned, not stopped: its thread runs on in the background until the store
+answers. So a query near the limit could pass on one run and time out on another, which would change its
+validity, the retry and the item. No committed run has had a timeout. The runner refuses to overwrite an item
+record with different contents, so a resume that met another outcome stops instead of mixing two; and the
+validity summary of each `kg_sparql` manifest counts `timeout` among the failed checks of the first and final
+queries, so a run that had any says so.
 
 - **If qwen3:8b validity is below 0.50:** qwen2.5-coder:7b is trialled once as the SPARQL generator, with the
   frozen prompt. It is adopted only if its validity is at least 0.50 *and* at least 10 points higher. qwen3 still

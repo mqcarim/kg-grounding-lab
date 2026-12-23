@@ -1,4 +1,5 @@
 {
+ "gold_changed": true,
  "items": [
   {
    "outcome": "abstained",
@@ -399,6 +400,7 @@
  ],
  "questions_sha256": "1ddc3a0ba79f6ea3ff0e1cb3d44c0df4290977098779ac5b4cebf8738e4065de",
  "run_id": "dev-tune-closed-book-qwen3-8b-02",
+ "run_questions_sha256": "a0f2d242d0be3acc0ca72e293114995f5a1e0e5d02883664fe9a891d044480e3",
  "summary": {
   "a": {
    "abstained": 10,

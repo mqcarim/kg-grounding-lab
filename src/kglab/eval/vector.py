@@ -33,16 +33,13 @@ builds it; the arm never falls back to BM25 alone.
 
 from __future__ import annotations
 
-import hashlib
-import json
-import time
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from kglab import paths
-from kglab.eval import EvalError, canonical, context, prompts, sha256_text
+from kglab.eval import EvalError, canonical, context, prompts, rankings, sha256_text
 from kglab.eval.arms import BASE_STATUSES, Chunks, Messages, Model, Outcome, Question
 from kglab.retrieval import RetrievalError, dense, models, search
 from kglab.retrieval.config import RetrievalConfig
@@ -57,7 +54,8 @@ TEMPLATES = (prompts.INSTRUCTION, TEMPLATE)
 SOURCE_BLOCK = "src-1"  # raise when the way a unit is shown changes
 JOINER = "\n\n"  # between two source blocks
 NO_SOURCES = "(none)"  # what the prompt shows when retrieval found nothing
-RUN_FOLDER = "retrieval"  # the run files' folder in the run's folder
+RUN_FOLDER = rankings.RUN_FOLDER
+index_manifest_sha256 = rankings.index_manifest_sha256  # the run files' folder in the run's folder
 INDEX_COMMAND = "kglab retrieval index"
 
 
@@ -70,16 +68,6 @@ def fit_blocks(blocks: Sequence[str], budget: int = context.SOURCE_CHARS) -> tup
     """The blocks the shared budget keeps: whole blocks in rank order, joined by :data:`JOINER`
     (:func:`kglab.eval.context.fit`)."""
     return context.fit(blocks, budget=budget, joiner=JOINER)
-
-
-def index_manifest_sha256(path: Path = dense.MANIFEST) -> str | None:
-    """The SHA-256 of the dense index's build manifest, or None when there is none or it is not JSON."""
-    try:
-        data = path.read_bytes()
-        json.loads(data)
-    except (OSError, ValueError):
-        return None
-    return hashlib.sha256(data).hexdigest()
 
 
 @dataclass(frozen=True)
@@ -112,7 +100,7 @@ class Vector:
     multi_call: bool = True  # one call, but an item record (see the module docstring)
     statuses: tuple[str, ...] = BASE_STATUSES
     _retriever: search.Retriever | None = field(default=None, repr=False)
-    _runs: dict[Path, dict[str, Any]] = field(default_factory=dict, repr=False)
+    _files: rankings.RunFiles = field(default_factory=rankings.RunFiles, repr=False)
 
     @classmethod
     def build(cls, retrieval: RetrievalConfig | None = None) -> Vector:
@@ -135,6 +123,7 @@ class Vector:
     def begin_run(self, run_dir: Path) -> None:
         """Called by the runner before the run's first question: the run files go under ``run_dir``."""
         self.run_dir = run_dir
+        self._files.begin(run_dir)
 
     # ------------------------------------------------------------------------------------------- loading
 
@@ -198,46 +187,17 @@ class Vector:
 
     # ----------------------------------------------------------------------------------------- retrieval
 
-    def run_path(self, question: Question) -> Path:
-        if self.run_dir is None:
-            msg = "the vector arm writes its retrieval run files in the run's folder: call begin_run first"
-            raise EvalError(msg)
-        return search.run_path(self.run_dir / RUN_FOLDER, question.id)
-
-    def _same(self, body: Mapping[str, Any], question: Question) -> bool:
-        """A run file of this question's text, with this config, over this corpus."""
-        return (
-            body.get("format") == search.RUN_FORMAT
-            and body.get("question_id") == question.id
-            and body.get("question_sha256") == sha256_text(question.question)
-            and body.get("config_sha256") == self.retrieval.sha256
-            and body.get("corpus_manifest_sha256") == self.corpus_manifest_sha
-        )
-
     def ranking(self, question: Question) -> tuple[Path, dict[str, Any], int | None]:
-        """The question's run file: its path, its body, and the time the retrieval took (None when an earlier
-        run file of the same question, config and corpus was reused)."""
-        path = self.run_path(question)
-        body = self._runs.get(path)
-        if body is None and path.is_file():
-            try:
-                body = json.loads(path.read_text(encoding="utf-8"))
-            except ValueError:
-                body = None
-        if isinstance(body, dict) and self._same(body, question):
-            self._runs[path] = body
-            return path, body, None
-        retriever = self.retriever
-        began = time.perf_counter_ns()
-        try:
-            fresh = retriever.run(question.id, question.question)
-        except RetrievalError as exc:
-            msg = f"{question.id}: retrieval failed: {exc}"
-            raise EvalError(msg) from exc
-        elapsed = time.perf_counter_ns() - began
-        search.write_run(path, fresh)
-        self._runs[path] = fresh
-        return path, fresh, elapsed
+        """The question's run file (:class:`kglab.eval.rankings.RunFiles`): its path, its body, and the time
+        the retrieval took (None when a run file of the same question, config and corpus was reused)."""
+        if self.run_dir is not None and self._files.folder is None:
+            self._files.begin(self.run_dir)
+        return self._files.ranking(
+            question,
+            lambda: self.retriever,
+            config_sha=self.retrieval.sha256,
+            corpus_sha=self.corpus_manifest_sha,
+        )
 
     # -------------------------------------------------------------------------------------------- prompt
 
@@ -295,6 +255,7 @@ class Vector:
             schema=prompts.ANSWER_SCHEMA,
             template_sha=self.template_sha(),
             chunks=shown.chunks,
+            local=shown.text,
         )
         cited = [] if record.answer is None else [str(c) for c in record.answer["citations"]]
         allowed = set(shown.ids)

@@ -54,6 +54,7 @@ class Model(Protocol):
         stage: str | None = None,
         chunks: Chunks = (),
         extra: Mapping[str, Any] | None = None,
+        local: str = "",
     ) -> Record: ...
 
 

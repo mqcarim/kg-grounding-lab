@@ -57,8 +57,9 @@ RETRIES = 1
 ROWS_SHOWN = 50  # rows of the result the verbaliser sees
 CELL_CHARS = 200  # characters of one value the verbaliser sees
 # Raise when a check of kglab.eval.sparql_check changes what it accepts. 2: a node's type is judged by its
-# most specific types (kg_schema.Schema.compatible).
-VALIDATOR_VERSION = 2
+# most specific types (kg_schema.Schema.compatible). 3: LIMIT 0 refused; a required FILTER's equality
+# constants checked as pattern constants are.
+VALIDATOR_VERSION = 3
 ABSTAIN: dict[str, Any] = {"answer": [], "abstain": True, "citations": [], "quotes": []}
 FORMAT_MESSAGE = 'the reply was not one JSON object with a non-empty "sparql" string'
 
@@ -353,7 +354,8 @@ class KgSparql:
                 "called": True,
                 "address": record.key,
                 "status": record.status,
-                "rows_shown": min(len(final.execution.rows), self.rows_shown),
+                # the rows the table holds, after the row cap and the shared budget (header and count apart)
+                "rows_shown": 0 if final.execution.boolean is not None else len(rows.splitlines()) - 2,
                 "rows_sha256": sha256_text(rows),
             }
         )

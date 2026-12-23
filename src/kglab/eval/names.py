@@ -2,10 +2,13 @@
 
 No question or gold answer targets a person, but a grounded arm reads document text, and a model may copy a
 name, an e-mail address or a phone number from it into an answer or a quote. Before a run is committed its
-answers pass this scan; a judge's outputs will too.
+answers pass this scan; a judge's outputs will too. The same rules also run when a record is written
+(:mod:`kglab.eval.screen`), which withholds a breaking answer, so this scan is the second check, not the only
+one.
 
 **What is scanned.** In every answer of a run (the cache records of ``cache/`` and the item records of
-``items/``): each ``answer`` string and each ``quotes`` string. Citations are source ids and are not scanned.
+``items/``): each ``answer``, ``citations`` and ``quotes`` string. A citation should be a source id, but the
+model writes it, so it is scanned too.
 
 **The rules.** No model is used; each rule is a fixed pattern, so the scan is deterministic and its misses are
 predictable:
@@ -22,7 +25,9 @@ predictable:
   which is local, and kept in memory only: it is personal data and is never written or printed.
 
 **What is reported.** For each hit, the record's file, the field and the rule, never the matched text, so the
-report itself holds no personal data. A run with any hit is not committed until the answer is withheld.
+report itself holds no personal data. A run with any hit is not committed. A hit here means the write-time
+screen missed it (a record written before the screen existed, or a contact list that has changed since), and
+the run is made again under a new run id rather than edited.
 
 The scan finds names written in these patterns and names the raw files list; a bare name in a quote with no
 honorific or role is missed unless it is a listed contact. That limit is why quotes are capped (EVAL_DESIGN
@@ -60,7 +65,7 @@ MIN_KNOWN_CHARS = 5  # a listed contact shorter than this ("A B") is too short t
 @dataclass(frozen=True)
 class Hit:
     file: str  # the record's path, relative to the run folder
-    field: str  # "answer" or "quotes"
+    field: str  # "answer", "citations" or "quotes"
     rule: str
 
 
@@ -105,7 +110,7 @@ def scan(run_dir: Path, known: frozenset[str] = frozenset()) -> list[Hit]:
     """Every hit in the answers of the run at ``run_dir``."""
     hits: list[Hit] = []
     for path, answer in _answers(run_dir):
-        for field in ("answer", "quotes"):
+        for field in ("answer", "citations", "quotes"):
             values = answer.get(field)
             strings: Iterable[object] = values if isinstance(values, list) else ()
             for value in strings:

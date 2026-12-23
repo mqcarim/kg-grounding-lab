@@ -10,7 +10,9 @@ question's family; a fixture is a family of its own (``cq:<file stem>``).
 **The choice** (EVAL_DESIGN section 5, D-033: no example from the asked question's family). For a question,
 the candidates are the pool's examples whose family is neither the question's nor, for an (f) family and the
 (a) family of its answerable twin, the twin's (the two ask the same thing of the graph and share a gold
-query). They are taken in the order of ``sha256(question_id + "\\n" + example_id)``, at most one per family,
+query), nor the competency-question fixture the question's template was written from (its ``cq``, as
+``CQ01`` names ``tests/cq/cq01-*.rq``: the fixture asks the template's question of the graph). They are taken
+in the order of ``sha256(question_id + "\\n" + example_id)``, at most one per family,
 until there are :data:`K`. The order is fixed by the ids, so the same question always gets the same examples,
 and different questions get different ones.
 """
@@ -75,6 +77,7 @@ class Template:
     slots: tuple[tuple[str, str], ...]  # (name, type)
     gold: str
     answerable: str | None  # an (f) template's answerable twin
+    cq: str | None = None  # the competency question it was written from ("CQ01"), if any
 
 
 def read_templates(folder: Path = TEMPLATES_DIR) -> dict[str, Template]:
@@ -89,18 +92,27 @@ def read_templates(folder: Path = TEMPLATES_DIR) -> dict[str, Template]:
             slots=tuple((s["name"], s["type"]) for s in data.get("slots", [])),
             gold=str(data.get("sparql", {}).get("gold", "")),
             answerable=data.get("answerable"),
+            cq=data.get("cq"),
         )
     return found
 
 
-def twins(templates: Mapping[str, Template]) -> dict[str, frozenset[str]]:
-    """Each family to the families of its answerable twins, both ways ((f) to (a) and (a) to (f))."""
+def twins(templates: Mapping[str, Template], fixtures: Iterable[str] = ()) -> dict[str, frozenset[str]]:
+    """Each family to the families never shown with it: its answerable twins, both ways ((f) to (a) and (a)
+    to (f)), and the fixture family (``cq:<stem>``, of the ``fixtures`` stems) of the competency question its
+    template was written from."""
     out: dict[str, set[str]] = {}
+    stems = sorted(fixtures)
     for t in templates.values():
         if t.answerable and t.answerable in templates:
             other = templates[t.answerable].family
             out.setdefault(t.family, set()).add(other)
             out.setdefault(other, set()).add(t.family)
+        if t.cq:
+            prefix = t.cq.lower() + "-"
+            for stem in stems:
+                if stem.startswith(prefix):
+                    out.setdefault(t.family, set()).add(f"cq:{stem}")
     return {k: frozenset(v) for k, v in out.items()}
 
 
@@ -244,7 +256,8 @@ def load_pool(
     if len({e.id for e in examples}) != len(examples):
         msg = "two examples share an id"
         raise ExampleError(msg)
-    return Pool(tuple(examples), twins(templates))
+    fixtures = [e.id.removeprefix("cq:") for e in examples if e.id.startswith("cq:")]
+    return Pool(tuple(examples), twins(templates, fixtures))
 
 
 def render(examples: Sequence[Example] | Iterable[Example]) -> str:

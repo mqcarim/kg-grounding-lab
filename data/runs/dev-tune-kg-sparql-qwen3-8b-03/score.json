@@ -1,4 +1,5 @@
 {
+ "gold_changed": true,
  "items": [
   {
    "outcome": "correct",
@@ -10,7 +11,7 @@
    "outcome": "failed",
    "question_id": "a-dac-code|iati-XM-DAC-46004-40075-043-LN3197",
    "repeat": 0,
-   "set_f1": null
+   "set_f1": 0.0
   },
   {
    "outcome": "correct",
@@ -70,13 +71,13 @@
    "outcome": "failed",
    "question_id": "b-adb-project-country|adb-41121-043",
    "repeat": 0,
-   "set_f1": null
+   "set_f1": 0.0
   },
   {
    "outcome": "failed",
    "question_id": "b-adb-project-country|adb-48424-002",
    "repeat": 0,
-   "set_f1": null
+   "set_f1": 0.0
   },
   {
    "outcome": "correct",
@@ -100,7 +101,7 @@
    "outcome": "failed",
    "question_id": "b-adb-project-sector|adb-48078-004",
    "repeat": 0,
-   "set_f1": null
+   "set_f1": 0.0
   },
   {
    "outcome": "correct",
@@ -112,7 +113,7 @@
    "outcome": "failed",
    "question_id": "b-adb-project-sector|adb-51250-001",
    "repeat": 0,
-   "set_f1": null
+   "set_f1": 0.0
   },
   {
    "outcome": "abstained",
@@ -130,13 +131,13 @@
    "outcome": "failed",
    "question_id": "b-document-project-region|wds-27234000",
    "repeat": 0,
-   "set_f1": null
+   "set_f1": 0.0
   },
   {
    "outcome": "failed",
    "question_id": "b-document-project-region|wds-40143031",
    "repeat": 0,
-   "set_f1": null
+   "set_f1": 0.0
   },
   {
    "outcome": "abstained",
@@ -148,7 +149,7 @@
    "outcome": "failed",
    "question_id": "c-country-sector-records|country-KAZ|wb-sector-AL",
    "repeat": 0,
-   "set_f1": null
+   "set_f1": 0.0
   },
   {
    "outcome": "wrong",
@@ -160,7 +161,7 @@
    "outcome": "failed",
    "question_id": "c-country-sector-records|country-PAK|wb-sector-YT",
    "repeat": 0,
-   "set_f1": null
+   "set_f1": 0.0
   },
   {
    "outcome": "wrong",
@@ -172,7 +173,7 @@
    "outcome": "failed",
    "question_id": "c-country-theme-records|country-KAZ|wb-theme-321",
    "repeat": 0,
-   "set_f1": null
+   "set_f1": 0.0
   },
   {
    "outcome": "wrong",
@@ -184,7 +185,7 @@
    "outcome": "failed",
    "question_id": "c-country-theme-records|country-PAK|wb-theme-651",
    "repeat": 0,
-   "set_f1": null
+   "set_f1": 0.0
   },
   {
    "outcome": "wrong",
@@ -250,19 +251,19 @@
    "outcome": "failed",
    "question_id": "d-dac5-siblings|dac5-14010",
    "repeat": 0,
-   "set_f1": null
+   "set_f1": 0.0
   },
   {
    "outcome": "failed",
    "question_id": "d-dac5-siblings|dac5-15110",
    "repeat": 0,
-   "set_f1": null
+   "set_f1": 0.0
   },
   {
    "outcome": "failed",
    "question_id": "d-dac5-siblings|dac5-21023",
    "repeat": 0,
-   "set_f1": null
+   "set_f1": 0.0
   },
   {
    "outcome": "abstained",
@@ -274,7 +275,7 @@
    "outcome": "failed",
    "question_id": "d-dac5-siblings|dac5-24040",
    "repeat": 0,
-   "set_f1": null
+   "set_f1": 0.0
   },
   {
    "outcome": "wrong",
@@ -399,6 +400,7 @@
  ],
  "questions_sha256": "1ddc3a0ba79f6ea3ff0e1cb3d44c0df4290977098779ac5b4cebf8738e4065de",
  "run_id": "dev-tune-kg-sparql-qwen3-8b-03",
+ "run_questions_sha256": "a0f2d242d0be3acc0ca72e293114995f5a1e0e5d02883664fe9a891d044480e3",
  "summary": {
   "a": {
    "abstained": 0,
@@ -407,7 +409,7 @@
    "failed": 1,
    "hallucinations": 0,
    "items": 10,
-   "set_f1_mean": 1.0,
+   "set_f1_mean": 0.9,
    "unscored": 0,
    "wrong": 0
   },
@@ -418,7 +420,7 @@
    "failed": 6,
    "hallucinations": 0,
    "items": 14,
-   "set_f1_mean": 0.625,
+   "set_f1_mean": 0.3571,
    "unscored": 0,
    "wrong": 0
   },
@@ -429,7 +431,7 @@
    "failed": 4,
    "hallucinations": 6,
    "items": 12,
-   "set_f1_mean": 0.25,
+   "set_f1_mean": 0.1667,
    "unscored": 0,
    "wrong": 6
   },
@@ -440,7 +442,7 @@
    "failed": 4,
    "hallucinations": 5,
    "items": 14,
-   "set_f1_mean": 0.3,
+   "set_f1_mean": 0.2143,
    "unscored": 0,
    "wrong": 5
   },

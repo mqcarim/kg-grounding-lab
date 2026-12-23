@@ -15,7 +15,7 @@ import numpy as np
 import pyoxigraph as ox
 import pytest
 
-from kglab.eval import EvalError, arms, canonical, context, kg_schema, prompts
+from kglab.eval import EvalError, arms, canonical, context, kg_schema, prompts, sha256_text
 from kglab.eval.cache import Cache
 from kglab.eval.hybrid_ppr import (
     EDGE_EXCLUDED,
@@ -323,9 +323,39 @@ def test_the_budget_split_gives_each_side_its_share_and_the_other_what_it_leaves
 # ------------------------------------------------------------------------------------------------ the arm
 
 
-def test_the_prompt_bytes_config_and_keys_are_deterministic(graph: KnowledgeGraph, corpus: Corpus) -> None:
+def test_the_passages_come_from_the_run_file_and_a_resume_reuses_it(
+    graph: KnowledgeGraph, corpus: Corpus, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    q = _question("Which sector is project P900001 in, and where does Zedland stand?")
+    first = _arm(graph, corpus)
+    with pytest.raises(EvalError, match="call begin_run first"):
+        first.sources(q)
+    first.begin_run(tmp_path)
+    shown, steps, _ = first.sources(q)
+    run_file = tmp_path / steps["passages"]["run_file"]
+    body = json.loads(run_file.read_text(encoding="utf-8"))
+    assert steps["passages"]["run_sha256"] == sha256_text(canonical(body))
+    assert [u for u, _ in steps["passages"]["retrieved"]] == [e["id"] for e in body["stages"]["reranked"]]
+    assert "dense_index_manifest_sha256" in first.config
+
+    # a resume reads the recorded ranking and never ranks again
+    def never(*_: Any) -> Any:
+        raise AssertionError("a matching run file is reused, never retrieved again")
+
+    monkeypatch.setattr(Retriever, "run", never)
+    again = _arm(graph, corpus)
+    again.begin_run(tmp_path)
+    shown_again, steps_again, _ = again.sources(q)
+    assert shown_again["chunks"] == shown["chunks"] and steps_again["passages"] == steps["passages"]
+
+
+def test_the_prompt_bytes_config_and_keys_are_deterministic(
+    graph: KnowledgeGraph, corpus: Corpus, tmp_path: Path
+) -> None:
     q = _question("Which sector is project P900001 in, and where does Zedland stand?")
     one, two = _arm(graph, corpus), _arm(graph, corpus)
+    one.begin_run(tmp_path / "one")
+    two.begin_run(tmp_path / "two")
     shown_one, steps_one, _ = one.sources(q)
     shown_two, steps_two, _ = two.sources(q)
     assert canonical(one.prompt(q, shown_one)) == canonical(two.prompt(q, shown_two))
@@ -343,9 +373,10 @@ def test_the_prompt_bytes_config_and_keys_are_deterministic(graph: KnowledgeGrap
 
 
 def test_no_seed_gives_no_facts_and_the_passages_the_whole_budget(
-    graph: KnowledgeGraph, corpus: Corpus
+    graph: KnowledgeGraph, corpus: Corpus, tmp_path: Path
 ) -> None:
     arm = _arm(graph, corpus, source_chars=2_000)
+    arm.begin_run(tmp_path)
     q = _question("Which grid feeder and pump tariff meter?")
     shown, steps, _ = arm.sources(q)
     assert steps["link"] == {"links": [], "seeds": []}
