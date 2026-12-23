@@ -8,11 +8,13 @@ the frozen enrichment links (D-014) and the vocabulary labels (``ontology/vocab`
 (a document is listed by id, type and date only), so fact sheets are open data and a sample is committed as a
 test fixture.
 
-**Template** (:data:`TEMPLATE`, ``factsheet-1``). One line per field, in this order, a field with no value
-left out; a list's items are separated by ``"; "`` and keep the record's order (documents: by id). Every
+**Template** (:data:`TEMPLATE`, ``factsheet-2``). One line per field, in this order, a field with no value
+left out, which the sheet's second line states without naming any field; a list's items are separated by
+``"; "`` and keep the record's order (documents: by id). Every
 concept is written as its English label with its graph id in brackets, so a question can match either.
 
     Project fact sheet: <local id>
+    Fields with no recorded value are left out.
     Identifier: <the source's identifier>
     Title: <title>
     Publisher: <organisation label> (<organisation id>)
@@ -20,6 +22,7 @@ concept is written as its English label with its graph id in brackets, so a ques
     Status: <label> (status-N)
     Countries: <label> (country-XXX); ...
     Regions: <label> (iati-region-N); ...
+    Study regions: <label> (region-X); ...             (the study region of each country, kgl:inRegion)
     Dates: <milestone label> <YYYY-MM-DD>; ...        (approval, planned and actual start and end, closing)
     Financing: <flow> <amount> <currency code>[, instrument <label> (<id>)]; ...
     Organisations: <role label>: <name as published>[ [<IATI ref>]][ = <registry label>]; ...
@@ -27,8 +30,10 @@ concept is written as its English label with its graph id in brackets, so a ques
     Safeguards: <label> (<id>); ...
     DAC purpose codes: <label> (dac5-N, category <label> (dac3-N)) <share>%; ...
     Policy markers: <label> (iati-policy-marker-N): <significance label> (significance-N); ...
-    World Bank sectors: <label> (wb-sector-X) <share>%[, DAC close|broad match <label> (<dac id>)]; ...
-    World Bank themes: <label> (wb-theme-N[ under wb-theme-M]) <share>%[, DAC ...]; ...
+    World Bank sectors: <label> (wb-sector-X) <share>%[, the crosswalk's DAC close|broad match
+        for this sector: <label> (<dac id>)]; ...
+    World Bank themes: <label> (wb-theme-N[ under wb-theme-M]) <share>%[, the crosswalk's DAC ...
+        for this theme: ...]; ...
 
 The long lists come last: the embedding model and the reranker read at most 512 tokens of a unit (BM25 reads
 all of it), and about a quarter of the fact sheets are longer, so what is cut is the end of the theme list,
@@ -57,7 +62,8 @@ from kglab.namespaces import KGV
 from kglab.organisations import Registry, load_registry
 from kglab.tables import Tables
 
-TEMPLATE = "factsheet-1"
+TEMPLATE = "factsheet-2"  # 2: study regions; the left-out line; the crosswalk worded as the concept's
+LEFT_OUT = "Fields with no recorded value are left out."  # the same in every sheet; it names no field
 DATE_ORDER = ("approval", "start-planned", "start-actual", "end-planned", "end-actual", "closing")
 _MATCH = {"dac5": "close", "dac3": "broad"}  # D-014: a purpose code is a closeMatch, a category a broadMatch
 
@@ -149,12 +155,18 @@ def number(value: Decimal) -> str:
     return text.rstrip("0").rstrip(".") if "." in text else text
 
 
-def _dac_link(cid: str, ctx: Context) -> str:
+def _dac_link(cid: str, ctx: Context, kind: str) -> str:
+    """A sector's or theme's crosswalk match, worded as the concept's and not the project's.
+
+    The graph keeps a concept's match (``skos:closeMatch``) apart from the project's own purpose codes, so the
+    line does too: ``factsheet-1`` wrote "DAC close match <code>" after the sector, which reads as the
+    project's code (dev tuning, EVAL_DESIGN section 1).
+    """
     label = ctx.links.get(cid)
     if label is None or cid not in ctx.labels:  # a concept the graph does not define gets no link (D-014)
         return ""
     level, _, code = label.partition(":")
-    return f", DAC {_MATCH[level]} match {ctx.named(f'{level}-{code}')}"
+    return f", the crosswalk's DAC {_MATCH[level]} match for this {kind}: {ctx.named(f'{level}-{code}')}"
 
 
 def _theme(cid: str, ctx: Context) -> str:
@@ -173,9 +185,9 @@ def _classifications(record: facts.Record, ctx: Context) -> list[tuple[str, list
     for c in record.classifications:
         cid = c.concept
         if cid.startswith("wb-sector-"):
-            sectors.append(f"{ctx.named(cid)}{_share(c.share)}{_dac_link(cid, ctx)}")
+            sectors.append(f"{ctx.named(cid)}{_share(c.share)}{_dac_link(cid, ctx, 'sector')}")
         elif cid.startswith("wb-theme-"):
-            themes.append(f"{_theme(cid, ctx)}{_share(c.share)}{_dac_link(cid, ctx)}")
+            themes.append(f"{_theme(cid, ctx)}{_share(c.share)}{_dac_link(cid, ctx, 'theme')}")
         elif cid.startswith("dac5-"):
             parent = ctx.facts.broader.get(cid)
             category = f", category {ctx.named(parent)}" if parent else ""
@@ -204,7 +216,7 @@ def _organisation(m: build.MentionRow, ctx: Context) -> str:
 
 
 def render(record: facts.Record, ctx: Context) -> str:
-    """The fact sheet of one record (template ``factsheet-1``)."""
+    """The fact sheet of one record (template :data:`TEMPLATE`)."""
     fields: list[tuple[str, list[str]]] = [
         ("Identifier", [record.identifier]),
         ("Title", [record.title] if record.title else []),
@@ -213,6 +225,14 @@ def render(record: facts.Record, ctx: Context) -> str:
         ("Status", [ctx.named(record.status)] if record.status else []),
         ("Countries", [ctx.named(c) for c in record.countries]),
         ("Regions", [ctx.named(r) for r in record.regions]),
+        (
+            "Study regions",
+            list(
+                dict.fromkeys(
+                    ctx.named(ctx.facts.regions[c]) for c in record.countries if c in ctx.facts.regions
+                )
+            ),
+        ),
         (
             "Dates",
             [
@@ -240,7 +260,7 @@ def render(record: facts.Record, ctx: Context) -> str:
         ("Safeguards", [ctx.named(s) for s in record.safeguards]),
         *_classifications(record, ctx),
     ]
-    lines = [f"Project fact sheet: {record.id}"]
+    lines = [f"Project fact sheet: {record.id}", LEFT_OUT]
     lines += [f"{name}: {'; '.join(values)}" for name, values in fields if values]
     return "\n".join(lines)
 

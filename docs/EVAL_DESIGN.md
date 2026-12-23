@@ -48,8 +48,9 @@ replay from the committed cache, not regeneration.
   kept before the shared context budget cuts them, the best BM25 unit always first (from dev tuning: as built,
   fusion and the rerank left out the named project's fact sheet on 9 of the 21 dev questions that name a project
   where BM25 ranked it first, 15 of 21). A quarter of the fact sheets are longer than the models' 512
-  tokens, which BM25 reads whole and the dense model and reranker only in part; whether to split them is settled
-  on dev.
+  tokens, which BM25 reads whole and the dense model and reranker only in part. They are not split: BM25's
+  best unit is kept first, the long lists (themes) come last in the template, and on dev the named fact sheet led
+  the reranked list wherever BM25 ranked it first (37 of 37).
 - `hybrid_ppr`: entity linking without a model (identifiers, ISO codes and the local parts of instance IRIs
   matched case-sensitively; labels and titles of at least 4 characters as whole words; longest match first; a
   name held by more than 10 nodes links none); personalised PageRank over the instance graph (damping 0.85,
@@ -114,7 +115,17 @@ In those runs `vector` and `hybrid_ppr` took the (f) values from other projects'
 
 The fact sheet in the vector arm is a deliberate fairness choice. Without it, single-fact, multi-hop, aggregation
 and taxonomy questions would be structurally unanswerable for the vector arm, and the arms would no longer see
-the same facts.
+the same facts. Template `factsheet-2` (dev tuning, round 3) changes three things, all three taken from dev
+failures and adopted for fidelity to the graph, whatever (f) then shows. It adds each country's study region
+(`kgl:inRegion`), which `kg_sparql` and `hybrid_ppr` reach in the graph and `vector` answered on 0 of the 4 dev
+questions that ask it. It words a sector's or theme's crosswalk match as the concept's ("the crosswalk's DAC close
+match for this sector"), since the graph keeps it apart from the project's own purpose codes and `factsheet-1`'s
+wording was read as the project's code on all three dev DAC questions of (f). And its second line, the same in
+every sheet, says that a field with no recorded value is left out. No field is named as absent: lines such as
+"DAC purpose codes: none recorded" would write the (f) templates into 1,404 sheets on the strength of 6 dev items,
+and the graph holds no absence triples either (an independent adviser's reading, logged in the step 5 review). A fall
+in correct (a)–(d) answers or a rise in abstention on (f)'s answerable twins on dev withdraws that line. An empty
+result remains a structural advantage of `kg_sparql` on (f), and is reported as such.
 
 **Models:**
 - **Primary (confirmatory):** `qwen3:8b`, with `think=false`, temperature 0 and a fixed seed. The quantisation

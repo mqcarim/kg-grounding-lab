@@ -26,6 +26,7 @@ ORDER = [
     "Status",
     "Countries",
     "Regions",
+    "Study regions",
     "Dates",
     "Financing",
     "Organisations",
@@ -75,7 +76,8 @@ def test_every_project_has_one_fact_sheet_with_its_fields_in_the_template_order(
     for s in sheets:
         lines = s.text.split("\n")
         assert lines[0] == f"Project fact sheet: {s.project}"
-        names = [line.split(": ", 1)[0] for line in lines[1:]]
+        assert lines[1] == factsheet.LEFT_OUT
+        names = [line.split(": ", 1)[0] for line in lines[2:]]
         assert names == [n for n in ORDER if n in names], s.id
         assert names[:2] == ["Identifier", "Title"] or names[0] == "Identifier"
 
@@ -86,9 +88,12 @@ def test_a_world_bank_fact_sheet_holds_the_graphs_facts() -> None:
     assert "Identifier: P116919" in text
     assert "Status: Closed (status-4)" in text
     assert "Countries: Kazakhstan (country-KAZ)" in text
+    assert "Study regions: Central Asia (region-central-asia)" in text  # the graph's kgl:inRegion
     assert "Board approval 2010-11-16" in text
     assert "commitment 78000000 USD, instrument Investment Project Financing (wb-instrument-IPF)" in text
-    assert "(wb-sector-LT) 100%, DAC close match" in text and "(dac5-23630)" in text  # D-014's link
+    # D-014's link, worded as the sector's: the record has no purpose code of its own
+    assert "(wb-sector-LT) 100%, the crosswalk's DAC close match for this sector: " in text
+    assert "(dac5-23630)" in text and "DAC purpose codes:" not in text
     assert "wds-13093989 (Project Information Document, 2010-11-09)" in text
     assert "Category B (ea-B)" in text
 
@@ -138,3 +143,8 @@ def test_rendering_is_deterministic(project: str) -> None:
     assert factsheet.render(ctx.facts.records[project], ctx) == factsheet.render(
         ctx.facts.records[project], ctx
     )
+
+
+def test_the_line_on_left_out_fields_names_no_field() -> None:
+    assert factsheet.LEFT_OUT.endswith(".") and ": " not in factsheet.LEFT_OUT
+    assert not any(name.lower() in factsheet.LEFT_OUT.lower() for name in ORDER)
