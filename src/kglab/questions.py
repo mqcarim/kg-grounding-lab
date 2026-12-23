@@ -47,8 +47,12 @@ CATEGORIES = ("a", "b", "c", "d", "e", "f")
 ENTITY_DATATYPES = frozenset({"concept", "country", "organisation", "region", "status", "id"})
 LABELS = """PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
 PREFIX dcterms: <http://purl.org/dc/terms/>
+PREFIX kgl: <https://w3id.org/kg-grounding-lab/ont#>
 SELECT ?e ?l WHERE {
-  VALUES ?p { skos:prefLabel skos:altLabel skos:notation dcterms:identifier dcterms:title }
+  VALUES ?p {
+    skos:prefLabel skos:altLabel skos:notation dcterms:identifier dcterms:title
+    kgl:iso3166Alpha2 kgl:iso3166Alpha3
+  }
   ?e ?p ?l . FILTER(isLiteral(?l))
 }"""
 

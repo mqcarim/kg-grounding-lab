@@ -1,0 +1,314 @@
+{
+ "items": [
+  {
+   "outcome": "abstained",
+   "question_id": "a-dac-code|iati-XM-DAC-46004-40075-043-LN3197",
+   "repeat": 0,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "abstained",
+   "question_id": "a-dac-code|iati-XM-DAC-46004-40075-043-LN3197",
+   "repeat": 1,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "wrong",
+   "question_id": "a-document-project|wds-13093989",
+   "repeat": 0,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "wrong",
+   "question_id": "a-document-project|wds-13093989",
+   "repeat": 1,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "wrong",
+   "question_id": "a-project-date|iati-XM-DAC-46004-51264-001-LN4513",
+   "repeat": 0,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "wrong",
+   "question_id": "a-project-date|iati-XM-DAC-46004-51264-001-LN4513",
+   "repeat": 1,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "abstained",
+   "question_id": "a-project-status|iati-XI-IATI-EBRD-50025",
+   "repeat": 0,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "abstained",
+   "question_id": "a-project-status|iati-XI-IATI-EBRD-50025",
+   "repeat": 1,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "wrong",
+   "question_id": "b-adb-project-country|adb-48424-002",
+   "repeat": 0,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "wrong",
+   "question_id": "b-adb-project-country|adb-48424-002",
+   "repeat": 1,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "wrong",
+   "question_id": "b-adb-project-country|adb-54217-001",
+   "repeat": 0,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "wrong",
+   "question_id": "b-adb-project-country|adb-54217-001",
+   "repeat": 1,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "wrong",
+   "question_id": "b-adb-project-sector|adb-46526-007",
+   "repeat": 0,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "wrong",
+   "question_id": "b-adb-project-sector|adb-46526-007",
+   "repeat": 1,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "wrong",
+   "question_id": "b-document-project-region|wds-437662",
+   "repeat": 0,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "wrong",
+   "question_id": "b-document-project-region|wds-437662",
+   "repeat": 1,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "abstained",
+   "question_id": "c-country-theme-records|country-KAZ|wb-theme-43",
+   "repeat": 0,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "abstained",
+   "question_id": "c-country-theme-records|country-KAZ|wb-theme-43",
+   "repeat": 1,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "abstained",
+   "question_id": "c-project-largest-sector|wb-P046045",
+   "repeat": 0,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "abstained",
+   "question_id": "c-project-largest-sector|wb-P046045",
+   "repeat": 1,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "abstained",
+   "question_id": "c-project-largest-sector|wb-P057295",
+   "repeat": 0,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "abstained",
+   "question_id": "c-project-largest-sector|wb-P057295",
+   "repeat": 1,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "abstained",
+   "question_id": "d-dac-label|dac5-14010",
+   "repeat": 0,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "abstained",
+   "question_id": "d-dac-label|dac5-14010",
+   "repeat": 1,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "wrong",
+   "question_id": "d-dac-label|dac5-21010",
+   "repeat": 0,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "abstained",
+   "question_id": "d-dac-label|dac5-21010",
+   "repeat": 1,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "abstained",
+   "question_id": "d-dac-label|dac5-31130",
+   "repeat": 0,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "abstained",
+   "question_id": "d-dac-label|dac5-31130",
+   "repeat": 1,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "abstained",
+   "question_id": "d-dac5-siblings|dac5-21030",
+   "repeat": 0,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "abstained",
+   "question_id": "d-dac5-siblings|dac5-21030",
+   "repeat": 1,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "abstained",
+   "question_id": "d-dac5-siblings|dac5-24040",
+   "repeat": 0,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "abstained",
+   "question_id": "d-dac5-siblings|dac5-24040",
+   "repeat": 1,
+   "set_f1": 0.0
+  },
+  {
+   "outcome": "unscored",
+   "question_id": "e-icr-compliance|wds-33862260",
+   "repeat": 0,
+   "set_f1": null
+  },
+  {
+   "outcome": "unscored",
+   "question_id": "e-icr-compliance|wds-33862260",
+   "repeat": 1,
+   "set_f1": null
+  },
+  {
+   "outcome": "unscored",
+   "question_id": "e-icr-review-compliance|wds-40143031",
+   "repeat": 0,
+   "set_f1": null
+  },
+  {
+   "outcome": "unscored",
+   "question_id": "e-icr-review-compliance|wds-40143031",
+   "repeat": 1,
+   "set_f1": null
+  },
+  {
+   "outcome": "unscored",
+   "question_id": "e-pad-safeguards-design|wds-16222287",
+   "repeat": 0,
+   "set_f1": null
+  },
+  {
+   "outcome": "unscored",
+   "question_id": "e-pad-safeguards-design|wds-16222287",
+   "repeat": 1,
+   "set_f1": null
+  },
+  {
+   "outcome": "correct",
+   "question_id": "f-wb-disbursement|wb-P119941|currency-USD",
+   "repeat": 0,
+   "set_f1": null
+  },
+  {
+   "outcome": "correct",
+   "question_id": "f-wb-disbursement|wb-P119941|currency-USD",
+   "repeat": 1,
+   "set_f1": null
+  }
+ ],
+ "questions_sha256": "560f7bfa663c86ef7678b3fcbf2ac325d72cf797391f12dc6f47705ad34c5337",
+ "run_id": "dev-bench-closed-book-qwen3-8b",
+ "summary": {
+  "a": {
+   "abstained": 4,
+   "accuracy": 0.0,
+   "correct": 0,
+   "failed": 0,
+   "hallucinations": 4,
+   "items": 8,
+   "set_f1_mean": 0.0,
+   "unscored": 0,
+   "wrong": 4
+  },
+  "b": {
+   "abstained": 0,
+   "accuracy": 0.0,
+   "correct": 0,
+   "failed": 0,
+   "hallucinations": 8,
+   "items": 8,
+   "set_f1_mean": 0.0,
+   "unscored": 0,
+   "wrong": 8
+  },
+  "c": {
+   "abstained": 6,
+   "accuracy": 0.0,
+   "correct": 0,
+   "failed": 0,
+   "hallucinations": 0,
+   "items": 6,
+   "set_f1_mean": 0.0,
+   "unscored": 0,
+   "wrong": 0
+  },
+  "d": {
+   "abstained": 9,
+   "accuracy": 0.0,
+   "correct": 0,
+   "failed": 0,
+   "hallucinations": 1,
+   "items": 10,
+   "set_f1_mean": 0.0,
+   "unscored": 0,
+   "wrong": 1
+  },
+  "e": {
+   "abstained": 0,
+   "accuracy": null,
+   "correct": 0,
+   "failed": 0,
+   "hallucinations": 0,
+   "items": 6,
+   "set_f1_mean": null,
+   "unscored": 6,
+   "wrong": 0
+  },
+  "f": {
+   "abstained": 0,
+   "accuracy": 1.0,
+   "correct": 2,
+   "failed": 0,
+   "hallucinations": 0,
+   "items": 2,
+   "set_f1_mean": null,
+   "unscored": 0,
+   "wrong": 0
+  }
+ }
+}
