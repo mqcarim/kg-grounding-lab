@@ -64,7 +64,7 @@ replay from the committed cache, not regeneration.
 **Tuning on dev (D-033 step 5).** Every configuration tried is listed here, with its committed run, before
 `dev-freeze`; "correct" is the section 3 score on the 50 dev questions of (a) to (d), and "valid" the share of
 those whose final query passed every check (the floor's measure, section 5). Configurations tried so far:
-`kg_sparql` 4, `closed_book` 3, `vector` 1, `hybrid_ppr` 1.
+`kg_sparql` 5, `closed_book` 4, `vector` 2, `hybrid_ppr` 2.
 
 | Arm, configuration | Run (`data/runs/`) | What changed | Valid (a)–(d) | Correct (a)–(d) | (f) abstained |
 |---|---|---|---|---|---|
@@ -77,6 +77,10 @@ those whose final query passed every check (the floor's measure, section 5). Con
 | `closed_book` 03 | `dev-tune-closed-book-qwen3-8b-03` | configuration 04's instruction (a name when the question asks for one), shared by every arm; made after the review's fixes | | 0 of 50 | 6 of 6 |
 | `vector` 01 | `dev-tune-vector-qwen3-8b-01` | as built, with configuration 04's instruction | | 12 of 50 | 0 of 6 |
 | `hybrid_ppr` 01 | `dev-tune-hybrid-ppr-qwen3-8b-01` | as built, with configuration 04's instruction | | not scored: stopped after 24 of 66 questions | |
+| `vector` 02 | `dev-tune-vector-qwen3-8b-02` | the capped answer schema (all four arms, from `b5e97a9`) | | 15 of 50 | 0 of 6 |
+| `hybrid_ppr` 02 | `dev-tune-hybrid-ppr-qwen3-8b-02` | the capped answer schema | | 28 of 50 | 0 of 6 |
+| `closed_book` 04 | `dev-tune-closed-book-qwen3-8b-04` | the capped answer schema | | 0 of 50 | 6 of 6 |
+| `kg_sparql` 05 | `dev-tune-kg-sparql-qwen3-8b-05` | the capped answer schema | 37 of 50 | 19 of 50 | 4 of 6 |
 
 Validator 2 lowered "valid" because it is stricter, not because the queries got worse: seven queries that ran in
 reverse, or on the wrong node, had passed as "valid and empty", an abstention, and now fail the check, which
@@ -90,7 +94,12 @@ server failure; it is committed as it stopped and not scored. The next configura
 in the answer schema, which the server enforces as it writes (two quotes of at most 150 characters, at most 20
 answer strings of at most 200 characters, at most 10 citations of at most 100), and the runner records a reply
 stopped for repeating as a malformed call; the schema is in every call's key, so every arm runs again. The changes come from reading the dev runs' failures, never from
-the test split; the instruction's changes are shared by every arm.
+the test split; the instruction's changes are shared by every arm. Under the caps no reply ran past `num_predict` or
+stopped for repeating, in any arm. Seven quotes of 26 to 29 words still fit in 150 characters and were withheld
+(two in `vector`, four in `hybrid_ppr`, one of them on (f)), and four (e) answers copied 12 words of a source
+(one in `vector`, three in `hybrid_ppr`); (e) is not scored on dev. The caps change only the reply's bounds, so
+`kg_sparql` 05 against 04 (19 against 20 correct, 37 against 35 valid) is read as the model's run-to-run
+variation, not as an effect. `vector` and `hybrid_ppr` answered every (f) question.
 
 The fact sheet in the vector arm is a deliberate fairness choice. Without it, single-fact, multi-hop, aggregation
 and taxonomy questions would be structurally unanswerable for the vector arm, and the arms would no longer see

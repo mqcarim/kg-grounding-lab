@@ -1,0 +1,182 @@
+{
+  "answer_schema_sha256": "af3b6432877cae7280b64ba664cc5acc4ba5e0f42bbc10a81c4d3ad0db67629a",
+  "arm": {
+    "config": {
+      "empty_and_admissible": "abstain without the verbaliser",
+      "few_shot": {
+        "example_limit": 100,
+        "k": 4,
+        "pool_sha256": "4390fb25cf50816be9dee45f7e62e8aa5a58b358bfd708064cfdae855572bc30",
+        "pool_size": 73,
+        "rule": "sha256(question_id + newline + example_id) order; one per family; not the question's family nor its (f)/(a) twin's"
+      },
+      "limit": {
+        "max": 1000,
+        "required_for": "SELECT without aggregates at the top level"
+      },
+      "prefixes_sha256": "2837cc5514400f27bf3222553f5f97a0b257884fbd2fb9270118e83b3e80e5d1",
+      "retries": 1,
+      "row_cap": 1000,
+      "schema_files": [
+        "kgl.ttl",
+        "geography.ttl",
+        "mappings.ttl",
+        "schemes.ttl"
+      ],
+      "schema_text_sha256": "313ad6fd4dbdb5c491347d34f6a421d75bfbe7b961fca2b99f81243dfde37ced",
+      "sparql_schema_sha256": "a03d86aaf9a28c668b77a208c0cbc4ab76c9e42805ba8da2bbe679d3441243c8",
+      "templates": {
+        "instruction": "a4338f85dee6cd01d458cda2e127487cdce6fc47c27f9633d952fff35fe82e90",
+        "kg_sparql_generate": "f172329997103da60c41687fae38c804aa0e238cf11940aea2f559ab3a4da04d",
+        "kg_sparql_retry": "9481bc323e7030dda3cc80b40638828c48f2c57a9102cbbbe8626e9a627c413d",
+        "kg_sparql_verbalise": "1b4fc62b93be4ac1aad6959ffcc01a80a54f03df6d41800418282604014b162a"
+      },
+      "timeout_s": 10.0,
+      "validator_version": 3,
+      "verbaliser": {
+        "cell_chars": 200,
+        "rows_shown": 50,
+        "source_chars": 12000
+      }
+    },
+    "config_sha256": "0cd973edcf519b585aeec479ac6d5c565a6ebaa92eaa44af547a292a5a9baaf0",
+    "name": "kg_sparql"
+  },
+  "context": {
+    "calls": 131,
+    "length_stops": 0,
+    "max_prompt_tokens": 6069,
+    "num_ctx": 8192,
+    "num_predict": 512,
+    "over": 0,
+    "repeat_stops": 0
+  },
+  "corpus_manifest_sha": "12d961ef3252dcd74469ad60a06f8d7a5b167fc68262b1799b0ab3c89b68a5d8",
+  "counts": {
+    "cached": 0,
+    "called": 131,
+    "invalid": 19,
+    "items": 66,
+    "malformed": 0,
+    "ok": 47,
+    "questions": 66,
+    "refused": 0
+  },
+  "finished": "2026-12-23T11:54:22Z",
+  "git": {
+    "commit": "b5e97a9f6080b1e2c62a403d3fb51d16eae06fbb",
+    "dirty": false
+  },
+  "limit": null,
+  "model": {
+    "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "name": "qwen3:8b"
+  },
+  "options": {
+    "num_ctx": 8192,
+    "num_predict": 512,
+    "seed": 42,
+    "temperature": 0
+  },
+  "prompt_templates": {
+    "instruction": "a4338f85dee6cd01d458cda2e127487cdce6fc47c27f9633d952fff35fe82e90",
+    "kg_sparql_generate": "f172329997103da60c41687fae38c804aa0e238cf11940aea2f559ab3a4da04d",
+    "kg_sparql_retry": "9481bc323e7030dda3cc80b40638828c48f2c57a9102cbbbe8626e9a627c413d",
+    "kg_sparql_verbalise": "1b4fc62b93be4ac1aad6959ffcc01a80a54f03df6d41800418282604014b162a"
+  },
+  "questions": {
+    "asked_sha256": "9f0bdf21c835003ead319b64c17c0882bd0afdc1661c08c0dce98612ddd26e46",
+    "file": "dev.jsonl",
+    "sha256": "1ddc3a0ba79f6ea3ff0e1cb3d44c0df4290977098779ac5b4cebf8738e4065de"
+  },
+  "repeat": 1,
+  "resumes": [],
+  "run_id": "dev-tune-kg-sparql-qwen3-8b-05",
+  "screen": {
+    "answer_words": 25,
+    "known_names": 950,
+    "known_names_sha256": "4e993146375734230dcd7575a168304619c93e53a226c64a0aa42c4b882a460e",
+    "name_rules": [
+      "email",
+      "honorific",
+      "phone",
+      "role"
+    ],
+    "overlap_words": 12
+  },
+  "server_version": "0.40.25",
+  "split": "dev",
+  "started": "2026-12-23T11:29:08Z",
+  "status": "complete",
+  "validity": {
+    "by_category": {
+      "a": {
+        "invalid": 2,
+        "items": 10,
+        "rate": 0.8,
+        "valid": 8
+      },
+      "b": {
+        "invalid": 6,
+        "items": 14,
+        "rate": 0.5714,
+        "valid": 8
+      },
+      "c": {
+        "invalid": 1,
+        "items": 12,
+        "rate": 0.9167,
+        "valid": 11
+      },
+      "d": {
+        "invalid": 4,
+        "items": 14,
+        "rate": 0.7143,
+        "valid": 10
+      },
+      "e": {
+        "invalid": 6,
+        "items": 10,
+        "rate": 0.4,
+        "valid": 4
+      },
+      "f": {
+        "invalid": 0,
+        "items": 6,
+        "rate": 1.0,
+        "valid": 6
+      }
+    },
+    "failed_checks": {
+      "admissibility": 6,
+      "syntax": 3,
+      "terms": 10
+    },
+    "first_failed_checks": {
+      "admissibility": 14,
+      "limit": 5,
+      "syntax": 3,
+      "terms": 9
+    },
+    "floor": {
+      "categories": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "invalid": 13,
+      "items": 50,
+      "rate": 0.74,
+      "valid": 37
+    },
+    "invalid": 19,
+    "items": 66,
+    "rate": 0.7121,
+    "retried": 29,
+    "valid": 47,
+    "valid_after_retry": 10,
+    "valid_and_empty": 11,
+    "valid_first_try": 37
+  }
+}
