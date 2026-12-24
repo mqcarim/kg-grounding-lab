@@ -61,6 +61,14 @@ maintainer refreshes the copy; **then please copy that folder (its path is in th
 your encrypted backup** and check it: `uv run kglab seal check --split test --copy <the backup folder>` (it
 prints only whether every file matches).
 
+## Then: the public record
+
+After your yes, the tag `prereg-v1` is pushed and Software Heritage keeps a permanent, dated copy. Its
+identifier goes in the README, and no test question is run before that visit is confirmed. No new DOI now: it
+comes with the results release 0.6.0, which cites the tag. Nothing for you to do. (Why no release now: the usual
+release changes the version in the graph, which would move four of the frozen hashes; a council ruled,
+[docs/reviews/2026-12-25-prereg-release/](reviews/2026-12-25-prereg-release/).)
+
 ## The owner's answers
 
 *(Recorded word for word when given.)*
