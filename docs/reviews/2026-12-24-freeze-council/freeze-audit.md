@@ -294,3 +294,68 @@ Before tagging `dev-freeze`, in one commit that touches no prompt, template or a
 If the record's format changes under item 2 or 4, rerun `kglab eval freeze --write` and confirm the four
 entries' existing values are byte-identical to today's. The tag should then go on that commit, not on
 `f4b387a`.
+
+## Re-check of 1d966a0
+
+Same rules as the audit: read-only, no model call. `uv run kglab eval freeze` at `1d966a0`: "the code gives
+every value of dev-freeze.json", exit 0. `uv run pytest -q -p no:cacheprovider tests/test_eval_freeze.py`: 20
+passed. The fix commit touches no prompt, template, arm source or run: `CHANGELOG.md`, `docs/EVAL_DESIGN.md`,
+the council README, two new papers, `eval/dev-freeze.json`, `src/kglab/cli.py` (3 lines, the freeze command),
+`src/kglab/eval/freeze.py` and its test. In the record, each arm's ten earlier values equal those at
+`f4b387a` (compared key by key); `format` and `retrieval_hash_rule` are unchanged. The committed
+`freeze-audit.md` is byte-identical to this file as it stood before this section.
+
+| # | Finding | Status | Evidence |
+|---|---|---|---|
+| 1 | Server-version rule absent from EVAL_DESIGN | fixed | Four sentences after "The test runs once" in section 1: not frozen, digest is; one version across the four test runs; a dev rerun beside the frozen numbers if it differs from 0.40.25, no setting changed; earlier arms rerun if the server updates, the one-version set confirmatory, both committed. Matches D-034 |
+| 2 | The check passes when behaviour changed | partly | Done: 44 source hashes in the record (all tracked files), and `check()` names a file changed or gone; the model against `eval/models.json`; the options against the CLI defaults (`cli.py:1397`, the same constants the `run` parser uses); call parameters with `think`; the arm set against `arms.ARMS`; each run against `FINAL_RUNS`. `record()` refuses another split, a limit, and final runs differing in questions file, repeat count, model, options or server version. Each has a test; the files-only test equates every entry with its manifest. Open: the source list is narrower than the text says (new findings A and B) |
+| 3 | Answer-length sentences | fixed | "The withheld replies held more strings that copied ... a withheld answer is not kept". Per string 1 to 10 (`vector`) and 1 to 12 (`hybrid_ppr`) in 07 and 08, medians 3, 3, 5, 5.5; per-item sums 4.5, 5, 7, 7: all as I computed |
+| 4 | Hash rule and the two commits | fixed | Both in section 1. "Two such settings at 0" is right (`lexical_first`, `factsheet_all`). The two-commit sentence matches my diff reading |
+| 5 | Replay spread | fixed | CHANGELOG and section 1 say 2 of 50 for `kg_sparql` 08, the others 1 at most. Checked over all nine three-repeat runs: spreads 0, 0, 0, 0, 1, 2, 1, 1, 0 |
+| 6 | Record omissions | fixed | `test.repeat` 1, `test.call_params` (with `think: false` and the schema hash), `test_frozen_sha256` per arm, equal to my values and review 3's (`d79f5e15e6e1`, `a2f0f1f771e2`, `0392357917b4`, `31f69fd165c3`); `score.py` is among the sources |
+| 7 | Reader's model | fixed | README: "a separate, read-only session of Opus 5.5, the model that built the bundle in another session" |
+| 8 | README lacks B's result | fixed | "the run failed its rule (19, 17 and 17 of 50) and the bundle was dropped (`105d71f`)" |
+| 9 | Declaring commit not named | fixed | "(`f300154`)" in the round 6 paragraph |
+| 10 | "Malformed 0" counts items | no change needed | Agreed with the triage: no text calls the frozen configurations free of malformed replies; the length stop is at section 1 |
+| 11 | "below 20 on two repeats" | fixed | EVAL_DESIGN: "below 20 on every repeat"; the CHANGELOG notes the commit message |
+
+### New findings
+
+**A. MINOR: the question templates are not among the hashed sources, though the design says they are.**
+- `freeze.py` `SOURCES` has `"eval/templates/*"`, and `source_hashes` keeps files only. That glob does not
+  descend: the record's `sources` hold `eval/templates/POOL.json` and `POOL-log.jsonl` and none of the 124
+  tracked files under `eval/templates/a` to `f` and `x` (`git ls-files eval/templates`: 22, 24, 21, 18, 26,
+  8, 5). EVAL_DESIGN section 1 and the module comment list "the question templates" among the files hashed.
+- They are covered at one remove: `POOL.json` lists a SHA-256 for each of 122 templates (the one I sampled
+  equals its file's). But `kglab eval freeze` does not compare `POOL.json` with the files, so an edited
+  template passes the freeze check. D-033 step 6's "done" is "No template, surface or prompt changes".
+- Fix: `"eval/templates/**/*"` (or `*/*` added), then `--write`; only `sources` grows. Or say in section 1
+  that templates are held through the pool file's hash list and name the command that checks it.
+
+**B. MINOR: "every source file on the arms' path" is not every one.**
+- Modules imported by the hashed files and run per question, in neither `sources` nor any content hash:
+  `src/kglab/feasibility/answers.py` (`kg_sparql.py:111` writes each result cell through `answers.term`, so
+  it shapes what the verbaliser is shown) and `src/kglab/chunks.py` (`overlap.py:168, 243`, the screen's
+  reading of local-use text). Also outside: `store.py` (`canonical_nquads`, which computes the graph hash the
+  arm checks), `paths.py`, and the corpus builders (`build.py`, `enrich.py`, `documents.py`, `tables.py`,
+  `organisations.py`, `feasibility/facts.py`, `fetch/`), whose output is covered by the corpus manifest's
+  content hash as the text says.
+- An edit to `answers.term` changes `kg_sparql`'s prompts and leaves the check silent: the case finding 2
+  was about, one import further out.
+- Fix: add `src/kglab/feasibility/answers.py`, `src/kglab/chunks.py`, `src/kglab/store.py` and
+  `src/kglab/paths.py` to `SOURCES` and rewrite the record; or change "every source file on the arms' path"
+  to name the folders hashed and say which imports are outside.
+
+**C. NIT:** the files-only test asserts only that `sources` is not empty. It could also assert that its keys
+are exactly the tracked files the globs match, so that a later `--write` from a tree holding a stray
+untracked file in `eval/prompts/` is caught. No stray file is in the record today.
+
+Not new problems: `check()` reads the working tree, so it sees uncommitted edits (intended); `test.repeat` is
+compared through `call_params`; CRLF is folded to LF before hashing and the prompt files' source hashes equal
+their template hashes; `freeze.py` leaves itself out and says so.
+
+A and B are one small commit that changes the record's `sources` and no arm value. After the tag it would be
+a marked post hoc change to the record, and the design's sentence about what is hashed would be wrong at the
+tag, so do it before.
+
+Re-check verdict: fix first

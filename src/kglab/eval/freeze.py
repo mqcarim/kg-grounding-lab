@@ -43,16 +43,23 @@ FINAL_RUNS = {
     "hybrid_ppr": "dev-tune-hybrid-ppr-qwen3-8b-07",
 }
 #: The source files on the arms' path, relative to the repository: the harness, the arms, retrieval, the
-#: screen's overlap rule, the graph's names, the question builder, the prompts, the question templates and
-#: the model pins. This module is left out: it checks the freeze and is on no arm's path.
+#: modules they call for each question (the screen's overlap rule and its chunker, the result cells' format,
+#: the store, the graph's names, the paths, the embedding model's pin), the question builder, the prompts,
+#: every question template and the model pins. The modules that build the corpus and the graph are left to
+#: the corpus manifest's content hash, and this module too: it checks the freeze and is on no arm's path.
 SOURCES = (
     "src/kglab/eval/*.py",
     "src/kglab/retrieval/*.py",
     "src/kglab/overlap.py",
+    "src/kglab/chunks.py",
+    "src/kglab/feasibility/answers.py",
+    "src/kglab/store.py",
     "src/kglab/namespaces.py",
+    "src/kglab/paths.py",
+    "src/kglab/enrich.py",
     "src/kglab/questions.py",
     "eval/prompts/*",
-    "eval/templates/*",
+    "eval/templates/**/*",
     "eval/models.json",
 )
 NOT_HASHED = ("src/kglab/eval/freeze.py",)

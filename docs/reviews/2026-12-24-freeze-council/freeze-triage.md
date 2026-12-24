@@ -20,3 +20,16 @@ the same, and each gains `test_frozen_sha256`, which equals the audit's own comp
 | 9 (nit) The round 6 paragraph does not name `f300154` | Accepted |
 | 10 (nit) "Malformed 0" counts items | No change: no text describes the frozen configurations as having no malformed reply. `kg_sparql` 07's one call stopped at `num_predict` is stated in section 1 (the first repeat, a (d) question), and the 08 runs have no malformed call |
 | 11 (minor) "below 20 on two repeats" | Accepted. EVAL_DESIGN says every repeat; the CHANGELOG notes that the message of `105d71f`, which cannot change, says two |
+
+## The re-check of `1d966a0`
+
+The auditor's re-check (appended to [freeze-audit.md](freeze-audit.md)) found nine findings fixed, finding 10
+rightly unchanged, and finding 2 partly closed, with two new minor findings and a nit. All accepted, in one
+commit that grows the record's `sources` and changes no arm value (`arms` and `test` are unchanged, and every
+earlier source hash is the same).
+
+| Finding | Answer |
+|---|---|
+| A (minor) The question templates are not hashed | Accepted. `eval/templates/**/*`: the record now holds every tracked template file, the pool file and its log |
+| B (minor) Modules run per question are not hashed | Accepted. `SOURCES` adds `src/kglab/chunks.py`, `src/kglab/feasibility/answers.py`, `src/kglab/store.py`, `src/kglab/paths.py` and `src/kglab/enrich.py` (the embedding model's pin, also inside the arm configs); the modules that build the corpus and the graph are left to the corpus manifest's content hash, as section 1 now says |
+| C (nit) The files-only test checks only that `sources` is not empty | Accepted. It asserts that the record's keys are exactly the tracked files the patterns match (`git ls-files` with glob pathspecs), less the checker |

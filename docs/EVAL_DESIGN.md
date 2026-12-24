@@ -32,8 +32,9 @@ unless marked post hoc. The commit holds `eval/dev-freeze.json`: each arm's fina
 share with it (the arm's configuration hash, the prompt templates', the answer schema's, the screen, the corpus
 manifest, the model and the options), with the settings hash a test run at one repeat will record; the test's
 repeat count (1) and each call's parameters at it (thinking off among them); and the SHA-256 of every source
-file on the arms' path (the harness and arms, retrieval, the overlap rule, the graph's names, the question
-builder, the prompts, the question templates and the model pins), since a change in code that no arm's
+file on the arms' path (the harness and arms, retrieval, the modules they call for each question: the overlap
+rule and its chunker, the result cells' format, the store, the graph's names, the paths and the embedding
+model's pin; the question builder, the prompts, every question template and the model pins), since a change in code that no arm's
 configuration names would leave every configuration hash as it was. The corpus and the graph enter through the
 corpus manifest's hash, a hash of their content. A retrieval setting added in tuning is hashed only when it is
 not 0, so the as-built configuration keeps the hash its committed runs record (`RetrievalConfig.sha256`; the

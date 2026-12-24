@@ -4,6 +4,7 @@ check that names every recorded value the code no longer gives."""
 from __future__ import annotations
 
 import json
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -220,5 +221,12 @@ def test_the_committed_record_is_the_committed_final_runs() -> None:
         }
         assert body["test"]["call_params"] == freeze.call_params(manifest["options"])
     assert body["test"]["repeat"] == freeze.TEST_REPEAT == 1
-    assert body["sources"]
-    assert "src/kglab/eval/freeze.py" not in body["sources"]
+    tracked = subprocess.run(
+        ["git", "ls-files", "--", *(f":(glob){p}" for p in freeze.SOURCES)],
+        cwd=paths.REPO,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.split()
+    assert sorted(body["sources"]) == sorted(set(tracked) - set(freeze.NOT_HASHED))
+    assert any(name.startswith("eval/templates/a/") for name in body["sources"])
