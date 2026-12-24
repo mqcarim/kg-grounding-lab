@@ -4,7 +4,8 @@
   "how": "read-only: GET /api/version and GET /api/tags on the local Ollama server; nothing was pulled or changed",
   "server": {
     "name": "ollama",
-    "version": "0.40.22"
+    "version": "0.40.25",
+    "note": "corrected 2026-12-24 (D-034): 0.40.22 when the digests were recorded; 0.40.25 in every final dev run. The version is not frozen; the digests are, and all four test runs must record one version"
   },
   "models": [
     {

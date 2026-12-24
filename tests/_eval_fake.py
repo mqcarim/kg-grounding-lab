@@ -35,7 +35,7 @@ class FakeOllama:
 
     answer: Callable[[str, list[dict[str, str]]], str] = lambda _m, _msgs: json.dumps(GOOD)
     digests: dict[str, str] | None = None
-    version: str = "0.40.22"
+    version: str = "0.40.25"
     size: int = 6_000_000_000
     size_vram: int = 6_000_000_000
     fail_after: int | None = None  # chat calls that succeed before the server "crashes"

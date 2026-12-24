@@ -101,7 +101,7 @@ def test_the_manifest_records_the_run_and_no_text(tmp_path: Path) -> None:
     assert manifest["answer_schema_sha256"] == prompts.SCHEMA_SHA
     assert manifest["split"] == "dev"
     assert manifest["questions"]["sha256"] == guard.file_sha256(questions)
-    assert manifest["server_version"] == "0.40.22"
+    assert manifest["server_version"] == "0.40.25"
     assert set(manifest["git"]) == {"commit", "dirty"}
     assert manifest["started"] <= manifest["finished"]
     assert manifest["counts"] == {

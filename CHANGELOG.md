@@ -15,6 +15,13 @@ equal by a test, which also requires a CHANGELOG entry.
 ## [Unreleased]
 
 ### Added
+- **The `dev-freeze` record (D-033 step 6).** `eval/dev-freeze.json` names each arm's final dev run
+  (`closed_book` 06, `kg_sparql` 07, `vector` 07, `hybrid_ppr` 07), its commit and server version, and the
+  values a test run must share with it: the arm's configuration hash, the prompt templates', the answer
+  schema's, the screen, the corpus manifest, the model and the options. `kglab eval freeze --write`
+  (`src/kglab/eval/freeze.py`) writes it only if every final run finished from a clean tree and the code still
+  gives those values; `kglab eval freeze` names any value that changed. `eval/models.json` now records Ollama
+  0.40.25, the final runs' version (0.40.22 when the digests were recorded); the digests are unchanged.
 - **Dev tuning (D-033 step 5).** Every configuration tried on dev is committed under `data/runs/dev-tune-*`
   and listed in EVAL_DESIGN section 1: `kg_sparql` 8, `closed_book` 6, `vector` 8, `hybrid_ppr` 8, the final
   round at three repeats (replays of identical requests: they differ by at most 1 of 50). Final, on the 50 dev questions of (a) to (d): `hybrid_ppr`

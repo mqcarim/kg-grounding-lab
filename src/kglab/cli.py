@@ -1378,6 +1378,30 @@ def _eval_names(args: argparse.Namespace) -> int:
     return 1 if hits else 0
 
 
+def _eval_freeze(args: argparse.Namespace) -> int:
+    """``dev-freeze`` (D-033 step 6): with ``--write``, the record of each arm's final dev run, written only
+    if every final run finished from a clean tree and the code still gives its values; without it, every
+    value of the committed record the code no longer gives (exit 1 on one)."""
+    from kglab.eval import freeze  # noqa: PLC0415
+
+    path: Path = args.file or freeze.FREEZE_FILE
+    if args.write:
+        body = freeze.record(args.root, freeze.FINAL_RUNS)
+        path.write_text(freeze.dumps(body), encoding="utf-8", newline="\n")
+        for name, entry in body["arms"].items():
+            print(
+                f"{name}: {entry['run']} at {entry['commit'][:7]}, config {entry['arm_config_sha256'][:12]}"
+            )
+        print(f"wrote {path.name}")
+        return 0
+    differing = freeze.check(freeze.load(path))
+    for line in differing:
+        print(line)
+    if not differing:
+        print(f"the code gives every value of {path.name}")
+    return 1 if differing else 0
+
+
 def _eval(args: argparse.Namespace) -> int:
     """``kglab eval``: a refusal, a server failure or a bad questions file is one ``error:`` line, exit 1."""
     try:
@@ -1461,6 +1485,14 @@ def _eval_parser(sub: Any) -> None:
     nm.add_argument("--run-id", required=True)
     nm.add_argument("--root", type=Path, default=paths.runs_root(), help="the runs folder (data/runs)")
     nm.set_defaults(eval_func=_eval_names)
+    fz = esub.add_parser(
+        "freeze",
+        help="dev-freeze: check the code against eval/dev-freeze.json; --write records the final runs",
+    )
+    fz.add_argument("--write", action="store_true", help="write the record from the final dev runs")
+    fz.add_argument("--root", type=Path, default=paths.runs_root(), help="the runs folder (data/runs)")
+    fz.add_argument("--file", type=Path, default=None, help=argparse.SUPPRESS)
+    fz.set_defaults(eval_func=_eval_freeze)
     for name, func, help_text in (
         ("run", _eval_run, "run one arm and model over a split; resumable"),
         ("bench", _eval_bench, "the dev benchmark: run, then bench.json (latency, tokens/s, processor)"),

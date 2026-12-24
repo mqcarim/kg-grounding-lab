@@ -50,14 +50,14 @@ def test_check_prints_the_digests_and_the_version(
     assert cli.main(["eval", "check"]) == 0
     out = capsys.readouterr().out
     assert "qwen3:8b: digest 500a1f067a9f as pinned" in out
-    assert "ollama 0.40.22, as pinned" in out
+    assert "ollama 0.40.25, as pinned" in out
     assert [p for _, p, _ in fake.requests] == ["/api/version", "/api/tags"]
 
 
 def test_check_notes_another_server_version(fake: FakeOllama, capsys: pytest.CaptureFixture[str]) -> None:
     fake.version = "0.41.0"
     assert cli.main(["eval", "check"]) == 0
-    assert "note: ollama 0.41.0 is running; models.json recorded 0.40.22" in capsys.readouterr().out
+    assert "note: ollama 0.41.0 is running; models.json recorded 0.40.25" in capsys.readouterr().out
 
 
 def test_check_fails_on_a_digest_mismatch(fake: FakeOllama, capsys: pytest.CaptureFixture[str]) -> None:

@@ -83,7 +83,7 @@ def test_chat_sends_thinking_off_the_schema_and_fixed_options() -> None:
 def test_version_tags_and_ps() -> None:
     fake = FakeOllama(size=10, size_vram=4)
     client = fake.client()
-    assert client.version() == "0.40.22"
+    assert client.version() == "0.40.25"
     assert client.tags()["models"][0]["name"] == "qwen3:8b"
     (loaded,) = client.ps()
     assert loaded == LoadedModel(name="qwen3:8b", digest=QWEN.digest, size=10, size_vram=4)

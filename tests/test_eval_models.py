@@ -12,7 +12,7 @@ def test_the_pins_are_read_from_models_json() -> None:
     assert [m.name for m in PINS.models] == ["qwen3:8b", "qwen2.5:3b"]
     assert QWEN.ref == f"qwen3:8b@{QWEN.digest}"
     assert QWEN.digest.startswith("500a1f06")
-    assert PINS.server_version == "0.40.22"
+    assert PINS.server_version == "0.40.25"
 
 
 def test_matching_digests_pass() -> None:

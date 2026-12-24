@@ -27,7 +27,12 @@ corpus, since a phrase that only (f) questions carried would tell an arm the cat
 top-k, the context token cap, the PPR damping and seeding, the entity linker, `num_ctx` and `num_predict`) is
 chosen on dev and named, with the file and prompt-template hashes, at a `dev-freeze` commit; `acceptance.yaml`
 carries them (a completion of this design, not a change), and nothing changes after the `dev-freeze` commit
-unless marked post hoc. On dev, every run of every arm is committed
+unless marked post hoc. The commit holds `eval/dev-freeze.json`: each arm's final dev run (`closed_book` 06,
+`kg_sparql` 07, `vector` 07, `hybrid_ppr` 07), its commit and server version, and the values a test run must
+share with it (the arm's configuration hash, the prompt templates', the answer schema's, the screen, the corpus
+manifest, the model and the options). `kglab eval freeze --write` writes it only if every final run finished
+from a clean tree and the code still gives those values; `kglab eval freeze` names any value the code no
+longer gives. On dev, every run of every arm is committed
 and the number of configurations tried per arm is reported; all arms share one context budget; the vector arm
 is tuned with the same effort as the others, since C1 to C4 each predict that an arm beats vector. Determinism means
 replay from the committed cache, not regeneration.
@@ -277,7 +282,8 @@ the World Bank theme list, which comes last for that reason.
 **Models:**
 - **Primary (confirmatory):** `qwen3:8b`, with `think=false`, temperature 0 and a fixed seed. The quantisation
   tag and Ollama digest are pinned in [`eval/models.json`](../eval/models.json) (`Q4_K_M`, digest `500a1f06…`,
-  recorded read-only from the local server, Ollama 0.40.22). The same model is used in every arm.
+  recorded read-only from the local server under Ollama 0.40.22; every final dev run ran on 0.40.25, which
+  `eval/models.json` now records, D-034). The same model is used in every arm.
 - **Continuity:** `qwen2.5:3b`.
 - **API small tier:** all items.
 - **API mid tier:** canonical test items only.

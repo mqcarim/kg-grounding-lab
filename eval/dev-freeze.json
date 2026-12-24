@@ -1,0 +1,144 @@
+{
+  "arms": {
+    "closed_book": {
+      "answer_schema_sha256": "3a0de4e02ce1dee53733bf0b3ea7c1b1cd0b34b9e841bbfc846c24511babff73",
+      "arm_config_sha256": "a80d9d881a2236bbe4d08867c5c3f4bb494293ba27ded3fbf66d3c4995589415",
+      "commit": "9489ad4ebe954d7b294e17baba188963e7c5a6dd",
+      "corpus_manifest_sha": null,
+      "model": {
+        "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+        "name": "qwen3:8b"
+      },
+      "options": {
+        "num_ctx": 8192,
+        "num_predict": 512,
+        "seed": 42,
+        "temperature": 0
+      },
+      "prompt_templates": {
+        "closed_book": "4e3aaa6d3d2b7d185d200c0ce456df769e5e02911956f629f0ae936cafee7d6e",
+        "instruction": "39123253c17bb1a622063d2d7ce0275e9fa994359a24f60cc68c104dc5e8cea5"
+      },
+      "run": "dev-tune-closed-book-qwen3-8b-06",
+      "screen": {
+        "answer_words": 25,
+        "known_names": 950,
+        "known_names_sha256": "4e993146375734230dcd7575a168304619c93e53a226c64a0aa42c4b882a460e",
+        "name_rules": [
+          "email",
+          "honorific",
+          "phone",
+          "role"
+        ],
+        "overlap_words": 12
+      },
+      "server_version": "0.40.25"
+    },
+    "hybrid_ppr": {
+      "answer_schema_sha256": "3a0de4e02ce1dee53733bf0b3ea7c1b1cd0b34b9e841bbfc846c24511babff73",
+      "arm_config_sha256": "5cd15d7ee8de861f0702f82d4db0f808511df4f9ba8d57c6a4d682f341fa44ff",
+      "commit": "a7918d9c4f01cf56f0c263f0d73a5c20d96d3160",
+      "corpus_manifest_sha": "54596f4568de9472633c36f502187547637882650d234bdd096b97524a4ded2e",
+      "model": {
+        "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+        "name": "qwen3:8b"
+      },
+      "options": {
+        "num_ctx": 8192,
+        "num_predict": 512,
+        "seed": 42,
+        "temperature": 0
+      },
+      "prompt_templates": {
+        "hybrid_ppr": "cf83208cdcc1aaf23eb0c640d89266d01f7b8f552c6dcebc4a6a922f0727e2be",
+        "instruction": "39123253c17bb1a622063d2d7ce0275e9fa994359a24f60cc68c104dc5e8cea5"
+      },
+      "run": "dev-tune-hybrid-ppr-qwen3-8b-07",
+      "screen": {
+        "answer_words": 25,
+        "known_names": 950,
+        "known_names_sha256": "4e993146375734230dcd7575a168304619c93e53a226c64a0aa42c4b882a460e",
+        "name_rules": [
+          "email",
+          "honorific",
+          "phone",
+          "role"
+        ],
+        "overlap_words": 12
+      },
+      "server_version": "0.40.25"
+    },
+    "kg_sparql": {
+      "answer_schema_sha256": "3a0de4e02ce1dee53733bf0b3ea7c1b1cd0b34b9e841bbfc846c24511babff73",
+      "arm_config_sha256": "f2536963e4c5599a38bbca8748d6fea60234886adc221b6f9711032aac5132be",
+      "commit": "9489ad4ebe954d7b294e17baba188963e7c5a6dd",
+      "corpus_manifest_sha": "12d961ef3252dcd74469ad60a06f8d7a5b167fc68262b1799b0ab3c89b68a5d8",
+      "model": {
+        "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+        "name": "qwen3:8b"
+      },
+      "options": {
+        "num_ctx": 8192,
+        "num_predict": 512,
+        "seed": 42,
+        "temperature": 0
+      },
+      "prompt_templates": {
+        "instruction": "39123253c17bb1a622063d2d7ce0275e9fa994359a24f60cc68c104dc5e8cea5",
+        "kg_sparql_generate": "f172329997103da60c41687fae38c804aa0e238cf11940aea2f559ab3a4da04d",
+        "kg_sparql_retry": "9481bc323e7030dda3cc80b40638828c48f2c57a9102cbbbe8626e9a627c413d",
+        "kg_sparql_verbalise": "0aa8e28d3a84b35129c707f5a9ff0f4098a7162d1d068832119bf7b74b80bf88"
+      },
+      "run": "dev-tune-kg-sparql-qwen3-8b-07",
+      "screen": {
+        "answer_words": 25,
+        "known_names": 950,
+        "known_names_sha256": "4e993146375734230dcd7575a168304619c93e53a226c64a0aa42c4b882a460e",
+        "name_rules": [
+          "email",
+          "honorific",
+          "phone",
+          "role"
+        ],
+        "overlap_words": 12
+      },
+      "server_version": "0.40.25"
+    },
+    "vector": {
+      "answer_schema_sha256": "3a0de4e02ce1dee53733bf0b3ea7c1b1cd0b34b9e841bbfc846c24511babff73",
+      "arm_config_sha256": "55ac3435c50abd2c56d3b9746809a09ee513dc533746a102d71a142f641a8419",
+      "commit": "a7918d9c4f01cf56f0c263f0d73a5c20d96d3160",
+      "corpus_manifest_sha": "0b677e652a4e7dad6b19a0c91d62e408c34a50ea8587eb31ab18cc7249f7f907",
+      "model": {
+        "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+        "name": "qwen3:8b"
+      },
+      "options": {
+        "num_ctx": 8192,
+        "num_predict": 512,
+        "seed": 42,
+        "temperature": 0
+      },
+      "prompt_templates": {
+        "instruction": "39123253c17bb1a622063d2d7ce0275e9fa994359a24f60cc68c104dc5e8cea5",
+        "vector": "82b3c70f1d3e1bc0f74f78a5f7775f9e35b6fcfc8f13f990d07b57ba1c0ccdae"
+      },
+      "run": "dev-tune-vector-qwen3-8b-07",
+      "screen": {
+        "answer_words": 25,
+        "known_names": 950,
+        "known_names_sha256": "4e993146375734230dcd7575a168304619c93e53a226c64a0aa42c4b882a460e",
+        "name_rules": [
+          "email",
+          "honorific",
+          "phone",
+          "role"
+        ],
+        "overlap_words": 12
+      },
+      "server_version": "0.40.25"
+    }
+  },
+  "format": "dev-freeze-1",
+  "retrieval_hash_rule": "a retrieval setting added in dev tuning (retrieval.config.ADDED_IN_TUNING) is hashed only when it is not 0, so the as-built config keeps the hash its committed run files record"
+}
