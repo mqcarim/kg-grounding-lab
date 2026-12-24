@@ -75,6 +75,13 @@ equal by a test, which also requires a CHANGELOG entry.
   of their 30 (e) items, above the limits of 3 and 5 (all for the 12-word rule); their medians on (a)–(d), 27
   and 35, passed. `eval/prompts/vector.txt` and `hybrid_ppr.txt` are back at 07's bytes, and the 07 runs are
   those arms' final configurations; the 08 runs are committed as tried.
+- **`kg_sparql`'s round 6 bundle (D-034 B), before its run.** The retry message now adds, within 600
+  characters and after the checks' own messages, the 3 nearest terms of an unknown class or property from the
+  schema text (difflib ratio on local names, ties sorted) and, for an admissibility or domain and range
+  failure, the pattern with the property's domain and range (`FEEDBACK_VERSION` 2, in the arm's config); two
+  general lines in `kg_sparql_generate.txt`. No check changed: all 283 queries of 07 replay to the same
+  verdict. An independent reader mapped every hunk to the admissible list (note in
+  `docs/reviews/2026-12-24-freeze-council/`).
 - **EVAL_DESIGN before the tag (D-033).** The counted totals under S0 (264 base, 528 items, 66 dev); arm
   settings named and frozen at `dev-freeze`, with a tuning protocol; who drafts and verifies; the S0 population
   and C3 within a scheme; how the floor will run (coder trial skipped, marked); leakage registered in two

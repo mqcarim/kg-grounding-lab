@@ -14,7 +14,13 @@ model, as the maintainer is, so their agreement is not independent evidence; eac
 | [sonnet.md](sonnet.md) | Sonnet 5.5's ruling, condensed the same way |
 | [fable.md](fable.md) | Fable 5.2's ruling, condensed the same way |
 | [chair.md](chair.md) | The chair's binding ruling (Fable 5.2), as written by the chair: the vote, the sentence, the admissible list, the keep rules, the order and the marking |
+| [reader-note.md](reader-note.md) | B's independent reader (Opus 5.5, who did not build the bundle), as written: every changed hunk mapped to the admissible list, five hunks to remove, then a second reading of the narrowed bundle ("may run as is") |
+| [verdict_replay.py](verdict_replay.py) | The reader's verdict test: every first and final query of `kg_sparql` 07 through the new checker; lint-formatted only. `uv run python docs/reviews/2026-12-24-freeze-council/verdict_replay.py data/runs` |
 
 The vote was unanimous on both decisions (A: the sentence with a declared rerun, the disclosure either way;
 B: one declared round for `kg_sparql`); the members differed on the sentence's wording, the thresholds and the
 admissible list, and the chair resolved each with a reason. D-034 adopts the chair's ruling.
+
+A's runs failed its rule and the sentence was dropped (`070ba3f`). B's bundle, as the reader passed it, was
+committed with the note before B's run; `<scratch>` in the note is the maintainer's scratch folder outside the
+repo, where the bundle was built in a separate worktree.

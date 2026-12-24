@@ -8,7 +8,9 @@ One question and repeat, in order:
 2. The validator (:mod:`kglab.eval.sparql_check`): format, syntax, form, terms, domain and range, ``LIMIT``;
    then the query runs on the graph (10 s); an empty result must pass the admissibility check.
 3. **retry**, only if a check failed: the same messages, the reply (unless it did not parse) and
-   ``kg_sparql_retry.txt`` with the failed checks' messages; at most one. Its query goes through step 2.
+   ``kg_sparql_retry.txt`` with the failed checks' messages and, from the schema alone (:func:`hints`), the
+   nearest classes or properties to a term misused or unknown as one, and the domain and range of a property
+   a failed check names; at most one. Its query goes through step 2.
 4. The final query is **valid** if it passed every check (EVAL_DESIGN section 5). If it is not, the outcome is
    ``invalid`` (a pipeline failure: scored 0, no abstention credit). If it is valid and its result is empty,
    the outcome is an abstention, with no verbaliser call (the step records why). Otherwise:
@@ -25,25 +27,31 @@ the query's SHA-256 and length, its form, every failed check, the row count and 
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+import difflib
+import re
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 import pyoxigraph as ox
+from rdflib.term import URIRef
 
 from kglab.eval import canonical, context, fewshot, kg_schema, prompts, sha256_text
 from kglab.eval.arms import BASE_STATUSES, Messages, Model, Outcome, Question
 from kglab.eval.cache import Record
 from kglab.eval.kg import ROW_CAP, Execution, KnowledgeGraph, report_sha
+from kglab.eval.kg_schema import RDF_TYPE, XSD, Schema, compact
 from kglab.eval.sparql_check import (
     MAX_LIMIT,
     Analysis,
     Failure,
+    Terms,
     UnreadableQueryError,
     admissibility_failures,
     analyse,
     parse_failure,
+    show,
     static_failures,
 )
 from kglab.feasibility import answers
@@ -60,6 +68,10 @@ CELL_CHARS = 200  # characters of one value the verbaliser sees
 # most specific types (kg_schema.Schema.compatible). 3: LIMIT 0 refused; a required FILTER's equality
 # constants checked as pattern constants are.
 VALIDATOR_VERSION = 3
+# Raise when the retry message changes. 2 (D-034, round 6): hints from the schema after the checks' messages.
+FEEDBACK_VERSION = 2
+NEAREST = 3  # schema terms suggested for one misused or unknown term
+MESSAGE_CHARS = 600  # the retry message's length with its hints; the checks' messages are never cut
 ABSTAIN: dict[str, Any] = {"answer": [], "abstain": True, "citations": [], "quotes": []}
 FORMAT_MESSAGE = 'the reply was not one JSON object with a non-empty "sparql" string'
 
@@ -97,9 +109,83 @@ class Attempt:
         }
 
 
-def feedback(failures: tuple[Failure, ...]) -> str:
-    """The message the retry is shown: each failed check, by name."""
-    return "; ".join(f"[{f.check}] {f.message}" for f in failures)
+def feedback(failures: tuple[Failure, ...], hinted: Sequence[str] = ()) -> str:
+    """The message the retry is shown: each failed check, by name, then the hints, one a line, as many whole
+    lines as keep the message within :data:`MESSAGE_CHARS` (the checks' messages are kept whole)."""
+    lines = ["; ".join(f"[{f.check}] {f.message}" for f in failures)]
+    for line in dict.fromkeys(hinted):
+        if sum(len(x) + 1 for x in lines) + len(line) > MESSAGE_CHARS:
+            break
+        lines.append(line)
+    return "\n".join(lines)
+
+
+def shown_terms(text: str) -> frozenset[str]:
+    """The terms a schema text writes, in their compact forms (``kgl:Project``, ``<...>``)."""
+    return frozenset(re.findall(r"<[^>\s]+>|[A-Za-z][\w-]*:[A-Za-z_][\w-]*", text))
+
+
+def similarity(a: str, b: str) -> float:
+    """How alike two terms are: the Ratcliff-Obershelp ratio (:class:`difflib.SequenceMatcher`) of their
+    local names, case-folded, from 0 to 1."""
+    return difflib.SequenceMatcher(None, _local(a), _local(b), autojunk=False).ratio()
+
+
+def _local(shown: str) -> str:
+    return shown.rsplit(":", 1)[-1].casefold()
+
+
+def nearest(term: str, candidates: Iterable[str], n: int = NEAREST) -> list[str]:
+    """The ``n`` candidates most like ``term`` by :func:`similarity` of their compact forms (as the schema
+    text writes them), ties in the order of those forms."""
+    shown = compact(term)
+    return sorted((compact(c) for c in candidates), key=lambda c: (-similarity(shown, c), c))[:n]
+
+
+def hints(
+    failures: tuple[Failure, ...],
+    analysis: Analysis | None,
+    schema: Schema,
+    terms: Terms,
+    shown: frozenset[str],
+) -> list[str]:
+    """What the retry is told beyond the checks' messages (D-034, item 1), from the schema alone, never a
+    literal or an instance from the graph: for a term used as a property or a class that the graph does not
+    hold as one, the :data:`NEAREST` properties or classes of the schema text (``shown``, its terms); for a
+    property a failed check names, each pattern of the query that uses it, with the property's domain and
+    range. :func:`feedback` keeps the message to :data:`MESSAGE_CHARS`."""
+    if analysis is None or not failures:
+        return []
+    out: list[str] = []
+    used_as_property = {str(p.p) for p in analysis.patterns if isinstance(p.p, URIRef)}
+    used_as_class = {str(p.o) for p in analysis.patterns if str(p.p) == RDF_TYPE and isinstance(p.o, URIRef)}
+    properties = [c for c in schema.properties if compact(c) in shown]
+    classes = [c for c in schema.classes if compact(c) in shown]
+    for iri in sorted(used_as_property - terms.predicates):
+        out.append(
+            f"{compact(iri)} is not a property; the nearest are " + ", ".join(nearest(iri, properties))
+        )
+    for iri in sorted(used_as_class - terms.classes):
+        out.append(f"{compact(iri)} is not a class; the nearest are " + ", ".join(nearest(iri, classes)))
+    named = " ".join(f.message for f in failures if f.check in ("admissibility", "domain-range"))
+    for prop in sorted(used_as_property & set(schema.properties)):
+        if f" {compact(prop)} " not in f" {named} ".replace(",", " ").replace(";", " "):
+            continue
+        for p in analysis.patterns:
+            if str(p.p) == prop:
+                out.append(f"in {show(p.s)} {compact(prop)} {show(p.o)}: {_ends(schema.properties[prop])}")
+    return list(dict.fromkeys(out))
+
+
+def _ends(declared: kg_schema.Property) -> str:
+    domain = compact(declared.domain) if declared.domain else "any"
+    if declared.range is None:
+        target = "any"
+    elif declared.range.startswith(XSD):
+        target = f"a literal ({compact(declared.range)})"
+    else:
+        target = compact(declared.range)
+    return f"{compact(declared.iri)} goes from {domain} to {target}"
 
 
 def _cell(term: Any, graph: KnowledgeGraph, chars: int) -> str:
@@ -179,6 +265,11 @@ class KgSparql:
     def schema_text(self) -> str:
         return kg_schema.schema_text(self.schema)
 
+    @property
+    def shown_terms(self) -> frozenset[str]:
+        """The terms the schema text writes: the only ones a retry hint suggests."""
+        return shown_terms(self.schema_text)
+
     def template_shas(self) -> Mapping[str, str]:
         return {name: prompts.template_sha(name, self.folder) for name in TEMPLATES}
 
@@ -209,6 +300,11 @@ class KgSparql:
             },
             "empty_and_admissible": "abstain without the verbaliser",
             "validator_version": VALIDATOR_VERSION,
+            "retry_feedback": {
+                "version": FEEDBACK_VERSION,
+                "nearest": NEAREST,
+                "message_chars": MESSAGE_CHARS,
+            },
         }
 
     # ---------------------------------------------------------------------------------------------- prompts
@@ -288,7 +384,10 @@ class KgSparql:
         attempts = [("generate", first)]
         final = first
         if not first.valid:
-            shown = feedback(first.failures)
+            shown = feedback(
+                first.failures,
+                hints(first.failures, first.analysis, self.schema, self.graph.terms, self.shown_terms),
+            )
             retry_messages: Messages = list(messages)
             if first.record.answer is not None:
                 retry_messages.append({"role": "assistant", "content": canonical(dict(first.record.answer))})
