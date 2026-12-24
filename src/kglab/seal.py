@@ -276,6 +276,25 @@ def checks(row: Mapping[str, Any], paraphrase: str) -> list[str]:
     return found
 
 
+def lexical_summary(rows: Sequence[Mapping[str, Any]], questions_text: str) -> dict[str, Any]:
+    """The distribution of :func:`lexical_change` over the final paraphrases, with the count that reuse only
+    the question's words (change 0) and below 0.10: descriptive, a weak paraphrase shrinks H-S5's drop."""
+    q = {r["id"]: r["question"] for r in rows}
+    finals = (json.loads(x) for x in questions_text.splitlines() if x.strip())
+    change = sorted(
+        lexical_change(q[f["base_id"]], f["question"]) for f in finals if f["variant"] == "paraphrase"
+    )
+    if not change:
+        return {}
+    return {
+        "min": change[0],
+        "median": change[len(change) // 2],
+        "max": change[-1],
+        "zero": sum(c == 0 for c in change),
+        "below_0_10": sum(c < 0.1 for c in change),
+    }
+
+
 def lexical_change(question: str, paraphrase: str) -> float:
     """The share of the paraphrase's words not in the question (reported as a distribution, not a gate)."""
     q, p = set(norm(question).split()), norm(paraphrase).split()
@@ -485,6 +504,7 @@ def manifest_body(lay: Layout, status: str) -> dict[str, Any]:
                 sorted(Counter(g["verifier_reason"] for g in gold if g.get("unverified")).items())
             ),
             "salted_sha256": salted(read_salt(lay.folder), q_text, g_text),
+            "lexical_change": lexical_summary(read_jsonl(lay.canonical), q_text),
         }
     return body
 

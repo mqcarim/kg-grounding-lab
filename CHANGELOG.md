@@ -15,6 +15,23 @@ equal by a test, which also requires a CHANGELOG entry.
 ## [Unreleased]
 
 ### Added
+- **The sealed test split (D-033 step 8, part A).** 264 base questions ((a) to (f) 40, 60, 40, 60, 40 and 24,
+  71 families) materialised twice to the same bytes, then one paraphrase each under the committed prompts: the
+  drafter (a Sonnet 5.5 subagent) passed the deterministic checks on 261 and failed 3 on `hedge`; the redraft
+  passed them on 3 of 3; the verifier (a Haiku 5.5 subagent) passed 261 of 261 and 3 of 3. 528 items, none
+  flagged (D-035's limit is 10). The overlap scan found no 12 words in a row of a local-use document and the
+  person-name rule nothing. Wording change of the paraphrases: median 0.28, 3 reuse only the question's words in
+  a new order, 7 are below 0.10 (descriptive: a weak paraphrase shrinks H-S5's drop). The files stay in the
+  git-ignored sealed folder, with a second copy outside the tree (plain, same machine, not yet in the owner's
+  backup); `data/questions/v1/test-manifest.json` holds the counts, hashes, the 528 salted hashes and the
+  drafting log, which holds no text. The maintainer saw counts and hashes only. The (e) gold (part B) waits for
+  the owner (D-035).
+- **`acceptance.yaml` (D-033 step 9).** What the test run is held to: the design by its hash, the S0 counts, the
+  primary model and its digest, the five confirmatory tests, the intervals, the judge's bar, the floor as
+  measured, the `dev-freeze` record and each arm's frozen settings hash, and the sealed files' hashes, read by
+  the runner's guard. `tests/test_acceptance.py` reads every value from its source (EVAL_DESIGN, `table.json`,
+  `eval/dev-freeze.json`, the test manifest), so a later change to the design fails until it is re-hashed and,
+  after the tag, listed as post hoc.
 - **The seal tooling and its dev rehearsal (D-033 step 8, D-035).** `kglab seal` (`src/kglab/seal.py`, outside
   the `dev-freeze` record, which it does not change) materialises a split's canonical layer from the census,
   writes the drafter's and verifier's inputs under opaque salted keys, takes their outputs with deterministic

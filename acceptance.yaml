@@ -1,0 +1,129 @@
+# The pre-registration of kg-grounding-lab (D-033 step 9): what the one test run is held to.
+#
+# Read by src/kglab/eval/guard.py (sealed.test_questions*, frozen.*) and src/kglab/seal.py (sealed.test_gold_sha256).
+# tests/test_acceptance.py reads every value below from its source: docs/EVAL_DESIGN.md (by its hash),
+# data/feasibility/v1/table.json, eval/dev-freeze.json and data/questions/v1/test-manifest.json. Change the design
+# and the test fails until this file is re-hashed; after the tag `prereg-v1` every such change is listed under
+# post_hoc, with its date, its reason and the decision that made it.
+#
+# The plain block style only: `key: value` lines nested by two spaces, no flow style. Text the readers need not
+# parse is kept in sequences (`- ...`), which they skip.
+
+tag: prereg-v1
+scenario: S0  # in force since D-031, confirmed by the owner (D-032): docs/SCENARIO_IN_FORCE.md
+
+design:
+  file: docs/EVAL_DESIGN.md
+  sha256: 35938cfb2a6e5fd7adacb1b7fe4974b05add626de6cca7c17bffdae3f7a79a86
+  decisions:
+    - docs/DECISIONS.md, D-001 to D-035; the changes table at the end of EVAL_DESIGN
+
+counts:  # table.json, scenario S0; each test base question is run as itself and as one paraphrase
+  test:
+    a: 40
+    b: 60
+    c: 40
+    d: 60
+    e: 40
+    f: 24
+    base: 264
+    items: 528
+  dev:
+    a: 10
+    b: 14
+    c: 12
+    d: 14
+    e: 10
+    f: 6
+    base: 66
+
+primary:  # EVAL_DESIGN section 1; the confirmatory family is run on this model only
+  model: qwen3:8b
+  digest: 500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41
+  repeat: 1
+  arms:
+    - closed_book
+    - kg_sparql
+    - vector
+    - hybrid_ppr
+
+confirmatory:  # EVAL_DESIGN section 4
+  tests: 5
+  alpha: 0.05
+  multiplicity: holm
+  statistic:
+    - a two-sided cluster sign-flip permutation test on per-base-question differences (the canonical question
+      plus its paraphrase), computed exactly; McNemar's exact test on canonical-only data
+  C1:
+    category: (c) aggregation
+    prediction: KG > vector
+    n: 40
+  C2:
+    category: (b) multi-hop
+    prediction: hybrid > vector
+    n: 60
+  C3:
+    category: (d) taxonomy and code lists
+    prediction: KG > vector
+    n: 60
+  C4:
+    category: pooled (a)–(e)
+    prediction: hybrid > vector
+    n: 240
+    n_if_e_not_assessed: 200  # section 7's failure paths and D-035
+  C5:
+    category: pooled (a)–(e)
+    prediction: hybrid > KG
+    n: 240
+    n_if_e_not_assessed: 200
+
+intervals:
+  level: 0.95
+  bootstrap_resamples: 4000
+  bootstrap_seed: 0
+
+judge:  # EVAL_DESIGN section 7: a mid-tier API model from another family and provider than every evaluated model
+  sample: 160
+  relabels: 30
+  kappa_min: 0.70
+  kappa_lb_min: 0.55
+  mcc_min: 0.70
+  negative_agreement_min: 0.80
+  accepts_rejected_max: 0.10
+
+floor:  # EVAL_DESIGN section 5, measured once from the dev-freeze commit (D-033 step 7)
+  rule: 0.50
+  run: dev-floor-kg-sparql-qwen3-8b
+  valid: 39
+  questions: 50
+  sparql_model: qwen3:8b
+
+dev_freeze:  # D-033 step 6; `kglab eval freeze` checks the code against the record
+  tag: dev-freeze
+  commit: 18fff2df0518a136084fb30e7395e198e476c907
+  record: eval/dev-freeze.json
+  record_sha256: f3f5c3a10fe30d5d49662cef6a2a62d91f9a6bb72fb706953ac4d31014352661
+
+frozen:  # each test run's settings hash at repeat 1 (runner.frozen_sha256), from the dev-freeze record
+  closed_book:
+    qwen3-8b: d79f5e15e6e1c35033149df1fec69b66856c5010305c3b802e2e3a18534ac5aa
+  kg_sparql:
+    qwen3-8b: a2f0f1f771e2eb59fb50fa8574bc480413dfc82eca8e272f9e6e6394d41688b7
+  vector:
+    qwen3-8b: 0392357917b4da767f762fe958eb71b5f0dd59260c09d9f80f6cab9ef8ba9b1b
+  hybrid_ppr:
+    qwen3-8b: 31f69fd165c36eaa3d803bc4ecedf8673fcffb629d0742a42f575ad640ebdb4f
+
+sealed:  # D-033 step 8: git-ignored files, a second copy outside the tree; the manifest is committed
+  manifest: data/questions/v1/test-manifest.json
+  canonical_sha256: db77f4ed0ec40c14b5b82a50ffa4e6be0359a60f94711a7d6b0a6c0def9b0892
+  test_questions: data/questions/v1/sealed/test-questions.jsonl
+  test_questions_sha256: e0fe1a886f404668c3c4f61ec348b5b81b98887275d93a4972cc53ad39d46e6f
+  test_gold: data/questions/v1/sealed/test-gold.jsonl
+  test_gold_sha256: 1921c840014e013d950783a72ca9a36c703bb3c48e3fe8ddcbf5058e557d1179
+  items: 528
+  paraphrases_unverified: 0
+  status: built; (e) gold provisional
+
+post_hoc:
+  - none yet

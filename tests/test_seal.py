@@ -239,6 +239,22 @@ def test_the_manifest_holds_counts_and_hashes_but_no_item_text(tmp_path: Path) -
     assert seal.manifest_body(lay, "built")["final"]["items"] == 0
 
 
+def test_the_lexical_summary_counts_reorderings_and_weak_paraphrases() -> None:
+    rows = [
+        {"id": "x", "question": "What is the title of project P1?"},
+        {"id": "y", "question": "Which code?"},
+    ]
+    finals = [
+        {"base_id": "x", "variant": "canonical", "question": "What is the title of project P1?"},
+        {"base_id": "x", "variant": "paraphrase", "question": "Of project P1, what is the title?"},
+        {"base_id": "y", "variant": "paraphrase", "question": "Name the code, please?"},
+    ]
+    summary = seal.lexical_summary(rows, seal.jsonl(finals))
+    assert summary["zero"] == 1 and summary["below_0_10"] == 1
+    assert summary["min"] == 0.0 and summary["max"] == 0.75
+    assert seal.lexical_summary(rows, "") == {}
+
+
 def test_an_error_on_test_is_not_printed(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:

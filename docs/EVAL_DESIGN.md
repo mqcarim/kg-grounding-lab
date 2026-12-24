@@ -773,7 +773,10 @@ Listed after the Phase 2 audit (finding 6); each closes with a commit, or with t
 3. The D-002 trigger, read from the census and pack A (D-022). The owner's line at the closing signature.
    *Closed 2026-12-22 (D-031): the trigger fires, the scope is not widened, and the line stands as "not ratified
    by the owner".*
-4. Gold for tagged instances, from `gold-links`; the sealed test file.
+4. Gold for tagged instances, from `gold-links`; the sealed test file. *Part A 2026-12-24 (D-033 step 8,
+   D-035): the sealed pair, 528 items, every paraphrase verified, none flagged, hashes in
+   [acceptance.yaml](../acceptance.yaml) and [test-manifest.json](../data/questions/v1/test-manifest.json).
+   Part B, the (e) gold, waits for the owner's answer on the one page (section 7, D-035).*
 5. The SPARQL floor, measured once on the final dev set (section 5).
 6. The local embedding runtime and the dry runs of section 8.
 7. The model providers' terms on API inputs, recorded in DATA_SOURCES §2a before the first paid run.

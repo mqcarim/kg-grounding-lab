@@ -64,6 +64,13 @@
     "dev-gold.jsonl": "d17d8eb487e470479f185aa1a2ac4e3693b01aac08ca984752b300a40223b8a7",
     "dev-questions.jsonl": "5a96a787fb0b27b014393e08069a03fdf0f4c2e152f89a8363862c7be0b61b40",
     "items": 132,
+    "lexical_change": {
+      "below_0_10": 10,
+      "max": 0.583,
+      "median": 0.25,
+      "min": 0.067,
+      "zero": 0
+    },
     "salted_sha256": [
       "084264cb195e8338e8551e41c18e475a5c1e8718148aae1d44f15c6933b03c48",
       "091d09dd8bbf499c556dd0c02857967d9a1387760fab1166472c21eee72c6715",
