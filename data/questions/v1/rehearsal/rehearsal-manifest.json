@@ -60,6 +60,17 @@
       "time": "2026-12-24T07:10:21Z"
     }
   ],
+  "drafts": {
+    "1": {
+      "checks": {
+        "pass": 66
+      },
+      "rows": 66,
+      "verdicts": {
+        "pass": 66
+      }
+    }
+  },
   "final": {
     "dev-gold.jsonl": "d17d8eb487e470479f185aa1a2ac4e3693b01aac08ca984752b300a40223b8a7",
     "dev-questions.jsonl": "5a96a787fb0b27b014393e08069a03fdf0f4c2e152f89a8363862c7be0b61b40",

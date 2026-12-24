@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -52,7 +53,10 @@ def _drafts(tmp_path: Path, lay: seal.Layout, texts: dict[str, str], name: str =
 def _verdicts(tmp_path: Path, lay: seal.Layout, verdicts: dict[str, str], name: str = "v.jsonl") -> Path:
     salt = seal.read_salt(lay.folder)
     path = tmp_path / name
-    rows = ({"key": seal.key_of(salt, i), "verdict": v, "reason": "meaning"} for i, v in verdicts.items())
+    rows = (
+        {"key": seal.key_of(salt, i), "verdict": v, "reason": "meaning" if v == "fail" else ""}
+        for i, v in verdicts.items()
+    )
     seal.write_text(path, seal.jsonl(rows))
     return path
 
@@ -117,8 +121,18 @@ def test_drafts_and_verdicts_are_taken_with_the_question_hash_and_refused_when_w
     layer = seal.read_jsonl(lay.paraphrases)
     assert layer[0]["question_sha256"] == seal.sha256_text("Which project is document D-9 about?")
     assert layer[0]["base_id"] == "a-x|1"
-    with pytest.raises(seal.SealError, match="already drafted"):
+    with pytest.raises(seal.SealError, match="does not need draft 1"):
         seal.take_drafts(lay, _drafts(tmp_path, lay, {"a-x|1": "Again?"}), 1)
+    with pytest.raises(seal.SealError, match="does not need draft 2"):  # it passed, and no verdict yet
+        seal.take_drafts(lay, _drafts(tmp_path, lay, {"a-x|1": "Again?"}), 2)
+    with pytest.raises(seal.SealError, match="does not need draft 3"):  # draft 3 never skips draft 2
+        seal.take_drafts(lay, _drafts(tmp_path, lay, {"a-x|2": "Which project?"}), 3)
+    sentence = tmp_path / "s.jsonl"
+    salt = seal.read_salt(lay.folder)
+    seal.write_text(sentence, seal.jsonl([{"key": seal.key_of(salt, "a-x|1"), "verdict": "fail",
+                                           "reason": "it asks which project D-9 is about"}]))  # fmt: skip
+    with pytest.raises(seal.SealError, match="prompt's codes"):
+        seal.take_verdicts(lay, sentence, 1)
     unknown = tmp_path / "u.jsonl"
     seal.write_text(unknown, seal.jsonl([{"key": "0" * 16, "paraphrase": "x"}]))
     with pytest.raises(seal.SealError, match="unknown"):
@@ -306,3 +320,94 @@ def test_the_verify_input_holds_checked_drafts_without_a_verdict(tmp_path: Path)
     items = [json.loads(x) for x in seal.verify_input(lay, 1).splitlines()]
     assert [sorted(i) for i in items] == [["key", "paraphrase", "question", "surfaces"]]
     assert items[0]["paraphrase"] == "Document D-9 concerns which project?"
+
+
+def test_the_owner_pack_reads_back_and_heads_the_result_by_its_limit(tmp_path: Path) -> None:
+    rows = [_row(f"a-x|{n}", question=f"Which project is document D-9 about, case {n}?") for n in range(50)]
+    lay = _layout(tmp_path, rows)
+    chosen = {r["id"]: seal.Chosen(f"P {r['id']}?", 1, False) for r in rows}
+    q_text, g_text = seal.final_pair(rows, chosen)
+    seal.write_text(lay.questions, q_text)
+    seal.write_text(lay.gold, g_text)
+    pack = seal.owner_pack(lay)
+    drawn = seal.owner_draw(r["id"] for r in rows)
+    assert len(drawn) == seal.OWNER_N and pack.count(seal._VERDICT_LINE) == seal.OWNER_N
+    assert all(f"P {i}?" in pack for i in drawn) and "a-x|" not in pack.replace("P a-x|", "")
+    with pytest.raises(seal.SealError, match="no verdict"):
+        seal.owner_verdicts(pack)
+    filled, n = [], 0
+    for line in pack.splitlines():
+        if line.startswith(seal._VERDICT_LINE):
+            n += 1
+            line = f"{line}{'different' if n <= 5 else 'Same'}"  # noqa: PLW2901
+        filled.append(line)
+    with pytest.raises(seal.SealError, match="no wording on the Replacement line"):
+        seal.owner_verdicts("\n".join(filled))
+    n = 0
+    for at, line in enumerate(filled):
+        if line.startswith("Replacement:"):
+            n += 1
+            if n <= 5:
+                filled[at] = f"{line}Document D-9 concerns which project, case {n}?"
+    verdicts = seal.owner_verdicts("\n".join(filled))
+    assert [v["verdict"] for v in verdicts].count("different") == 5
+    seal.write_text(lay.folder / seal.OWNER_VERDICTS, seal.jsonl(verdicts))
+    result = seal.manifest_body(lay, "built")["owner_check"]
+    assert result["result"] == {"different": 5, "same": 35} and result["failed"] is True
+    assert result["owner_written"] == 5
+    replaced = seal.owner_replacements(lay)
+    assert len(replaced) == 5 and all(t.startswith("Document D-9") for t in replaced.values())
+    gold = [json.loads(x) for x in seal.final_pair(rows, chosen | {
+        i: seal.Chosen(t, 0, unverified=False, owner=True) for i, t in replaced.items()
+    })[1].splitlines()]  # fmt: skip
+    assert sum(g.get("owner_written", False) for g in gold) == 5
+
+
+def test_the_e_default_closes_part_b_once_and_the_check_finds_any_change(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(seal, "QUESTIONS_DIR", tmp_path)  # the commands' layout("test") is here, not the repo
+    assert seal.layout("test").folder == tmp_path / "sealed"
+    rows = [_row("a-x|1"), _row("e-y|2", "e")]
+    lay = _layout(tmp_path, rows)
+    with pytest.raises(seal.SealError):  # no pair yet
+        seal.cmd_close_e(argparse.Namespace(default=True))
+    seal.take_drafts(lay, _drafts(tmp_path, lay, {"a-x|1": "Document D-9 concerns which project?",
+                                                   "e-y|2": "D-9 is about which project?"}), 1)  # fmt: skip
+    seal.take_verdicts(lay, _verdicts(tmp_path, lay, {"a-x|1": "pass", "e-y|2": "pass"}), 1)
+    rows_, chosen, _ = seal._state(lay)
+    q_text, g_text = seal.final_pair(rows_, chosen)
+    seal.write_text(lay.questions, q_text)
+    seal.write_text(lay.gold, g_text)
+    seal.write_manifest(lay)
+    assert seal.manifest_body(lay, "x")["drafts"]["1"] == {"rows": 2, "checks": {"pass": 2},
+                                                          "verdicts": {"pass": 2}}  # fmt: skip
+    assert seal.check_sealed(lay) == {}
+    copy = tmp_path / "copy"
+    seal.copy_sealed(lay.folder, copy)
+    assert seal.check_sealed(lay, copy) == {}
+    (copy / "stale.txt").write_text("x", encoding="utf-8")
+    seal.write_text(copy / seal.SALT, "0" * 64)
+    assert seal.check_sealed(lay, copy) == {"copy differs": 1, "copy has an extra file": 1}
+    seal.write_text(lay.gold, g_text.replace("canonical", "canonica1", 1))
+    assert seal.check_sealed(lay)["final file differs"] == 1
+    seal.write_text(lay.gold, g_text)
+    assert seal._status(lay) == "built; (e) gold provisional"
+    seal.cmd_close_e(argparse.Namespace(default=True))
+    assert seal._status(lay) == f"built; {seal.E_DEFAULT}"
+    with pytest.raises(seal.SealError, match="part B is closed"):
+        seal.cmd_close_e(argparse.Namespace(default=True))
+
+
+def test_numbers_match_with_or_without_group_separators_and_keys_never_collide_silently() -> None:
+    assert seal.contains("a commitment of 1,234 dollars", "1234")
+    assert seal.contains("a commitment of 1234 dollars", "1,234")
+    assert not seal.contains("a commitment of 1,2345 dollars", "12345")
+    with pytest.raises(seal.SealError, match="share a key"):
+        seal.by_key([_row("a-x|1"), _row("a-x|1")], "s" * 64)
+
+
+def test_a_synced_folder_is_refused_by_its_name_only(tmp_path: Path) -> None:
+    assert seal.copy_problem(Path("E:/x/OneDrive/sealed"), tmp_path) is not None
+    assert seal.copy_problem(Path("D:/MEGA/sealed"), tmp_path) is not None
+    assert seal.copy_problem(Path("D:/omega-project/sealed"), tmp_path) is None

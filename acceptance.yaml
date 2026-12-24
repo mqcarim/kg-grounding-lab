@@ -1,20 +1,22 @@
 # The pre-registration of kg-grounding-lab (D-033 step 9): what the one test run is held to.
 #
 # Read by src/kglab/eval/guard.py (sealed.test_questions*, frozen.*) and src/kglab/seal.py (sealed.test_gold_sha256).
-# tests/test_acceptance.py reads every value below from its source: docs/EVAL_DESIGN.md (by its hash),
-# data/feasibility/v1/table.json, eval/dev-freeze.json and data/questions/v1/test-manifest.json. Change the design
-# and the test fails until this file is re-hashed; after the tag `prereg-v1` every such change is listed under
-# post_hoc, with its date, its reason and the decision that made it.
+# tests/test_acceptance.py checks each value below against its source: docs/EVAL_DESIGN.md, data/feasibility/v1/
+# table.json, eval/dev-freeze.json, the final dev runs' manifests, eval/models.json and
+# data/questions/v1/test-manifest.json; the sequences (`- ...`), which the guard's reader skips, against the raw
+# text of this file. What is frozen only through the design's hash: section 9's thresholds, D-035's limits and
+# the owner check's seed and draw rule (also in the test manifest). Change the design and the test fails until
+# this file is re-hashed; after the tag `prereg-v1` every such change is listed under post_hoc, with its date,
+# its reason and the decision that made it.
 #
-# The plain block style only: `key: value` lines nested by two spaces, no flow style. Text the readers need not
-# parse is kept in sequences (`- ...`), which they skip.
+# The plain block style only: `key: value` lines nested by two spaces, no flow style.
 
 tag: prereg-v1
 scenario: S0  # in force since D-031, confirmed by the owner (D-032): docs/SCENARIO_IN_FORCE.md
 
 design:
   file: docs/EVAL_DESIGN.md
-  sha256: 35938cfb2a6e5fd7adacb1b7fe4974b05add626de6cca7c17bffdae3f7a79a86
+  sha256: 14e1946f068b15faf4e7f657896d62272622cda04974fc22d1ddfcea814de254
   decisions:
     - docs/DECISIONS.md, D-001 to D-035; the changes table at the end of EVAL_DESIGN
 
@@ -83,6 +85,10 @@ intervals:
   bootstrap_seed: 0
 
 judge:  # EVAL_DESIGN section 7: a mid-tier API model from another family and provider than every evaluated model
+  selection:
+    - section 1's rule for the API tiers, among models of no evaluated family or provider and not Anthropic's,
+      chosen in Phase 4 before any judge call; the substitute is the next model by the same rule
+  sample_seed: kg-grounding judge sample, D-033 step 10
   sample: 160
   relabels: 30
   kappa_min: 0.70
@@ -90,6 +96,11 @@ judge:  # EVAL_DESIGN section 7: a mid-tier API model from another family and pr
   mcc_min: 0.70
   negative_agreement_min: 0.80
   accepts_rejected_max: 0.10
+
+leakage:  # EVAL_DESIGN section 6, frozen as text; the build and the probe file's hash go under prereg-leak-v1
+  embargo_seed: kg-grounding leakage embargo, D-033 step 10
+  embargo_share: 0.20
+  probes: 120
 
 floor:  # EVAL_DESIGN section 5, measured once from the dev-freeze commit (D-033 step 7)
   rule: 0.50
@@ -104,15 +115,22 @@ dev_freeze:  # D-033 step 6; `kglab eval freeze` checks the code against the rec
   record: eval/dev-freeze.json
   record_sha256: f3f5c3a10fe30d5d49662cef6a2a62d91f9a6bb72fb706953ac4d31014352661
 
-frozen:  # each test run's settings hash at repeat 1 (runner.frozen_sha256), from the dev-freeze record
+frozen:  # each test run's settings hash at repeat 1 (runner.frozen_sha256), from the final dev runs' settings
   closed_book:
     qwen3-8b: d79f5e15e6e1c35033149df1fec69b66856c5010305c3b802e2e3a18534ac5aa
+    qwen2-5-3b: d0842b9bce31e2eccacf850454d9f01544e3644390c98e387dc194095ecefb74
   kg_sparql:
     qwen3-8b: a2f0f1f771e2eb59fb50fa8574bc480413dfc82eca8e272f9e6e6394d41688b7
+    qwen2-5-3b: 17d3e7b0659cba343fb081eaf014a7230e8cafb667d632720004840bb35265ef
   vector:
     qwen3-8b: 0392357917b4da767f762fe958eb71b5f0dd59260c09d9f80f6cab9ef8ba9b1b
+    qwen2-5-3b: 4ae5d055ee69ce09fd68232356cde012a683be66f8e7a3c14e375ae647eaf07e
   hybrid_ppr:
     qwen3-8b: 31f69fd165c36eaa3d803bc4ecedf8673fcffb629d0742a42f575ad640ebdb4f
+    qwen2-5-3b: e5227631c8282de269adde64f1566f4b70cab5f8f7752e8c9a7e6778f7e26629
+  api_tiers:
+    - an API tier's four hashes are added in Phase 4, dated, before its first test call; they differ from the
+      frozen ones in the model and its digest only, which the test checks, so they are not post hoc
 
 sealed:  # D-033 step 8: git-ignored files, a second copy outside the tree; the manifest is committed
   manifest: data/questions/v1/test-manifest.json

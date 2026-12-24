@@ -15,13 +15,22 @@ equal by a test, which also requires a CHANGELOG entry.
 ## [Unreleased]
 
 ### Added
+- **The step 10 audit's fixes (`docs/reviews/2026-12-24-step10/`).** EVAL_DESIGN gives the embargo seed and its
+  draws (section 6), the judge's selection and substitute rules and the 160-item sample's draw and seed
+  (section 7), H-S5 beside the paraphrases' wording change, the model alias instead of "a named snapshot", and
+  the path to the tag under each answer on the setting; `acceptance.yaml` holds them, the four `qwen2.5:3b`
+  hashes and a note on the API tiers, and its test reads every value and sequence from its source. `kglab seal`
+  gains `close-e --default` (D-035's state for the tag), `check [--copy]` (every layer, the pair rebuilt and a
+  copy against the manifest), `owner-pack` and `owner-take` (the owner's 40 paraphrases, a "different" verdict
+  with the owner's wording), per-draft counts in the manifest, verifier reasons limited to the prompt's codes,
+  drafts only where a question needs them, and numbers matched with or without group separators.
 - **The sealed test split (D-033 step 8, part A).** 264 base questions ((a) to (f) 40, 60, 40, 60, 40 and 24,
   71 families) materialised twice to the same bytes, then one paraphrase each under the committed prompts: the
   drafter (a Sonnet 5.5 subagent) passed the deterministic checks on 261 and failed 3 on `hedge`; the redraft
   passed them on 3 of 3; the verifier (a Haiku 5.5 subagent) passed 261 of 261 and 3 of 3. 528 items, none
   flagged (D-035's limit is 10). The overlap scan found no 12 words in a row of a local-use document and the
-  person-name rule nothing. Wording change of the paraphrases: median 0.28, 3 reuse only the question's words in
-  a new order, 7 are below 0.10 (descriptive: a weak paraphrase shrinks H-S5's drop). The files stay in the
+  person-name rule nothing. Wording change of the paraphrases: median 0.28, 3 add no word the question lacks,
+  7 are below 0.10 (descriptive: a weak paraphrase shrinks H-S5's drop). The files stay in the
   git-ignored sealed folder, with a second copy outside the tree (plain, same machine, not yet in the owner's
   backup); `data/questions/v1/test-manifest.json` holds the counts, hashes, the 528 salted hashes and the
   drafting log, which holds no text. The maintainer saw counts and hashes only. The (e) gold (part B) waits for
@@ -31,7 +40,8 @@ equal by a test, which also requires a CHANGELOG entry.
   measured, the `dev-freeze` record and each arm's frozen settings hash, and the sealed files' hashes, read by
   the runner's guard. `tests/test_acceptance.py` reads every value from its source (EVAL_DESIGN, `table.json`,
   `eval/dev-freeze.json`, the test manifest), so a later change to the design fails until it is re-hashed and,
-  after the tag, listed as post hoc.
+  after the tag, listed as post hoc. Final under D-035's default only: under an "off" answer the (e) gold
+  changes the sealed hashes before the tag, and steps 9 and 10 are repeated.
 - **The seal tooling and its dev rehearsal (D-033 step 8, D-035).** `kglab seal` (`src/kglab/seal.py`, outside
   the `dev-freeze` record, which it does not change) materialises a split's canonical layer from the census,
   writes the drafter's and verifier's inputs under opaque salted keys, takes their outputs with deterministic

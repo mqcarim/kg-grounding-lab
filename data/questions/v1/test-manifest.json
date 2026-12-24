@@ -135,6 +135,27 @@
       "time": "2026-12-24T07:34:45Z"
     }
   ],
+  "drafts": {
+    "1": {
+      "checks": {
+        "hedge": 3,
+        "pass": 261
+      },
+      "rows": 264,
+      "verdicts": {
+        "pass": 261
+      }
+    },
+    "2": {
+      "checks": {
+        "pass": 3
+      },
+      "rows": 3,
+      "verdicts": {
+        "pass": 3
+      }
+    }
+  },
   "final": {
     "items": 528,
     "lexical_change": {

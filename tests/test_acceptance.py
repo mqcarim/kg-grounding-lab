@@ -18,7 +18,7 @@ from typing import Any
 import pytest
 
 from kglab import paths
-from kglab.eval import guard
+from kglab.eval import guard, runner
 
 REPO = paths.REPO
 ACCEPTANCE = REPO / "acceptance.yaml"
@@ -45,6 +45,34 @@ def _design() -> str:
     return DESIGN.read_text(encoding="utf-8")
 
 
+def _flat(text: str) -> str:
+    return " ".join(text.split())
+
+
+def _sequence(key: str) -> list[str]:
+    """The items of a top-level ``key:`` block's sequence (``- ...``, wrapped lines joined), from the raw
+    text: the guard's reader skips sequences."""
+    lines = ACCEPTANCE.read_text(encoding="utf-8").splitlines()
+    path, items, inside = key.split("."), [], False
+    depth = 0
+    for line in lines:
+        stripped, indent = line.strip(), len(line) - len(line.lstrip(" "))
+        if not stripped or stripped.startswith("#"):
+            continue
+        if depth < len(path) and stripped.split(":")[0] == path[depth] and indent == 2 * depth:
+            depth += 1
+            inside = depth == len(path)
+            continue
+        if inside:
+            if indent < 2 * len(path):
+                break
+            if stripped.startswith("- "):
+                items.append(stripped[2:])
+            else:
+                items[-1] += " " + stripped
+    return [i.split("  #")[0].strip() for i in items]
+
+
 def test_the_file_reads_and_names_the_design_by_its_hash(keys: dict[str, str]) -> None:
     assert keys["tag"] == guard.TAG
     assert keys["design.file"] == "docs/EVAL_DESIGN.md"
@@ -52,6 +80,11 @@ def test_the_file_reads_and_names_the_design_by_its_hash(keys: dict[str, str]) -
         "EVAL_DESIGN changed: re-hash it in acceptance.yaml and, after the tag, mark the change post hoc"
     )
     assert keys["scenario"] == SCENARIO
+    assert _sequence("design.decisions") == [
+        "docs/DECISIONS.md, D-001 to D-035; the changes table at the end of EVAL_DESIGN"
+    ]
+    assert "## D-035 " in (REPO / "docs" / "DECISIONS.md").read_text(encoding="utf-8")
+    assert "## D-036 " not in (REPO / "docs" / "DECISIONS.md").read_text(encoding="utf-8")
     assert SCENARIO in (REPO / "docs" / "SCENARIO_IN_FORCE.md").read_text(encoding="utf-8")
 
 
@@ -85,12 +118,16 @@ def test_the_confirmatory_family_is_section_4s(keys: dict[str, str]) -> None:
     design = _design()
     assert f"Holm over the {len(rows)} tests at {ALPHA} = {keys['confirmatory.alpha']}" in design
     assert keys["confirmatory.multiplicity"] == "holm"
-    assert "A two-sided cluster sign-flip permutation test" in design
+    statistic = _sequence("confirmatory.statistic")
+    assert len(statistic) == 1
+    assert _flat(statistic[0].replace("a two-sided", "A two-sided").split("; McNemar")[0]) in _flat(design)
+    assert "it reduces to McNemar's exact test" in design
     for test_id in ("C4", "C5"):  # section 7's failure paths and D-035
         assert int(keys[f"confirmatory.{test_id}.n_if_e_not_assessed"]) == 200
     assert f"C4 and C5 are computed on (a){DASH}(d) only (n = 200)" in design
     resamples, seed = int(keys["intervals.bootstrap_resamples"]), keys["intervals.bootstrap_seed"]
     assert f"{resamples:,} resamples and seed {seed}" in design
+    assert f"{round(float(keys['intervals.level']) * 100)}% cluster bootstrap" in design
 
 
 def test_the_judge_bar_is_section_7s(keys: dict[str, str]) -> None:
@@ -103,6 +140,16 @@ def test_the_judge_bar_is_section_7s(keys: dict[str, str]) -> None:
     assert f"accepts at most {accepted}% of the answers the owner rejected" in design
     assert f"**Sample.** {keys['judge.sample']} test-output items" in design
     assert f"In addition, {keys['judge.relabels']} of the {keys['judge.sample']} are re-labelled" in design
+    assert f"The seed is the string `{keys['judge.sample_seed']}`" in _flat(design)
+    assert "**Substitute:** the next model by the same rule" in _flat(design)
+    assert _sequence("judge.selection")[0].startswith("section 1's rule for the API tiers")
+
+
+def test_the_leakage_seed_is_section_6s(keys: dict[str, str]) -> None:
+    section = _flat(_design().split("## 6. Leakage", 1)[1].split("## 7.", 1)[0])
+    assert f"**The seed** is the string `{keys['leakage.embargo_seed']}`" in section
+    assert f"flag is set on {round(float(keys['leakage.embargo_share']) * 100)}% of projects" in section
+    assert f"**Probes.** {keys['leakage.probes']}," in section
 
 
 def test_the_floor_is_the_measured_one(keys: dict[str, str]) -> None:
@@ -110,7 +157,8 @@ def test_the_floor_is_the_measured_one(keys: dict[str, str]) -> None:
     assert f"Run `{keys['floor.run']}`" in design
     valid, total = int(keys["floor.valid"]), int(keys["floor.questions"])
     assert f"{valid} of\nthe {total} (a){DASH}(d) questions valid, {valid / total:.2f}" in design
-    assert valid / total >= float(keys["floor.rule"]) == 0.50
+    assert f"validity is below {keys['floor.rule']}" in design
+    assert valid / total >= float(keys["floor.rule"])
     assert keys["floor.sparql_model"] == keys["primary.model"]
 
 
@@ -126,11 +174,23 @@ def test_the_frozen_hashes_are_the_dev_freeze_records(keys: dict[str, str]) -> N
     assert keys["dev_freeze.tag"] == "dev-freeze"
     assert sorted(record["arms"]) == sorted(ARMS)
     assert int(keys["primary.repeat"]) == record["test"]["repeat"] == 1
+    assert _sequence("primary.arms") == list(ARMS)
+    pins = {m["name"]: m["digest"] for m in _json(REPO / "eval" / "models.json")["models"]}
+    assert pins[keys["primary.model"]] == keys["primary.digest"]
     for arm in ARMS:
         model = record["arms"][arm]["model"]
         assert model["name"] == keys["primary.model"]
         assert model["digest"] == keys["primary.digest"]
         assert keys[guard.frozen_key(arm, model["name"])] == record["arms"][arm]["test_frozen_sha256"]
+        final = _json(REPO / "data" / "runs" / record["arms"][arm]["run"] / "manifest.json")
+        assert runner.frozen_sha256({**final, "repeat": 1}) == record["arms"][arm]["test_frozen_sha256"]
+        for name, digest in pins.items():  # every pinned model: the same settings, its own name and digest
+            other = {**final, "repeat": 1, "model": {"name": name, "digest": digest}}
+            assert keys[guard.frozen_key(arm, name)] == runner.frozen_sha256(other)
+    assert len([k for k in keys if k.startswith("frozen.")]) == len(ARMS) * len(pins)
+    assert "differ from the\n      frozen ones in the model and its digest only" in ACCEPTANCE.read_text(
+        encoding="utf-8"
+    )
 
 
 def test_the_sealed_files_are_the_manifests(keys: dict[str, str]) -> None:

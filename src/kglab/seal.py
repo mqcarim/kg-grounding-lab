@@ -54,6 +54,16 @@ SALT = "salt"
 PARAPHRASES = "paraphrases.jsonl"
 VERDICTS = "paraphrase-verdicts.jsonl"
 ERRORS = "errors.log"
+E_STATE = "e-state.txt"  # D-035: written only by `kglab seal close-e --default`
+VERIFIER_REASONS = (  # eval/drafting/paraphrase-verify.md
+    "meaning",
+    "answer-changed",
+    "presupposition",
+    "added-information",
+    "removed-information",
+    "ungrammatical",
+    "other",
+)
 DRAFTING_DIR = paths.REPO / "eval" / "drafting"
 PROMPTS = ("paraphrase-draft.md", "paraphrase-redraft.md", "paraphrase-minimal.md", "paraphrase-verify.md")
 MAX_DRAFTS = 3
@@ -139,7 +149,8 @@ class Layout:
         return self.folder / f"paraphrase-input-{draft}.jsonl"
 
 
-def layout(split: str, root: Path = QUESTIONS_DIR) -> Layout:
+def layout(split: str, root: Path | None = None) -> Layout:
+    root = QUESTIONS_DIR if root is None else root  # read at call time, so a test can point it elsewhere
     if split == "test":
         return Layout("test", root / "sealed", root / "test-manifest.json", root / "test-drafting-log.jsonl")
     if split == "dev":
@@ -177,10 +188,15 @@ def norm(text: str) -> str:
     return " ".join(re.sub(r"[^\w\s-]", " ", text.casefold()).split())
 
 
+_GROUPED = re.compile(r"(?<=\d)[,\u202f\u00a0 ](?=\d{3}(?!\d))")
+
+
 def contains(haystack: str, needle: str) -> bool:
-    """``needle`` in ``haystack`` on word boundaries, case folded."""
-    n = norm(needle)
-    return bool(n) and re.search(rf"(?<![\w-]){re.escape(n)}(?![\w-])", norm(haystack)) is not None
+    """``needle`` in ``haystack`` on word boundaries, case folded; a number's group separators ("1,234")
+    are dropped on both sides first."""
+    n = norm(_GROUPED.sub("", needle))
+    hay = norm(_GROUPED.sub("", haystack))
+    return bool(n) and re.search(rf"(?<![\w-]){re.escape(n)}(?![\w-])", hay) is not None
 
 
 def key_of(salt: str, item_id: str) -> str:
@@ -305,24 +321,32 @@ def lexical_change(question: str, paraphrase: str) -> float:
 
 
 def by_key(rows: Sequence[Mapping[str, Any]], salt: str) -> dict[str, Mapping[str, Any]]:
-    return {key_of(salt, r["id"]): r for r in rows}
+    out = {key_of(salt, r["id"]): r for r in rows}
+    if len(out) != len(rows):
+        raise SealError("two base questions share a key: draw a new salt")
+    return out
 
 
 def take_drafts(lay: Layout, drafts: Path, draft: int) -> Counter[str]:
     """Append a drafting session's output to the paraphrase layer, each row with its base id, the hash of
-    the question it was written for and its check codes. Refused: an unknown or repeated key, a key drafted
-    already at this draft number, a draft number out of range."""
+    the question it was written for and its check codes. Refused: an unknown or repeated key, a key that does
+    not need this draft (:func:`choose`: a later draft only after the earlier one failed), a draft number out
+    of range."""
     if not 1 <= draft <= MAX_DRAFTS:
         raise SealError(f"draft {draft} is not 1 to {MAX_DRAFTS}")
     salt = read_salt(lay.folder)
-    rows = by_key(read_jsonl(lay.canonical), salt)
+    base_rows = read_jsonl(lay.canonical)
+    rows = by_key(base_rows, salt)
     layer = read_jsonl(lay.paraphrases) if lay.paraphrases.is_file() else []
-    done = {(r["key"], r["draft"]) for r in layer}
+    verdicts = read_jsonl(lay.verdicts) if lay.verdicts.is_file() else []
+    needs = choose(base_rows, layer, verdicts)[1]
     new, seen, counts = [], set(), Counter[str]()
     for d in read_jsonl(drafts):
         k, text = d.get("key"), d.get("paraphrase")
-        if k not in rows or not isinstance(text, str) or k in seen or (k, draft) in done:
-            raise SealError(f"{drafts.name}: a row with an unknown, repeated or already drafted key")
+        if k not in rows or not isinstance(text, str) or k in seen:
+            raise SealError(f"{drafts.name}: a row with an unknown or repeated key")
+        if needs.get(rows[k]["id"]) != f"draft {draft}":
+            raise SealError(f"{drafts.name}: a row whose base question does not need draft {draft}")
         seen.add(k)
         base = rows[k]
         codes = checks(base, text)
@@ -356,6 +380,8 @@ def take_verdicts(lay: Layout, verdicts: Path, draft: int) -> Counter[str]:
             raise SealError(f"{verdicts.name}: a verdict on no checked draft {draft}, or given twice")
         done.add((k, draft))
         reason = str(v.get("reason") or "")
+        if (verdict == "pass" and reason) or (verdict == "fail" and reason not in VERIFIER_REASONS):
+            raise SealError(f"{verdicts.name}: a reason that is not one of the prompt's codes")
         new.append({"key": k, "draft": draft, "verdict": verdict, "reason": reason})
         counts[verdict] += 1
     write_text(lay.verdicts, jsonl([*old, *new]))
@@ -371,6 +397,7 @@ class Chosen:
     draft: int
     unverified: bool
     reason: str = ""  # the verifier's reason code, for a flagged draft
+    owner: bool = False  # the owner's wording, after a "different" verdict (D-035)
 
 
 def choose(
@@ -427,6 +454,8 @@ def final_pair(rows: Sequence[Mapping[str, Any]], chosen: Mapping[str, Chosen]) 
             gold.append(g | {"gold": r["gold"], "tags": r["tags"], "slots": r["slots"]})
             if variant == "paraphrase" and chosen[r["id"]].unverified:
                 gold[-1] |= {"unverified": True, "verifier_reason": chosen[r["id"]].reason}
+            if variant == "paraphrase" and chosen[r["id"]].owner:
+                gold[-1]["owner_written"] = True
     return jsonl(questions), jsonl(gold)
 
 
@@ -446,6 +475,79 @@ def owner_draw(base_ids: Iterable[str], n: int = OWNER_N, seed: str = OWNER_SEED
     """The owner's check: the ``n`` base ids with the lowest SHA-256(seed, id), committed before any test
     paraphrase existed."""
     return sorted(base_ids, key=lambda i: sha256_text(f"{seed}\0{i}"))[:n]
+
+
+OWNER_PACK = "owner-paraphrase-check.md"
+OWNER_VERDICTS = "owner-paraphrase-verdicts.jsonl"
+OWNER_LIMIT = 4  # EVAL_DESIGN section 9: more than 4 of 40 rejected heads every paraphrase result
+_VERDICT_LINE = "Verdict (same / different):"
+_KEY_LINE = re.compile(r"^## (\d+)\. key (\d{16})$")
+
+
+def owner_pack(lay: Layout) -> str:
+    """The owner's paraphrase check (EVAL_DESIGN section 9, D-035): the drawn base questions, each with its
+    chosen paraphrase and a verdict line to fill in. Written into the git-ignored folder, for the owner
+    only."""
+    rows = {r["id"]: r for r in read_jsonl(lay.canonical)}
+    finals = {q["id"]: q for q in read_jsonl(lay.questions)}
+    salt = read_salt(lay.folder)
+    ids = owner_draw(rows)
+    out = [
+        "# Paraphrase check (EVAL_DESIGN section 9, D-035): for the owner only",
+        "",
+        f"{len(ids)} test questions drawn by the committed rule, each with the paraphrase that will be",
+        "run beside it. For each, write `same` after the verdict line if the paraphrase asks the same",
+        "thing and has the same answer for any reader, else `different`, why on the Note line, and your",
+        "own paraphrase on the Replacement line: it replaces the drafted one before the tag, recorded as",
+        "owner-written (D-035). Judge meaning, not style. Then run `kglab seal owner-take`. Keep this",
+        "file to yourself: it holds test questions.",
+        "",
+    ]
+    for n, item in enumerate(ids, 1):
+        out += [
+            f"## {n}. key {key_of(salt, item)}",
+            "",
+            f"Question:   {rows[item]['question']}",
+            f"Paraphrase: {finals[item + PARAPHRASE_SUFFIX]['question']}",
+            "",
+            f"{_VERDICT_LINE} ",
+            "Note: ",
+            "Replacement: ",
+            "",
+        ]
+    return "\n".join(out)
+
+
+def owner_verdicts(text: str, n: int = OWNER_N) -> list[dict[str, str]]:
+    """The owner's filled pack read back: one verdict per drawn item, ``same`` or ``different``."""
+    found: list[dict[str, str]] = []
+    for line in text.splitlines():
+        if m := _KEY_LINE.match(line.strip()):
+            found.append({"key": m.group(2), "verdict": "", "note": "", "replacement": ""})
+        elif found and line.startswith(_VERDICT_LINE):
+            found[-1]["verdict"] = line[len(_VERDICT_LINE) :].strip().casefold()
+        elif found and line.startswith("Note:"):
+            found[-1]["note"] = line[len("Note:") :].strip()
+        elif found and line.startswith("Replacement:"):
+            found[-1]["replacement"] = line[len("Replacement:") :].strip()
+    if len(found) != n:
+        raise SealError(f"the pack holds {len(found)} items, not {n}")
+    if bad := [v["key"] for v in found if v["verdict"] not in ("same", "different")]:
+        raise SealError(f"{len(bad)} item(s) have no verdict 'same' or 'different'")
+    if bare := [v["key"] for v in found if v["verdict"] == "different" and not v["replacement"]]:
+        raise SealError(f"{len(bare)} 'different' item(s) have no wording on the Replacement line")
+    if extra := [v["key"] for v in found if v["verdict"] == "same" and v["replacement"]]:
+        raise SealError(f"{len(extra)} 'same' item(s) have a replacement: leave it empty or say 'different'")
+    return found
+
+
+def owner_replacements(lay: Layout) -> dict[str, str]:
+    """Per base id, the owner's wording for a paraphrase they judged ``different`` (EVAL_DESIGN section 9)."""
+    path = lay.folder / OWNER_VERDICTS
+    if not path.is_file():
+        return {}
+    rows = by_key(read_jsonl(lay.canonical), read_salt(lay.folder))
+    return {rows[v["key"]]["id"]: v["replacement"] for v in read_jsonl(path) if v["verdict"] == "different"}
 
 
 # --- the manifest --------------------------------------------------------------------------------------
@@ -468,6 +570,27 @@ def layer_entry(path: Path) -> dict[str, Any]:
     return {"sha256": sha256_text(text), "rows": sum(1 for x in text.splitlines() if x.strip())}
 
 
+def draft_counts(lay: Layout) -> dict[str, Any]:
+    """Per draft number, the rows taken, their check codes ("pass" when none) and the verifier's verdicts
+    ("pass", or "fail: <reason>"): counts only (the ruling, section 2 item 3)."""
+    layer = read_jsonl(lay.paraphrases) if lay.paraphrases.is_file() else []
+    verdicts = read_jsonl(lay.verdicts) if lay.verdicts.is_file() else []
+    out: dict[str, Any] = {}
+    for n in sorted({p["draft"] for p in layer}):
+        ps = [p for p in layer if p["draft"] == n]
+        vs = [v for v in verdicts if v["draft"] == n]
+        out[str(n)] = {
+            "rows": len(ps),
+            "checks": dict(sorted(Counter(c for p in ps for c in (p["checks"] or ["pass"])).items())),
+            "verdicts": dict(
+                sorted(
+                    Counter(v["verdict"] + (f": {v['reason']}" if v["reason"] else "") for v in vs).items()
+                )
+            ),
+        }
+    return out
+
+
 def manifest_body(lay: Layout, status: str) -> dict[str, Any]:
     """The committed record: counts, each layer's hash, the prompts', the owner's draw rule, the drafting log
     (no item text) and, once built, the final pair's hashes and the salted list."""
@@ -488,8 +611,9 @@ def manifest_body(lay: Layout, status: str) -> dict[str, Any]:
         "layers": layers,
         "reproducible": [lay.canonical.name],
         "prompts": prompt_hashes(),
-        "owner_check": {"seed": OWNER_SEED, "n": OWNER_N, "rule": OWNER_RULE},
+        "owner_check": {"seed": OWNER_SEED, "n": OWNER_N, "rule": OWNER_RULE} | _owner_result(lay),
         "drafting_log": list(log),
+        "drafts": draft_counts(lay),
     }
     if lay.questions.is_file() and lay.gold.is_file():
         q_text = lay.questions.read_text(encoding="utf-8")
@@ -515,7 +639,7 @@ def dumps(body: Mapping[str, Any]) -> str:
 
 # --- the second copy ---------------------------------------------------------------------------------------
 
-SYNCED = ("onedrive", "dropbox", "google drive", "googledrive", "icloud", "box sync", "mega")
+SYNCED = re.compile(r"onedrive|dropbox|google ?drive|icloud|box sync|^mega(sync)?$")
 
 
 def copy_problem(target: Path, repo: Path = paths.REPO) -> str | None:
@@ -523,7 +647,7 @@ def copy_problem(target: Path, repo: Path = paths.REPO) -> str | None:
     resolved = target.resolve()
     if resolved == repo.resolve() or repo.resolve() in resolved.parents:
         return "the copy must be outside the working tree"
-    if any(any(s in part.casefold() for s in SYNCED) for part in resolved.parts):
+    if any(SYNCED.search(part.casefold()) for part in resolved.parts):
         return "the copy must not be in a cloud-synced folder"
     return None
 
@@ -555,7 +679,24 @@ def _status(lay: Layout) -> str:
         state = "drafting"
     else:
         state = "canonical"
-    return f"{state}; (e) gold provisional" if lay.split == "test" else f"{state}; rehearsal, never run"
+    if lay.split != "test":
+        return f"{state}; rehearsal, never run"
+    e_state = lay.folder / E_STATE
+    return f"{state}; " + (
+        e_state.read_text(encoding="utf-8").strip() if e_state.is_file() else "(e) gold provisional"
+    )
+
+
+def _owner_result(lay: Layout) -> dict[str, Any]:
+    path = lay.folder / OWNER_VERDICTS
+    if not path.is_file():
+        return {}
+    told = Counter(v["verdict"] for v in read_jsonl(path))
+    return {
+        "result": dict(sorted(told.items())),
+        "failed": told["different"] > OWNER_LIMIT,
+        "owner_written": told["different"],
+    }
 
 
 def write_manifest(lay: Layout) -> str:
@@ -619,6 +760,8 @@ def _state(lay: Layout) -> tuple[list[dict[str, Any]], dict[str, Chosen], dict[s
     layer = read_jsonl(lay.paraphrases) if lay.paraphrases.is_file() else []
     verdicts = read_jsonl(lay.verdicts) if lay.verdicts.is_file() else []
     chosen, needs = choose(rows, layer, verdicts)
+    for base_id, text in owner_replacements(lay).items():
+        chosen[base_id] = Chosen(text, 0, unverified=False, owner=True)
     return rows, chosen, needs
 
 
@@ -771,6 +914,98 @@ def cmd_scan(args: Any) -> int:
     return 1 if found or hits else 0
 
 
+def cmd_owner_pack(args: Any) -> int:
+    lay = layout("test")
+    if not (lay.questions.is_file() and lay.gold.is_file()):
+        raise SealError("build the final pair first")
+    path = lay.folder / OWNER_PACK
+    if path.exists():
+        raise SealError(f"{OWNER_PACK} exists: the pack is offered once (EVAL_DESIGN section 9)")
+    write_text(path, owner_pack(lay) + "\n")
+    print(f"{OWNER_N} items written to the sealed folder's {OWNER_PACK}, for the owner only")
+    return 0
+
+
+def cmd_owner_take(args: Any) -> int:
+    lay = layout("test")
+    verdicts = owner_verdicts((lay.folder / OWNER_PACK).read_text(encoding="utf-8"))
+    salt = read_salt(lay.folder)
+    drawn = {key_of(salt, i) for i in owner_draw(r["id"] for r in read_jsonl(lay.canonical))}
+    if {v["key"] for v in verdicts} != drawn:
+        raise SealError("the pack's keys are not the drawn items")
+    rows = by_key(read_jsonl(lay.canonical), salt)
+    if failing := [v for v in verdicts if v["replacement"] and checks(rows[v["key"]], v["replacement"])]:
+        raise SealError(f"{len(failing)} replacement(s) fail the deterministic checks: reword them")
+    write_text(lay.folder / OWNER_VERDICTS, jsonl(verdicts))
+    told = Counter(v["verdict"] for v in verdicts)
+    head = "paraphrase check failed" if told["different"] > OWNER_LIMIT else "paraphrase check passed"
+    print(f"owner's verdicts: {dict(sorted(told.items()))}; {head}; manifest {write_manifest(lay)}")
+    if told["different"]:
+        print("then: kglab seal build, check, copy; acceptance.yaml's sealed hashes before the tag")
+    return 0
+
+
+E_DEFAULT = "(e) anchors final, gold not drafted (D-035: no confirmation that local-use text may be sent)"
+
+
+def cmd_close_e(args: Any) -> int:
+    """Step 8 part B under D-035's default: the (e) anchors are final and no gold is drafted. Run once, at
+    the tag's yes, if the owner has not confirmed that "Help improve Claude" is off."""
+    lay = layout("test")
+    if not args.default:
+        raise SealError("only --default is built: the (e) gold loop for an 'off' answer is not")
+    if not (lay.questions.is_file() and lay.gold.is_file()):
+        raise SealError("build the final pair first")
+    if (lay.folder / E_STATE).exists():
+        raise SealError(f"{E_STATE} exists: part B is closed")
+    write_text(lay.folder / E_STATE, E_DEFAULT + "\n")
+    print(f"status: {_status(lay)}; manifest {write_manifest(lay)}")
+    return 0
+
+
+def check_sealed(lay: Layout, copy: Path | None = None) -> dict[str, int]:
+    """Every layer, the final pair and the salted list against the committed manifest, the pair rebuilt from
+    the layers; with ``copy``, the copy's files against the folder's. Returns counts of what disagrees."""
+    m = json.loads(lay.manifest.read_text(encoding="utf-8"))
+    out = Counter[str]()
+    for name, entry in m["layers"].items():
+        path = lay.folder / name
+        out["layer differs"] += not path.is_file() or layer_entry(path) != entry
+    final = (lay.questions.name, lay.gold.name)
+    listed = {*m["layers"], *final}
+    out["layer not in the manifest"] += sum(p.name not in listed for p in lay.folder.glob("*.jsonl"))
+    if "final" in m:
+        rows, chosen, _ = _state(lay)
+        q_text, g_text = final_pair(rows, chosen)
+        on_disk = [(lay.folder / n).read_text(encoding="utf-8") for n in final]
+        out["final file differs"] += sum(
+            sha256_text(t) != m["final"][n] for n, t in zip(final, on_disk, strict=True)
+        )
+        out["final not rebuilt from the layers"] += (q_text, g_text) != tuple(on_disk)
+        out["salted list differs"] += (
+            salted(read_salt(lay.folder), q_text, g_text) != m["final"]["salted_sha256"]
+        )
+    if copy is not None:
+        names = sorted(p.name for p in lay.folder.iterdir() if p.is_file() and p.name != ERRORS)
+        out["copy differs"] += sum(
+            not (copy / n).is_file() or sha256_file(copy / n) != sha256_file(lay.folder / n) for n in names
+        )
+        out["copy has an extra file"] += sum(
+            p.name not in names and p.name != ERRORS for p in copy.iterdir() if p.is_file()
+        )
+    return {k: v for k, v in sorted(out.items()) if v}
+
+
+def cmd_check(args: Any) -> int:
+    lay = layout(args.split)
+    if problems := check_sealed(lay, args.copy):
+        print(f"does not match the manifest: {problems}")
+        return 1
+    what = "every layer, the final pair (rebuilt from the layers) and the salted list"
+    print(f"{what} match the manifest" + ("; the copy matches the folder" if args.copy else ""))
+    return 0
+
+
 def cmd_copy(args: Any) -> int:
     lay = layout("test")
     copied = copy_sealed(lay.folder, args.to)
@@ -894,6 +1129,17 @@ def add_parser(sub: Any, runs_root: Path) -> None:  # noqa: PLR0915 - one parser
     cp = ss.add_parser("copy", help="the second copy of the sealed folder, outside the tree, read back")
     cp.add_argument("--to", type=Path, required=True)
     cp.set_defaults(seal_func=cmd_copy, split="test")
+    ce = ss.add_parser("close-e", help="step 8 part B under D-035's default: (e) gold not drafted (test)")
+    ce.add_argument("--default", action="store_true", required=True)
+    ce.set_defaults(seal_func=cmd_close_e, split="test")
+    ck = ss.add_parser("check", help="every layer, the pair and a copy against the manifest: counts only")
+    split_arg(ck)
+    ck.add_argument("--copy", type=Path, default=None, help="a copy of the sealed folder to check too")
+    ck.set_defaults(seal_func=cmd_check)
+    op = ss.add_parser("owner-pack", help="the owner's 40 paraphrases to check, in the sealed folder (test)")
+    op.set_defaults(seal_func=cmd_owner_pack, split="test")
+    ot = ss.add_parser("owner-take", help="the owner's filled pack read back: counts only (test)")
+    ot.set_defaults(seal_func=cmd_owner_take, split="test")
     sco = ss.add_parser("score", help="score a run with its gold in a file of its own")
     sco.add_argument("--run-id", required=True)
     sco.add_argument("--questions", type=Path, required=True)

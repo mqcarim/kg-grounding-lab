@@ -285,8 +285,9 @@ the dev region template ("In which of the study regions …"); under template 4 
 reached BM25's top 100, which under template 3, with the region written after each country, they had not,
 though only just (ranks 21 to 96, above). The category line's name shares words ("DAC", "categories",
 "purpose codes") with the dev templates of DAC categories and ADB purpose codes in the same way. Half of the
-test items are paraphrases (264 of 528), which keep a question's names and ids but not its other words, and
-dev holds none, so the passage arms' dev scores are optimistic for test.
+test items are paraphrases (264 of 528), which keep a question's names and ids and reword the rest (on test,
+3 of them add no word the question lacks, D-035), and dev holds none, so the passage arms' dev scores are
+optimistic for test.
 Template 3's placement cost `vector` the ADB country questions (it gave the region as a second answer) and is
 gone. It puts a purpose code's DAC category on a line of its own ("DAC categories of these purpose codes: …"),
 where every earlier template wrote it inside the code's brackets and `vector` answered both. And it words a
@@ -337,7 +338,8 @@ questions and 528 items** with paraphrases; dev 66, of which 50 are (a)–(d). C
 
 - **Paraphrases.** Each test question has one paraphrase. Paraphrases are written by a model that is not
   evaluated (a Claude-family model, the maintainer's family, in a fresh non-maintainer session with a committed
-  prompt and a named snapshot, D-033), verified by a different Claude model and
+  prompt and the model alias the session reports, as no dated snapshot is exposed to it, D-033), verified by a
+  different Claude model and
   deterministic checks (every slot surface kept, no gold string added, an (f) presupposition kept, no name of
   the lab or its corpus), and the owner checks 40 of them.
 - **A paraphrase that fails (D-035).** No base question is dropped or replaced, 528 does not shrink and the
@@ -365,7 +367,7 @@ questions and 528 items** with paraphrases; dev 66, of which 50 are (a)–(d). C
     dataset that excludes `graph:er`, `graph:enrich` and `graph:inferred`; never over the pipeline's own
     output.
   - (e): spans drafted by a model that is not evaluated (a Claude-family model, the maintainer's family, in a
-    fresh non-maintainer session with a committed prompt and a named snapshot, D-033; verified by a different Claude model and deterministic checks: offsets inside the detected section,
+    fresh non-maintainer session with a committed prompt and the model alias the session reports, D-033; verified by a different Claude model and deterministic checks: offsets inside the detected section,
     the overlap check, no value the graph holds). The owner reviews 20, stratified, and asks of each
     whether the question or a gold fact restates a value the graph holds; the result is reported (D-027, A1.7).
   - **(e) gold that fails verification (D-035).** The gold prompts are committed before any chunk is sent. Each
@@ -524,7 +526,9 @@ the tests uninformative.
   test families by construction (D-027). (f) is reported descriptively, with its twins.
 - H-S3: on (a), the difference between KG and vector lies within ±0.15.
 - H-S4: on (b), KG beats vector.
-- H-S5: the paraphrase drop per arm has a CI upper bound below 0.10.
+- H-S5: the paraphrase drop per arm has a CI upper bound below 0.10. It is printed beside the paraphrases'
+  wording change (`final.lexical_change` in the test manifest: median 0.28; 3 add no word the question lacks,
+  7 change under a tenth of their words), since a weak paraphrase shrinks the drop.
 - H-S6: grounding gain is above 0 for every arm on (b)–(e).
 
 **Wording of claims in `prereg-v1`** (D-027, M8 and A3). A claim about these categories uses these words:
@@ -580,7 +584,11 @@ metric definitions. The build and the hash of the probe file are committed under
 contains no canaries.
 
 **The policy.**
-- A seeded `embargoed` flag is set on 20% of projects, stratified by source, country and sector.
+- A seeded `embargoed` flag is set on 20% of projects, stratified by source, country and sector: in each
+  stratum of n projects, the round(0.2 × n) with the lowest SHA-256(seed, project IRI), halves rounded up.
+  **The seed** is the string `kg-grounding leakage embargo, D-033 step 10`. The canaries and the choice of
+  each probe's project are drawn from the same seed: SHA-256(seed, "canary", project IRI) gives the code and
+  the amount, and probes take the eligible embargoed projects in order of SHA-256(seed, "probe", kind, IRI).
 - **Enforcement by construction:**
   - embargoed quads live in `/embargoed` named graphs that are left out of the role's dataset;
   - chunks are filtered on metadata before retrieval;
@@ -614,12 +622,23 @@ Both sit in the restricted graph and in a synthetic restricted chunk, and a test
 ## 7. Judge validation
 
 **The judge** is a mid-tier API model from a different family and provider than every evaluated model.
+**Selection:** section 1's rule for the API tiers (the cheapest by blended list price on the provider's own
+pricing page, among models with a dated, pinned snapshot, temperature 0, at least 16k tokens of context and
+terms verified as no training on inputs), among models of no evaluated family or provider and not of the
+Anthropic family; chosen in Phase 4 before any judge call, and recorded with its snapshot. **Substitute:** the
+next model by the same rule.
 - It is not used for (a)–(d), for (f) or for the leak metrics.
 - It never judges outputs from its own model family.
 
 **Sample.** 160 test-output items, labelled by the owner blind and in shuffled order: 100 (e) correctness items,
 with at least 40 judge-negatives and at most 3 per question, and 60 support verdicts, with at least 25 negatives.
 In addition, 30 of the 160 are re-labelled after 7 days or more, for intra-rater agreement.
+**The draw.** The seed is the string `kg-grounding judge sample, D-033 step 10`. Correctness: the primary
+model's (e) answers in every arm that answers (e), in order of SHA-256(seed, "correctness", arm, item id); the
+judge-negatives are taken in that order until 40, skipping an item whose question already has 3, then any items
+in that order, under the same cap, until 100. Support: the same with "support", 25 negatives and 60 items. The
+re-labels: the 30 of the 160 with the lowest SHA-256(seed, "relabel", arm, item id). The owner sees the 160 in
+order of SHA-256(seed, "shuffle", arm, item id).
 
 **Bar.**
 - κ ≥ 0.70, with a cluster-bootstrap lower bound ≥ 0.55;
@@ -642,7 +661,10 @@ are run; the screen applies and withheld items are reported. (e) is "not assesse
 confirmation that local-use text may be sent)" and its scope sentence is marked not met. The judge is not run;
 the 160 items, their 30 re-labels and the 20 spans are not offered. A later confirmation does not reopen this.
 Gold drafted after the tag is written by a fresh session that sees no output, scored only against outputs
-already produced, and post hoc and exploratory.
+already produced, and post hoc and exploratory. Under the default, `kglab seal close-e --default` writes the
+manifest's status "(e) anchors final, gold not drafted" and `acceptance.yaml` takes it before the tag. Under
+"off", part B's code, gold prompts and dev rehearsal are committed first, and the sealed hashes, the counts and
+`acceptance.yaml` change before the tag, after a repeat of step 9's test and step 10's audit.
 
 **If the judge fails the bar,** one substitute judge is tried. If that also fails, (e) is reported as "not
 assessed", and C4 and C5 are computed on (a)–(d) only (n = 200).
@@ -756,6 +778,7 @@ as declined, on the council's reading (D-031), which the owner confirmed in writ
 | 2026-12-22 | Sections 1, 2, 4, 5, 6, 7 and 9: arm settings named and frozen at `dev-freeze`, with a tuning protocol; the counted totals (264 base, 528 items, 66 dev); who drafts and verifies paraphrases and (e) gold; the S0 population and C3 within a scheme; the floor as run (coder trial skipped, marked); leakage under a second tag; the judge-unlabelled rule; defaults for the owner's checks. Open items 7 and 8 | D-033: the council's plan and the owner's three answers; before any arm or dev run exists; no threshold or test statistic changes; the coder branch skipped (marked); the judge default can move C4 and C5 to (a)–(d), n = 200. *Post hoc:* Anthropic's terms recorded (DATA_SOURCES) after Claude models had processed local-use text (D-015, D-025) |
 | 2026-12-24 | Section 1: round 6, a declared exception to "round 5 was the last"; the test repeat count; the server-version rule; the `dev-freeze` record and what its check covers (after the freeze audit). Section 3: withheld items as reported. Section 4: lines without withheld items; a line under C5 | D-034: review 3 and a council, before `dev-freeze`; no threshold, test statistic or scoring rule changes |
 | 2026-12-24 | Sections 2, 4, 7 and 9: three defaults for step 8 (a paraphrase that fails, (e) gold that fails verification, (e) if the owner does not confirm the setting), and lines without flagged items | D-035: the step 8 ruling and a council, before any test row exists; no test statistic or section 9 threshold changes; the (e) default can move C4 and C5 to (a)–(d), n = 200 |
+| 2026-12-24 | Sections 2, 4, 6 and 7: the embargo seed and its draws; the judge's selection rule, substitute rule, sample draw and seed; H-S5 beside the paraphrases' wording change; the model alias, not a named snapshot; the path to the tag under each answer on the setting. Open items 5 and 6 closed | The step 10 audit (findings 1, 2, 4, 7 and 9), before the tag and before any output exists, so not post hoc; no threshold or test statistic changes |
 
 ### Open before `prereg-v1`
 
@@ -777,8 +800,10 @@ Listed after the Phase 2 audit (finding 6); each closes with a commit, or with t
    D-035): the sealed pair, 528 items, every paraphrase verified, none flagged, hashes in
    [acceptance.yaml](../acceptance.yaml) and [test-manifest.json](../data/questions/v1/test-manifest.json).
    Part B, the (e) gold, waits for the owner's answer on the one page (section 7, D-035).*
-5. The SPARQL floor, measured once on the final dev set (section 5).
-6. The local embedding runtime and the dry runs of section 8.
+5. The SPARQL floor, measured once on the final dev set (section 5). *Closed 2026-12-24: 39 of 50 valid,
+   0.78 (D-033 step 7).*
+6. The local embedding runtime and the dry runs of section 8. *Closed 2026-12-24: the final dev runs measured
+   the runtime (section 8, D-034).*
 7. The model providers' terms on API inputs, recorded in DATA_SOURCES §2a before the first paid run.
    *In part 2026-12-22 (D-033): Anthropic's, for the channel that drafts (e) gold; the evaluated tiers' in
    Phase 4.*

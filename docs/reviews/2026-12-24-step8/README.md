@@ -26,5 +26,5 @@ repository and `<scratch>` the maintainer's scratch folder outside it.
 **Part A on test (after D-035 was pushed).** The test split was materialised twice to the same bytes and its
 manifest pushed before any drafting. The drafter passed the deterministic checks on 261 of 264 (3 `hedge`),
 the redraft on 3 of 3, and the verifier passed all 264; 528 items, none flagged, no overlap, no person name.
-Three paraphrases reuse only the question's words in a new order: no rule fails them and none was redrafted,
+Three paraphrases add no word the question lacks (an inference that they only reorder it was withdrawn after the step 10 audit): no rule fails them and none was redrafted,
 since D-035 redrafts no item alone; the count is in the manifest (`final.lexical_change`).
