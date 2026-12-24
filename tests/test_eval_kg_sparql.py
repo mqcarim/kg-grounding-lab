@@ -12,13 +12,11 @@ import pytest
 
 from kglab import materialise
 from kglab import store as store_mod
-from kglab.eval import EvalError, bench, context, fewshot, kg_schema, kg_sparql, prompts
+from kglab.eval import EvalError, bench, context, fewshot, kg_schema, prompts
 from kglab.eval.cache import Cache
 from kglab.eval.kg import Execution, KnowledgeGraph
 from kglab.eval.kg_sparql import ABSTAIN, KgSparql, table
 from kglab.eval.runner import RunResult, RunSpec, item_path, run
-from kglab.eval.sparql_check import Failure, analyse, static_failures
-from kglab.namespaces import KGL
 from tests._eval_fake import OPTIONS, FakeOllama, KgScript, stage_of
 from tests._paths import FIXTURE
 
@@ -372,69 +370,3 @@ def test_the_open_store_must_match_the_build_report(tmp_path: Path, schema: kg_s
     report.write_text("{}", encoding="utf-8")
     with pytest.raises(EvalError, match="no store_nquads_sha256"):
         KnowledgeGraph.open(schema, folder, report)
-
-
-# ------------------------------------------------------------------------------------- retry hints (D-034)
-
-
-def test_similarity_and_nearest_ties_in_order() -> None:
-    assert kg_sparql.similarity("kgl:hasSector", "kgl:HASSECTOR") == 1.0
-    assert kg_sparql.similarity("kgl:abc", "kgl:xyz") == 0.0
-    names = [str(KGL) + n for n in ("hasB", "hasA", "hasSafeguardCategory")]
-    assert kg_sparql.nearest(str(KGL) + "hasC", names, 2) == ["kgl:hasA", "kgl:hasB"]
-    assert kg_sparql.nearest(str(KGL) + "eaCategory", names, 1) == ["kgl:hasSafeguardCategory"]
-
-
-def test_hints_name_the_nearest_terms_the_schema_text_shows(
-    schema: kg_schema.Schema, graph: KnowledgeGraph
-) -> None:
-    query = "SELECT ?s WHERE { ?p a kgl:Projet ; kgl:hasSectr ?s ; kgl:hasSector project:wb-P000000 } LIMIT 5"
-    a = analyse(query)
-    shown = kg_sparql.shown_terms(kg_schema.schema_text(schema))
-    found = static_failures(a, schema, graph.terms)
-    lines = kg_sparql.hints(tuple(found), a, schema, graph.terms, shown)
-    assert lines[0].startswith("kgl:hasSectr is not a property; the nearest are kgl:hasSector")
-    assert lines[1].startswith("kgl:Projet is not a class; the nearest are kgl:Project")
-    assert len(lines) == 2  # an unknown instance gets no hint of its own
-    offered = {t for line in lines for t in line.split("are ", 1)[1].split(", ")}
-    assert len(offered) == 2 * kg_sparql.NEAREST and offered <= shown
-    assert "kgl:Project" in shown and "dcterms:title" not in shown  # the text, not every schema term
-
-
-def test_hints_give_a_named_propertys_pattern_domain_and_range(
-    schema: kg_schema.Schema, graph: KnowledgeGraph
-) -> None:
-    shown = kg_sparql.shown_terms(kg_schema.schema_text(schema))
-    query = "SELECT ?s WHERE { document:wds-1 kgl:hasSector ?s } LIMIT 5"
-    failure = Failure(
-        "admissibility",
-        "the query returned no rows, which cannot be read as no answer: document:wds-1 is a kgl:Document,"
-        " but kgl:hasSector applies to kgl:Project",
-    )
-    declared = schema.properties[str(KGL) + "hasSector"]
-    domain, target = (kg_schema.compact(t or "") for t in (declared.domain, declared.range))
-    pattern = f"in document:wds-1 kgl:hasSector ?s: kgl:hasSector goes from {domain} to {target}"
-    assert kg_sparql.hints((failure,), analyse(query), schema, graph.terms, shown) == [pattern]
-    other = Failure("limit", "a SELECT without aggregates must end with LIMIT n, with n at most 1000")
-    assert kg_sparql.hints((other,), analyse(query), schema, graph.terms, shown) == []  # no property named
-
-
-def test_the_retry_message_keeps_the_checks_whole_and_hint_lines_within_the_cap(
-    schema: kg_schema.Schema, graph: KnowledgeGraph
-) -> None:
-    shown = kg_sparql.shown_terms(kg_schema.schema_text(schema))
-    misused = " ; ".join(f"kgl:notAProperty{i} ?o{i}" for i in range(20))
-    a = analyse(f"SELECT * WHERE {{ ?p {misused} }} LIMIT 5")
-    failures = tuple(static_failures(a, schema, graph.terms))
-    lines = kg_sparql.hints(failures, a, schema, graph.terms, shown)
-    message = kg_sparql.feedback(failures, lines)
-    assert len(lines) == 20 and len(message) <= kg_sparql.MESSAGE_CHARS
-    assert message.startswith(kg_sparql.feedback(failures)) and message.count("\n") < 20
-    long = Failure("terms", "x" * 700)
-    assert kg_sparql.feedback((long,), ["h"]) == f"[terms] {'x' * 700}"  # the check's message is never cut
-    assert kg_sparql.hints((), a, schema, graph.terms, shown) == []
-    assert (
-        kg_sparql.hints((Failure("format", kg_sparql.FORMAT_MESSAGE),), None, schema, graph.terms, shown)
-        == []
-    )
-    assert kg_sparql.feedback((Failure("limit", "x"),), ["h1", "h2", "h1"]) == "[limit] x\nh1\nh2"

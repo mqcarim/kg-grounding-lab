@@ -16,7 +16,7 @@ equal by a test, which also requires a CHANGELOG entry.
 
 ### Added
 - **Dev tuning (D-033 step 5).** Every configuration tried on dev is committed under `data/runs/dev-tune-*`
-  and listed in EVAL_DESIGN section 1: `kg_sparql` 7, `closed_book` 6, `vector` 7, `hybrid_ppr` 7, the final
+  and listed in EVAL_DESIGN section 1: `kg_sparql` 8, `closed_book` 6, `vector` 8, `hybrid_ppr` 8, the final
   round at three repeats (replays of identical requests: they differ by at most 1 of 50). Final, on the 50 dev questions of (a) to (d): `hybrid_ppr`
   35, `vector` 29 to 30, `kg_sparql` 17 to 18 (38 valid), `closed_book` 0. Added for it: the retrieval grid
   (`kglab retrieval grid`, two committed grids under `data/runs/dev-grid-retrieval-*`), fact sheet template 4,
@@ -82,6 +82,11 @@ equal by a test, which also requires a CHANGELOG entry.
   general lines in `kg_sparql_generate.txt`. No check changed: all 283 queries of 07 replay to the same
   verdict. An independent reader mapped every hunk to the admissible list (note in
   `docs/reviews/2026-12-24-freeze-council/`).
+- **`kg_sparql`'s round 6 dropped by its rule (D-034).** Configuration 08 answered 19, 17 and 17 of 50 (the
+  rule asked at least 20 on every repeat), with 38 valid and 4 of 6 (f) abstained as in 07. `kg_sparql.py`,
+  its test and `kg_sparql_generate.txt` are back at 07's bytes; 07 is final and 08 is committed as tried.
+  EVAL_DESIGN gains the registered text D-034 asked for with the results: withheld items in section 3, the
+  lines without them and the KG arm's tuning under C5 in section 4; section 8's runtime is now measured.
 - **EVAL_DESIGN before the tag (D-033).** The counted totals under S0 (264 base, 528 items, 66 dev); arm
   settings named and frozen at `dev-freeze`, with a tuning protocol; who drafts and verifies; the S0 population
   and C3 within a scheme; how the floor will run (coder trial skipped, marked); leakage registered in two

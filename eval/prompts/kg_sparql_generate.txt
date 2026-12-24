@@ -14,8 +14,6 @@ Rules:
 - A SELECT without aggregates ends with LIMIT n, where n is at most 1000.
 - An aggregate in the SELECT clause is written with AS: SELECT (COUNT(DISTINCT ?record) AS ?answer).
 - Use only the terms above and the graph's own ids. No SERVICE, no FROM.
-- When you are not sure of an IRI, find the node by its dcterms:identifier or skos:notation rather than by an IRI you build.
-- Each property's subject and object are of the classes listed for it above: when the question names a node of another class, first reach a node of the right class through a property that links the two.
 - An empty result means that the graph does not state the answer. Write the query that would find the answer if the graph held it.
 
 Examples:

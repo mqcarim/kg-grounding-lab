@@ -94,7 +94,7 @@ replay from the committed cache, not regeneration.
 **Tuning on dev (D-033 step 5).** Every configuration tried is listed here, with its committed run, before
 `dev-freeze`; "correct" is the section 3 score on the 50 dev questions of (a) to (d), and "valid" the share of
 those whose final query passed every check (the floor's measure, section 5). End-to-end configurations tried:
-`kg_sparql` 7 (round 6 adds one), `closed_book` 6, `vector` 8, `hybrid_ppr` 8; and 48 retrieval settings measured without a model, 32 of them twice (two grids). Besides the changes made to every arm at once (the shared
+`kg_sparql` 8, `closed_book` 6, `vector` 8, `hybrid_ppr` 8 (round 6's three dropped by their rules); and 48 retrieval settings measured without a model, 32 of them twice (two grids). Besides the changes made to every arm at once (the shared
 instruction, the answer schema and its caps), each arm's own were: `kg_sparql` the schema text, the validator,
 the few-shot pool and the verbaliser; `vector` the retrieval settings (two grids), three fact sheet templates
 after the first and one prompt sentence; `hybrid_ppr` PageRank's convergence and the same prompt sentence, its
@@ -131,6 +131,7 @@ passages taking `vector`'s retrieval and fact sheets; `closed_book` its round 2 
 | `hybrid_ppr` 07 | `dev-tune-hybrid-ppr-qwen3-8b-07` (three repeats) | the same template and settings; the same sentence in its own prompt | | 35, 35, 35 of 50 | 0, 0, 0 of 6 |
 | `vector` 08 | `dev-tune-vector-qwen3-8b-08` (three repeats) | round 6 (D-034): one prompt sentence stating the screen's 12-word rule (from `f300154`); dropped by its rule, 07 is final | | 27, 27, 27 of 50 | 0, 0, 0 of 6 |
 | `hybrid_ppr` 08 | `dev-tune-hybrid-ppr-qwen3-8b-08` (three repeats) | the same sentence in its own prompt; dropped by its rule, 07 is final | | 35, 35, 35 of 50 | 0, 0, 0 of 6 |
+| `kg_sparql` 08 | `dev-tune-kg-sparql-qwen3-8b-08` (three repeats) | round 6 (D-034): the retry message names the nearest schema terms and the failing pattern's domain and range; two general lines in the query-writing prompt (from `20b2283`); dropped by its rule, 07 is final | 38, 38, 38 of 50 | 19, 17, 17 of 50 | 4, 4, 4 of 6 |
 
 Validator 2 lowered "valid" because it is stricter, not because the queries got worse: seven queries that ran in
 reverse, or on the wrong node, had passed as "valid and empty", an abstention, and now fail the check, which
@@ -237,6 +238,14 @@ and 29 in 07) and `hybrid_ppr` 35 (35), with no (e) abstention, no malformed rep
 it moved `hybrid_ppr`, C4's and C5's predicted winner, more (3 fewer withheld, `vector` none). On test the
 withheld items are reported per arm, category and rule (section 3), and the confirmatory lines that include
 (e) are also printed without them (section 4).
+
+`kg_sparql`'s round was dropped by its rule too, and configuration 07 is final: 08 answered 19, 17 and 17 of
+50, below 20 on two repeats, with 38 valid and 4 of 6 (f) abstained on each (the same as 07), no malformed
+reply and no prompt over `num_ctx`. Its code and query-writing prompt are back at 07's bytes. The new lines
+moved which check a first query failed (over the three repeats, against 07: `terms` 21 against 32, `limit` 18
+against 12, `admissibility` 43 against 40, `syntax` 6 against 3, `domain-range` 3 against 0), not how many
+queries ended valid; the hinted retry repaired 29 of 88 retried queries, as 07's plain one had 29 of 85. One
+more question was right on the first repeat only, within the 3 of 50 that a replayed change cannot be told from.
 
 The fact sheet in the vector arm is a deliberate fairness choice. Without it, single-fact, multi-hop, aggregation
 and taxonomy questions would be structurally unanswerable for the vector arm, and the arms would no longer see
@@ -376,6 +385,11 @@ questions and 528 items** with paraphrases; dev 66, of which 50 are (a)–(d). C
     question, instructions, open-data facts) also holds; and no answer, citation or quote may hold an e-mail
     address, a phone number, an honorific or role before a name, or a listed IATI contact (D-001 item 8). The
     rules are deterministic and fixed with the arms at `dev-freeze`; withheld items are counted per arm.
+  - Beside every result that includes (e), withheld items are printed per arm and category, with the rule
+    broken. On dev at the frozen configurations the screen withheld 6 of `vector`'s 30 (e) items and 11 of
+    `hybrid_ppr`'s 30, none on (a)–(d) or (f), and none in `kg_sparql` or `closed_book`, which are shown no
+    local-use text. No prompt states the rule: a sentence stating it was tried in round 6 and dropped. (e) has
+    no dev gold, so no tuning saw its score. *(D-034.)*
   - A KG abstention counts only if the query was valid and the empty result passed the admissibility check.
 - **Also reported:** the three-way table (correct / wrong / abstained), coverage and selective accuracy.
 - **Traceability:**
@@ -408,6 +422,13 @@ questions and 528 items** with paraphrases; dev 66, of which 50 are (a)–(d). C
   `prereg-v1` registers.
 - **C4 and C5** are printed as registered and also over (a)–(d), as a descriptive line: every (e) family comes
   from World Bank documents, and (e) is the one category the graph cannot answer by design (D-027, A1.7).
+- **Withheld items (D-034).** A withheld answer scores 0 in every test. C4, C5, PC1, PC2, H-S1 and H-S6 are
+  also printed without the base questions on which either arm of the pair had a withheld item: descriptive,
+  with intervals and no p-value, supporting no claim alone.
+- **C5 and the KG arm's tuning (D-034).** `kg_sparql`'s own changes ended at configuration 04 (20 of 50) while
+  the passage arms had two more rounds; round 6 gave it one (dropped: 19, 17, 17 of 50). At the freeze it
+  answers 18, 17 and 17 of 50 on dev, `hybrid_ppr` 35. A KG arm tuned less than `hybrid_ppr` favours C5's
+  prediction, and the claim says so.
 
 **The test.** A two-sided cluster sign-flip permutation test on per-base-question differences (the canonical
 question plus its paraphrase), computed exactly. On canonical-only data it reduces to McNemar's exact test.
@@ -577,9 +598,12 @@ assessed", and C4 and C5 are computed on (a)–(d) only (n = 200).
 - If the projection exceeds $18, cuts are made in a fixed order: first drop GraphRAG, then reduce the mid tier to
   a stratified 140 items.
 
-**Local runtime estimate.** About 52 hours: about 25 hours for qwen3:8b on test, plus dev, the leak probes and
-qwen2.5:3b. Every run can be resumed from cache. A 20-question benchmark on dev replaces this estimate with a
-measurement.
+**Local runtime, measured (2026-12-24, D-034; it replaces the first estimate of about 52 hours).** From the
+final dev runs' manifests (198 items each, qwen3:8b, Ollama 0.40.25, no answer from the cache), seconds an
+item: `closed_book` 4.2, `kg_sparql` 21.9, `vector` 21.3, `hybrid_ppr` 19.4 (14, 72, 70 and 64 minutes a run).
+At those rates the 528 test items take about 9.8 hours for the four arms at one repeat (measured rates, an
+inferred total; test questions are drawn from the same templates). qwen2.5:3b and the leak probes are not
+measured yet. Every run can be resumed from cache.
 
 **Measured on dev, closed book (2026-12-22, D-033 step 3).** qwen3:8b, 20 dev questions twice
 ([bench.json](../data/runs/dev-bench-closed-book-qwen3-8b/bench.json)), `num_ctx` 8192, Ollama 0.40.23: all 40
@@ -588,7 +612,7 @@ and 161 prompt tokens/s; the model runs 37% on the CPU and 63% on the GPU, as th
 it whole at this context. At temperature 0 with a fixed seed, 2 of the 20 questions gave a different answer on
 the repeat: a rerun does not reproduce a run, so results are replayed from the committed cache (D-033). The
 grounded arms' prompts are longer; their runtime is measured when they are built, and the estimate above is
-replaced then.
+replaced then (it was, on 2026-12-24).
 
 **Found on dev, for the tuning step, and settled (configuration 02).** The shared instruction ("answer from
 your sources, and abstain when they do not state the answer") left the closed-book arm no sources, so read
