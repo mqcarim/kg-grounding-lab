@@ -94,8 +94,7 @@ replay from the committed cache, not regeneration.
 **Tuning on dev (D-033 step 5).** Every configuration tried is listed here, with its committed run, before
 `dev-freeze`; "correct" is the section 3 score on the 50 dev questions of (a) to (d), and "valid" the share of
 those whose final query passed every check (the floor's measure, section 5). End-to-end configurations tried:
-`kg_sparql` 7, `closed_book` 6, `vector` 7, `hybrid_ppr` 7 (round 6 adds one each to `kg_sparql`, `vector` and
-`hybrid_ppr`); and 48 retrieval settings measured without a model, 32 of them twice (two grids). Besides the changes made to every arm at once (the shared
+`kg_sparql` 7 (round 6 adds one), `closed_book` 6, `vector` 8, `hybrid_ppr` 8; and 48 retrieval settings measured without a model, 32 of them twice (two grids). Besides the changes made to every arm at once (the shared
 instruction, the answer schema and its caps), each arm's own were: `kg_sparql` the schema text, the validator,
 the few-shot pool and the verbaliser; `vector` the retrieval settings (two grids), three fact sheet templates
 after the first and one prompt sentence; `hybrid_ppr` PageRank's convergence and the same prompt sentence, its
@@ -130,6 +129,8 @@ passages taking `vector`'s retrieval and fact sheets; `closed_book` its round 2 
 | `hybrid_ppr` 06 | `dev-tune-hybrid-ppr-qwen3-8b-06` (three repeats) | the same template, settings and screen; cited ids alone | | 34, 34, 34 of 50 | 0, 0, 0 of 6 |
 | `vector` 07 | `dev-tune-vector-qwen3-8b-07` (three repeats) | fact sheet template 4; the second retrieval grid (the same settings); one prompt sentence on the fact sheet's "name (id)" form (from `a7918d9`) | | 30, 29, 29 of 50 | 0, 0, 0 of 6 |
 | `hybrid_ppr` 07 | `dev-tune-hybrid-ppr-qwen3-8b-07` (three repeats) | the same template and settings; the same sentence in its own prompt | | 35, 35, 35 of 50 | 0, 0, 0 of 6 |
+| `vector` 08 | `dev-tune-vector-qwen3-8b-08` (three repeats) | round 6 (D-034): one prompt sentence stating the screen's 12-word rule (from `f300154`); dropped by its rule, 07 is final | | 27, 27, 27 of 50 | 0, 0, 0 of 6 |
+| `hybrid_ppr` 08 | `dev-tune-hybrid-ppr-qwen3-8b-08` (three repeats) | the same sentence in its own prompt; dropped by its rule, 07 is final | | 35, 35, 35 of 50 | 0, 0, 0 of 6 |
 
 Validator 2 lowered "valid" because it is stricter, not because the queries got worse: seven queries that ran in
 reverse, or on the wrong node, had passed as "valid and empty", an abstention, and now fail the check, which
@@ -221,6 +222,21 @@ rule applied to every term of a kind; an independent reader maps every changed l
 runs. It is kept only if, on every repeat, at least 20 of 50 are correct, at least 36 valid and 4 of 6 (f)
 abstained, with no malformed reply and no prompt over `num_ctx`; otherwise configuration 07 is final. There is
 no second wording and no second round. The test runs once (one repeat): the repeats here are replays.
+
+The sentence was dropped by its rule, and `vector` 07 and `hybrid_ppr` 07 are those arms' final
+configurations; both prompt files are back at 07's bytes. `vector` 08 withheld 6 of its 30 (e) items, the
+same 2 questions as in 07 on every repeat, and `hybrid_ppr` 08 withheld 8 (4 questions, two of them on every
+repeat and two on one; 11 in 07): both above their limits of 3 and 5. Every withheld item broke the 12-word
+rule (an answer string sharing 12 words in a row with a local-use source shown), none the name rules or the
+word cap, and none was on (a)–(d) or (f). The model did write shorter strings, but more of them still
+copied: 21 strings shared 12 words with a source across `vector`'s 6 withheld items (6 in 07), 14 across
+`hybrid_ppr`'s 8 (17 across 11). The other conditions held: `vector` answered 27 of 50 on each repeat (30, 29
+and 29 in 07) and `hybrid_ppr` 35 (35), with no (e) abstention, no malformed reply and no prompt over
+`num_ctx`; the (e) answers' median length was 5 words in `vector` (4.5 in 07) and 7 in `hybrid_ppr` (7).
+(e) correctness is not measured on dev, so these runs cannot say whether the sentence would have changed it;
+it moved `hybrid_ppr`, C4's and C5's predicted winner, more (3 fewer withheld, `vector` none). On test the
+withheld items are reported per arm, category and rule (section 3), and the confirmatory lines that include
+(e) are also printed without them (section 4).
 
 The fact sheet in the vector arm is a deliberate fairness choice. Without it, single-fact, multi-hop, aggregation
 and taxonomy questions would be structurally unanswerable for the vector arm, and the arms would no longer see

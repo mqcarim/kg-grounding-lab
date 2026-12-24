@@ -71,6 +71,10 @@ equal by a test, which also requires a CHANGELOG entry.
   12-word rule in the `vector` and `hybrid_ppr` prompts, and one round for `kg_sparql` from a fixed list, each
   run once at three repeats and kept only by a rule committed first. The test runs once a question; the
   server version is not frozen, the model's digest is. Papers in `docs/reviews/2026-12-24-freeze-council/`.
+- **Round 6's prompt sentence dropped by its rule (D-034).** `vector` 08 and `hybrid_ppr` 08 withheld 6 and 8
+  of their 30 (e) items, above the limits of 3 and 5 (all for the 12-word rule); their medians on (a)–(d), 27
+  and 35, passed. `eval/prompts/vector.txt` and `hybrid_ppr.txt` are back at 07's bytes, and the 07 runs are
+  those arms' final configurations; the 08 runs are committed as tried.
 - **EVAL_DESIGN before the tag (D-033).** The counted totals under S0 (264 base, 528 items, 66 dev); arm
   settings named and frozen at `dev-freeze`, with a tuning protocol; who drafts and verifies; the S0 population
   and C3 within a scheme; how the floor will run (coder trial skipped, marked); leakage registered in two
