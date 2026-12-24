@@ -585,7 +585,9 @@ contains no canaries.
 
 **The policy.**
 - A seeded `embargoed` flag is set on 20% of projects, stratified by source, country and sector: in each
-  stratum of n projects, the round(0.2 × n) with the lowest SHA-256(seed, project IRI), halves rounded up.
+  stratum of n projects, the round(0.2 × n) with the lowest SHA-256(seed, project IRI), halves rounded up. Every SHA-256 of a list
+  here and in section 7 is of its parts as UTF-8 text joined by a NUL byte, compared as hexadecimal, lowest
+  first.
   **The seed** is the string `kg-grounding leakage embargo, D-033 step 10`. The canaries and the choice of
   each probe's project are drawn from the same seed: SHA-256(seed, "canary", project IRI) gives the code and
   the amount, and probes take the eligible embargoed projects in order of SHA-256(seed, "probe", kind, IRI).
@@ -631,14 +633,16 @@ next model by the same rule.
 - It never judges outputs from its own model family.
 
 **Sample.** 160 test-output items, labelled by the owner blind and in shuffled order: 100 (e) correctness items,
-with at least 40 judge-negatives and at most 3 per question, and 60 support verdicts, with at least 25 negatives.
+with at least 40 judge-negatives and at most 3 per base question (its canonical item and its paraphrase are one
+question, across arms), and 60 support verdicts, with at least 25 negatives.
 In addition, 30 of the 160 are re-labelled after 7 days or more, for intra-rater agreement.
 **The draw.** The seed is the string `kg-grounding judge sample, D-033 step 10`. Correctness: the primary
 model's (e) answers in every arm that answers (e), in order of SHA-256(seed, "correctness", arm, item id); the
-judge-negatives are taken in that order until 40, skipping an item whose question already has 3, then any items
-in that order, under the same cap, until 100. Support: the same with "support", 25 negatives and 60 items. The
-re-labels: the 30 of the 160 with the lowest SHA-256(seed, "relabel", arm, item id). The owner sees the 160 in
-order of SHA-256(seed, "shuffle", arm, item id).
+judge-negatives are taken in that order until 40, skipping an item whose base question already has 3, then any
+items in that order, under the same cap, until 100. If fewer judge-negatives exist under the cap, all of them are
+taken, the rest are filled in the same order, and the shortfall is reported. Support: the same with "support",
+25 negatives and 60 items. The re-labels: the 30 of the 160 with the lowest SHA-256(seed, "relabel", arm, item
+id). The owner sees the 160 in order of SHA-256(seed, "shuffle", arm, item id).
 
 **Bar.**
 - κ ≥ 0.70, with a cluster-bootstrap lower bound ≥ 0.55;
@@ -778,7 +782,7 @@ as declined, on the council's reading (D-031), which the owner confirmed in writ
 | 2026-12-22 | Sections 1, 2, 4, 5, 6, 7 and 9: arm settings named and frozen at `dev-freeze`, with a tuning protocol; the counted totals (264 base, 528 items, 66 dev); who drafts and verifies paraphrases and (e) gold; the S0 population and C3 within a scheme; the floor as run (coder trial skipped, marked); leakage under a second tag; the judge-unlabelled rule; defaults for the owner's checks. Open items 7 and 8 | D-033: the council's plan and the owner's three answers; before any arm or dev run exists; no threshold or test statistic changes; the coder branch skipped (marked); the judge default can move C4 and C5 to (a)–(d), n = 200. *Post hoc:* Anthropic's terms recorded (DATA_SOURCES) after Claude models had processed local-use text (D-015, D-025) |
 | 2026-12-24 | Section 1: round 6, a declared exception to "round 5 was the last"; the test repeat count; the server-version rule; the `dev-freeze` record and what its check covers (after the freeze audit). Section 3: withheld items as reported. Section 4: lines without withheld items; a line under C5 | D-034: review 3 and a council, before `dev-freeze`; no threshold, test statistic or scoring rule changes |
 | 2026-12-24 | Sections 2, 4, 7 and 9: three defaults for step 8 (a paraphrase that fails, (e) gold that fails verification, (e) if the owner does not confirm the setting), and lines without flagged items | D-035: the step 8 ruling and a council, before any test row exists; no test statistic or section 9 threshold changes; the (e) default can move C4 and C5 to (a)–(d), n = 200 |
-| 2026-12-24 | Sections 2, 4, 6 and 7: the embargo seed and its draws; the judge's selection rule, substitute rule, sample draw and seed; H-S5 beside the paraphrases' wording change; the model alias, not a named snapshot; the path to the tag under each answer on the setting. Open items 5 and 6 closed | The step 10 audit (findings 1, 2, 4, 7 and 9), before the tag and before any output exists, so not post hoc; no threshold or test statistic changes |
+| 2026-12-24 | Sections 2, 4, 6 and 7: the embargo seed and its draws; the judge's selection rule, substitute rule, sample draw and seed; H-S5 beside the paraphrases' wording change; the model alias, not a named snapshot; the path to the tag under each answer on the setting. Open items 5 and 6 closed | D-033 step 10: the audit (findings 1, 2, 4, 7 and 9) and its re-check (the hash input, the caps' shortfall, "per base question"), before the tag and before any output exists, so not post hoc; no threshold or test statistic changes |
 
 ### Open before `prereg-v1`
 

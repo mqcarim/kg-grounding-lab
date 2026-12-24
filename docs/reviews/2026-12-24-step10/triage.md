@@ -38,3 +38,25 @@ is [recheck.md](recheck.md).
 - **The scan and the copy.** `kglab seal scan --split test`: 0 overlaps against 1,512 documents, no
   person-name hit in 531 texts. `kglab seal copy`: 14 files read back; `kglab seal check --copy`: the copy
   matches the folder.
+
+## The re-check's items (A to I), after `2411338`
+
+All accepted, in the commit after `2411338`:
+- **A, B, D, E, F, G, H (the one page).** [PREREG_ONE_PAGE.md](../../PREREG_ONE_PAGE.md) now says that "off"
+  sends World Bank passages to Anthropic through this session and what follows (the 20 facts or their label,
+  the paid judge, the 160 labels and 30 re-labels within 30 days); that any other answer is final, with PC2
+  and H-S1 not assessed; which labels are settled (D-031, D-032, D-012) and which one the owner can change;
+  that only Anthropic's terms are marked post hoc; that only the `qwen3:8b` run is free and spending waits for
+  the owner; that the backup is asked for after the answers are applied, and the transcripts are a third
+  copy; what "now" involves for the 40 checks, and the order in which the answers are applied.
+  `close-e --default` prints the "then: copy and check" line, and `owner-pack` prints the file's path.
+- **C.** EVAL_DESIGN: every SHA-256 of a list is of its parts as UTF-8 text joined by a NUL byte, lowest
+  first; "3 per base question", a canonical item and its paraphrase being one question across arms; a
+  shortfall of judge-negatives is filled in the same order and reported. The Changes row names D-033 step 10.
+- **I.** `owner-take` refuses a second run and reports a failing replacement by the pack's item number and
+  its check codes, no text. `contains` counts a number found as written or with its group separators dropped
+  (comma, thin or no-break space; a plain space is not one), so no form is missed; the stored check codes of
+  every dev and test draft are unchanged (recomputed: 0 differ). D-033's "a named snapshot" carries a marked
+  reading. Logged for part B: verdicts are keyed by key and draft without the question's hash, which matters
+  only if a base keeps its id while its question changes (not reachable now: ids hold the anchor); part B's
+  code adds the hash before any (e) anchor is replaced.

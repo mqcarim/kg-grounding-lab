@@ -1851,7 +1851,7 @@ which rests on question 2 and the confirmation.
 
 **What follows.**
 - *Drafting.* A Claude model that is not evaluated drafts the (e) gold facts and the paraphrases, in a fresh
-  non-maintainer session with a committed prompt and a named snapshot; a different Claude model verifies, with deterministic
+  non-maintainer session with a committed prompt and a named snapshot *(read since step 10 as the model alias the session reports: no dated snapshot is exposed to it)*; a different Claude model verifies, with deterministic
   validators. Wherever the gold is described it says "AI-drafted, Claude family, the maintainer's family". The
   setting stays off: it is what lets the channel carry local-use text (DATA_SOURCES, "Third-party model APIs",
   where Anthropic's terms are now recorded, marked post hoc with the earlier processing disclosed), so the

@@ -188,15 +188,18 @@ def norm(text: str) -> str:
     return " ".join(re.sub(r"[^\w\s-]", " ", text.casefold()).split())
 
 
-_GROUPED = re.compile(r"(?<=\d)[,\u202f\u00a0 ](?=\d{3}(?!\d))")
+_GROUPED = re.compile(r"(?<=\d)[,\u202f\u00a0](?=\d{3}(?!\d))")
+
+
+def _found(haystack: str, needle: str) -> bool:
+    n = norm(needle)
+    return bool(n) and re.search(rf"(?<![\w-]){re.escape(n)}(?![\w-])", norm(haystack)) is not None
 
 
 def contains(haystack: str, needle: str) -> bool:
-    """``needle`` in ``haystack`` on word boundaries, case folded; a number's group separators ("1,234")
-    are dropped on both sides first."""
-    n = norm(_GROUPED.sub("", needle))
-    hay = norm(_GROUPED.sub("", haystack))
-    return bool(n) and re.search(rf"(?<![\w-]){re.escape(n)}(?![\w-])", hay) is not None
+    """``needle`` in ``haystack`` on word boundaries, case folded, as written or with a number's group
+    separators ("1,234") dropped on both sides: either form found counts, so no form is missed."""
+    return _found(haystack, needle) or _found(_GROUPED.sub("", haystack), _GROUPED.sub("", needle))
 
 
 def key_of(salt: str, item_id: str) -> str:
@@ -922,20 +925,27 @@ def cmd_owner_pack(args: Any) -> int:
     if path.exists():
         raise SealError(f"{OWNER_PACK} exists: the pack is offered once (EVAL_DESIGN section 9)")
     write_text(path, owner_pack(lay) + "\n")
-    print(f"{OWNER_N} items written to the sealed folder's {OWNER_PACK}, for the owner only")
+    print(f"{OWNER_N} items written to {path}, for the owner only")
     return 0
 
 
 def cmd_owner_take(args: Any) -> int:
     lay = layout("test")
+    if (lay.folder / OWNER_VERDICTS).exists():
+        raise SealError(f"{OWNER_VERDICTS} exists: the check is taken once (EVAL_DESIGN section 9)")
     verdicts = owner_verdicts((lay.folder / OWNER_PACK).read_text(encoding="utf-8"))
     salt = read_salt(lay.folder)
     drawn = {key_of(salt, i) for i in owner_draw(r["id"] for r in read_jsonl(lay.canonical))}
     if {v["key"] for v in verdicts} != drawn:
         raise SealError("the pack's keys are not the drawn items")
     rows = by_key(read_jsonl(lay.canonical), salt)
-    if failing := [v for v in verdicts if v["replacement"] and checks(rows[v["key"]], v["replacement"])]:
-        raise SealError(f"{len(failing)} replacement(s) fail the deterministic checks: reword them")
+    failing = {
+        n: codes
+        for n, v in enumerate(verdicts, 1)
+        if v["replacement"] and (codes := checks(rows[v["key"]], v["replacement"]))
+    }
+    if failing:  # item numbers of the pack and check codes only: no text is printed
+        raise SealError(f"replacements that fail the deterministic checks, by item: {failing}; reword them")
     write_text(lay.folder / OWNER_VERDICTS, jsonl(verdicts))
     told = Counter(v["verdict"] for v in verdicts)
     head = "paraphrase check failed" if told["different"] > OWNER_LIMIT else "paraphrase check passed"
@@ -960,6 +970,7 @@ def cmd_close_e(args: Any) -> int:
         raise SealError(f"{E_STATE} exists: part B is closed")
     write_text(lay.folder / E_STATE, E_DEFAULT + "\n")
     print(f"status: {_status(lay)}; manifest {write_manifest(lay)}")
+    print("then: kglab seal copy and check --copy; acceptance.yaml's sealed.status before the tag")
     return 0
 
 

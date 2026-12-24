@@ -403,6 +403,9 @@ def test_numbers_match_with_or_without_group_separators_and_keys_never_collide_s
     assert seal.contains("a commitment of 1,234 dollars", "1234")
     assert seal.contains("a commitment of 1234 dollars", "1,234")
     assert not seal.contains("a commitment of 1,2345 dollars", "12345")
+    assert seal.contains("in 2020 150 projects", "150")  # a space is not a group separator
+    assert not seal.contains("in 2020 150 projects", "2020150")
+    assert seal.contains("codes 110,120,130", "120")  # the form as written still counts
     with pytest.raises(seal.SealError, match="share a key"):
         seal.by_key([_row("a-x|1"), _row("a-x|1")], "s" * 64)
 
