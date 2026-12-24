@@ -10,6 +10,9 @@ docs/_input/
 labels/
 .100x/
 
+# The sealed test split (D-033 step 8): materialised after dev-freeze; only its manifest is committed
+data/questions/v1/sealed/
+
 # Data: only the small committed sample + checksums go in git
 data/raw/
 data/cache/
