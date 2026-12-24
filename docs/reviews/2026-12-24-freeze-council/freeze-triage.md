@@ -33,3 +33,13 @@ earlier source hash is the same).
 | A (minor) The question templates are not hashed | Accepted. `eval/templates/**/*`: the record now holds every tracked template file, the pool file and its log |
 | B (minor) Modules run per question are not hashed | Accepted. `SOURCES` adds `src/kglab/chunks.py`, `src/kglab/feasibility/answers.py`, `src/kglab/store.py`, `src/kglab/paths.py` and `src/kglab/enrich.py` (the embedding model's pin, also inside the arm configs); the modules that build the corpus and the graph are left to the corpus manifest's content hash, as section 1 now says |
 | C (nit) The files-only test checks only that `sources` is not empty | Accepted. It asserts that the record's keys are exactly the tracked files the patterns match (`git ls-files` with glob pathspecs), less the checker |
+
+## The final check of `18fff2d`
+
+The auditor's final check (the last section of [freeze-audit.md](freeze-audit.md)) closed A, B and C with no
+new finding: "Final verdict: tag 18fff2d". The tag `dev-freeze` is on `18fff2d`. Its one remark, with no
+severity: `questions.py` is hashed but the `kglab.feasibility` modules it imports are not; they are on the
+question-materialisation path, not an arm's. They are frozen since `feasibility-v1` (`kglab feasibility
+--check --census` reports every file unchanged, and `POOL.json`, hashed here, carries their hashes), and the
+test materialisation (D-033 step 8) reruns the census and refuses unless it writes the committed census
+files, so the test questions are pinned by that check, not by this record.

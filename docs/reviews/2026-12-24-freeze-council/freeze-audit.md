@@ -359,3 +359,31 @@ a marked post hoc change to the record, and the design's sentence about what is 
 tag, so do it before.
 
 Re-check verdict: fix first
+
+## Final check of 18fff2d
+
+Same rules: read-only, no model call. `uv run kglab eval freeze` at `18fff2d`: "the code gives every value of
+dev-freeze.json", exit 0. `uv run pytest -q -p no:cacheprovider tests/test_eval_freeze.py`: 20 passed. Outside
+the review papers the commit touches four files: `docs/EVAL_DESIGN.md` (one sentence), `eval/dev-freeze.json`,
+`src/kglab/eval/freeze.py` (the `SOURCES` list and its comment) and `tests/test_eval_freeze.py`. No prompt,
+template, arm source or run changes.
+
+| Item | Status | Evidence |
+|---|---|---|
+| A. Templates not hashed | closed | `SOURCES` has `eval/templates/**/*`; the record holds all 126 tracked files under `eval/templates/` (124 templates, the pool file and its log) |
+| B. Modules run per question not hashed | closed | Added: `src/kglab/chunks.py`, `src/kglab/feasibility/answers.py`, `src/kglab/store.py`, `src/kglab/paths.py`, `src/kglab/enrich.py`. Their own `kglab` imports (`namespaces`, `paths`) are hashed too. The corpus and graph builders are left to the corpus manifest's content hash, and the text says so |
+| C. Files-only test too loose | closed | It asserts the record's keys equal `git ls-files` over the patterns, less the checker, and that a template under `a/` is present |
+| The record against `1d966a0` | unchanged where it must be | `arms` equal, `test` equal, `format` and `retrieval_hash_rule` equal; all 44 earlier source hashes the same; 129 added (5 modules, 124 templates), 173 in all. Each of the 173 equals the SHA-256 of the committed blob at `18fff2d`; the file is `freeze.dumps` of its own body |
+| The EVAL_DESIGN sentence on what is hashed | true | It names the harness and arms, retrieval, the per-question modules (overlap rule and chunker, result cells' format, store, graph names, paths, embedding pin), the question builder, the prompts, every question template and the model pins: each is in `sources`. Every `kglab` import of the hashed arm and retrieval files is now either hashed or a corpus or graph builder |
+| The committed audit paper | faithful | `freeze-audit.md` at `18fff2d` is byte-identical to this file before this section; no local path in it |
+
+Nothing new is wrong. One remark, no severity: `questions.py` (hashed, "the question builder") imports
+`kglab.feasibility` modules that are not in `sources`; they are on the path that materialises questions, not
+on an arm's, and `eval/templates/POOL.json` (hashed) carries its own hash list for them. If the test
+materialisation at step 8 is meant to be pinned by this record too, say so there; it is not a condition of
+this tag.
+
+Across the three commits after `f4b387a`, no arm setting, prompt, template, final run or per-arm frozen value
+changed; the tree was clean before and after each check.
+
+Final verdict: tag 18fff2d
