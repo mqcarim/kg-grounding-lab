@@ -1394,7 +1394,8 @@ def _eval_freeze(args: argparse.Namespace) -> int:
             )
         print(f"wrote {path.name}")
         return 0
-    differing = freeze.check(freeze.load(path))
+    defaults = ChatOptions(seed=EVAL_SEED, num_ctx=EVAL_NUM_CTX, num_predict=EVAL_NUM_PREDICT).as_dict()
+    differing = freeze.check(freeze.load(path), options=defaults)
     for line in differing:
         print(line)
     if not differing:

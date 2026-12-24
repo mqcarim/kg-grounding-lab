@@ -32,7 +32,8 @@
         ],
         "overlap_words": 12
       },
-      "server_version": "0.40.25"
+      "server_version": "0.40.25",
+      "test_frozen_sha256": "d79f5e15e6e1c35033149df1fec69b66856c5010305c3b802e2e3a18534ac5aa"
     },
     "hybrid_ppr": {
       "answer_schema_sha256": "3a0de4e02ce1dee53733bf0b3ea7c1b1cd0b34b9e841bbfc846c24511babff73",
@@ -66,7 +67,8 @@
         ],
         "overlap_words": 12
       },
-      "server_version": "0.40.25"
+      "server_version": "0.40.25",
+      "test_frozen_sha256": "31f69fd165c36eaa3d803bc4ecedf8673fcffb629d0742a42f575ad640ebdb4f"
     },
     "kg_sparql": {
       "answer_schema_sha256": "3a0de4e02ce1dee53733bf0b3ea7c1b1cd0b34b9e841bbfc846c24511babff73",
@@ -102,7 +104,8 @@
         ],
         "overlap_words": 12
       },
-      "server_version": "0.40.25"
+      "server_version": "0.40.25",
+      "test_frozen_sha256": "a2f0f1f771e2eb59fb50fa8574bc480413dfc82eca8e272f9e6e6394d41688b7"
     },
     "vector": {
       "answer_schema_sha256": "3a0de4e02ce1dee53733bf0b3ea7c1b1cd0b34b9e841bbfc846c24511babff73",
@@ -136,9 +139,68 @@
         ],
         "overlap_words": 12
       },
-      "server_version": "0.40.25"
+      "server_version": "0.40.25",
+      "test_frozen_sha256": "0392357917b4da767f762fe958eb71b5f0dd59260c09d9f80f6cab9ef8ba9b1b"
     }
   },
   "format": "dev-freeze-1",
-  "retrieval_hash_rule": "a retrieval setting added in dev tuning (retrieval.config.ADDED_IN_TUNING) is hashed only when it is not 0, so the as-built config keeps the hash its committed run files record"
+  "retrieval_hash_rule": "a retrieval setting added in dev tuning (retrieval.config.ADDED_IN_TUNING) is hashed only when it is not 0, so the as-built config keeps the hash its committed run files record",
+  "sources": {
+    "eval/models.json": "6db9bae1a58f630e07f1f39e72f0e014099bce9b2b7dba5f9d37d60fb812c2df",
+    "eval/prompts/closed_book.txt": "4e3aaa6d3d2b7d185d200c0ce456df769e5e02911956f629f0ae936cafee7d6e",
+    "eval/prompts/hybrid_ppr.txt": "cf83208cdcc1aaf23eb0c640d89266d01f7b8f552c6dcebc4a6a922f0727e2be",
+    "eval/prompts/instruction.txt": "39123253c17bb1a622063d2d7ce0275e9fa994359a24f60cc68c104dc5e8cea5",
+    "eval/prompts/kg_sparql_generate.txt": "f172329997103da60c41687fae38c804aa0e238cf11940aea2f559ab3a4da04d",
+    "eval/prompts/kg_sparql_retry.txt": "9481bc323e7030dda3cc80b40638828c48f2c57a9102cbbbe8626e9a627c413d",
+    "eval/prompts/kg_sparql_verbalise.txt": "0aa8e28d3a84b35129c707f5a9ff0f4098a7162d1d068832119bf7b74b80bf88",
+    "eval/prompts/vector.txt": "82b3c70f1d3e1bc0f74f78a5f7775f9e35b6fcfc8f13f990d07b57ba1c0ccdae",
+    "eval/templates/POOL-log.jsonl": "e187b51f1bab79bee3820a5204643c1efa1ff88b45f6d0d79a634df3497f4ed5",
+    "eval/templates/POOL.json": "92d8601e401bb2d5283ced4f3059436f8b71df8f81314761a3ed7a46425b5423",
+    "src/kglab/eval/__init__.py": "66cdf999db92357edcb7e127e38c94a7a3b083b71d5c363c1f18a9730fc77b5b",
+    "src/kglab/eval/arms.py": "a3e3fbc24a4f273a2992880112e4a2b03980753072ed695239279c3799105ca1",
+    "src/kglab/eval/bench.py": "25cfc15b8b16d850a0a09accce83e71ab3159d5d410b74bbf53bf3996f6757e3",
+    "src/kglab/eval/cache.py": "329de8e12417e7472c4bad2644e3c8c2f8c138bdc5dad517244c66e5f6c7f4fa",
+    "src/kglab/eval/context.py": "89ceb37e62722974976104279c496d0d29680c20d7465489a688c3a8ec097bdb",
+    "src/kglab/eval/fewshot.py": "d5a987bf632099fb56e44401113d70e90ce4bf57f488f7a297d2c89d2883533b",
+    "src/kglab/eval/guard.py": "2fed33eb4cf14523c8128a3ded211dc708aff43e0e40c3af5a08ea2f11977285",
+    "src/kglab/eval/hybrid_ppr.py": "76ee751354b64fe6dd7305c733e61c95de69027f408145103cf4d1c7563a1796",
+    "src/kglab/eval/kg.py": "94ac25028afaa358d7706b8699fbd7c7bf0019b45876d03eb627c607d9d3fcec",
+    "src/kglab/eval/kg_schema.py": "0c6c063062d4e87c8d817571a935970811362e032b92f7c08598df1d05a4d1de",
+    "src/kglab/eval/kg_sparql.py": "fac45145db02bd844b268ad51a80f6af23b2b530571df7b3a0eb49a4944aada2",
+    "src/kglab/eval/models.py": "889250031c959ed5cc0b6d3e2f75c4f4a3a9251ec476e9800ca08c95158f7a9d",
+    "src/kglab/eval/names.py": "9892df6ff8586098f25f23958f479eb92ec70800aab12e79000cd547ec666c19",
+    "src/kglab/eval/ollama.py": "1a59c65bf58ca61b3e9f9ba269d4d42a474e5bd19e82e35e5deade3a39245a0d",
+    "src/kglab/eval/prompts.py": "6f3b738df9fe6e98a549359bb32a87e01371f1cd78e5aa2a5e1fc5586685df46",
+    "src/kglab/eval/rankings.py": "833d914090840d7953185cdc9c67410c4a47eb1bb6719323230a049f74f932ca",
+    "src/kglab/eval/runner.py": "f0531db0dfff63b35afbe596bc5a1bf68ec3446f9eef511c3b16783cc7c81c77",
+    "src/kglab/eval/score.py": "494701431e4387c5941a56e14c21209e251e55350e40eeb6a7cb43bcc14fd2aa",
+    "src/kglab/eval/screen.py": "6b48152c4b7380817cb78b8768fcf0285879285d2a739202d5a5cc4ae0d5e99e",
+    "src/kglab/eval/sparql_check.py": "a34dbc00422f6d2d006e592359fdbe9f1a9dc1abd0d32a278118ebed7fc4592b",
+    "src/kglab/eval/vector.py": "7b81272af2c17bf7b5d3167d8f88185cc943ab1bddc1855832ce0616376ec7ef",
+    "src/kglab/namespaces.py": "8aeb3200664f7c9a5755e4d1fdc7da2c7bf8920c82d2782861fad85cc80c9a79",
+    "src/kglab/overlap.py": "eedc8cfa364508dcd52af5690f258762cf7fcf2b30236886d3b40aeb41ec20a6",
+    "src/kglab/questions.py": "19cdfaf3a51e20d18ffb8f9204c1ad4ef7950872eb6da0c5aadbe98953c0005b",
+    "src/kglab/retrieval/__init__.py": "ac0de9083ed8244601c8d1fdd147a3033c7dfa0b03dcfaead40ff45602c22dcd",
+    "src/kglab/retrieval/bm25.py": "225993bf4d52889f7e87e1cd0a1cb65e5fd91dc87c0766a793cf8be48edc9207",
+    "src/kglab/retrieval/commands.py": "07a5f001e33a4ba4dfc3b03d6570d4f6b555ff017ded7eddb4510f8f96432f1c",
+    "src/kglab/retrieval/config.py": "d5d849cff39d43047f7b8696d72aa50647e9d45717339388150c1998d91fe2cf",
+    "src/kglab/retrieval/corpus.py": "6846d814459f1af06246eae44fcf7edf9bfdc9ca0a5736db3b2a20182c4fdeec",
+    "src/kglab/retrieval/dense.py": "660fd11e0b0fab126b29fa9a2d937848e2d32f65a1fd425ca2909fcafb8154e7",
+    "src/kglab/retrieval/factsheet.py": "6c87ae9fe071452973caa3d774011a5d6274743c06da44b635ee32c20da568dd",
+    "src/kglab/retrieval/grid.py": "dc42e64109a6d57223e42af7b7bdca8fd4163601e83212c82693128dc0b89161",
+    "src/kglab/retrieval/models.py": "0207395148bb53f0f6d515b58fc4e5a5e283821cd07cb2b20647721f2c06ea81",
+    "src/kglab/retrieval/search.py": "3d33a03cd0e857dd79bc2a9e34fddff285ee871011e4d5342e6b6997e8204928"
+  },
+  "test": {
+    "call_params": {
+      "format_sha256": "3a0de4e02ce1dee53733bf0b3ea7c1b1cd0b34b9e841bbfc846c24511babff73",
+      "num_ctx": 8192,
+      "num_predict": 512,
+      "repeat": 1,
+      "seed": 42,
+      "temperature": 0,
+      "think": false
+    },
+    "repeat": 1
+  }
 }

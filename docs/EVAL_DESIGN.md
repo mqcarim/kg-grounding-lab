@@ -30,9 +30,23 @@ carries them (a completion of this design, not a change), and nothing changes af
 unless marked post hoc. The commit holds `eval/dev-freeze.json`: each arm's final dev run (`closed_book` 06,
 `kg_sparql` 07, `vector` 07, `hybrid_ppr` 07), its commit and server version, and the values a test run must
 share with it (the arm's configuration hash, the prompt templates', the answer schema's, the screen, the corpus
-manifest, the model and the options). `kglab eval freeze --write` writes it only if every final run finished
-from a clean tree and the code still gives those values; `kglab eval freeze` names any value the code no
-longer gives. On dev, every run of every arm is committed
+manifest, the model and the options), with the settings hash a test run at one repeat will record; the test's
+repeat count (1) and each call's parameters at it (thinking off among them); and the SHA-256 of every source
+file on the arms' path (the harness and arms, retrieval, the overlap rule, the graph's names, the question
+builder, the prompts, the question templates and the model pins), since a change in code that no arm's
+configuration names would leave every configuration hash as it was. The corpus and the graph enter through the
+corpus manifest's hash, a hash of their content. A retrieval setting added in tuning is hashed only when it is
+not 0, so the as-built configuration keeps the hash its committed runs record (`RetrievalConfig.sha256`; the
+frozen `vector` configuration holds two such settings at 0). `kglab eval freeze --write` writes the record
+only if every final run finished from a clean tree, on the whole dev file, and the code still gives its
+values, and the final runs share one questions file, repeat count, model, options and server version;
+`kglab eval freeze` names every recorded value the code no longer gives (a source file changed or gone, an
+arm's value, the model's pin, the run command's default options, the call parameters, an arm or final run
+missing or different). A file added after the freeze is not named; the check makes a change visible and does
+not forbid one. `closed_book` 06 and `kg_sparql` 07 ran at `9489ad4` and the passage arms' 07 runs at `a7918d9`:
+between those commits and the freeze, the code on those arms' path changed only in comments and docstrings
+(besides a guard in the retrieval grid, which no arm runs, and the server version recorded beside the
+unchanged digests), so their runs stand together. On dev, every run of every arm is committed
 and the number of configurations tried per arm is reported; all arms share one context budget; the vector arm
 is tuned with the same effort as the others, since C1 to C4 each predict that an arm beats vector. Determinism means
 replay from the committed cache, not regeneration.
@@ -213,7 +227,7 @@ questions), all for repeating 12 words of a local-use source, and none on (a)–
 
 Round 6 (D-034) is a declared exception to "round 5 was the last", made after an independent review had seen
 round 5's numbers and against the round 5 adviser's advice. Its changes and keep rules were committed, with
-D-034 and the council's papers, before any run of it: one sentence in the `vector` and `hybrid_ppr` prompts
+D-034 and the council's papers, before any run of it (`f300154`): one sentence in the `vector` and `hybrid_ppr` prompts
 stating the screen's 12-word rule, which no prompt had stated ("Never copy 12 or more words in a row from a
 passage into an "answer" string: write a long answer as short phrases; "quotes" stay verbatim."); and one
 round for `kg_sparql` from a fixed list, its own changes having ended at configuration 04. The sentence is
@@ -228,29 +242,36 @@ rule applied to every term of a kind; an independent reader maps every changed l
 runs. It is kept only if, on every repeat, at least 20 of 50 are correct, at least 36 valid and 4 of 6 (f)
 abstained, with no malformed reply and no prompt over `num_ctx`; otherwise configuration 07 is final. There is
 no second wording and no second round. The test runs once (one repeat): the repeats here are replays.
+The Ollama server's version is not frozen; the model's digest is. All four test runs must record one server
+version. If it differs from the final dev runs' (0.40.25), each frozen configuration first runs once on dev,
+reported beside the frozen numbers, with no setting changed on the result; if the server updates between test
+runs, the earlier arms run again, and the set run on one version is the confirmatory one, both committed.
 
 The sentence was dropped by its rule, and `vector` 07 and `hybrid_ppr` 07 are those arms' final
 configurations; both prompt files are back at 07's bytes. `vector` 08 withheld 6 of its 30 (e) items, the
 same 2 questions as in 07 on every repeat, and `hybrid_ppr` 08 withheld 8 (4 questions, two of them on every
 repeat and two on one; 11 in 07): both above their limits of 3 and 5. Every withheld item broke the 12-word
 rule (an answer string sharing 12 words in a row with a local-use source shown), none the name rules or the
-word cap, and none was on (a)–(d) or (f). The model did write shorter strings, but more of them still
-copied: 21 strings shared 12 words with a source across `vector`'s 6 withheld items (6 in 07), 14 across
-`hybrid_ppr`'s 8 (17 across 11). The other conditions held: `vector` answered 27 of 50 on each repeat (30, 29
+word cap, and none was on (a)–(d) or (f). The withheld replies held more strings that copied: 21 strings shared
+12 words with a source across `vector`'s 6 withheld items (6 in 07), 14 across `hybrid_ppr`'s 8 (17 across
+11); a withheld answer is not kept, so whether its strings got shorter cannot be read. The other conditions held: `vector` answered 27 of 50 on each repeat (30, 29
 and 29 in 07) and `hybrid_ppr` 35 (35), with no (e) abstention, no malformed reply and no prompt over
-`num_ctx`; the (e) answers' median length was 5 words in `vector` (4.5 in 07) and 7 in `hybrid_ppr` (7).
+`num_ctx`. Over the (e) items not withheld, an answer string held 1 to 10 words in `vector` and 1 to 12 in
+`hybrid_ppr`, in 07 and in 08 (median 3 in both `vector` runs; 5.5 in `hybrid_ppr` 08, 5 in 07), and the words of an item's strings summed had a
+median of 5 in `vector` (4.5 in 07) and 7 in `hybrid_ppr` (7).
 (e) correctness is not measured on dev, so these runs cannot say whether the sentence would have changed it;
 it moved `hybrid_ppr`, C4's and C5's predicted winner, more (3 fewer withheld, `vector` none). On test the
 withheld items are reported per arm, category and rule (section 3), and the confirmatory lines that include
 (e) are also printed without them (section 4).
 
 `kg_sparql`'s round was dropped by its rule too, and configuration 07 is final: 08 answered 19, 17 and 17 of
-50, below 20 on two repeats, with 38 valid and 4 of 6 (f) abstained on each (the same as 07), no malformed
+50, below 20 on every repeat, with 38 valid and 4 of 6 (f) abstained on each (the same as 07), no malformed
 reply and no prompt over `num_ctx`. Its code and query-writing prompt are back at 07's bytes. The new lines
 moved which check a first query failed (over the three repeats, against 07: `terms` 21 against 32, `limit` 18
 against 12, `admissibility` 43 against 40, `syntax` 6 against 3, `domain-range` 3 against 0), not how many
 queries ended valid; the hinted retry repaired 29 of 88 retried queries, as 07's plain one had 29 of 85. One
-more question was right on the first repeat only, within the 3 of 50 that a replayed change cannot be told from.
+more question was right on the first repeat only, within the 3 of 50 that a replayed change cannot be told from;
+19, 17 and 17 is the widest spread of the committed three-repeat runs (2 of 50; the others differ by 1 at most).
 
 The fact sheet in the vector arm is a deliberate fairness choice. Without it, single-fact, multi-hop, aggregation
 and taxonomy questions would be structurally unanswerable for the vector arm, and the arms would no longer see
@@ -689,7 +710,7 @@ as declined, on the council's reading (D-031), which the owner confirmed in writ
 | 2026-12-22 | Section 9 and open items 2 and 3: the packs closed as declined, the defaults in force | D-031: the council's reading of the owner's message; post hoc, reversible by the owner's word before `prereg-v1`; no criterion changes |
 | 2026-12-22 | Section 9 and open item 2: the owner confirms the closure | D-032: the owner's written word; the reversal window closes; nothing else changes |
 | 2026-12-22 | Sections 1, 2, 4, 5, 6, 7 and 9: arm settings named and frozen at `dev-freeze`, with a tuning protocol; the counted totals (264 base, 528 items, 66 dev); who drafts and verifies paraphrases and (e) gold; the S0 population and C3 within a scheme; the floor as run (coder trial skipped, marked); leakage under a second tag; the judge-unlabelled rule; defaults for the owner's checks. Open items 7 and 8 | D-033: the council's plan and the owner's three answers; before any arm or dev run exists; no threshold or test statistic changes; the coder branch skipped (marked); the judge default can move C4 and C5 to (a)–(d), n = 200. *Post hoc:* Anthropic's terms recorded (DATA_SOURCES) after Claude models had processed local-use text (D-015, D-025) |
-| 2026-12-24 | Section 1: round 6, a declared exception to "round 5 was the last"; the test repeat count; the server-version rule. Section 3: withheld items as reported. Section 4: lines without withheld items; a line under C5 | D-034: review 3 and a council, before `dev-freeze`; no threshold, test statistic or scoring rule changes |
+| 2026-12-24 | Section 1: round 6, a declared exception to "round 5 was the last"; the test repeat count; the server-version rule; the `dev-freeze` record and what its check covers (after the freeze audit). Section 3: withheld items as reported. Section 4: lines without withheld items; a line under C5 | D-034: review 3 and a council, before `dev-freeze`; no threshold, test statistic or scoring rule changes |
 
 ### Open before `prereg-v1`
 

@@ -20,11 +20,14 @@ equal by a test, which also requires a CHANGELOG entry.
   values a test run must share with it: the arm's configuration hash, the prompt templates', the answer
   schema's, the screen, the corpus manifest, the model and the options. `kglab eval freeze --write`
   (`src/kglab/eval/freeze.py`) writes it only if every final run finished from a clean tree and the code still
-  gives those values; `kglab eval freeze` names any value that changed. `eval/models.json` now records Ollama
+  gives those values, and holds the test's repeat count (1), each test run's settings hash at it, the call
+  parameters and the SHA-256 of every source file on the arms' path; `kglab eval freeze` names any recorded
+  value that changed, the source files, the model pin and the default options included (after the freeze
+  audit, `docs/reviews/2026-12-24-freeze-council/`). `eval/models.json` now records Ollama
   0.40.25, the final runs' version (0.40.22 when the digests were recorded); the digests are unchanged.
 - **Dev tuning (D-033 step 5).** Every configuration tried on dev is committed under `data/runs/dev-tune-*`
   and listed in EVAL_DESIGN section 1: `kg_sparql` 8, `closed_book` 6, `vector` 8, `hybrid_ppr` 8, the final
-  round at three repeats (replays of identical requests: they differ by at most 1 of 50). Final, on the 50 dev questions of (a) to (d): `hybrid_ppr`
+  round at three repeats (replays of identical requests: they differ by at most 2 of 50, `kg_sparql` 08; the others by 1 at most). Final, on the 50 dev questions of (a) to (d): `hybrid_ppr`
   35, `vector` 29 to 30, `kg_sparql` 17 to 18 (38 valid), `closed_book` 0. Added for it: the retrieval grid
   (`kglab retrieval grid`, two committed grids under `data/runs/dev-grid-retrieval-*`), fact sheet template 4,
   the `lexical_first`, `factsheet_first` and `factsheet_all` settings, and the reviews and the adviser's reading
@@ -93,7 +96,8 @@ equal by a test, which also requires a CHANGELOG entry.
   rule asked at least 20 on every repeat), with 38 valid and 4 of 6 (f) abstained as in 07. `kg_sparql.py`,
   its test and `kg_sparql_generate.txt` are back at 07's bytes; 07 is final and 08 is committed as tried.
   EVAL_DESIGN gains the registered text D-034 asked for with the results: withheld items in section 3, the
-  lines without them and the KG arm's tuning under C5 in section 4; section 8's runtime is now measured.
+  lines without them and the KG arm's tuning under C5 in section 4; section 8's runtime is now measured. (The
+  message of commit `105d71f` says "below 20 on two repeats": it was all three, 19, 17 and 17.)
 - **EVAL_DESIGN before the tag (D-033).** The counted totals under S0 (264 base, 528 items, 66 dev); arm
   settings named and frozen at `dev-freeze`, with a tuning protocol; who drafts and verifies; the S0 population
   and C3 within a scheme; how the floor will run (coder trial skipped, marked); leakage registered in two
