@@ -15,6 +15,20 @@ equal by a test, which also requires a CHANGELOG entry.
 ## [Unreleased]
 
 ### Added
+- **The seal tooling and its dev rehearsal (D-033 step 8, D-035).** `kglab seal` (`src/kglab/seal.py`, outside
+  the `dev-freeze` record, which it does not change) materialises a split's canonical layer from the census,
+  writes the drafter's and verifier's inputs under opaque salted keys, takes their outputs with deterministic
+  checks (empty, unchanged, surface-missing, gold-added, lab-name, hedge), chooses one paraphrase per base
+  question by D-035's rule, builds the question and gold files (528 rows on test, or nothing), scans them for
+  overlap with local-use text and person names, and copies the sealed files outside the tree. On the test split
+  it prints only counts and hashes. The committed prompts are in `eval/drafting/`. Rehearsed twice on the 66
+  dev questions: rehearsal 1 verified 61 on the first draft and 5 on the redraft, and was not committed (its
+  hex keys tripped gitleaks; keys are now 16 decimal digits); rehearsal 2 (`data/questions/v1/rehearsal/`,
+  labelled, never run through an arm) verified 66 of 66 on the first draft. 132 items, none flagged.
+- **D-035, step 8's three defaults (EVAL_DESIGN sections 2, 4, 7 and 9).** A paraphrase that fails (at most
+  three drafts; the last draft passing the checks is used, flagged; more than 10 of 264 flagged stops for a
+  council), (e) gold that fails verification (4 of 40), and (e) if the owner does not confirm that "Help improve
+  Claude" is off (gold not drafted, (e) not assessed, no judge run). Papers in `docs/reviews/2026-12-24-step8/`.
 - **The SPARQL floor, measured once (D-033 step 7).** From the `dev-freeze` commit, `kg_sparql`'s frozen
   configuration wrote a valid final query for 39 of the 50 (a)–(d) dev questions (0.78, rule 0.50): qwen3:8b
   stays the query writer, with no coder trial and no API fallback (`data/runs/dev-floor-kg-sparql-qwen3-8b`,

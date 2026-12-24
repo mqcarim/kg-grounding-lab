@@ -33,6 +33,7 @@ from kglab import (
     overlap,
     paths,
     pipeline,
+    seal,
     serve,
     shacl,
     site,
@@ -1769,6 +1770,7 @@ def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0915 - one block per 
     n2.set_defaults(func=_enrich)
     _eval_parser(sub)
     _questions_parser(sub)
+    seal.add_parser(sub, paths.runs_root())
     _retrieval_parser(sub)
     return parser
 

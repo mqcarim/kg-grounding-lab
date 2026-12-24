@@ -1920,6 +1920,62 @@ frozen configurations are stated. C4, C5, PC1, PC2, H-S1 and H-S6 are also print
 on which either arm of the pair had a withheld item: descriptive, with intervals and no p-value. Under C5, a
 line states `kg_sparql`'s tuning against the passage arms' and the round 6 result.
 
+## D-035 Step 8's three defaults: a paraphrase that fails, (e) gold that fails verification, (e) if the owner does not confirm the setting. *Adopted 2026-12-24 by a council under the owner's delegation (papers in [reviews/2026-12-24-step8/](reviews/2026-12-24-step8/README.md)). Before any test row is materialised, so before any test paraphrase is drafted. No test statistic or section 9 threshold changes; the third default can move C4 and C5 to (a)–(d), n = 200, as section 7's failure paths already do.*
+
+**Why.** The methodologist's ruling on the step 8 plan ([ruling.md](reviews/2026-12-24-step8/ruling.md),
+sections 1.3 and 1.7) named two choices that must be registered before any test paraphrase or (e) gold
+exists, because otherwise they could follow the results: what happens to a paraphrase that fails twice, and
+what happens to (e) if the owner never confirms that "Help improve Claude" is off (D-001 item 9; the owner's
+answer to D-033's question A2, "Max off", is the maintainer's reading, not that confirmation). Two members
+(Sonnet 5.5, Opus 5.5) adopted both with amendments and the Opus member added a third; the chair (Fable 5.2,
+[chair.md](reviews/2026-12-24-step8/chair.md)) resolved each amendment with a reason. Every member is a
+Claude-family model, as the maintainer is, so their agreement is not independent evidence.
+
+**The registered text** (EVAL_DESIGN, written by this commit):
+1. Section 2, "A paraphrase that fails": no base question dropped or replaced; at most three drafts (draft,
+   redraft with reason codes, minimal); a draft failing a deterministic check never used; the first draft
+   passing the checks and the verifier is used, else the last draft passing the checks, flagged `unverified`
+   with the verifier's reason code; a stop for a council if an item has no draft passing the checks or more
+   than 10 of 264 are flagged; a prompt or checker changes only after a new dev rehearsal, and then the whole
+   layer is redrafted.
+2. Section 2, "(e) gold that fails verification": the gold prompts committed before any chunk is sent; at
+   most three drafts; "section not found" and "slice-answerable" are replacements (D-027, A1.6), never
+   failures; chosen and flagged as for paraphrases; a stop if an anchor has no draft passing the checks or
+   more than 4 of 40 are flagged.
+3. Section 4, "Flagged items" and "If (e) is not assessed": every test registered with flagged items
+   included, and also printed without them (descriptive); if (e) is not assessed, C4 and C5 on (a)–(d)
+   (n = 200, Holm over the same 5 tests), PC1 on (a)–(d), H-S6 on (b)–(d), PC2 and H-S1 not assessed, the
+   memorisation analysis without (e).
+4. Section 7, "If the owner does not confirm the setting": the question is its own item on the tag's one
+   page and is read with the tag's yes. "Off" starts the (e) gold loop and the tag follows it under that yes.
+   Unanswered, "on" or "don't know": (e) gold is not drafted, no (e) anchor is replaced, no other model
+   drafts it; the 40 (e) questions and their paraphrases are sealed and run; (e) is "not assessed (gold not
+   drafted: no confirmation that local-use text may be sent)"; the judge is not run and the 160 items, 30
+   re-labels and 20 spans are not offered; a later confirmation does not reopen it; gold drafted after the
+   tag is post hoc and exploratory, by a fresh session that sees no output. The manifest then reads "(e)
+   anchors final, gold not drafted", which ends step 8 part B under the default.
+5. Section 9, "Flagged items": flagged paraphrases and spans go to the owner in packs of their own; a flagged
+   item drawn among the 40 or the 20 counts there; the flagged packs' verdicts count toward no threshold.
+
+**Rejected amendments.** Tying the flag limit to the dev rehearsal's flagged rate (Sonnet): a family goes
+wholly to dev or to test, so a dev rate does not carry over (the 5 dev failures sit on one dev (d) template),
+and a dev rate of zero would stop step 8 at the first flag; 10 of 264 stays, below section 9's one in ten.
+Stating H-S5's expected direction (Sonnet): no committed document supports it. Keeping the 60 support
+verdicts when (e) gold is not drafted (Opus): section 7's bar is set on 160 items, and a bar on 60 would be a
+new threshold.
+
+**The rehearsals (dev, before this text applied to test).** `kglab seal` (`src/kglab/seal.py`, outside the
+`dev-freeze` record) ran the committed prompts on the 66 dev questions, each subagent fresh, not a fork. In
+rehearsal 1 the drafter (Sonnet 5.5) passed every deterministic check on 66 of 66; the verifier (Haiku 5.5)
+passed 61 and failed 5, all "ungrammatical", all on one (d) template; the redraft passed the checks and the
+verifier on 5 of 5 (132 items, none flagged; no overlap, no person name). Its files were not committed: its
+16-hex-digit keys tripped gitleaks' generic-key rule on 3 rows, and rewriting the subagents' outputs was not
+an option, so the keys became 16 decimal digits and rehearsal 2 ran from scratch with the same prompts
+([rehearsal/](../data/questions/v1/rehearsal/rehearsal-manifest.json); labelled, never run through an arm):
+66 of 66 passed the checks and the verifier on the first draft, the (d) template included. 132 items, none
+flagged. The drafts vary from run to run; the redraft path is exercised by rehearsal 1 and by the tests. The
+prompts did not change.
+
 ## Proposed for the owner's decision (Phase 3 pre-registration)
 
 The figures below are the reviewer's original proposals. [EVAL_DESIGN.md](EVAL_DESIGN.md) develops them and

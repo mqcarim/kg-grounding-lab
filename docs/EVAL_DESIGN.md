@@ -340,6 +340,14 @@ questions and 528 items** with paraphrases; dev 66, of which 50 are (a)–(d). C
   prompt and a named snapshot, D-033), verified by a different Claude model and
   deterministic checks (every slot surface kept, no gold string added, an (f) presupposition kept, no name of
   the lab or its corpus), and the owner checks 40 of them.
+- **A paraphrase that fails (D-035).** No base question is dropped or replaced, 528 does not shrink and the
+  maintainer writes no paraphrase. Each item gets at most three drafts under the committed prompts: a draft, a
+  redraft with the reason codes, and a last draft under the minimal prompt. A draft that fails a deterministic
+  check is never used. The first draft that passes those checks and the verifier is used; if none does, the last
+  that passes those checks is used, flagged `unverified` with the verifier's reason code. Flags are counted over
+  the final 264 in the manifest and beside every paraphrase result. If an item has no draft that passes the
+  deterministic checks, or more than 10 of 264 are flagged, step 8 stops for a council. The council may change
+  a prompt or checker only after a new dev rehearsal; the whole test layer is then redrafted, no item alone.
 - **Splitting by template family.** A family is one gold-query shape or question frame, and it goes wholly to dev
   or wholly to test. Each category has at least 8 test families ((f) is short by construction, below), with at
   most 8 instances per family.
@@ -360,6 +368,11 @@ questions and 528 items** with paraphrases; dev 66, of which 50 are (a)–(d). C
     fresh non-maintainer session with a committed prompt and a named snapshot, D-033; verified by a different Claude model and deterministic checks: offsets inside the detected section,
     the overlap check, no value the graph holds). The owner reviews 20, stratified, and asks of each
     whether the question or a gold fact restates a value the graph holds; the result is reported (D-027, A1.7).
+  - **(e) gold that fails verification (D-035).** The gold prompts are committed before any chunk is sent. Each
+    anchor gets at most three drafts, the second and third with the reason codes. "Section not found" and
+    "slice-answerable" are replacements (D-027, A1.6), never failures. Drafts are chosen and flagged as for
+    paraphrases. If an anchor has no draft that passes the deterministic checks, or more than one in ten of the
+    final (e) questions (4 of 40) are flagged, step 8 stops for a council.
   - (f): absent by rule and by committed patterns (D-027, A2.1 to A2.4). The gold query finds nothing in the gold
     dataset; the anchor has no local document; and the template's committed patterns match nothing in the
     anchor's open text or in any chunk, of a local document or of another record's open text, that names it.
@@ -453,6 +466,12 @@ questions and 528 items** with paraphrases; dev 66, of which 50 are (a)–(d). C
 - **Withheld items (D-034).** A withheld answer scores 0 in every test. C4, C5, PC1, PC2, H-S1 and H-S6 are
   also printed without the base questions on which either arm of the pair had a withheld item: descriptive,
   with intervals and no p-value, supporting no claim alone.
+- **Flagged items (D-035).** Every test is registered with flagged items included. H-S5 and C1 to C5 are also
+  printed without the base questions whose paraphrase is flagged, and C4, C5, PC1, PC2, H-S1 and H-S6 without
+  the (e) questions whose gold is flagged: descriptive, with intervals and no p-value.
+- **If (e) is not assessed (section 7, D-035).** C4 and C5, registered at n = 240, are computed on (a)–(d),
+  n = 200, with Holm over the same 5 tests; the power figures below are not recomputed. PC1 is computed on
+  (a)–(d) and H-S6 on (b)–(d); PC2 and H-S1 are not assessed; the memorisation analysis leaves out (e).
 - **C5 and the KG arm's tuning (D-034).** `kg_sparql`'s own changes ended at configuration 04 (20 of 50) while
   the passage arms had two more rounds; round 6 gave it one (dropped: 19, 17, 17 of 50). At the freeze it
   answers 18, 17 and 17 of 50 on dev, `hybrid_ppr` 35. A KG arm tuned less than `hybrid_ppr` favours C5's
@@ -615,6 +634,16 @@ delivery, the bar counts as failed and the failure path below applies, with no s
 reading): (e) is "not assessed (judge not validated)", and C4 and C5 are computed on (a)–(d) only (n = 200). Registered now, so that the choice
 cannot follow the results.
 
+**If the owner does not confirm the setting (D-035).** The one page asks, as its own item, whether "Help improve
+Claude" is off. The answer is read when the owner gives the tag's yes. "Off" starts the (e) gold loop, and the
+tag follows it under that yes. Unanswered, "on" or "don't know": (e) gold is not drafted, no (e) anchor is
+replaced and no other model drafts it. The 40 (e) questions and their paraphrases stay in the sealed file and
+are run; the screen applies and withheld items are reported. (e) is "not assessed (gold not drafted: no
+confirmation that local-use text may be sent)" and its scope sentence is marked not met. The judge is not run;
+the 160 items, their 30 re-labels and the 20 spans are not offered. A later confirmation does not reopen this.
+Gold drafted after the tag is written by a fresh session that sees no output, scored only against outputs
+already produced, and post hoc and exploratory.
+
 **If the judge fails the bar,** one substitute judge is tried. If that also fails, (e) is reported as "not
 assessed", and C4 and C5 are computed on (a)–(d) only (n = 200).
 
@@ -698,6 +727,11 @@ by the tag, the labels are "paraphrases AI-written (Claude family), not checked 
 AI-drafted, AI-verified, not reviewed by the owner", applied under the standing delegation; no test statistic
 changes.
 
+**Flagged items (D-035).** Flagged paraphrases and spans go to the owner in packs of their own. A flagged item
+drawn among the 40 or the 20 counts there like any other; the flagged packs' verdicts count toward no
+threshold. Before the tag, a rejected item is redrafted by the pipeline or replaced by the owner's wording,
+recorded as owner-written. A pack not returned leaves the flag.
+
 Separately, the verification packs of D-020 (entity resolution, enrichment, the project census): about 4.5
 hours in five sittings, with a 30-day expiry (D-022; corrected from 3 to 3.75 hours by D-028, an estimate, not
 measured; [PACKS.md](PACKS.md)). The entity-resolution gold itself is AI-labelled (D-012). *Closed 2026-12-22
@@ -721,6 +755,7 @@ as declined, on the council's reading (D-031), which the owner confirmed in writ
 | 2026-12-22 | Section 9 and open item 2: the owner confirms the closure | D-032: the owner's written word; the reversal window closes; nothing else changes |
 | 2026-12-22 | Sections 1, 2, 4, 5, 6, 7 and 9: arm settings named and frozen at `dev-freeze`, with a tuning protocol; the counted totals (264 base, 528 items, 66 dev); who drafts and verifies paraphrases and (e) gold; the S0 population and C3 within a scheme; the floor as run (coder trial skipped, marked); leakage under a second tag; the judge-unlabelled rule; defaults for the owner's checks. Open items 7 and 8 | D-033: the council's plan and the owner's three answers; before any arm or dev run exists; no threshold or test statistic changes; the coder branch skipped (marked); the judge default can move C4 and C5 to (a)–(d), n = 200. *Post hoc:* Anthropic's terms recorded (DATA_SOURCES) after Claude models had processed local-use text (D-015, D-025) |
 | 2026-12-24 | Section 1: round 6, a declared exception to "round 5 was the last"; the test repeat count; the server-version rule; the `dev-freeze` record and what its check covers (after the freeze audit). Section 3: withheld items as reported. Section 4: lines without withheld items; a line under C5 | D-034: review 3 and a council, before `dev-freeze`; no threshold, test statistic or scoring rule changes |
+| 2026-12-24 | Sections 2, 4, 7 and 9: three defaults for step 8 (a paraphrase that fails, (e) gold that fails verification, (e) if the owner does not confirm the setting), and lines without flagged items | D-035: the step 8 ruling and a council, before any test row exists; no test statistic or section 9 threshold changes; the (e) default can move C4 and C5 to (a)–(d), n = 200 |
 
 ### Open before `prereg-v1`
 
