@@ -17,7 +17,7 @@ equal by a test, which also requires a CHANGELOG entry.
 ### Added
 - **Dev tuning (D-033 step 5).** Every configuration tried on dev is committed under `data/runs/dev-tune-*`
   and listed in EVAL_DESIGN section 1: `kg_sparql` 7, `closed_book` 6, `vector` 7, `hybrid_ppr` 7, the final
-  round at three repeats (spread at most 1 of 50). Final, on the 50 dev questions of (a) to (d): `hybrid_ppr`
+  round at three repeats (replays of identical requests: they differ by at most 1 of 50). Final, on the 50 dev questions of (a) to (d): `hybrid_ppr`
   35, `vector` 29 to 30, `kg_sparql` 17 to 18 (38 valid), `closed_book` 0. Added for it: the retrieval grid
   (`kglab retrieval grid`, two committed grids under `data/runs/dev-grid-retrieval-*`), fact sheet template 4,
   the `lexical_first`, `factsheet_first` and `factsheet_all` settings, and the reviews and the adviser's reading

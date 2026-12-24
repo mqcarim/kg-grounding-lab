@@ -1,8 +1,9 @@
 """Every setting that changes what the ``vector`` arm retrieves, in one object, hashed (D-033).
 
-The defaults are the settings dev tuning chose, each with its reason. Four were tuned by the declared grid
-(:mod:`kglab.retrieval.grid`, ``data/runs/dev-grid-retrieval-01``: 32 settings measured on the dev questions
-without a model, chosen by a fixed rule); the others are as built:
+The defaults are the settings dev tuning chose, each with its reason. Five were tuned by the declared grid
+(:mod:`kglab.retrieval.grid`: settings measured on the dev questions without a model and chosen by a fixed
+rule; ``data/runs/dev-grid-retrieval-01``, 32 settings under fact sheet template 3, and
+``data/runs/dev-grid-retrieval-02``, 48 under template 4, which chose the same); the others are as built:
 
 * ``bm25_k1 = 1.2``: the usual BM25 default (Robertson and Zaragoza 2009; Lucene's).
 * ``bm25_b = 0.1`` (grid; 0.75 as built, the usual default): BM25's length penalty, nearly off. A fact sheet
@@ -12,8 +13,8 @@ without a model, chosen by a fixed rule); the others are as built:
 * ``rrf_k = 60``: reciprocal-rank fusion's constant from Cormack, Clarke and Buettcher (2009), used unchanged
   by most hybrid systems; it needs no score calibration between BM25 and cosine.
 * ``fused_top_k = 50``: the candidates the cross-encoder reads (about 1.7 s a question on this CPU).
-* ``rerank_n = 10`` (grid: 20 showed the model the same units, since the shared budget, applied by the arm
-  when it builds the prompt, keeps fewer than 10).
+* ``rerank_n = 10`` (grid: at the chosen setting 20 tied with 10 on both of the grid's measures, and the tie
+  rule takes the first; under it all 10 units fit the shared budget on 50 of the 66 dev questions).
 * ``lexical_first = 0`` (grid; 0 as built, 1 in tuning rounds 2 and 3): the best BM25 units kept first. The
   questions name a project by its identifier, which BM25 matches exactly, while the dense model and the
   cross-encoder read identifiers poorly: as built, fusion and the rerank left the named project's fact sheet
@@ -24,7 +25,8 @@ without a model, chosen by a fixed rule); the others are as built:
 * ``factsheet_all = 0`` (added in tuning round 5, before the second grid): with 1, that fact sheet is the best
   of all the fact sheets by BM25, not only of BM25's ``bm25_top_k``. A question that names a document and
   asks about its project matches the project's fact sheet by the document id alone, and long chunks that
-  share the question's rarer words outranked it (rank 473 for one dev question).
+  share the question's rarer words outranked it (rank 473 for one dev question, measured once by hand; the
+  run files keep BM25's top 100 only). At ``bm25_b`` 0.1 it tied with 0 and the tie rule took 0.
 * ``query_prefix``: bge-small's instruction for short queries against passages (its model card); the
   documents are embedded without one.
 * ``unit_headers = True``: a chunk is indexed (BM25, dense, rerank) with a one-line header naming its

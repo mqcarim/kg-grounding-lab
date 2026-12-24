@@ -3,11 +3,11 @@
 One question and repeat, in order:
 
 1. **retrieve**: :class:`kglab.retrieval.search.Retriever` ranks the corpus's units (BM25 and dense, fused by
-   reciprocal rank, reranked by the cross-encoder) and keeps ``rerank_n`` of them; every setting is
-   :class:`~kglab.retrieval.config.RetrievalConfig`'s. The ranking is written as a run file (unit ids, scores
-   and text hashes, never text; D-001 item 3) under ``<run>/retrieval/``, once per question: a repeat, or a
-   resume after a crash, reuses the run file when its question, config and corpus are the same, since the
-   ranking is a function of them.
+   reciprocal rank, reranked by the cross-encoder, BM25's best fact sheet kept first) and keeps
+   ``rerank_n`` of them; every setting is :class:`~kglab.retrieval.config.RetrievalConfig`'s. The ranking is
+   written as a run file (unit ids, scores and text hashes, never text; D-001 item 3) under
+   ``<run>/retrieval/``, once per question: a repeat, or a resume after a crash, reuses the run file when its
+   question, config and corpus are the same, since the ranking is a function of them.
 2. **show**: the kept units, best first, each as one source block (format :data:`SOURCE_BLOCK`): its id in
    square brackets on a line of its own, then the unit's own text (without the header it is indexed with, so
    the text shown is exactly the text the key's hash names). The blocks are held to the shared context budget

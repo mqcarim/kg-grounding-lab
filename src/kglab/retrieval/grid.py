@@ -78,6 +78,9 @@ def read_questions(path: Path, document_projects: Mapping[str, str]) -> list[Gri
         except (json.JSONDecodeError, KeyError, TypeError) as exc:
             msg = f"{path.name}:{number}: not a question with a category and a gold ({exc})"
             raise RetrievalError(msg) from exc
+        if row.get("split", "dev") != "dev":
+            msg = f"{path.name}:{number}: the grid reads dev questions only (D-033), not {row['split']!r}"
+            raise RetrievalError(msg)
         if category not in CATEGORIES:
             continue
         strings: list[str] = []

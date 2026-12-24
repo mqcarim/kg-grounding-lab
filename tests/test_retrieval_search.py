@@ -213,6 +213,18 @@ def test_factsheet_all_finds_the_best_fact_sheet_beyond_bm25s_top_k(tmp_path: Pa
     )  # none scores
 
 
+def test_the_best_fact_sheet_of_all_ties_to_the_smaller_position_and_needs_a_score(tmp_path: Path) -> None:
+    r, c = _retriever(tmp_path, RetrievalConfig(factsheet_first=1, factsheet_all=1))
+    sheets = [p for p, u in enumerate(c.units) if u.kind == "factsheet"]
+    assert len(sheets) >= 2
+    scores = np.zeros(len(c), dtype=np.float64)
+    assert r._best_factsheet(scores) is None  # no fact sheet scores: none is kept first
+    scores[sheets[1]] = scores[sheets[0]] = 2.0
+    chunk = next(p for p, u in enumerate(c.units) if u.kind != "factsheet")
+    scores[chunk] = 5.0  # the best score, but not a fact sheet's: not taken
+    assert r._best_factsheet(scores) == sheets[0]
+
+
 def test_lexical_first_keeps_what_bm25_found_when_it_found_fewer_or_nothing(tmp_path: Path) -> None:
     c = synthetic_corpus(tmp_path / "chunks")
     config = RetrievalConfig(

@@ -32,7 +32,7 @@ and the number of configurations tried per arm is reported; all arms share one c
 is tuned with the same effort as the others, since C1 to C4 each predict that an arm beats vector. Determinism means
 replay from the committed cache, not regeneration.
 
-**As built, before tuning (2026-12-23; the values are fixed at `dev-freeze`).**
+**The arms' settings (as built 2026-12-23, with the values tuning changed; fixed at `dev-freeze`).**
 - `kg_sparql`: a schema text generated from the ontology and vocabularies (about 2,400 tokens); 4 few-shot
   examples, ranked by a hash of the question and example ids, at most one per family, never from the asked
   question's family nor its (f) twin's, drawn from the dev questions' gold queries and the 17 competency-question
@@ -51,7 +51,9 @@ replay from the committed cache, not regeneration.
   model and the cross-encoder read identifiers poorly and BM25's length penalty ranked a long fact sheet below
   a short chunk naming the same identifier. **The retrieval grid** (`kglab retrieval grid`) then measured
   settings on the dev questions without a model. Its measures and rule were fixed in code before it first ran
-  (a scratch prototype had run first on part of it): the share of the (a)–(d) questions, counts left out, whose
+  (a scratch prototype had first scored part of it, BM25's `b` and `factsheet_first`, on the gold-shown
+  measure over all 50 questions: 40 against 35 as built, best at `b` 0.3 with `factsheet_first`; its record was
+  not kept): the share of the (a)–(d) questions, counts left out, whose
   gold value or label appears in the text the arm would show, then the share whose anchor's fact sheet it
   shows; ties go to the first in the grid's order, which starts as built. The first grid
   ([`dev-grid-retrieval-01`](../data/runs/dev-grid-retrieval-01/grid.json), template 3) measured 32 settings:
@@ -61,8 +63,15 @@ replay from the committed cache, not regeneration.
   The second ([`dev-grid-retrieval-02`](../data/runs/dev-grid-retrieval-02/grid.json), template 4, round 5)
   added `factsheet_all` (that fact sheet the best of all fact sheets, not of BM25's top 100: 0, 1; 48 settings,
   the first grid's 32 among them with the same hashes) and chose the same setting, `factsheet_all` 0: 42 of 42
-  and 22 of 22 (as built 34 and 11). `rerank_n` 20 showed the model the same units as 10, since the budget keeps
-  fewer. Left as built, with the reason: `k1`, `bm25_top_k` and `dense_top_k`
+  and 22 of 22 (as built 34 and 11). At the chosen setting `rerank_n` 20
+  tied with 10 on both measures and the tie rule took 10; under it all 10 units fit the budget on 50 of the 66
+  dev questions, and `vector` fills a median 87% of the budget (`hybrid_ppr`, whose facts take the rest, fills
+  it on every question). Both measures are coarse: "gold shown" counts a gold string of 3 characters or more
+  anywhere in the shown text, so 8 settings of the second grid tie at 42 of 42 and 22 of 22, and order chose
+  among them. On the 4 region questions the chosen setting reaches the named document's project's fact sheet
+  at BM25 ranks 27, 96, 50 and 21 of the 100 it keeps; `factsheet_all` 1, which has no such cut-off, is
+  strictly better at every other `b` (gold shown 40, 41 and 41 against 36, 37 and 38) and ties only at `b`
+  0.1, where the tie rule took 0. The rule was fixed before the grid ran and is kept. Left as built, with the reason: `k1`, `bm25_top_k` and `dense_top_k`
   (deep enough: the fused top 50 is what the reranker reads), `rrf_k` (the standard constant), `fused_top_k`
   (the reranker's cost), the models, the query prefix, the unit headers and the shared budget (shared by every
   arm). A long fact sheet is not split: BM25 reads it whole and it is kept first, so the dense model's and
@@ -145,9 +154,12 @@ In those runs `vector` and `hybrid_ppr` took the (f) values from other projects'
 instruction, which again rewrote its queries: 31 of 66 differ (valid 37 to 39, correct 19 both times), so a shared
 edit to the answer instruction moves `kg_sparql`'s validity by about 2 of 50. The next configuration keeps BM25's best unit first in `vector` and in `hybrid_ppr`'s passages, and lets PageRank converge. BM25's best unit then led the reranked list on every question, as the setting makes it (a consistency check: it was a fact sheet on 37 of 66); of the 9 named-project questions whose fact sheet fusion and the rerank had left out, the 5 where BM25 ranked it first were fixed and the other 4 (BM25 ranks 7, 10, 20 and 91, a document chunk first) were not. `vector` gained four (two on (a), two on (d)) and `hybrid_ppr` one, which cannot be assigned to either of its two changes (the retrieval, and PageRank, which then converged on 66 of 66 questions in 102 to 137 iterations, against 0 of 66 at the cap of 100); neither abstained on any (f) question, the disbursement values again coming from other projects' documents. Under fact sheet template 2 `vector` gained four (one on (b), three on (c)) and `hybrid_ppr` four (three on (c), one on (d)); `vector` still answered none of the 4 study-region questions, `hybrid_ppr` one; both kept the 2 answerable twins of the DAC (f) template, and neither abstained on any (f) question. The line on left-out fields was aimed at (f) alone and moved nothing there, so the next template drops it. One `vector` answer on (d) was withheld for repeating 12 words of a DAC label shown in a fact sheet: open data, which the screen was meant to leave alone (it checked every shown unit, not the local-use ones only); the next configuration screens local-use units alone.
 
-Round 4 ran every arm three times (`--repeat 3`), meant as the final configuration. The repeats barely
-differ: at most one question of 50 in any arm, so a difference of two or more between configurations is not
-run-to-run noise, and a difference of one is. Against it: the retrieval grid's settings gave `vector` the named
+Round 4 ran every arm three times (`--repeat 3`), meant as the final configuration. The three repeats
+send identical requests (the same seed, temperature 0), so they measure only the server's residual
+nondeterminism: the answers differ on 1 to 6 of the 66 questions and the score by at most 1 of 50. That is a
+replay check, not a yardstick for comparing configurations: an edit to one line of the shared instruction,
+aimed at other arms, moved `kg_sparql` by 1 to 3 correct and about 2 valid of 50, so a difference of 3 or
+less between configurations is not read as an effect of the change. Against it: the retrieval grid's settings gave `vector` the named
 document's project on 3 of 3 (a) questions where it had 1, and the dates on 3 of 3 where it had 2; template 3
 cost it the 5 ADB country questions (5 of 5 under template 2, 0 of 15 here), because it gave the study region
 written after the country as a second answer, and the region questions it was meant for stayed at none (`vector`)
@@ -155,13 +167,15 @@ and 1 of 4 (`hybrid_ppr`). `vector` also gave a purpose code's category beside t
 questions, under every template, and on project status wrote a thing as name and id together ("Implementation
 (status-2)"), which matches neither; `hybrid_ppr`, given the same instruction, answered 15 of 15, 15 of 15 and
 6 of 6 there. On the region questions the named document's project's fact sheet was in none of BM25's top 100
-(rank 473 for one): long chunks sharing the question's rarer words ("belongs", "located") outranked the one
+(rank 473 for one, measured once by hand; the run files keep the top 100 only): long chunks sharing the question's rarer words ("belongs", "located") outranked the one
 unit holding the document id. No citation was cut at 100 characters (6 had been in `hybrid_ppr` 05). The
 quote line's 20 words cut no fewer quotes: 30% of `vector`'s (72 of 241) and 31% of `hybrid_ppr`'s (72 of 230)
 reached the 125-character cap, as 25 to 31% had before; a cut quote is still a verbatim prefix and quotes are
 not scored, and the line is kept, since it is the shared instruction and `kg_sparql`'s query-writing system
 message, whose round 4 runs it would void. `closed_book` and `kg_sparql` read no fact sheet and none of the
-next changes, so their round 4 runs are their final configurations.
+next changes, so their round 4 runs are their final configurations. The scoped instruction of round 1 (use
+only what the sources state about the thing named) is kept on principle, with no measured effect on (f) in
+any round. One `kg_sparql` 07 query-writing call stopped at `num_predict` (a (d) question, the first repeat).
 
 Round 5, the last for the two passage arms, decided before any run of it (an independent adviser's reading,
 logged in the step 5 review): fact sheet template 4, which puts the study regions on their own line again and
@@ -176,7 +190,8 @@ In round 5 `vector` answered 30, 29 and 29 of the 50 (21, 20 and 20 in round 4) 
 repeat (34). Template 4 and the second grid answered the region questions (`vector` 3 of 4 on each repeat,
 from none; `hybrid_ppr` 4 of 4, from 1), and gave `vector` back 2 of the 5 ADB country questions and 3 of the 5
 ADB sector questions (none of either in round 4; the other two sector answers gave a second code or another
-one). The prompt sentence on the "name (id)" form did not hold in `vector`: it again answered project status as
+one). The prompt sentence on the "name (id)" form, kept with no measured effect (it cannot be told apart from
+template 4, run with it), did not hold in `vector`: it again answered project status as
 "Implementation (status-2)" (0 of 2), and wrote name and id together on the other 3 country questions;
 `hybrid_ppr` did so once, on a largest-sector question it had answered by id in round 4. Template 4 cost each
 arm one DAC category question: the OECD's category labels begin with an outline number ("II.1. Transport and
@@ -185,7 +200,8 @@ as decided before it ran, and a change aimed at them would be tuning to dev's fa
 differ by at most one question. 23% of `vector`'s quotes (49 of 214) and 22% of `hybrid_ppr`'s (51 of 228)
 reached the 125-character cap; one `hybrid_ppr` citation, a passage id written with its label on one (d)
 question in each repeat, reached the 100-character cap (neither is scored). Answers withheld by the screen: 6
-of `vector`'s 198 and 11 of `hybrid_ppr`'s, all on (e), which is not scored on dev.
+of `vector`'s 30 (e) items (2 of the 10 (e) questions, on every repeat) and 11 of `hybrid_ppr`'s 30 (4
+questions), all for repeating 12 words of a local-use source, and none on (a)–(d) or (f).
 
 The fact sheet in the vector arm is a deliberate fairness choice. Without it, single-fact, multi-hop, aggregation
 and taxonomy questions would be structurally unanswerable for the vector arm, and the arms would no longer see
@@ -195,7 +211,11 @@ a two-hop fact (project, country, `kgl:inRegion`) joined in advance so that text
 `kg_sparql` reaches it by a query and `hybrid_ppr` by a walk. This strengthens the baseline; it is not a reading
 of one fact. The line is named after the graph's term, as in template 2, and that name shares two words with
 the dev region template ("In which of the study regions …"); under template 4 the region questions' fact sheets
-reached BM25's top 100, which under template 3, with the region written after each country, they had not.
+reached BM25's top 100, which under template 3, with the region written after each country, they had not,
+though only just (ranks 21 to 96, above). The category line's name shares words ("DAC", "categories",
+"purpose codes") with the dev templates of DAC categories and ADB purpose codes in the same way. Half of the
+test items are paraphrases (264 of 528), which keep a question's names and ids but not its other words, and
+dev holds none, so the passage arms' dev scores are optimistic for test.
 Template 3's placement cost `vector` the ADB country questions (it gave the region as a second answer) and is
 gone. It puts a purpose code's DAC category on a line of its own ("DAC categories of these purpose codes: …"),
 where every earlier template wrote it inside the code's brackets and `vector` answered both. And it words a

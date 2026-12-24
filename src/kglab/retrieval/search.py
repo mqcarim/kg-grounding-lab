@@ -8,9 +8,12 @@ For one question the four stages are (every count from :class:`~kglab.retrieval.
    each unit's vector;
 3. ``fused``: reciprocal-rank fusion of the two, ``score(u) = sum over the stages that rank u of
    1 / (rrf_k + rank)`` with ranks from 1, kept to ``fused_top_k``;
-4. ``reranked``: the ``lexical_first`` best BM25 units first, in BM25 order, then the other fused units by the
-   cross-encoder's logit for (question, indexed text), best first, to ``rerank_n`` in all. Each unit's score
-   is its logit; a kept BM25 unit that fusion left out is read by the cross-encoder too.
+4. ``reranked``: first BM25's best fact sheet when ``factsheet_first`` is 1 (of BM25's ``bm25_top_k``, or of
+   all fact sheets when ``factsheet_all`` is 1), then the ``lexical_first`` best BM25 units, in BM25 order,
+   then the other fused units by the cross-encoder's logit for (question, indexed text), best first, to
+   ``rerank_n`` in all. Each unit's score is its logit; a kept unit that fusion left out is read by the
+   cross-encoder too. Under the defaults (``factsheet_first`` 1, ``lexical_first`` 0) the first unit is that
+   fact sheet.
 
 Ties always go to the unit with the smaller id (the corpus order), then, in the rerank, to the better fused
 rank, so a stage is a function of its inputs.
@@ -43,9 +46,10 @@ from kglab.retrieval.corpus import Corpus
 if TYPE_CHECKING:
     from kglab.retrieval.models import Vectors
 
-# ``reranked`` lists the units kept: the best BM25 units first when the config's ``lexical_first`` is above 0
-# (then not sorted by score, and possibly units fusion left out), the rest by the rerank. The config's hash,
-# in every run file, tells the two readings apart.
+# ``reranked`` lists the units kept: BM25's best fact sheet first when the config's ``factsheet_first`` is 1,
+# then the best BM25 units when its ``lexical_first`` is above 0 (these not sorted by score, and possibly
+# units fusion left out), the rest by the rerank. The config's hash, in every run file, tells the readings
+# apart.
 RUN_FORMAT = "retrieval-run-1"
 STAGES = ("bm25", "dense", "fused", "reranked")
 PLACES = 6

@@ -80,6 +80,10 @@ def test_questions_carry_their_gold_strings_and_anchor_and_counts_are_not_measur
     bad.write_text('{"id": "x"}\n', encoding="utf-8")
     with pytest.raises(RetrievalError, match=r"bad\.jsonl:1"):
         grid.read_questions(bad, {})
+    test = tmp_path / "test.jsonl"
+    test.write_text(json.dumps({**ROWS[0], "split": "test"}) + "\n", encoding="utf-8")
+    with pytest.raises(RetrievalError, match="dev questions only"):
+        grid.read_questions(test, {})
 
 
 def test_the_memo_scores_each_pair_once() -> None:
