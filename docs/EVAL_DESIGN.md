@@ -542,6 +542,15 @@ queries, so a run that had any says so.
   yes. The floor is measured once, from the `dev-freeze` commit; the prompt is tuned on the same 50 questions,
   which the result discloses, and no few-shot example comes from the asked question's family.
 
+**Measured once (2026-12-24, D-033 step 7).** Run `dev-floor-kg-sparql-qwen3-8b`, from the `dev-freeze` commit
+(`18fff2d`, a clean tree), one repeat, the frozen configuration (`f2536963e4c5`, as `kg_sparql` 07): **39 of
+the 50 (a)–(d) questions valid, 0.78**, at or above 0.50, so qwen3:8b writes the queries; no coder trial and no
+API fallback. 39 were valid at the first try and 10 of 27 retried queries were repaired; 12 valid queries
+were empty and passed the admissibility check; one query-writing call stopped at `num_predict`. As
+descriptive context only: 16 of the 50 correct and 4 of 6 (f) abstained. The run sends new requests under a
+new id, not a replay of 07's cache, and 07's three repeats gave 38 valid and 17 or 18 correct: the same
+configuration on the same server differs by about 1 to 2 of 50 between fresh runs.
+
 ## 6. Leakage experiment (simulated access policy)
 
 **Registered in two steps (D-033).** `prereg-v1` freezes this section as text, with the embargo seed and the

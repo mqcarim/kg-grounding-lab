@@ -15,6 +15,10 @@ equal by a test, which also requires a CHANGELOG entry.
 ## [Unreleased]
 
 ### Added
+- **The SPARQL floor, measured once (D-033 step 7).** From the `dev-freeze` commit, `kg_sparql`'s frozen
+  configuration wrote a valid final query for 39 of the 50 (a)–(d) dev questions (0.78, rule 0.50): qwen3:8b
+  stays the query writer, with no coder trial and no API fallback (`data/runs/dev-floor-kg-sparql-qwen3-8b`,
+  EVAL_DESIGN section 5).
 - **The `dev-freeze` record (D-033 step 6).** `eval/dev-freeze.json` names each arm's final dev run
   (`closed_book` 06, `kg_sparql` 07, `vector` 07, `hybrid_ppr` 07), its commit and server version, and the
   values a test run must share with it: the arm's configuration hash, the prompt templates', the answer
