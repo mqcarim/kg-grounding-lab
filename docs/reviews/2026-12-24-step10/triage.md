@@ -60,3 +60,13 @@ All accepted, in the commit after `2411338`:
   reading. Logged for part B: verdicts are keyed by key and draft without the question's hash, which matters
   only if a base keeps its id while its question changes (not reachable now: ids hold the anchor); part B's
   code adds the hash before any (e) anchor is replaced.
+
+## The final check's nits, after `82245d1`
+
+The verdict is "ready for the owner's question B". Of its seven nits: 1, 3 and 4 (the one page's wording on
+the labels, the optional GraphRAG line, "the tag follows with no (e) gold loop"), 6 (`owner-take` names a
+failing item by its heading's number) and 7 (a wrapped line, the design re-hashed) are fixed in the next
+commit. Nit 2 is kept as written: the page binds the maintainer to spend nothing without the owner's yes,
+which is stricter than the record. Nit 5 is logged: `contains` finds "234" inside "1,234" as written, which
+errs toward refusing a paraphrase and misses an added value only if the question holds "1,234", the gold is
+"234" and a later draft adds a bare "234"; it can touch only an owner replacement or a later draft.

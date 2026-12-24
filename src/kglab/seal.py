@@ -526,7 +526,9 @@ def owner_verdicts(text: str, n: int = OWNER_N) -> list[dict[str, str]]:
     found: list[dict[str, str]] = []
     for line in text.splitlines():
         if m := _KEY_LINE.match(line.strip()):
-            found.append({"key": m.group(2), "verdict": "", "note": "", "replacement": ""})
+            found.append(
+                {"item": m.group(1), "key": m.group(2), "verdict": "", "note": "", "replacement": ""}
+            )
         elif found and line.startswith(_VERDICT_LINE):
             found[-1]["verdict"] = line[len(_VERDICT_LINE) :].strip().casefold()
         elif found and line.startswith("Note:"):
@@ -940,8 +942,8 @@ def cmd_owner_take(args: Any) -> int:
         raise SealError("the pack's keys are not the drawn items")
     rows = by_key(read_jsonl(lay.canonical), salt)
     failing = {
-        n: codes
-        for n, v in enumerate(verdicts, 1)
+        v["item"]: codes
+        for v in verdicts
         if v["replacement"] and (codes := checks(rows[v["key"]], v["replacement"]))
     }
     if failing:  # item numbers of the pack and check codes only: no text is printed

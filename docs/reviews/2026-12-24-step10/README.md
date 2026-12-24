@@ -10,3 +10,4 @@ nothing under the sealed folder or its copy.
 | [audit.md](audit.md) | The audit, as written: "ready after fixes", 2 major, 6 minor, 3 nits |
 | [triage.md](triage.md) | What was done with each finding, and the facts the drafting log does not hold |
 | [recheck.md](recheck.md) | The auditor's re-check of the fixes |
+| [final-check.md](final-check.md) | The auditor's final check of the re-check's items: "ready for the owner's question B", 7 nits |

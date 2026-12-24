@@ -16,7 +16,7 @@ scenario: S0  # in force since D-031, confirmed by the owner (D-032): docs/SCENA
 
 design:
   file: docs/EVAL_DESIGN.md
-  sha256: b52ca7d5da83f28b16bf8f0897fe21a6bfc66185665079cad934d98a63766765
+  sha256: 1685779b023cffef3c79879b0b5d5c8f1ecf6ed56e1793beeec97c6ff523fed9
   decisions:
     - docs/DECISIONS.md, D-001 to D-035; the changes table at the end of EVAL_DESIGN
 

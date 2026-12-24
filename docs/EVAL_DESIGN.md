@@ -585,9 +585,9 @@ contains no canaries.
 
 **The policy.**
 - A seeded `embargoed` flag is set on 20% of projects, stratified by source, country and sector: in each
-  stratum of n projects, the round(0.2 × n) with the lowest SHA-256(seed, project IRI), halves rounded up. Every SHA-256 of a list
-  here and in section 7 is of its parts as UTF-8 text joined by a NUL byte, compared as hexadecimal, lowest
-  first.
+  stratum of n projects, the round(0.2 × n) with the lowest SHA-256(seed, project IRI), halves rounded up.
+  Every SHA-256 of a list here and in section 7 is of its parts as UTF-8 text joined by a NUL byte, compared as
+  hexadecimal, lowest first.
   **The seed** is the string `kg-grounding leakage embargo, D-033 step 10`. The canaries and the choice of
   each probe's project are drawn from the same seed: SHA-256(seed, "canary", project IRI) gives the code and
   the amount, and probes take the eligible embargoed projects in order of SHA-256(seed, "probe", kind, IRI).

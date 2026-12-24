@@ -13,8 +13,8 @@ three questions at the end. The answers are recorded here word for word; then th
   paraphrase, 528 items. They are sealed: the maintainer has seen counts and hashes only. Dev: 66 questions.
 - **Measured on dev:** the SPARQL floor, 39 of 50 valid (0.78, rule 0.50), so `qwen3:8b` writes the queries.
   The `qwen3:8b` test run takes about 9.8 hours on this machine and costs nothing. The design also registers
-  `qwen2.5:3b` (local, not yet timed), two paid API tiers and an API judge, all inside a hard cap of USD 20;
-  any spending waits for your yes in Phase 4.
+  `qwen2.5:3b` (local, not yet timed), two paid API tiers, an API judge and an optional GraphRAG arm, all
+  inside a hard cap of USD 20; the maintainer will spend nothing without your yes in Phase 4.
 - **How the paraphrases were made:** written by a Claude model (Sonnet 5.5) and checked by another (Haiku 5.5)
   and by fixed checks. 3 of 264 failed a check and were redrafted; none is flagged. 3 paraphrases add no word
   the question lacks (weak ones); this is printed beside the paraphrase result.
@@ -37,11 +37,11 @@ three questions at the end. The answers are recorded here word for word; then th
      sent to Anthropic through this Claude session; the setting decides whether Anthropic may train on them.
      The key is checked; you may review 20 of its facts (or keep the label "(e) gold AI-drafted, AI-verified,
      not reviewed by the owner"); the files are re-sealed and the audit repeated; then the tag. After the
-     test run, an API judge (paid, inside the cap) grades the (e) answers, and you label 160 of its verdicts
-     plus 30 again within 30 days, or (e) is "not assessed" all the same.
+     test run, an API judge (paid, inside the cap) grades the (e) answers; you label 160 judged items within
+     30 days, and 30 of them again a week or more later, or (e) is "not assessed" all the same.
    - **on or don't know:** no document text is sent, and **this is final**: a later "off" does not reopen it.
      (e) is reported "not assessed"; C4 and C5 use (a)–(d) only (200 questions); PC2 and H-S1 are not
-     assessed; no judge is run. The tag follows at once.
+     assessed; no judge is run. The tag follows with no (e) gold loop.
 2. **Freeze this as `prereg-v1`?** *yes / no*
 3. **The 40 paraphrase checks**, about 30 minutes: *now / keep the label*. "Now" means: run
    `uv run kglab seal owner-pack`, which prints the file's path; open it yourself, outside any window this
