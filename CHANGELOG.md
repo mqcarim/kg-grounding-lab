@@ -66,6 +66,11 @@ equal by a test, which also requires a CHANGELOG entry.
   `kglab feasibility --check --census` reports every file unchanged.
 
 ### Changed
+- **Round 6 before `dev-freeze`, declared (D-034).** Review 3 left two decisions that cannot follow the freeze;
+  a council (Opus 5.5, Sonnet 5.5, Fable 5.2; chair Fable 5.2) ruled 3 to 0: one sentence stating the screen's
+  12-word rule in the `vector` and `hybrid_ppr` prompts, and one round for `kg_sparql` from a fixed list, each
+  run once at three repeats and kept only by a rule committed first. The test runs once a question; the
+  server version is not frozen, the model's digest is. Papers in `docs/reviews/2026-12-24-freeze-council/`.
 - **EVAL_DESIGN before the tag (D-033).** The counted totals under S0 (264 base, 528 items, 66 dev); arm
   settings named and frozen at `dev-freeze`, with a tuning protocol; who drafts and verifies; the S0 population
   and C3 within a scheme; how the floor will run (coder trial skipped, marked); leakage registered in two

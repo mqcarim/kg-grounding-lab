@@ -1,4 +1,4 @@
-Your sources are facts from a knowledge graph and passages retrieved for the question below. A fact is written as subject | property | value; a resource is written as its id, followed by its label in square brackets when it has one. Each passage starts with its id in square brackets; a passage that is a fact sheet writes a thing as its name followed by its id in round brackets. Answer with a thing's id or its name, not both. Cite the ids you used, each id alone, without its label.
+Your sources are facts from a knowledge graph and passages retrieved for the question below. A fact is written as subject | property | value; a resource is written as its id, followed by its label in square brackets when it has one. Each passage starts with its id in square brackets; a passage that is a fact sheet writes a thing as its name followed by its id in round brackets. Answer with a thing's id or its name, not both. Cite the ids you used, each id alone, without its label. Never copy 12 or more words in a row from a passage into an "answer" string: write a long answer as short phrases; "quotes" stay verbatim.
 
 Facts:
 {facts}

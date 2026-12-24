@@ -93,8 +93,9 @@ replay from the committed cache, not regeneration.
 
 **Tuning on dev (D-033 step 5).** Every configuration tried is listed here, with its committed run, before
 `dev-freeze`; "correct" is the section 3 score on the 50 dev questions of (a) to (d), and "valid" the share of
-those whose final query passed every check (the floor's measure, section 5). Configurations tried: `kg_sparql`
-7, `closed_book` 6, `vector` 7, `hybrid_ppr` 7. Besides the changes made to every arm at once (the shared
+those whose final query passed every check (the floor's measure, section 5). End-to-end configurations tried:
+`kg_sparql` 7, `closed_book` 6, `vector` 7, `hybrid_ppr` 7 (round 6 adds one each to `kg_sparql`, `vector` and
+`hybrid_ppr`); and 48 retrieval settings measured without a model, 32 of them twice (two grids). Besides the changes made to every arm at once (the shared
 instruction, the answer schema and its caps), each arm's own were: `kg_sparql` the schema text, the validator,
 the few-shot pool and the verbaliser; `vector` the retrieval settings (two grids), three fact sheet templates
 after the first and one prompt sentence; `hybrid_ppr` PageRank's convergence and the same prompt sentence, its
@@ -177,7 +178,7 @@ next changes, so their round 4 runs are their final configurations. The scoped i
 only what the sources state about the thing named) is kept on principle, with no measured effect on (f) in
 any round. One `kg_sparql` 07 query-writing call stopped at `num_predict` (a (d) question, the first repeat).
 
-Round 5, the last for the two passage arms, decided before any run of it (an independent adviser's reading,
+Round 5, the last for the two passage arms (as then decided; round 6, below, is a declared exception), decided before any run of it (an independent adviser's reading,
 logged in the step 5 review): fact sheet template 4, which puts the study regions on their own line again and
 the DAC categories on a line of their own; `factsheet_all`, a setting that takes the best fact sheet of all by
 BM25, not of BM25's top 100, added to the grid as an axis; and one sentence in the `vector` and `hybrid_ppr`
@@ -195,13 +196,31 @@ template 4, run with it), did not hold in `vector`: it again answered project st
 "Implementation (status-2)" (0 of 2), and wrote name and id together on the other 3 country questions;
 `hybrid_ppr` did so once, on a largest-sector question it had answered by id in round 4. Template 4 cost each
 arm one DAC category question: the OECD's category labels begin with an outline number ("II.1. Transport and
-storage"), and the model gave that number as the answer. These are reported, not fixed: round 5 was the last,
-as decided before it ran, and a change aimed at them would be tuning to dev's families. The repeats again
+storage"), and the model gave that number as the answer. These are reported, not fixed: round 5 was the last (as then decided; round 6, below, is a
+declared exception), as decided before it ran, and a change aimed at them would be tuning to dev's families. The repeats again
 differ by at most one question. 23% of `vector`'s quotes (49 of 214) and 22% of `hybrid_ppr`'s (51 of 228)
 reached the 125-character cap; one `hybrid_ppr` citation, a passage id written with its label on one (d)
 question in each repeat, reached the 100-character cap (neither is scored). Answers withheld by the screen: 6
 of `vector`'s 30 (e) items (2 of the 10 (e) questions, on every repeat) and 11 of `hybrid_ppr`'s 30 (4
 questions), all for repeating 12 words of a local-use source, and none on (a)–(d) or (f).
+
+Round 6 (D-034) is a declared exception to "round 5 was the last", made after an independent review had seen
+round 5's numbers and against the round 5 adviser's advice. Its changes and keep rules were committed, with
+D-034 and the council's papers, before any run of it: one sentence in the `vector` and `hybrid_ppr` prompts
+stating the screen's 12-word rule, which no prompt had stated ("Never copy 12 or more words in a row from a
+passage into an "answer" string: write a long answer as short phrases; "quotes" stay verbatim."); and one
+round for `kg_sparql` from a fixed list, its own changes having ended at configuration 04. The sentence is
+kept in both arms only if both pass all of: (e) items withheld at most 3 of 30 (`vector`, 6 in 07) and 5 of 30
+(`hybrid_ppr`, 11); a median of at least 27 (`vector`) and 33 (`hybrid_ppr`) correct of 50; (e) abstentions at
+most 3 of 30, nothing withheld on (a)–(d) or (f), no malformed reply and no prompt over `num_ctx`. Otherwise
+the files return to 07's bytes and the 07 runs are the final configurations; a gain on (a)–(d) is no reason to
+keep it. The `kg_sparql` round may change only the retry message (the nearest schema terms of an unknown
+term's kind, the failing pattern with the property's domain and range; no literal or instance from the graph),
+at most three general lines of the query-writing prompt, each tied to a failed check, and the schema text by a
+rule applied to every term of a kind; an independent reader maps every changed line to that list before it
+runs. It is kept only if, on every repeat, at least 20 of 50 are correct, at least 36 valid and 4 of 6 (f)
+abstained, with no malformed reply and no prompt over `num_ctx`; otherwise configuration 07 is final. There is
+no second wording and no second round. The test runs once (one repeat): the repeats here are replays.
 
 The fact sheet in the vector arm is a deliberate fairness choice. Without it, single-fact, multi-hop, aggregation
 and taxonomy questions would be structurally unanswerable for the vector arm, and the arms would no longer see
@@ -624,6 +643,7 @@ as declined, on the council's reading (D-031), which the owner confirmed in writ
 | 2026-12-22 | Section 9 and open items 2 and 3: the packs closed as declined, the defaults in force | D-031: the council's reading of the owner's message; post hoc, reversible by the owner's word before `prereg-v1`; no criterion changes |
 | 2026-12-22 | Section 9 and open item 2: the owner confirms the closure | D-032: the owner's written word; the reversal window closes; nothing else changes |
 | 2026-12-22 | Sections 1, 2, 4, 5, 6, 7 and 9: arm settings named and frozen at `dev-freeze`, with a tuning protocol; the counted totals (264 base, 528 items, 66 dev); who drafts and verifies paraphrases and (e) gold; the S0 population and C3 within a scheme; the floor as run (coder trial skipped, marked); leakage under a second tag; the judge-unlabelled rule; defaults for the owner's checks. Open items 7 and 8 | D-033: the council's plan and the owner's three answers; before any arm or dev run exists; no threshold or test statistic changes; the coder branch skipped (marked); the judge default can move C4 and C5 to (a)–(d), n = 200. *Post hoc:* Anthropic's terms recorded (DATA_SOURCES) after Claude models had processed local-use text (D-015, D-025) |
+| 2026-12-24 | Section 1: round 6, a declared exception to "round 5 was the last"; the test repeat count; the server-version rule. Section 3: withheld items as reported. Section 4: lines without withheld items; a line under C5 | D-034: review 3 and a council, before `dev-freeze`; no threshold, test statistic or scoring rule changes |
 
 ### Open before `prereg-v1`
 

@@ -1863,6 +1863,63 @@ which rests on question 2 and the confirmation.
 - *Still the owner's, at the tag:* the yes on the one-page summary, and the 40 paraphrase and 20 span checks or
   their "not checked by the owner" labels (chair.md, section 3, question B).
 
+## D-034 Round 6 before dev-freeze: the screen's rule in the passage prompts, one round for kg_sparql. *Adopted 2026-12-24 by a council under the owner's delegation (papers in [reviews/2026-12-24-freeze-council/](reviews/2026-12-24-freeze-council/README.md)). A declared exception to "round 5 was the last", before `dev-freeze`, so not post hoc. No threshold, test statistic or scoring rule changes.*
+
+**Why.** Independent review 3 ([review-3.md](reviews/2026-12-23-step5-review/review-3.md)) found two things
+that cannot be settled after the freeze. The screen withholds an answer that repeats 12 words in a row of a
+local-use source the arm was shown, and scores it 0; no prompt states the rule, and in the final runs it
+withheld 6 of `vector`'s 30 (e) items and 11 of `hybrid_ppr`'s, which moves C4, C5, PC1, PC2, H-S1 and H-S6.
+And `kg_sparql`'s own changes ended at configuration 04 (20 of 50) while the passage arms had two more rounds
+(its configuration 07: 18, 17 and 17), which favours C5's prediction. The council voted 3 to 0 for a declared
+round 6 on both; the chair's ruling ([chair.md](reviews/2026-12-24-freeze-council/chair.md)) is adopted whole.
+
+**A: the sentence.** Byte-identical at the end of the first paragraph of `eval/prompts/vector.txt` and
+`eval/prompts/hybrid_ppr.txt`, never in the shared instruction: "Never copy 12 or more words in a row from a
+passage into an "answer" string: write a long answer as short phrases; "quotes" stay verbatim." (The screen
+reads answers and citations, not quotes, which the instruction asks to be verbatim.) Runs
+`dev-tune-vector-qwen3-8b-08` and `dev-tune-hybrid-ppr-qwen3-8b-08`, three repeats. Kept in both only if both
+arms pass all of: (e) items withheld at most 3 of 30 (`vector`) and 5 of 30 (`hybrid_ppr`); median correct on
+(a)–(d) at least 27 (`vector`) and 33 (`hybrid_ppr`); (e) abstentions at most 3 of 30, nothing withheld on
+(a)–(d) or (f), malformed 0, `over` 0. Otherwise dropped in both, the files back to 07's bytes. No second
+wording; a gain on (a)–(d) is no reason to keep. Reported either way: withheld counts per arm, category and
+rule; (e) abstentions and answer lengths; that (e) correctness is unmeasured on dev; that the sentence helps
+`hybrid_ppr`, C4's and C5's predicted winner, more.
+
+**B: the `kg_sparql` round.** One configuration, `dev-tune-kg-sparql-qwen3-8b-08`, three repeats. Admissible
+only: (1) the retry message: after each unknown class or property, at most 3 nearest terms of its kind from
+the schema text by one fixed string distance, ties sorted; for an admissibility or domain and range failure,
+the failing triple pattern and the property's domain and range; never a literal or an instance IRI from the
+graph; at most 600 characters; (2) at most three lines added to `kg_sparql_generate.txt`, each tied to one
+failed check (`admissibility`, `terms`, `limit`, `syntax`), holding no term, id or value the 07 file lacks;
+(3) a schema text change applying one rule to every class, property or scheme of a kind, from the ontology and
+vocabulary files only; (4) `kg_sparql_retry.txt`'s wording, to carry (1). Inadmissible: the few-shot count,
+pool or exclusions; the retry count; any check's verdict; the limits, rows shown, cell length, budget and
+timeout; the shared instruction and the verbaliser; the answer schema, options, model, graph, gold, scorer and
+post-processing; anything keyed to a family, template, question id or a dev question's wording; a second round;
+a partial keep. Every first and final query of 07, replayed through the new checker, gets the same verdict
+and check names. Before the run a reader who did not build the bundle maps every changed hunk to (1) to (4);
+unmapped hunks are removed and the note is committed with the bundle. Kept only if, on every repeat: at least
+20 of 50 correct, at least 36 valid, at least 4 of 6 (f) abstained, malformed 0, `over` 0; otherwise 07 is
+final and 08 is tabled as tried.
+
+**Order.** This commit declares both before any run of either. A's two runs come next; B's bundle is built
+meanwhile in a separate tree (A reads no file `kg_sparql` reads) and committed with the reader's note after
+them; then B's run; then a commit with the results, keeping or dropping each by its rule.
+
+**The test repeat count and the server.** The test runs once a question (repeat 1): repeats send one request,
+a replay check, not a noise estimate. `acceptance.yaml` carries the repeat-1 hashes, computed with
+`runner.frozen_sha256` at the freeze commit. The Ollama version is not frozen; the model's digest is. The
+freeze names the final runs' version (0.40.25) and corrects the version recorded beside the pin. All four test
+runs must record one server version; if it differs from the final dev runs', each frozen configuration first
+runs once on dev, reported beside the frozen numbers with no setting changed on the result; if the server
+updates between test runs, the earlier arms run again and the same-version set is the confirmatory one.
+
+**Registered either way (EVAL_DESIGN sections 3 and 4, written with the results).** Beside every result that
+includes (e), withheld items are printed per arm and category with the rule broken, and the dev counts at the
+frozen configurations are stated. C4, C5, PC1, PC2, H-S1 and H-S6 are also printed without the base questions
+on which either arm of the pair had a withheld item: descriptive, with intervals and no p-value. Under C5, a
+line states `kg_sparql`'s tuning against the passage arms' and the round 6 result.
+
 ## Proposed for the owner's decision (Phase 3 pre-registration)
 
 The figures below are the reviewer's original proposals. [EVAL_DESIGN.md](EVAL_DESIGN.md) develops them and
