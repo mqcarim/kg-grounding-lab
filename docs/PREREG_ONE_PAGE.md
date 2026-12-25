@@ -13,8 +13,16 @@ three questions at the end. The answers are recorded here word for word; then th
   paraphrase, 528 items. They are sealed: the maintainer has seen counts and hashes only. Dev: 66 questions.
 - **Measured on dev:** the SPARQL floor, 39 of 50 valid (0.78, rule 0.50), so `qwen3:8b` writes the queries.
   The `qwen3:8b` test run takes about 9.8 hours on this machine and costs nothing. The design also registers
-  `qwen2.5:3b` (local, not yet timed), two paid API tiers, an API judge and an optional GraphRAG arm, all
-  inside a hard cap of USD 20; the maintainer will spend nothing without your yes in Phase 4.
+  `qwen2.5:3b` (local: about 3.5 hours, measured on dev on 2026-12-25), two paid API tiers, an API judge and an
+  optional GraphRAG arm, all inside a hard cap of USD 20; the maintainer will spend nothing without your yes in
+  Phase 4.
+- **`qwen2.5:3b` on dev (2026-12-25, descriptive, after the final check).** The four dev runs
+  (`data/runs/dev-time-*-qwen2-5-3b-01`, 198 items each) took 2.6, 7.2, 6.8 and 7.0 seconds an item
+  (`closed_book`, `kg_sparql`, `vector`, `hybrid_ppr`), so the 528 test items take about 3.5 hours. Their
+  settings give the four `qwen2.5:3b` hashes `acceptance.yaml` freezes, so these were checked against a real
+  run for the first time. The 3b model writes its own SPARQL and few of its queries are valid
+  (147 of 198 items end invalid, against 59 for `qwen3:8b`); the floor rule is for the primary model only, so
+  this is a descriptive result for the continuity model and changes nothing.
 - **How the paraphrases were made:** written by a Claude model (Sonnet 5.5) and checked by another (Haiku 5.5)
   and by fixed checks. 3 of 264 failed a check and were redrafted; none is flagged. 3 paraphrases add no word
   the question lacks (weak ones); this is printed beside the paraphrase result.
